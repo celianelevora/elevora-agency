@@ -4,6 +4,10 @@
    (dépôt du CRM : docs/fiche-des-faits.md). Il décrit ce que le CRM et le site
    font réellement. Aucune validation juridique n'a eu lieu. Ne pas publier
    avant la livraison du Brief 7 et l'accord de Célian.
+   Région de la base (Irlande) : confirmée par Célian le 28/10/2026.
+   Réserves restantes : mode réel de la purge automatique (à confirmer dans
+   Paramètres › Durées de conservation) et phrase sur l'entraînement des modèles
+   d'Anthropic (conditions commerciales publiées, à revérifier à chaque version).
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
