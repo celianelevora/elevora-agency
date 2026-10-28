@@ -1,3 +1,11 @@
+/* ============================================================================
+   À RELIRE PAR UN JURISTE AVANT TOUT USAGE COMMERCIAL.
+   Aligné le 28/10/2026 sur les décisions de Célian (docs/decisions-a-valider.md,
+   dépôt du CRM) : paiement à 15 jours, échéancier du devis (30 % / 70 % en
+   standard), retours de phase sous 5 jours ouvrés et recette finale sous 7 jours
+   ouvrés, plafond de responsabilité = sommes versées au titre du contrat.
+   Non publié : part avec la livraison du Brief 7, après relecture juridique.
+   ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
 
@@ -34,7 +42,8 @@ export default function CGVPage() {
     <LegalLayout
       title={`Conditions <span class="italic">générales de vente</span>`}
       intro="Les présentes conditions générales de vente (CGV) régissent les relations contractuelles entre la société Elevora et tout client professionnel souhaitant bénéficier de ses prestations de services numériques."
-      lastUpdate="1er juin 2026"
+      lastUpdate="28 octobre 2026"
+      version="2.0"
       toc={TOC}
     >
       <section id="objet" className="legal-section">
@@ -66,7 +75,7 @@ export default function CGVPage() {
         <p>Les prix sont indiqués <strong>en euros hors taxes (HT)</strong>. La TVA applicable est ajoutée au moment de la facturation au taux en vigueur.</p>
 
         <h3>3.2 Modalités de paiement</h3>
-        <p>Sauf disposition contraire au devis, les modalités de paiement sont les suivantes :</p>
+        <p><strong>L'échéancier figurant au devis signé fait foi.</strong> À défaut d'échéancier différent au devis, les modalités de paiement standard sont les suivantes :</p>
         <ul>
           <li><strong>Acompte de 30 %</strong> à la signature du devis ;</li>
           <li><strong>Solde de 70 %</strong> à la livraison finale et la mise en ligne.</li>
@@ -74,7 +83,7 @@ export default function CGVPage() {
         <p>Les paiements s'effectuent par virement bancaire ou tout autre moyen accepté par Elevora. Aucun escompte n'est accordé en cas de paiement anticipé.</p>
 
         <h3>3.3 Délais de paiement</h3>
-        <p>Les factures sont payables à <strong>30 jours fin de mois</strong> à compter de leur date d'émission, sauf accord contraire.</p>
+        <p>Les factures sont payables par virement dans un délai de <strong>15 jours calendaires</strong> à compter de leur date d'émission, sauf accord contraire écrit.</p>
 
         <h3>3.4 Pénalités de retard</h3>
         <p>Conformément à l'article L. 441-10 du Code de commerce, tout retard de paiement entraîne de plein droit, sans mise en demeure préalable :</p>
@@ -95,7 +104,7 @@ export default function CGVPage() {
         <p>Elevora est tenue à une <strong>obligation de moyens</strong> dans l'exécution de ses prestations. Elle s'engage à mettre en œuvre tout le savoir-faire et toute la diligence nécessaires pour fournir une prestation de qualité conforme aux règles de l'art.</p>
 
         <h3>4.3 Recette et livraison</h3>
-        <p>La livraison s'effectue selon les modalités définies au devis. Le client dispose d'un <strong>délai de 7 jours ouvrés</strong> à compter de la livraison pour notifier toute réserve par écrit. Passé ce délai, la prestation est réputée acceptée sans réserve.</p>
+        <p>La livraison s'effectue selon les modalités définies au devis. Pendant la réalisation, le client transmet ses retours à chaque livraison intermédiaire dans un délai de <strong>5 jours ouvrés</strong>. À la livraison finale, il dispose d'un <strong>délai de 7 jours ouvrés</strong> à compter de la livraison pour notifier toute réserve par écrit. Passé ce délai, la prestation est réputée acceptée sans réserve.</p>
       </section>
 
       <section id="obligations" className="legal-section">
@@ -141,7 +150,7 @@ export default function CGVPage() {
         <span className="legal-section-num">08</span>
         <h2>Responsabilité</h2>
         <p>La responsabilité d'Elevora ne pourra être engagée que pour les <strong>dommages directs</strong> résultant d'une faute prouvée dans l'exécution de ses obligations. Sont expressément exclus de toute indemnisation les dommages indirects (perte de chiffre d'affaires, perte de clientèle, atteinte à l'image, etc.).</p>
-        <p>En tout état de cause, la responsabilité cumulée d'Elevora au titre de l'exécution du contrat est <strong>plafonnée au montant total des sommes effectivement perçues</strong> au titre de la prestation litigieuse.</p>
+        <p>En tout état de cause, la responsabilité cumulée d'Elevora au titre de l'exécution du contrat est <strong>plafonnée au montant total des sommes effectivement versées par le client</strong> au titre du contrat.</p>
         <p>Elevora ne saurait être tenue responsable des dommages résultant :</p>
         <ul>
           <li>d'un cas de <strong>force majeure</strong> au sens de l'article 1218 du Code civil ;</li>
