@@ -1,3 +1,11 @@
+/* ============================================================================
+   À RELIRE PAR UN JURISTE AVANT TOUT USAGE COMMERCIAL.
+   Texte mis à jour le 28/10/2026 d'après la fiche des faits du CRM
+   (dépôt du CRM : docs/fiche-des-faits.md) : le site affiche un bandeau,
+   ne dépose aucun cookie, et enregistre le choix dans le localStorage.
+   Aucune validation juridique n'a eu lieu. Ne pas publier avant la
+   livraison du Brief 7 et l'accord de Célian.
+   ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
 
@@ -19,7 +27,8 @@ export const metadata: Metadata = {
 const TOC = [
   { id: 'definition', label: 'Définition' },
   { id: 'cookies-utilises', label: 'Cookies utilisés sur le site' },
-  { id: 'consentement', label: 'Consentement' },
+  { id: 'consentement', label: 'Consentement et bandeau' },
+  { id: 'espaces', label: 'Espaces connectés' },
   { id: 'duree', label: 'Durée de conservation' },
   { id: 'navigateur', label: 'Paramétrage du navigateur' },
   { id: 'evolution', label: 'Évolution de la politique' },
@@ -30,7 +39,8 @@ export default function CookiesPage() {
     <LegalLayout
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="1er juin 2026"
+      lastUpdate="28 octobre 2026"
+      version="2.0"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -44,18 +54,16 @@ export default function CookiesPage() {
       <section id="cookies-utilises" className="legal-section">
         <span className="legal-section-num">02</span>
         <h2>Cookies utilisés sur le site elevora-agency.com</h2>
-        <p>À la date de la dernière mise à jour de la présente politique, le site n'utilise que des <strong>cookies strictement nécessaires</strong> à son fonctionnement. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
+        <p>À la date de la dernière mise à jour de la présente politique, <strong>le site elevora-agency.com ne dépose aucun cookie sur votre appareil</strong>. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
 
-        <h3>2.1 Cookies strictement nécessaires</h3>
-        <p>Ces cookies sont indispensables au fonctionnement du site et permettent notamment d'assurer la sécurité de la navigation, la communication avec nos serveurs et la prévention des attaques. Conformément à l'article 82 de la loi Informatique et Libertés, ces cookies sont <strong>exemptés du recueil de consentement préalable</strong>.</p>
+        <h3>2.1 Information enregistrée sur votre appareil</h3>
+        <p>La seule information que le site enregistre sur votre appareil est <strong>votre choix dans le bandeau d'information</strong> (« Accepter » ou « Refuser »), afin de ne pas vous le redemander à chaque page. Elle est conservée dans le stockage local de votre navigateur (<em>localStorage</em>), sans date d'expiration, jusqu'à ce que vous effaciez les données du site. Elle n'est jamais envoyée à nos serveurs.</p>
         <table>
           <thead>
-            <tr><th>Cookie</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
+            <tr><th>Information</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
           </thead>
           <tbody>
-            <tr><td>Cookies de session</td><td>Maintien d'une session cohérente</td><td>Session</td><td>elevora-agency.com</td></tr>
-            <tr><td>Token CSRF</td><td>Protection contre les attaques inter-sites</td><td>Session</td><td>elevora-agency.com</td></tr>
-            <tr><td>Préférences techniques</td><td>Mémorisation de préférences essentielles</td><td>12 mois max.</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-cookie-consent » (stockage local)</td><td>Mémoriser votre choix dans le bandeau</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
           </tbody>
         </table>
 
@@ -73,18 +81,35 @@ export default function CookiesPage() {
       <section id="consentement" className="legal-section">
         <span className="legal-section-num">03</span>
         <h2>Consentement</h2>
-        <p>Les cookies strictement nécessaires au fonctionnement du site étant <strong>dispensés du recueil du consentement</strong>, aucun bandeau de gestion des cookies n'est actuellement affiché.</p>
+        <p>Un <strong>bandeau d'information</strong> s'affiche lors de votre première visite : il indique que le site n'utilise que des cookies strictement nécessaires et vous propose d'« Accepter » ou de « Refuser ». Votre choix est mémorisé et le bandeau ne s'affiche plus ensuite. <strong>Ce choix ne change rien au fonctionnement du site</strong>, puisqu'aucun cookie soumis à consentement n'est déposé.</p>
         <p>Si nous venions à déposer des cookies non exemptés (mesure d'audience non-exemptée, publicité, réseaux sociaux), nous mettrions en place un mécanisme de consentement conforme aux lignes directrices de la CNIL : information préalable claire, choix granulaire, refus aussi simple que l'acceptation, conservation de la preuve du consentement.</p>
       </section>
 
-      <section id="duree" className="legal-section">
+      <section id="espaces" className="legal-section">
         <span className="legal-section-num">04</span>
+        <h2>Espaces connectés (CRM, espace client, espace partenaire)</h2>
+        <p>Lorsque vous vous connectez à l'un de nos espaces (outil de gestion de l'équipe, espace client, espace partenaire), des traceurs <strong>strictement nécessaires</strong> sont utilisés, exemptés de consentement :</p>
+        <table>
+          <thead>
+            <tr><th>Traceur</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cookie de session</td><td>Maintenir votre connexion et protéger vos requêtes (jeton CSRF)</td><td>Session de navigation (8 heures d'inactivité au plus côté serveur)</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Cookie d'appareil mémorisé</td><td>Ne pas redemander le code de vérification sur un appareil connu</td><td>30 jours</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Stockage local du navigateur</td><td>Préférences d'affichage : thème clair ou sombre, filtres, volets ouverts, préférences d'animation</td><td>Jusqu'à effacement par vous</td><td>L'adresse de l'espace consulté</td></tr>
+          </tbody>
+        </table>
+        <p>Chaque espace a ses propres traceurs, qui ne sont pas partagés avec les deux autres. Aucun cookie publicitaire ni de mesure d'audience n'y est utilisé.</p>
+      </section>
+
+      <section id="duree" className="legal-section">
+        <span className="legal-section-num">05</span>
         <h2>Durée de conservation des cookies</h2>
         <p>Conformément aux recommandations de la CNIL, la durée de vie des cookies est <strong>limitée à 13 mois maximum</strong>. Au-delà de cette durée, le cookie expire automatiquement et un nouveau consentement (si applicable) doit être recueilli.</p>
       </section>
 
       <section id="navigateur" className="legal-section">
-        <span className="legal-section-num">05</span>
+        <span className="legal-section-num">06</span>
         <h2>Paramétrage de votre navigateur</h2>
         <p>Vous pouvez à tout moment <strong>paramétrer votre navigateur</strong> pour qu'il vous avertisse de l'enregistrement d'un cookie, le refuse, ou pour effacer les cookies déjà installés. Voici les liens vers les pages d'aide des principaux navigateurs :</p>
         <ul>
@@ -96,13 +121,13 @@ export default function CookiesPage() {
         <div className="legal-note">
           <div>
             <strong>Conséquences du refus</strong>
-            Le refus des cookies strictement nécessaires peut entraîner un dysfonctionnement de certaines parties du site (impossibilité de soumettre un formulaire, perte de session, etc.).
+            Le site vitrine ne dépose aucun cookie : le refuser n'a pas de conséquence. Le refus des traceurs strictement nécessaires des espaces connectés empêche en revanche de s'y connecter ou de rester connecté.
           </div>
         </div>
       </section>
 
       <section id="evolution" className="legal-section">
-        <span className="legal-section-num">06</span>
+        <span className="legal-section-num">07</span>
         <h2>Évolution de cette politique</h2>
         <p>La présente politique de cookies peut être mise à jour à tout moment pour tenir compte de l'évolution réglementaire, jurisprudentielle, éditoriale ou technique. Toute évolution sera publiée sur cette page avec une mise à jour de la date de dernière révision.</p>
         <p>Pour toute question, contactez-nous à <a href="mailto:contact@elevora-agency.com">contact@elevora-agency.com</a>.</p>
