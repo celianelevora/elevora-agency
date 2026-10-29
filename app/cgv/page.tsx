@@ -5,6 +5,11 @@
    standard), retours de phase sous 5 jours ouvrés et recette finale sous 7 jours
    ouvrés, plafond de responsabilité = sommes versées au titre du contrat.
    Non publié : part avec la livraison du Brief 7, après relecture juridique.
+   29/10/2026 (version 2.1) : ajout de l'article 10 (projet CRM, abonnement annuel,
+   définition d'un utilisateur) et de l'article 11 (remise des accès à l'arrêt de
+   l'abonnement, continuité si Elevora cesse son activité). Les crochets [ ] sont
+   des points non tranchés. Vérifier avec le juriste : clauses de résiliation en cas
+   de procédure collective (art. L. 622-13 du Code de commerce).
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
@@ -34,6 +39,8 @@ const TOC = [
   { id: 'confidentialite', label: 'Confidentialité' },
   { id: 'responsabilite', label: 'Responsabilité' },
   { id: 'resiliation', label: 'Résiliation' },
+  { id: 'crm', label: 'Projet CRM et abonnement annuel' },
+  { id: 'fin-abonnement', label: "Fin de l'abonnement et continuité" },
   { id: 'litiges', label: 'Litiges & droit applicable' },
 ];
 
@@ -42,8 +49,8 @@ export default function CGVPage() {
     <LegalLayout
       title={`Conditions <span class="italic">générales de vente</span>`}
       intro="Les présentes conditions générales de vente (CGV) régissent les relations contractuelles entre la société Elevora et tout client professionnel souhaitant bénéficier de ses prestations de services numériques."
-      lastUpdate="28 octobre 2026"
-      version="2.0"
+      lastUpdate="29 octobre 2026"
+      version="2.1"
       toc={TOC}
     >
       <section id="objet" className="legal-section">
@@ -169,8 +176,46 @@ export default function CGVPage() {
         <p>En cas de résiliation imputable au client, les sommes déjà versées restent <strong>définitivement acquises</strong> à Elevora à titre de dommages et intérêts. Les prestations en cours seront facturées au prorata des travaux réalisés.</p>
       </section>
 
-      <section id="litiges" className="legal-section">
+      <section id="crm" className="legal-section">
         <span className="legal-section-num">10</span>
+        <h2>Projet CRM, abonnement annuel et utilisateurs</h2>
+        <h3>10.1 Offre</h3>
+        <p>Le CRM est vendu sous la forme d'un <strong>projet CRM</strong>, réalisé sur devis, auquel s'ajoute un <strong>abonnement annuel</strong>. Le projet CRM (conception, développement et installation dédiée) est payé selon l'article 3. L'abonnement annuel couvre l'hébergement, la maintenance corrective et de sécurité, les sauvegardes et le support, dans les conditions du contrat CRM signé avec le client. Il est payable d'avance à chaque date anniversaire de la livraison validée.</p>
+
+        <h3>10.2 Utilisateur</h3>
+        <p>Est un <strong>utilisateur</strong> toute personne physique à qui le client a donné un profil de connexion personnel au CRM, quel que soit son rôle (administrateur, membre de l'équipe, agent commercial ou apporteur disposant d'un compte). Ne sont pas des utilisateurs les clients, prospects, contacts et candidats dont les fiches sont enregistrées dans le CRM, ni leurs propres clients lorsqu'ils consultent un espace client.</p>
+        <p>Le nombre d'utilisateurs n'est pas plafonné et n'influe pas sur le prix, sauf stipulation expresse du devis. Chaque profil est personnel : le partage d'identifiants est interdit.</p>
+
+        <h3>10.3 Contrat CRM</h3>
+        <p>Pour chaque projet CRM, un contrat précise l'hébergement, la maintenance, le support, la protection des données personnelles (accord de sous-traitance) et la restitution des données. En cas de contradiction avec les présentes CGV, le contrat CRM prévaut pour le CRM.</p>
+      </section>
+
+      <section id="fin-abonnement" className="legal-section">
+        <span className="legal-section-num">11</span>
+        <h2>Fin de l'abonnement, remise des accès et continuité</h2>
+        <h3>11.1 Remise des accès à l'arrêt de l'abonnement</h3>
+        <p>Lorsque l'abonnement annuel n'est pas renouvelé, est résilié ou prend fin pour toute autre cause, Elevora remet au client, sur sa demande et au plus tard dans les <strong>[30] jours</strong> de la fin de l'abonnement :</p>
+        <ul>
+          <li>l'<strong>export complet de ses données</strong>, dans des formats ouverts ;</li>
+          <li>le <strong>code source</strong> du CRM et la documentation de déploiement ;</li>
+          <li>les <strong>accès d'administration</strong> : transfert du projet de base de données à l'organisation que le client désigne, identifiants de l'hébergement, clés et secrets de l'installation.</li>
+        </ul>
+        <p>À la remise, Elevora révoque ses propres accès et fait remplacer les clés et mots de passe qu'elle détenait, puis le confirme par écrit. Elle ne coupe le CRM qu'après la restitution des données. La remise est gratuite ; l'assistance à la migration vers un autre prestataire est facturée au tarif horaire en vigueur.</p>
+
+        <h3>11.2 Ce que le client conserve</h3>
+        <p>Sous réserve du paiement intégral du prix du projet CRM, le client conserve son droit d'utiliser, de modifier et de faire maintenir le CRM par le prestataire de son choix. À compter du transfert des accès, Elevora n'assure plus l'hébergement, la maintenance ni le support.</p>
+
+        <h3>11.3 Cessation d'activité d'Elevora</h3>
+        <p>En cas de cessation d'activité, de dissolution, de liquidation ou d'ouverture d'une procédure collective d'Elevora, le client doit pouvoir reprendre seul ou faire reprendre l'exploitation de son CRM. À cette fin, Elevora s'engage à :</p>
+        <ul>
+          <li>remettre au client, à la livraison puis à <strong>chaque date anniversaire</strong>, un <strong>dossier de continuité</strong> à jour : export complet, code source, documentation de déploiement, liste des services et des comptes utilisés ;</li>
+          <li>[désigner un <strong>tiers dépositaire</strong> qui détient les accès d'administration et les remet au client dès la survenance de l'un des événements ci-dessus ;]</li>
+          <li>informer sans délai les clients de la survenance de l'un de ces événements.</li>
+        </ul>
+      </section>
+
+      <section id="litiges" className="legal-section">
+        <span className="legal-section-num">12</span>
         <h2>Litiges, droit applicable et juridiction compétente</h2>
         <p>Les présentes CGV sont régies par le <strong>droit français</strong>.</p>
         <p>En cas de litige, les parties s'efforceront de rechercher une <strong>solution amiable</strong> dans un délai raisonnable. À défaut d'accord amiable, <strong>tout litige sera de la compétence exclusive du Tribunal de commerce de Nantes</strong>, nonobstant pluralité de défendeurs ou appel en garantie.</p>
