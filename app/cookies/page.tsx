@@ -4,7 +4,9 @@
    (dépôt du CRM : docs/fiche-des-faits.md) : le site affiche un bandeau,
    ne dépose aucun cookie, et enregistre le choix dans le localStorage.
    Aucune validation juridique n'a eu lieu. Ne pas publier avant la
-   livraison du Brief 7 et l'accord de Célian.
+   livraison finale du CRM, la relecture du juriste et l'accord de Célian.
+   Mise à jour du 08/11/2026 (version 2.1) : cookie qui reconnaît un appareil
+   (journal des connexions, limite d'appareils, alerte de nouvel appareil).
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
@@ -39,8 +41,8 @@ export default function CookiesPage() {
     <LegalLayout
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="28 octobre 2026"
-      version="2.0"
+      lastUpdate="8 novembre 2026"
+      version="2.1"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -96,6 +98,7 @@ export default function CookiesPage() {
           <tbody>
             <tr><td>Cookie de session</td><td>Maintenir votre connexion et protéger vos requêtes (jeton CSRF)</td><td>Session de navigation (8 heures d'inactivité au plus côté serveur)</td><td>L'adresse de l'espace consulté</td></tr>
             <tr><td>Cookie d'appareil mémorisé</td><td>Ne pas redemander le code de vérification sur un appareil connu</td><td>30 jours</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Cookie de reconnaissance de l'appareil</td><td>Reconnaître votre navigateur pour limiter le nombre d'appareils d'un compte et vous alerter lorsqu'un nouvel appareil se connecte (jeton aléatoire : seule son empreinte est gardée)</td><td>90 jours, renouvelés à chaque connexion (réglage de l'installation)</td><td>L'adresse de l'espace consulté</td></tr>
             <tr><td>Stockage local du navigateur</td><td>Préférences d'affichage : thème clair ou sombre, filtres, volets ouverts, préférences d'animation</td><td>Jusqu'à effacement par vous</td><td>L'adresse de l'espace consulté</td></tr>
           </tbody>
         </table>

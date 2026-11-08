@@ -3,11 +3,21 @@
    Texte mis à jour le 28/10/2026 d'après la fiche des faits du CRM
    (dépôt du CRM : docs/fiche-des-faits.md). Il décrit ce que le CRM et le site
    font réellement. Aucune validation juridique n'a eu lieu. Ne pas publier
-   avant la livraison du Brief 7 et l'accord de Célian.
+   avant la livraison finale du CRM, la relecture du juriste et l'accord de Célian.
    Région de la base (Irlande) : confirmée par Célian le 28/10/2026.
    Réserves restantes : mode réel de la purge automatique (à confirmer dans
    Paramètres › Durées de conservation) et phrase sur l'entraînement des modèles
    d'Anthropic (conditions commerciales publiées, à revérifier à chaque version).
+   Mise à jour du 08/11/2026 (version 2.1) : données de connexion (12 mois), résumé IA
+   des fiches de candidat et d'agent (fonction coupée par défaut), canal SMS prévu non
+   activé, import de fichiers, suivi de la vente additionnelle, copie des fichiers en
+   Suisse (si configurée). Bases légales à confirmer par le juriste : journal des
+   connexions, résumé IA des fiches, vente additionnelle, import de fichiers (trace de
+   5 ans ; durée d'un prospect importé sans contact comptée depuis la date d'import).
+   Pastilles de nouveautés du menu (date de dernière visite par rubrique) : à mentionner
+   seulement si le juriste le juge utile. Les lignes sur l'import et la vente
+   additionnelle valent après la livraison finale du CRM. Mode réel de la purge :
+   confirmé par Célian le 27/10/2026 (à revérifier dans Paramètres).
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
@@ -47,8 +57,8 @@ export default function ConfidentialitePage() {
     <LegalLayout
       title={`Politique de <span class="italic">confidentialité</span>`}
       intro="La société Elevora attache une importance particulière à la protection de votre vie privée et de vos données personnelles. La présente politique détaille la manière dont nous collectons, utilisons, partageons et protégeons vos données dans le respect du Règlement (UE) 2016/679 (RGPD) et de la loi Informatique et Libertés."
-      lastUpdate="28 octobre 2026"
-      version="2.0"
+      lastUpdate="8 novembre 2026"
+      version="2.1"
       toc={TOC}
     >
       <section id="responsable" className="legal-section">
@@ -98,9 +108,10 @@ export default function ConfidentialitePage() {
         <p>Pour exercer notre activité, nous utilisons un outil de gestion (CRM) dans lequel nous enregistrons, selon votre relation avec nous :</p>
         <ul>
           <li><strong>Professionnels prospectés ou apporteurs d'affaires potentiels</strong> : identité, fonction, coordonnées professionnelles, entreprise, SIRET, informations publiques lues sur leur site, leurs avis ou leurs réseaux pour personnaliser un message, historique des échanges et notes.</li>
-          <li><strong>Clients et utilisateurs de l'espace client</strong> : identité, coordonnées, SIRET et TVA, IBAN du client, devis, contrats, factures, documents, messages et demandes de support. Pour une signature électronique, nous conservons le nom saisi, le tracé, la date, l'adresse IP, le navigateur et l'empreinte du document signé, à titre de preuve.</li>
-          <li><strong>Candidats, agents commerciaux et apporteurs d'affaires</strong> : identité, coordonnées, profil professionnel, notes d'entretien ; pour les agents sous contrat, SIRET, IBAN, BIC, date de naissance, contrat, relevés de commission et indicateurs d'activité.</li>
-          <li><strong>Utilisateurs de l'outil</strong> : nom, e-mail, mot de passe (conservé uniquement sous forme chiffrée irréversible), appareils mémorisés, adresse IP et actions réalisées (journal d'activité).</li>
+          <li><strong>Clients et utilisateurs de l'espace client</strong> : identité, coordonnées, SIRET et TVA, IBAN du client, devis, contrats, factures, documents, messages et demandes de support, suivi commercial d'une vente complémentaire. Pour une signature électronique, nous conservons le nom saisi, le tracé, la date, l'adresse IP, le navigateur et l'empreinte du document signé, à titre de preuve.</li>
+          <li><strong>Candidats, agents commerciaux et apporteurs d'affaires</strong> : identité, coordonnées, profil professionnel, notes d'entretien ; pour les agents sous contrat, SIRET, IBAN, BIC, date de naissance, contrat, relevés de commission et indicateurs d'activité. Si la fonction est activée, un résumé factuel de votre fiche peut être rédigé par intelligence artificielle (voir « Intelligence artificielle »).</li>
+          <li><strong>Utilisateurs de l'outil</strong> : nom, e-mail, mot de passe (conservé uniquement sous forme chiffrée irréversible), appareils mémorisés, adresse IP et actions réalisées (journal d'activité), journal des connexions (date, résultat, type d'appareil, système, navigateur, adresse IP, appareils reconnus).</li>
+          <li><strong>Personnes figurant dans un fichier que nous importons</strong> (prospects, clients) : les données du fichier et la trace de l'import (nom du fichier, déclaration de la base légale et de l'information des personnes, bilan chiffré). Le contenu du fichier est effacé à la fin du traitement. Nous vous informons de l'origine de vos données dans le premier message que nous vous adressons, et au plus tard dans le mois.</li>
           <li><strong>Participants à des réunions en visioconférence</strong> : nom, propos transcrits et résumé, lorsque la transcription de la réunion est activée.</li>
           <li><strong>Contreparties de mouvements bancaires</strong> : nom et IBAN de la contrepartie, libellé du mouvement, pour la comptabilité et le rapprochement des paiements.</li>
         </ul>
@@ -133,6 +144,9 @@ export default function ConfidentialitePage() {
             <tr><td>Envoi d'e-mails de service, de relances et de notifications</td><td>Exécution d'un contrat ; intérêt légitime pour la prospection et les relances, avec lien de désinscription</td><td>Adresse e-mail, nom, contenu du message</td></tr>
             <tr><td>Agenda et réunions (compte Google de l'utilisateur)</td><td>Intérêt légitime ; consentement de l'utilisateur à la connexion de son compte</td><td>Événements, invités</td></tr>
             <tr><td>Traiter les demandes d'exercice des droits et les violations de données</td><td>Obligation légale (art. 6.1.c)</td><td>Identité du demandeur, nature de la demande</td></tr>
+            <tr><td>Sécurité des comptes : journal des connexions et des appareils, limite d'appareils, alerte de nouvel appareil</td><td>Intérêt légitime (art. 6.1.f)</td><td>Date, résultat, type d'appareil, système, navigateur, adresse IP</td></tr>
+            <tr><td>Aider un administrateur à relire une fiche de candidat ou d'agent (résumé factuel par intelligence artificielle, si la fonction est activée)</td><td>Intérêt légitime (art. 6.1.f)</td><td>Étapes, dates, notes et échanges de la fiche, sans nom ni coordonnées</td></tr>
+            <tr><td>Suivi commercial de la vente d'un produit complémentaire à un client</td><td>Intérêt légitime (art. 6.1.f)</td><td>Produit proposé, résultat, valeur et montant saisis</td></tr>
           </tbody>
         </table>
       </section>
@@ -147,9 +161,9 @@ export default function ConfidentialitePage() {
             <tr><th>Prestataire</th><th>Rôle</th><th>Localisation</th></tr>
           </thead>
           <tbody>
-            <tr><td>Infomaniak Network SA</td><td>Hébergement du site et de l'application de gestion (CRM) ; sauvegarde de l'hébergement</td><td>Suisse (décision d'adéquation)</td></tr>
+            <tr><td>Infomaniak Network SA</td><td>Hébergement du site et de l'application de gestion (CRM) ; sauvegarde de l'hébergement ; copie quotidienne des fichiers dans un espace séparé en Suisse, lorsqu'elle est configurée</td><td>Suisse (décision d'adéquation)</td></tr>
             <tr><td>Supabase Pte. Ltd. (Singapour)</td><td>Base de données et stockage des fichiers du CRM (clients, prospects, candidats, agents, documents, journaux)</td><td>Stockage en Irlande (UE) ; société contractante à Singapour ; accès de support et sous-traitants ultérieurs possibles hors UE</td></tr>
-            <tr><td>Plus Five Five, Inc. (Resend)</td><td>Envoi des e-mails : messages des formulaires du site, codes de connexion, devis, factures, relances, notifications</td><td>États-Unis (compte, journaux) ; envoi depuis l'Irlande</td></tr>
+            <tr><td>Plus Five Five, Inc. (Resend)</td><td>Envoi des e-mails : messages des formulaires du site, codes de connexion, alertes de nouvel appareil, devis, factures, relances, notifications</td><td>États-Unis (compte, journaux) ; envoi depuis l'Irlande</td></tr>
             <tr><td>Anthropic Ireland, Limited (facturation par Anthropic, PBC)</td><td>Fonctions d'intelligence artificielle du CRM (voir « Intelligence artificielle »)</td><td>États-Unis (traitement des requêtes)</td></tr>
             <tr><td>Google</td><td>Agenda, visioconférence Meet et transcriptions, sélecteur de fichiers Drive, avec le compte Google de l'utilisateur</td><td>Selon le service, États-Unis possibles</td></tr>
             <tr><td>Olinda SAS (Qonto)</td><td>Compte bancaire professionnel ; lecture des mouvements pour la comptabilité (accès en lecture seule)</td><td>UE (France)</td></tr>
@@ -157,7 +171,8 @@ export default function ConfidentialitePage() {
             <tr><td>Meta (Instagram) et agentCo</td><td>Plateformes sur lesquelles nous écrivons à des professionnels (premiers contacts) ou publions une annonce de recrutement ; Elevora y agit comme simple utilisatrice</td><td>Selon la plateforme</td></tr>
           </tbody>
         </table>
-        <p>Pour compléter automatiquement une adresse, l'interface de l'outil de gestion interroge le service public <strong>geo.api.gouv.fr</strong> (data.gouv.fr, France) avec le texte saisi par l'utilisateur.</p>
+        <p>Pour compléter automatiquement une adresse, l'interface de l'outil de gestion interroge le service public <strong>geo.api.gouv.fr</strong> (data.gouv.fr, France) avec le texte saisi par l'utilisateur. Lors d'un import depuis Google Drive, le navigateur charge au premier clic les scripts de Google (accounts.google.com, apis.google.com).</p>
+        <p>Un canal d'envoi du code de connexion par SMS (prestataire Brevo) est prévu dans l'outil mais n'est pas activé : aucune donnée n'est envoyée à ce titre.</p>
         <p>Nous pouvons également communiquer vos données à des <strong>autorités administratives ou judiciaires</strong> lorsqu'une obligation légale l'impose, ainsi qu'à nos conseils.</p>
       </section>
 
@@ -172,12 +187,13 @@ export default function ConfidentialitePage() {
       <section id="ia" className="legal-section">
         <span className="legal-section-num">06</span>
         <h2>Intelligence artificielle</h2>
-        <p>Notre outil de gestion comporte des fonctions d'intelligence artificielle générative fournies par Anthropic (modèles Claude) : rédaction et correction de documents commerciaux, résumés de dossiers, de réunions et d'échanges, analyse d'un besoin exprimé, rapports d'activité chiffrés.</p>
+        <p>Notre outil de gestion comporte des fonctions d'intelligence artificielle générative fournies par Anthropic (modèles Claude) : rédaction et correction de documents commerciaux, résumés de dossiers, de réunions et d'échanges, analyse d'un besoin exprimé, rapports d'activité chiffrés, mentions personnalisées d'une facture (seul le message de l'équipe est envoyé) et, si la fonction est activée, résumé factuel d'une fiche de candidat ou d'agent.</p>
         <ul>
           <li><strong>Données concernées</strong> : selon la fonction, des extraits de dossiers (fiches de clients ou de prospects, échanges, notes, documents, transcriptions de réunions) sont envoyés à Anthropic au moment où la fonction s'exécute. Certaines analyses se lancent automatiquement (par exemple le résumé d'une réunion transcrite).</li>
           <li><strong>Pas de décision automatique</strong> : l'intelligence artificielle propose, une personne décide. Elle ne prend aucune décision produisant un effet juridique ou significatif à votre égard et n'est pas utilisée pour noter ou classer des candidats ou des agents.</li>
           <li><strong>Transparence</strong> : les contenus qu'elle produit sont signalés « Généré par IA » et relus avant usage.</li>
           <li><strong>Rapports sur l'activité des agents</strong> : un rapport chiffré de l'activité des agents commerciaux, sous pseudonyme (« Agent 1 », « Agent 2 »…), peut être rédigé pour les administrateurs. Il décrit des faits chiffrés, sans jugement ni classement.</li>
+          <li><strong>Fiches de candidats et d'agents</strong> : à la demande d'un administrateur seulement, et si la fonction est activée (elle est éteinte par défaut), l'intelligence artificielle peut rédiger un résumé factuel de la fiche : une liste de faits datés tirés des étapes, des dates, des notes et des échanges, chaque phrase renvoyant au passage dont elle vient. Votre nom est remplacé par « la personne » ; votre adresse e-mail, votre téléphone, votre date de naissance, vos données bancaires et vos commissions ne sont pas envoyés. Le résumé ne note, ne classe et ne recommande personne ; une personne le relit et décide.</li>
           <li><strong>Prestataire</strong> : Anthropic, dans le cadre de son offre commerciale ; selon les conditions publiées par Anthropic pour cette offre, les contenus envoyés ne servent pas à entraîner ses modèles.</li>
         </ul>
         <p>L'espace client n'utilise pas d'intelligence artificielle.</p>
@@ -206,6 +222,10 @@ export default function ConfidentialitePage() {
             <tr><td>Journal des appels d'intelligence artificielle (sans contenu)</td><td>12 mois</td><td>Effacement automatique</td></tr>
             <tr><td>Demandes d'exercice des droits</td><td>5 ans après la réponse</td><td>Effacement automatique</td></tr>
             <tr><td>Journaux d'accès de l'hébergeur</td><td>Durée limitée fixée par l'hébergeur</td><td>Hébergeur</td></tr>
+            <tr><td>Journal des connexions et des appareils</td><td>12 mois</td><td>Effacement automatique ; un appareil retiré est effacé ensuite</td></tr>
+            <tr><td>Contenu d'un fichier importé</td><td>24 heures au plus</td><td>Effacement automatique à la fin du traitement</td></tr>
+            <tr><td>Trace d'un import (nom du fichier, déclaration, bilan chiffré)</td><td>5 ans</td><td>Effacement automatique</td></tr>
+            <tr><td>Résumé factuel d'une fiche de candidat ou d'agent</td><td>Celle de la fiche</td><td>Il s'efface avec la fiche</td></tr>
           </tbody>
         </table>
       </section>
@@ -219,6 +239,8 @@ export default function ConfidentialitePage() {
           <li>Accès aux données limité au personnel habilité et, dans l'outil de gestion, par rôle (administrateur, membre, agent, client)</li>
           <li>Mots de passe stockés sous forme chiffrée irréversible, double authentification à la connexion (code envoyé par e-mail ou application d'authentification) et verrouillage progressif après des essais ratés</li>
           <li>Journal d'activité en ajout seul, enregistrant les actions importantes</li>
+          <li>Journal des connexions et des appareils, limite de trois appareils pour les comptes qui ne sont pas administrateurs, alerte à la personne concernée à chaque nouvel appareil et lien « Ce n'est pas moi » qui suspend le compte</li>
+          <li>Documents signés protégés : un devis, un contrat, une facture ou un avenant signé ne peut plus être supprimé, même par un administrateur ; ses preuves de signature sont conservées 10 ans</li>
           <li>Chiffrement des jetons de connexion aux services Google et des secrets de l'authentification à deux facteurs</li>
           <li>Sauvegardes régulières de la base de données par notre prestataire</li>
           <li>Sensibilisation continue du personnel aux enjeux RGPD</li>
