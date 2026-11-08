@@ -9,9 +9,9 @@
    Paramètres › Durées de conservation) et phrase sur l'entraînement des modèles
    d'Anthropic (conditions commerciales publiées, à revérifier à chaque version).
    Mise à jour du 08/11/2026 (version 2.1) : données de connexion (12 mois), résumé IA
-   des fiches de candidat et d'agent (fonction coupée par défaut), canal SMS prévu non
-   activé, import de fichiers, suivi de la vente additionnelle, copie des fichiers en
-   Suisse (si configurée). Bases légales à confirmer par le juriste : journal des
+   des fiches de candidat et d'agent (fonction coupée par défaut), import de fichiers,
+   suivi de la vente additionnelle. Décisions de Célian du 08/11/2026 : ni copie des fichiers
+   vers la Suisse, ni Brevo, ni Swiss Backup pour le moment (absents de cette page). Bases légales à confirmer par le juriste : journal des
    connexions, résumé IA des fiches, vente additionnelle, import de fichiers (trace de
    5 ans ; durée d'un prospect importé sans contact comptée depuis la date d'import).
    Pastilles de nouveautés du menu (date de dernière visite par rubrique) : à mentionner
@@ -161,7 +161,7 @@ export default function ConfidentialitePage() {
             <tr><th>Prestataire</th><th>Rôle</th><th>Localisation</th></tr>
           </thead>
           <tbody>
-            <tr><td>Infomaniak Network SA</td><td>Hébergement du site et de l'application de gestion (CRM) ; sauvegarde de l'hébergement ; copie quotidienne des fichiers dans un espace séparé en Suisse, lorsqu'elle est configurée</td><td>Suisse (décision d'adéquation)</td></tr>
+            <tr><td>Infomaniak Network SA</td><td>Hébergement du site et de l'application de gestion (CRM) ; sauvegarde de l'hébergement</td><td>Suisse (décision d'adéquation)</td></tr>
             <tr><td>Supabase Pte. Ltd. (Singapour)</td><td>Base de données et stockage des fichiers du CRM (clients, prospects, candidats, agents, documents, journaux)</td><td>Stockage en Irlande (UE) ; société contractante à Singapour ; accès de support et sous-traitants ultérieurs possibles hors UE</td></tr>
             <tr><td>Plus Five Five, Inc. (Resend)</td><td>Envoi des e-mails : messages des formulaires du site, codes de connexion, alertes de nouvel appareil, devis, factures, relances, notifications</td><td>États-Unis (compte, journaux) ; envoi depuis l'Irlande</td></tr>
             <tr><td>Anthropic Ireland, Limited (facturation par Anthropic, PBC)</td><td>Fonctions d'intelligence artificielle du CRM (voir « Intelligence artificielle »)</td><td>États-Unis (traitement des requêtes)</td></tr>
@@ -172,7 +172,6 @@ export default function ConfidentialitePage() {
           </tbody>
         </table>
         <p>Pour compléter automatiquement une adresse, l'interface de l'outil de gestion interroge le service public <strong>geo.api.gouv.fr</strong> (data.gouv.fr, France) avec le texte saisi par l'utilisateur. Lors d'un import depuis Google Drive, le navigateur charge au premier clic les scripts de Google (accounts.google.com, apis.google.com).</p>
-        <p>Un canal d'envoi du code de connexion par SMS (prestataire Brevo) est prévu dans l'outil mais n'est pas activé : aucune donnée n'est envoyée à ce titre.</p>
         <p>Nous pouvons également communiquer vos données à des <strong>autorités administratives ou judiciaires</strong> lorsqu'une obligation légale l'impose, ainsi qu'à nos conseils.</p>
       </section>
 
