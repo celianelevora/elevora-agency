@@ -49,6 +49,10 @@ const nextConfig = {
   // minimumCacheTTL long : les images optimisées sont immuables -> cache 30 j.
   images: {
     formats: ['image/webp'],
+    // Next 16 : seules les qualités listées ici sont acceptées (75 par défaut).
+    // 82 sert aux couvertures de la page Réalisations ; sans cette ligne, elles
+    // seraient ramenées à 75 sans prévenir.
+    qualities: [75, 82],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   // BUILD INFOMANIAK — anti-SIGABRT.
