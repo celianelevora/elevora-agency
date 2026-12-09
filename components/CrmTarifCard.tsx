@@ -1,0 +1,61 @@
+/**
+ * Carte « Elevora CRM » de la page Tarifs (livret 2.1, fiche 11). Composant serveur :
+ * le prix d'entrée est lu dans le catalogue publié par le SaaS (relu au plus une fois
+ * par heure) ; sans réponse du SaaS, l'accroche s'affiche sans prix.
+ */
+import Link from 'next/link';
+import { serverCatalog } from '@/lib/elevora-crm/api';
+import { TARIF_CARD } from '@/lib/elevora-crm/copy';
+import { formatEuros } from '@/lib/elevora-crm/format';
+import { entryPrice } from '@/lib/elevora-crm/state';
+
+const CSS = `
+.crm-tcard { margin-top: clamp(26px,3.4vw,38px); padding: clamp(22px,3vw,36px); border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong); background: var(--night-tint);
+  display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
+.crm-tcard__title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px,2.6vw,32px); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
+.crm-tcard__hook { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+.crm-tcard__hook strong { color: var(--klein); font-weight: 600; }
+.crm-tcard__ht { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
+.crm-tcard__text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
+.crm-tcard__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px;
+  border-radius: 999px; background: var(--klein); color: var(--cream); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color .25s var(--ease); }
+.crm-tcard__btn:hover { background: var(--klein-deep); }
+.crm-tcard__btn:focus-visible { outline: 2px solid var(--klein); outline-offset: 3px; }
+@media (max-width: 620px) {
+  .crm-tcard { grid-template-columns: 1fr; }
+  .crm-tcard__btn { width: 100%; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .crm-tcard__btn { transition-duration: .15s; } }
+`;
+
+export default async function CrmTarifCard() {
+  const catalog = await serverCatalog();
+  const entry = catalog ? entryPrice(catalog) : null;
+  return (
+    <section className="crm-tcard" aria-labelledby="crm-tcard-title">
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div>
+        <h3 className="crm-tcard__title" id="crm-tcard-title">
+          {TARIF_CARD.title}
+        </h3>
+        <p className="crm-tcard__hook">
+          {entry ? (
+            <>
+              {TARIF_CARD.hookBefore}
+              <strong>{`${formatEuros(entry.ttc)} TTC`}</strong>
+              {TARIF_CARD.hookAfter} <span className="crm-tcard__ht">{`(${formatEuros(entry.ht)} HT)`}</span>
+            </>
+          ) : (
+            TARIF_CARD.hookFallback
+          )}
+        </p>
+        <p className="crm-tcard__text">{TARIF_CARD.text}</p>
+      </div>
+      <Link href="/elevora-crm" className="crm-tcard__btn">
+        {TARIF_CARD.button}
+      </Link>
+    </section>
+  );
+}

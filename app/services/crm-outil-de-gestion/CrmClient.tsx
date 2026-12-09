@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import ServiceHero from '@/components/ServiceHero';
 import CTASection from '@/components/CTASection';
+import CrmCrossLink from '@/components/CrmCrossLink';
 import { SectionBg, Reveal, RevealText } from '@/components/ServiceFX';
 
 const IMG = '/services/crm';
@@ -233,6 +234,9 @@ export default function CrmClient() {
           ))}
         </div>
       </SectionBg>
+
+      {/* Encart Elevora CRM (abonnement) */}
+      <CrmCrossLink />
 
       {/* 7 — CTA (img-7 sombre, noBleed) */}
       <CTASection

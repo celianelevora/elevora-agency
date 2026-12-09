@@ -9,6 +9,17 @@ const isDev = process.env.NODE_ENV !== 'production';
 // - Polices (Noto Serif Display + Montserrat, charte 2026) : self-hostées via
 //   next/font → servies en 'self', AUCUNE origine externe nécessaire.
 //   Resend est appelé côté SERVEUR → pas besoin en connect-src.
+// Elevora CRM (page /elevora-crm) : lecture des prix publics sur l'API du SaaS.
+// Seule cette origine est ajoutée à connect-src (lectures GET, sans cookie).
+const crmApiOrigin = (() => {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_CRM_API_BASE || 'https://app.elevora-agency.com');
+    return url.protocol === 'https:' || url.hostname === 'localhost' ? url.origin : 'https://app.elevora-agency.com';
+  } catch {
+    return 'https://app.elevora-agency.com';
+  }
+})();
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
@@ -16,7 +27,7 @@ const csp = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "media-src 'self'",
-  `connect-src 'self'${isDev ? ' ws:' : ''}`,
+  `connect-src 'self' ${crmApiOrigin}${isDev ? ' ws:' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

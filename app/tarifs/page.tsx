@@ -3,6 +3,7 @@ import CTASection from "@/components/CTASection";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
 import StructuredData from "@/components/StructuredData";
+import CrmTarifCard from "@/components/CrmTarifCard";
 import { faqSchema, breadcrumbSchema } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -212,6 +213,8 @@ export default function TarifsPage() {
                 </a>
               ))}
             </div>
+
+            <CrmTarifCard />
 
             <p className="tz-note">
               <span className="tz-note__dot" aria-hidden="true" />

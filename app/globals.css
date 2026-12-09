@@ -6485,3 +6485,26 @@ html.cine-hero{
   h2 { line-height: 1.08; }
 }
 
+
+/* ============================================================
+   MENU : entrée « Elevora CRM » (09/12/2026). Un septième lien dans la
+   pilule : aucun libellé ne passe sur deux lignes, et les liens se
+   resserrent un peu tant que la pilule est plafonnée (1025 à 1439 px).
+   ============================================================ */
+.hdr-link { white-space: nowrap; }
+/* La pilule plafonnée à 1240 px ne loge plus le badge « Agence digitale Nantes »
+   avec sept liens (+101 px mesurés à 1440 et 1920) : il reste masqué partout. */
+.hdr-logo-tag { display: none; }
+@media (min-width: 1171px) and (max-width: 1439px) {
+  .hdr .bar { gap: 16px; }
+  .hdr-nav .hdr-link { padding-left: 9px; padding-right: 9px; }
+  .hdr-nav .hdr-link::after { left: 9px; right: 9px; }
+}
+@media (min-width: 1025px) and (max-width: 1170px) {
+  .hdr-nav .hdr-link { padding-left: 8px; padding-right: 8px; font-size: 14px; }
+  .hdr-nav .hdr-link::after { left: 8px; right: 8px; }
+}
+@media (min-width: 1171px) and (max-width: 1219px) {
+  .hdr-nav .hdr-link { padding-left: 7px; padding-right: 7px; }
+  .hdr-nav .hdr-link::after { left: 7px; right: 7px; }
+}

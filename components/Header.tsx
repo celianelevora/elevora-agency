@@ -112,6 +112,7 @@ export default function Header() {
             <Link href="/realisations" className={`hdr-link${pathname === '/realisations' ? ' is-active' : ''}`} onClick={closeMenu}>Réalisations</Link>
             <Link href="/methode" className={`hdr-link${pathname === '/methode' ? ' is-active' : ''}`} onClick={closeMenu}>Méthode</Link>
             <Link href="/tarifs" className={`hdr-link${pathname === '/tarifs' ? ' is-active' : ''}`} onClick={closeMenu}>Tarifs</Link>
+            <Link href="/elevora-crm" className={`hdr-link${pathname === '/elevora-crm' ? ' is-active' : ''}`} onClick={closeMenu}>Elevora CRM</Link>
             <Link href="/agence" className={`hdr-link${pathname === '/agence' ? ' is-active' : ''}`} onClick={closeMenu}>Agence</Link>
             <Link href="/contact" className={`hdr-link${pathname === '/contact' ? ' is-active' : ''}`} onClick={closeMenu}>Contact</Link>
           </nav>
@@ -170,6 +171,7 @@ export default function Header() {
         <Link href="/realisations" className="drawer-link" onClick={closeMenu}>Réalisations</Link>
         <Link href="/methode" className="drawer-link" onClick={closeMenu}>Méthode</Link>
         <Link href="/tarifs" className="drawer-link" onClick={closeMenu}>Tarifs</Link>
+        <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu}>Elevora CRM</Link>
         <Link href="/agence" className="drawer-link" onClick={closeMenu}>Agence</Link>
         <Link href="/contact" className="drawer-link" onClick={closeMenu}>Contact</Link>
         <Link href="/demarrer-un-projet" className="drawer-cta" onClick={closeMenu}>
