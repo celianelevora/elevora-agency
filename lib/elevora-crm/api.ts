@@ -1,0 +1,108 @@
+/**
+ * Elevora CRM — appels à l'API publique du SaaS (lecture seule, GET, sans cookie).
+ *
+ * - Adresse de base : `NEXT_PUBLIC_CRM_API_BASE` (défaut https://app.elevora-agency.com).
+ * - `NEXT_PUBLIC_CRM_API_DEMO=1` : jeu de réponses d'exemple (`demo-data.ts`), pour le
+ *   développement local. NE JAMAIS l'activer en production (un bandeau le signale).
+ * - Le serveur répond 403 à une autre origine que https://elevora-agency.com, 429 au-delà
+ *   de dix lectures par minute (reprise après `Retry-After`), 503 si les prix ne sont pas
+ *   lisibles, 422 `choose_offer` pour une sélection refusée.
+ * - Chaque réponse est contrôlée avant usage : une forme inattendue = service indisponible.
+ */
+import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
+import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
+import { parseCatalog, parseQuote } from './parse';
+import type { Catalog, Quote, QuoteParams } from './types';
+
+export { parseCatalog, parseQuote };
+
+export const CRM_API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_CRM_API_BASE);
+export const CRM_API_DEMO = process.env.NEXT_PUBLIC_CRM_API_DEMO === '1';
+
+export type ApiErrorKind = 'unavailable' | 'choose_offer' | 'too_many';
+
+export class CrmApiError extends Error {
+  constructor(public kind: ApiErrorKind, public retryAfter = 0) {
+    super(kind);
+  }
+}
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => {
+      clearTimeout(t);
+      reject(new DOMException('Aborted', 'AbortError'));
+    });
+  });
+
+async function getJson(url: string, signal?: AbortSignal, retried = false): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, { method: 'GET', credentials: 'omit', mode: 'cors', headers: { Accept: 'application/json' }, signal });
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+    throw new CrmApiError('unavailable');
+  }
+  if (res.status === 429) {
+    const after = Math.min(30, Math.max(1, Number.parseInt(res.headers.get('Retry-After') ?? '5', 10) || 5));
+    if (!retried && after <= 10) {
+      await wait(after * 1000, signal);
+      return getJson(url, signal, true);
+    }
+    throw new CrmApiError('too_many', after);
+  }
+  if (res.status === 422) throw new CrmApiError('choose_offer');
+  if (!res.ok) throw new CrmApiError('unavailable');
+  try {
+    return await res.json();
+  } catch {
+    throw new CrmApiError('unavailable');
+  }
+}
+
+/** Catalogue public (navigateur). */
+export async function loadCatalog(signal?: AbortSignal): Promise<Catalog> {
+  if (CRM_API_DEMO) {
+    await wait(250, signal);
+    return DEMO_CATALOG;
+  }
+  const catalog = parseCatalog(await getJson(catalogApiUrl(CRM_API_BASE), signal));
+  if (!catalog) throw new CrmApiError('unavailable');
+  return catalog;
+}
+
+/** Devis signé du serveur (navigateur) : lignes, HT, TVA, TTC et reçu pour l'essai. */
+export async function requestQuote(params: QuoteParams, signal?: AbortSignal): Promise<Quote> {
+  if (CRM_API_DEMO) {
+    await wait(200, signal);
+    try {
+      return demoQuote(params);
+    } catch (e) {
+      if (e instanceof DemoChooseOffer) throw new CrmApiError('choose_offer');
+      throw e;
+    }
+  }
+  const quote = parseQuote(await getJson(quoteApiUrl(CRM_API_BASE, params), signal));
+  if (!quote) throw new CrmApiError('unavailable');
+  return quote;
+}
+
+/**
+ * Catalogue lu côté serveur Next (titre de la page, données structurées, carte Tarifs).
+ * Mis en cache une heure ; null si l'API ne répond pas (la page reste servie, sans prix).
+ */
+export async function serverCatalog(): Promise<Catalog | null> {
+  if (CRM_API_DEMO) return DEMO_CATALOG;
+  try {
+    const res = await fetch(catalogApiUrl(CRM_API_BASE), {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    return parseCatalog(await res.json());
+  } catch {
+    return null;
+  }
+}

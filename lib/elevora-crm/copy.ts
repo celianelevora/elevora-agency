@@ -1,0 +1,486 @@
+/**
+ * Elevora CRM — TOUS les textes de la page /elevora-crm, de la carte Tarifs et de l'encart.
+ *
+ * Source : livret de textes v2 du 06/12/2026 (`Elevora_H1_Livret-de-textes_v2.md`,
+ * sections 1.1 à 1.8, 2.1 et 2.2), recopié au caractère près. Le livret v2 est plus
+ * récent que la fiche 10 du 28/11 (essai de 30 jours avec carte bancaire sans débit,
+ * au lieu de 14 jours sans carte) : c'est lui qui fait foi ici.
+ *
+ * Les REMPLACEMENTS imposés par les décisions de Célian (prix en TTC, plus de prix ni de
+ * quota d'avant le tarif par volume) viennent de la fiche 10, décisions D1 à D10, et
+ * portent le commentaire `// À RELIRE`. Un texte absent du livret reste « À ÉCRIRE ».
+ * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
+ */
+import type { IndividualOfferCode } from './types';
+
+/** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
+export const IN_SERVICE = { bank: false, googleAgenda: false, googleMeet: false } as const;
+/** FAQ « Et la facture électronique ? » : texte « [tant que non branchée] ». */
+export const E_INVOICING_CONNECTED = false;
+/** Page « Sécurité » : pas encore publiée (D10) ; le mot s'affiche sans lien. */
+export const SECURITY_PAGE_URL: string | null = null;
+
+export const TODO = 'À ÉCRIRE';
+
+/** Remplit `{clé}` dans un texte. */
+export function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+}
+
+export const SEO = {
+  // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
+  titleWithPrice: 'Elevora CRM : CRM en abonnement dès {entryTtc} TTC par mois',
+  // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
+  titleFallback: 'Elevora CRM : CRM en abonnement',
+  description:
+    'Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de 30 jours avec carte bancaire, sans débit.',
+};
+
+export const HERO = {
+  eyebrow: 'Elevora CRM', // À RELIRE : petit intitulé au-dessus du titre (nom du produit)
+  title: 'Un CRM simple pour gérer vos clients, vos devis et vos factures',
+  // Le même titre, coupé pour la mise en forme (fin en italique) : à garder identique à `title`.
+  titleStart: 'Un CRM simple pour gérer ',
+  titleEnd: 'vos clients, vos devis et vos factures',
+  secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
+  subtitle:
+    'Elevora CRM réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant 30 jours. Votre carte bancaire est enregistrée sans débit.',
+  button: 'Essayer gratuitement pendant 30 jours',
+  belowButton: 'Carte bancaire à l’inscription. Aucun débit pendant l’essai.',
+};
+
+export const TRUST = {
+  title: 'Qui est derrière Elevora CRM',
+  text: 'Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. Elevora CRM est le même savoir-faire, proposé en abonnement.',
+  guarantees: [
+    'Essai gratuit de 30 jours avec carte bancaire, sans débit',
+    // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
+    'Prix affichés TTC, avec l\'équivalent hors taxes, sans frais de mise en service',
+    'Vos données restent les vôtres et sont exportables à tout moment',
+    'Une équipe qui répond : nous visons une réponse sous 2 jours ouvrés',
+  ],
+  payment:
+    'Paiement par carte bancaire ou par prélèvement SEPA, sur la page sécurisée de notre prestataire de paiement. Elevora ne voit ni ne conserve votre numéro de carte.',
+  contactBefore: 'Une question avant de vous lancer ? Écrivez-nous depuis la ',
+  contactLink: 'page de contact',
+  contactAfter: '.',
+  links: [
+    { label: 'Mentions légales', href: '/mentions-legales' },
+    { label: 'Conditions générales de vente', href: '/cgv' },
+    { label: 'Politique de confidentialité', href: '/confidentialite' },
+    { label: 'Sécurité', href: SECURITY_PAGE_URL },
+  ],
+  captures: [
+    'La vue du jour : ce qui compte aujourd\'hui, dès l\'ouverture',
+    'Un devis en quelques minutes, par IA ou à la main',
+    'Vos factures et vos relances de paiement',
+    'Le suivi de vos prospects, de la demande à la signature',
+  ],
+  capturePlaceholder: 'Capture d\'écran à ajouter',
+};
+
+export const OFFERS = {
+  eyebrow: 'Les offres', // À RELIRE : petit intitulé de section
+  title: 'Choisissez votre offre',
+  // À RELIRE (D8) : le livret dit « Prix en euros, hors taxes. … ».
+  subtitle: 'Prix en euros, TTC, avec l\'équivalent hors taxes. Paiement mensuel sans engagement, ou annuel avec 2 mois offerts.',
+  tabsLabel: 'Type d\'offre', // À RELIRE : nom accessible du choix d'onglet
+  tabIndependent: 'Indépendant',
+  tabEnterprise: 'Entreprise',
+  periodLabel: 'Périodicité de paiement', // À RELIRE : nom accessible de la bascule
+  monthly: 'Mensuel',
+  yearly: 'Annuel (2 mois offerts)',
+  perMonth: 'par mois',
+  perYear: 'par an',
+  ttc: 'TTC',
+  ht: 'HT',
+  recommended: 'Recommandé',
+  // À RELIRE (D5)
+  sliderLabel: 'Volume de documents IA par mois',
+  sliderValue: '{volume} documents par mois',
+  sliderHelp:
+    'Une offre vous donne au moins son volume de départ : choisir une offre avec un volume plus bas revient à prendre ce volume.',
+  // À RELIRE (D1) : le plan donne « Plus avantageux au-dessus de X documents », qui semble inversé pour l'offre du dessous.
+  thresholdAbove: 'Disponible à partir de {x} documents',
+  thresholdBelow: 'Plus avantageux jusqu\'à {x} documents',
+  // À RELIRE (D4)
+  quoteCard: {
+    title: 'Sur devis',
+    text: 'Au-delà de {max} documents par mois, passez à l\'offre Entreprise ou demandez un devis personnalisé.',
+    button: 'Demander un devis personnalisé',
+  },
+  belowCards: 'Devis et factures faits à la main : illimités dans les trois offres. Pas de frais de mise en service.',
+  promotionsLabel: 'Promotions',
+  promotions:
+    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel. Parrainez un confrère et gagnez des mois offerts : conditions dans le règlement du parrainage.',
+  moreBefore: 'Besoin de quelque chose en plus ? ',
+  moreLink: 'Demandez un devis personnalisé',
+  loading: 'Chargement des tarifs…', // À RELIRE
+  unavailable: 'Les tarifs sont momentanément indisponibles.', // consigne de Célian du 09/12
+  unavailableContact: 'Écrivez-nous depuis la page de contact.',
+  retry: 'Réessayer', // À RELIRE
+  demoBanner: 'Données d\'exemple : ces prix ne viennent pas du serveur.', // À RELIRE (mode démonstration seulement)
+  opening: 'Ouverture de l\'essai…', // À RELIRE : état du bouton pendant la demande du devis
+};
+
+export interface IndependentCardCopy {
+  code: IndividualOfferCode;
+  hook: string;
+  button: string;
+  points: string[];
+  // À RELIRE (D6) : remplace « Devis par IA : 20 / 100 / 300 documents par mois » du livret.
+  volumeLine: string;
+}
+
+export const CARDS: IndependentCardCopy[] = [
+  {
+    code: 'essentiel',
+    hook: 'Pour démarrer avec des devis et des factures conformes',
+    button: 'Essayer l\'Essentiel',
+    points: [
+      'Clients, contacts, historique et tâches',
+      'Devis, factures, avoirs et relances de paiement',
+      '{volumeLine}',
+      'Vue du jour et rappels du matin',
+      'Import de vos contacts et remplissage par SIREN',
+    ],
+    volumeLine: 'Devis par IA : {n} documents par mois',
+  },
+  {
+    code: 'croissance',
+    hook: 'Pour développer votre activité et suivre vos prospects',
+    button: 'Essayer Croissance',
+    points: [
+      'Tout l\'Essentiel',
+      'Pipeline, formulaire de contact et rendez-vous en ligne',
+      'Signature électronique des devis et relance des devis consultés',
+      'Dépenses, factures récurrentes et filtres enregistrés',
+      '{volumeLine}',
+    ],
+    volumeLine: 'Devis par IA : {n} documents par mois, avec questions et corrections',
+  },
+  {
+    code: 'pilotage',
+    hook: 'Pour piloter votre activité et préparer votre comptabilité',
+    button: 'Essayer Pilotage',
+    points: [
+      'Tout Croissance',
+      'Prévisionnel et pilotage de votre chiffre d\'affaires',
+      'Pré-comptabilité avec export pour votre comptable',
+      // Ligne du livret retirée tant que la banque n'est pas en service (D9) :
+      // « Connexion bancaire et rapprochement avec vos factures [si en service] »
+      ...(IN_SERVICE.bank ? ['Connexion bancaire et rapprochement avec vos factures'] : []),
+      'Statuts et étapes personnalisés, journal des connexions',
+      '{volumeLine}',
+    ],
+    volumeLine: 'Devis par IA : {n} documents par mois',
+  },
+];
+
+export const ENTERPRISE = {
+  cardTitle: 'Abonnement par licence',
+  hook: 'Pour les équipes, avec des rôles et des droits',
+  // À RELIRE (D8, règle 15) : le livret dit « 49 € HT par licence et par mois, ou 490 € HT par licence et par an ».
+  // Prix du forfait publié par le serveur (décision du 09/12 : 2 licences comprises, puis un prix par licence).
+  forSeats: 'par mois pour {n} licences',
+  extraSeat: 'puis {price} HT par licence supplémentaire au-delà de {included}', // À RELIRE
+  perSeatMonthly: 'par licence et par mois',
+  perSeatYearly: 'par licence et par an',
+  yearlyMissing: `${TODO} : prix annuel de l'offre Entreprise (le serveur ne le publie pas encore).`,
+  minimum: 'Minimum : 2 licences',
+  seatsLabel: 'Nombre de licences', // À RELIRE (D5)
+  points: [
+    'Tout le contenu de l\'offre Pilotage',
+    'Rôles patron, manager et employé, avec droits réglables',
+    'Un dossier, un client ou une tâche attribué à une personne',
+    'Un CRM adapté à votre métier, parmi dix',
+    // À RELIRE (D8) : le livret dit « 300 documents IA par mois et par licence, mis en commun ».
+    '{docs} documents IA par mois et par licence, mis en commun',
+  ],
+  button: 'Essayer gratuitement pendant 30 jours',
+  note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
+  custom: {
+    title: 'CRM/ERP sur mesure',
+    text: 'Votre besoin dépasse Elevora CRM ? Elevora conçoit un CRM/ERP sur mesure, sur devis, en paiement unique.',
+    button: 'Demander un devis',
+  },
+  tradesTitle: 'Les dix métiers de l\'offre Entreprise',
+  trades: [
+    'Maçonnerie et gros œuvre',
+    'Électricité, plomberie, chauffage',
+    'Menuiserie, charpente, couverture',
+    'Entretien et espaces verts',
+    'Agences immobilières',
+    'Campings et hébergements',
+    'Restauration et événementiel',
+    'Cabinets juridiques et conseil',
+    'Commerce de proximité',
+    'Transport et logistique',
+  ],
+  tradesOther: 'Autre métier : CRM entreprise de base.',
+};
+
+type Cell = string;
+export const TABLE = {
+  eyebrow: 'Comparatif', // À RELIRE : petit intitulé de section
+  title: 'Tableau comparatif', // À RELIRE : le livret n'a pas de titre pour le tableau
+  regionLabel: 'Tableau comparatif des offres Essentiel, Croissance et Pilotage', // À RELIRE : nom accessible
+  head: ['Fonction', 'Essentiel', 'Croissance', 'Pilotage'],
+  // À RELIRE (D6) : la ligne « Devis par IA, par mois » du livret (20 / 100 / 300 documents) devient le volume de départ.
+  aiRowLabel: 'Devis par IA, par mois',
+  aiRowCell: 'À partir de {n} documents',
+  rows: [
+    ['Clients, contacts, historique, tâches, recherche, export complet', 'Oui', 'Oui', 'Oui'],
+    ['Import de contacts et du catalogue, remplissage par SIREN, détection des doublons', 'Oui', 'Oui', 'Oui'],
+    ['Vue du jour et rappels du matin', 'Oui', 'Oui', 'Oui'],
+    ['Devis, factures conformes, avoirs, numérotation continue', 'Oui', 'Oui', 'Oui'],
+    ['Relances de paiement progressives', 'Oui', 'Oui', 'Oui'],
+    ['Droits RGPD intégrés et double authentification', 'Oui', 'Oui', 'Oui'],
+    ['Logo, couleurs, nom et modèles de documents à votre image', 'Oui', 'Oui', 'Oui'],
+    ['Vue du chiffre d\'affaires', 'Facturé, encaissé, impayé', 'Et devisé, dépenses', 'Et prévisionnel, pilotage'],
+    ['{aiRow}', '', '', ''],
+    ['Questions et corrections IA, synthèse de besoin', 'Non', 'Oui', 'Oui'],
+    ['Pipeline, origine du prospect, formulaire de contact, rendez-vous en ligne', 'Non', 'Oui', 'Oui'],
+    ...(IN_SERVICE.googleAgenda ? [['Agenda Google', 'Non', 'Oui', 'Oui']] : []),
+    ['Devis consulté et relance, signature électronique des devis', 'Non', 'Oui', 'Oui'],
+    ['Dépenses, filtres enregistrés, factures récurrentes', 'Non', 'Oui', 'Oui'],
+    ['Menus et vocabulaire renommables', 'Non', 'Oui', 'Oui'],
+    ['Champs personnalisés', 'Non', 'Jusqu\'à 10', 'Jusqu\'à 30'],
+    ['Statuts et étapes personnalisés', 'Non', 'Non', 'Oui'],
+    ['Pré-comptabilité avec export CSV pour le comptable', 'Non', 'Non', 'Oui'],
+    ...(IN_SERVICE.bank ? [['Connexion bancaire et rapprochement avec les factures', 'Non', 'Non', 'Oui']] : []),
+    ...(IN_SERVICE.googleMeet ? [['Réunion Meet transformée en tâches, rapports d\'activité chiffrés', 'Non', 'Non', 'Oui']] : []),
+    ['Journal des connexions, limite d\'appareils', 'Non', 'Non', 'Oui'],
+  ] as Cell[][],
+  notes: [
+    'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',
+    ...(IN_SERVICE.googleMeet ? ['La réunion Meet demande un compte Google Workspace de votre côté.'] : []),
+    'Sur la facture électronique, voir la question qui lui est consacrée dans la FAQ.',
+  ],
+};
+
+export const QUIZ = {
+  eyebrow: 'Quelle offre pour moi ?', // titre du livret, repris en intitulé
+  title: 'Quelle offre pour moi ?',
+  intro: 'Trois questions pour vous conseiller. C\'est un conseil : vous restez libre de choisir.',
+  yes: 'Oui',
+  no: 'Non',
+  questions: [
+    'Je veux suivre mes prospects (pipeline, formulaire de contact, prise de rendez-vous en ligne)',
+    'Je veux suivre mes dépenses, faire signer mes devis en ligne ou facturer en récurrence',
+    'Je veux relier ma banque, prévoir ma trésorerie ou préparer ma comptabilité',
+  ],
+  /** Offre minimum demandée par un « Oui » (plan v3, 2.2 ; compte rendu du 08/12). */
+  offerIfYes: ['croissance', 'croissance', 'pilotage'] as IndividualOfferCode[],
+  phrases: {
+    essentiel: 'Nous vous conseillons Essentiel. Il couvre vos clients, vos devis, vos factures et vos relances de paiement.',
+    croissance:
+      'Nous vous conseillons Croissance. Elle ajoute le suivi de vos prospects, la signature électronique des devis, les dépenses et les factures récurrentes.',
+    // Fragment « la connexion bancaire [si en service] » retiré (D8, D9).
+    pilotage: IN_SERVICE.bank
+      ? 'Nous vous conseillons Pilotage. Il ajoute la pré-comptabilité, la connexion bancaire et le pilotage de votre activité.'
+      : 'Nous vous conseillons Pilotage. Il ajoute la pré-comptabilité et le pilotage de votre activité.',
+  } as Record<string, string>,
+  // Livret v2 tel quel : l'inscription reprend désormais l'offre du devis signé (reçu `#devis=`), la phrase est donc juste.
+  below: 'Votre essai s\'ouvrira sur cette offre. Vous pourrez en changer à tout moment pendant l\'essai.',
+  button: 'Essayer gratuitement pendant 30 jours',
+  // À RELIRE : libellés du récapitulatif du devis du serveur (absents du livret).
+  summaryTitle: 'Votre sélection',
+  summaryOffer: '{offer}, {volume} documents par mois',
+  summaryHt: 'Total HT par mois',
+  summaryVat: 'TVA',
+  summaryTtc: 'Total TTC par mois',
+  summaryLoading: 'Calcul du prix…',
+  summaryError: 'Le prix de cette sélection n\'a pas pu être calculé.',
+  volumeMoved: 'Le curseur est passé à {volume} documents par mois, le volume de départ de cette offre.',
+};
+
+export const COMPOSER = {
+  // Aucun texte du livret pour la composition module par module : emplacements visibles.
+  eyebrow: 'À la carte', // À RELIRE
+  title: `${TODO} : titre de la composition module par module`,
+  intro: `${TODO} : phrase d'introduction des modules à la carte (prix, remises par tranche, socle).`,
+  legend: 'Modules', // À RELIRE : nom accessible de la liste de cases à cocher
+  perMonth: 'HT par mois', // À RELIRE
+  usage: 'Facturé à l\'usage', // À RELIRE
+  free: 'Gratuit', // À RELIRE
+  core: 'Socle', // À RELIRE : ligne du socle dans le devis
+  extraSeats: 'Licences supplémentaires', // À RELIRE
+  discount: 'remise {rate}', // À RELIRE
+  usageTitle: 'Fonctions d\'IA, à part', // À RELIRE
+  empty: 'Cochez un ou plusieurs modules pour voir le prix.', // À RELIRE
+  button: 'Essayer gratuitement pendant 30 jours',
+};
+
+export interface FaqEntry {
+  q: string;
+  a: string;
+}
+export interface FaqGroup {
+  title: string;
+  items: FaqEntry[];
+}
+
+export const FAQ_TITLE = 'Questions fréquentes'; // À RELIRE : le livret n'a pas de titre pour la FAQ
+export const FAQ: FaqGroup[] = [
+  {
+    title: 'Prix',
+    items: [
+      // À RELIRE (D8) : remplace « Les prix sont-ils hors taxes ? ».
+      {
+        q: 'Les prix incluent-ils la TVA ?',
+        a: 'Oui. Les prix sont affichés toutes taxes comprises (TTC), avec l\'équivalent hors taxes (HT) à côté. Sur votre facture, la TVA figure sur une ligne séparée.',
+      },
+      { q: 'Y a-t-il des frais de mise en service ?', a: 'Non. Elevora CRM n\'a pas de frais de mise en service.' },
+      // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.
+      { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 10 mois au lieu de 12, quel que soit le volume choisi.' },
+      {
+        q: 'Quelles promotions existent ?',
+        a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel. Vous pouvez aussi parrainer un confrère : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',
+      },
+      // À RELIRE (D8) : réponse sans les quotas d'avant le tarif par volume.
+      {
+        q: 'Les devis et les factures sont-ils limités ?',
+        a: 'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA a un volume mensuel, que vous choisissez avec le curseur à partir du volume de départ de l\'offre. Quand il est atteint, le CRM vous le dit et vous propose d\'augmenter le volume. Le volume repart le mois suivant.',
+      },
+    ],
+  },
+  {
+    title: 'Essai et engagement',
+    items: [
+      {
+        q: 'Comment fonctionne l\'essai ?',
+        a: 'Vous créez votre compte avec votre SIRET et votre carte bancaire. Vous utilisez Elevora CRM pendant 30 jours sans débit. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.',
+      },
+      {
+        q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
+        a: 'Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans offre confirmée, votre compte passe en lecture seule pendant 90 jours. Vous pouvez consulter et exporter vos données ou choisir une offre pour retrouver l’accès complet. Nous vous prévenons par e-mail 14 jours et 3 jours avant leur effacement.',
+      },
+      {
+        q: 'Y a-t-il un engagement ?',
+        a: 'En paiement mensuel, vous résiliez quand vous voulez : la résiliation prend effet à la fin du mois payé. En paiement annuel, elle prend effet à la fin de l\'année payée.',
+      },
+      {
+        q: 'Puis-je changer d\'offre ?',
+        a: 'Oui. Pour passer à une offre supérieure, les nouvelles fonctions sont disponibles tout de suite et vous payez la différence au prorata du temps restant. Pour passer à une offre inférieure, le changement prend effet à la prochaine échéance, sans remboursement.',
+      },
+      {
+        q: 'Quels moyens de paiement acceptez-vous ?',
+        a: 'La carte bancaire et le prélèvement SEPA, sur une page sécurisée de notre prestataire de paiement. Un prélèvement SEPA est confirmé en 6 jours ouvrés au plus ; votre accès s\'ouvre dès que le mandat est signé.',
+      },
+      {
+        q: 'Puis-je me rétracter ?',
+        a: 'Oui. Vous disposez de 14 jours à partir de votre premier paiement pour vous rétracter, et nous vous remboursons ce paiement. Un mois offert n\'est pas un paiement : pendant ce mois, vous pouvez simplement résilier, sans frais. Écrivez-nous depuis votre espace compte.',
+      },
+    ],
+  },
+  {
+    title: 'Données et sécurité',
+    items: [
+      {
+        q: 'À qui appartiennent mes données ?',
+        a: 'À vous. Le contenu que vous mettez dans Elevora CRM (clients, devis, factures, notes) reste votre propriété. Nous ne l\'utilisons que pour fournir le service : jamais pour entraîner une IA, faire de la prospection ou le vendre. Vous pouvez l\'exporter en entier à tout moment, même en lecture seule.',
+      },
+      {
+        q: 'Où sont hébergées mes données ?',
+        a: 'La base de données est hébergée à Paris, dans l\'Union européenne. Vos fichiers et les copies de sauvegarde sont hébergés en Suisse. Pour fonctionner, Elevora CRM utilise aussi des prestataires pour le paiement, l\'envoi d\'e-mails et l\'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.',
+      },
+      {
+        q: 'Mes données sont-elles séparées de celles des autres clients ?',
+        a: 'Oui. Chaque compte est isolé des autres par des règles d\'accès dans la base de données, contrôlées par des tests automatiques avant chaque mise en ligne.',
+      },
+      { q: 'La connexion est-elle protégée ?', a: 'Oui. La double authentification est incluse dans toutes les offres.' },
+      {
+        q: 'Que fait l\'IA de mes données ?',
+        a: 'L\'IA sert à préparer vos devis. Elle reçoit le texte de votre demande, votre catalogue de prestations avec prix et TVA, et vos modèles de devis. Elevora CRM ne lui transmet aucune donnée de vos fiches clients. Si vous écrivez dans votre demande le nom, l\'adresse, l\'e-mail ou le téléphone d\'un client enregistré, il est remplacé par un repère avant l\'envoi et remis dans le devis après la réponse. Un nom qui ne figure dans aucune de vos fiches ne peut pas être reconnu : évitez d\'en écrire dans votre demande. Vous relisez toujours le devis avant de l\'envoyer, et vous pouvez désactiver l\'IA dans vos réglages sans changer votre prix.',
+      },
+      {
+        q: 'Puis-je suivre des dossiers médicaux ou des patients ?',
+        a: 'Non. Elevora CRM n\'est pas prévu pour stocker des données de santé, qui demandent un hébergement certifié.',
+      },
+    ],
+  },
+  {
+    title: 'Facture électronique et comptabilité',
+    items: [
+      {
+        q: 'Mes factures sont-elles conformes ?',
+        a: 'Vos factures portent les mentions obligatoires : numérotation continue, SIREN de votre client, plusieurs taux de TVA sur une même facture, catégorie d\'opération, option pour la TVA sur les débits et adresse de livraison si elle diffère. Si vous êtes en franchise en base de TVA, vos factures sont établies sans TVA, avec la mention prévue.',
+      },
+      {
+        q: 'Et la facture électronique ?',
+        a: E_INVOICING_CONNECTED
+          ? 'Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques, et l\'émission devient obligatoire pour les micro-entreprises et les PME le 1er septembre 2027. Elevora CRM émet vos factures par une plateforme agréée partenaire : vous créez votre facture et vous cliquez sur envoyer. À l\'activation, vous désignez cette plateforme pour l\'émission de vos factures ; votre plateforme de réception ne change pas.'
+          : 'Elevora CRM prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré. L\'envoi par une plateforme agréée est en cours de mise en place.',
+      },
+      {
+        q: 'Elevora CRM remplace-t-il mon comptable ?',
+        a: 'Non. Dans l\'offre Pilotage, la pré-comptabilité produit un export CSV pour votre comptable. Elevora CRM ne garantit pas la conformité comptable.',
+      },
+    ],
+  },
+  {
+    title: 'Offre Entreprise',
+    items: [
+      { q: 'Qu\'est-ce qu\'une licence ?', a: 'Une licence correspond à une personne qui a un profil de connexion. Vos clients et contacts enregistrés ne comptent pas.' },
+      {
+        q: 'Pourquoi deux licences au minimum ?',
+        a: 'Un indépendant n\'a qu\'un profil de connexion. Dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise apporte les rôles et les droits.',
+      },
+      {
+        q: 'Quelle différence avec un CRM/ERP sur mesure ?',
+        a: 'Elevora CRM est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, en paiement unique, et reste votre propriété.',
+      },
+    ],
+  },
+  {
+    title: 'Résiliation',
+    items: [
+      {
+        q: 'Comment résilier ?',
+        a: 'En un clic depuis votre espace compte. La résiliation prend effet à la fin de la période déjà payée : vous gardez l\'accès normal jusqu\'à cette date, sans remboursement de la période commencée, sauf si vous vous rétractez dans les 14 jours suivant votre premier paiement (un mois offert n\'est pas un paiement).',
+      },
+      {
+        q: 'Que deviennent mes données ?',
+        a: 'Après la fin de la période payée, votre compte passe en lecture seule pendant 30 jours : vous pouvez consulter et exporter toutes vos données. Ensuite, le CRM est fermé, mais vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Vos données sont supprimées définitivement 90 jours après la fin de la période payée, et nous vous prévenons par e-mail à 30, 60 et 83 jours.',
+      },
+      {
+        q: 'Que se passe-t-il si un paiement est refusé ?',
+        a: 'Vous gardez l\'accès normal pendant 7 jours, avec des relances par e-mail. Ensuite le compte passe en lecture seule pendant 30 jours, avec export complet. Sans régularisation, le CRM est ensuite fermé : vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Les données sont supprimées définitivement 90 jours après le premier échec de paiement.',
+      },
+    ],
+  },
+  {
+    title: 'Aide',
+    items: [
+      {
+        q: 'Comment obtenir de l\'aide ?',
+        a: 'Depuis votre espace compte, vous écrivez à notre équipe et vous suivez votre demande. Nous visons une réponse sous 2 jours ouvrés. Une fonction vous manque ? Notez-la : nous gardons chaque suggestion, sans promesse de délai. Un besoin plus large peut passer par un devis personnalisé.',
+      },
+    ],
+  },
+];
+
+export const FINAL = {
+  title: 'Prêt à essayer Elevora CRM ?',
+  button: 'Essayer gratuitement pendant 30 jours',
+  belowButton: 'Carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
+};
+
+/** Livret 2.1 : carte sur la page Tarifs. */
+export const TARIF_CARD = {
+  title: 'Elevora CRM',
+  // À RELIRE (fiche 11, D1) : le livret dit « Le CRM en abonnement, dès 15 € HT par mois. »
+  hookBefore: 'Le CRM en abonnement, dès ',
+  hookAfter: ' par mois.',
+  hookFallback: 'Le CRM en abonnement.', // À RELIRE : repli si le prix n'a pas pu être lu
+  text: 'Devis, factures conformes et relances de paiement. Essai gratuit de 30 jours avec carte bancaire, sans débit.',
+  button: 'Découvrir Elevora CRM',
+};
+
+/** Livret 2.2 : menu et encart sur la page du CRM/ERP sur mesure. */
+export const CROSS_LINK = {
+  text: 'Besoin plus simple et immédiat ? Découvrez Elevora CRM',
+  link: 'Découvrir Elevora CRM',
+  menu: 'Elevora CRM',
+};
