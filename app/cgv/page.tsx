@@ -209,7 +209,6 @@ export default function CGVPage() {
         <p>En cas de cessation d'activité, de dissolution, de liquidation ou d'ouverture d'une procédure collective d'Elevora, le client doit pouvoir reprendre seul ou faire reprendre l'exploitation de son CRM. À cette fin, Elevora s'engage à :</p>
         <ul>
           <li>remettre au client, à la livraison puis à <strong>chaque date anniversaire</strong>, un <strong>dossier de continuité</strong> à jour : export complet, code source, documentation de déploiement, liste des services et des comptes utilisés ;</li>
-          <li>[désigner un <strong>tiers dépositaire</strong> qui détient les accès d'administration et les remet au client dès la survenance de l'un des événements ci-dessus ;]</li>
           <li>informer sans délai les clients de la survenance de l'un de ces événements.</li>
         </ul>
       </section>
