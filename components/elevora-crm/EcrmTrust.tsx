@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { TRUST } from '@/lib/elevora-crm/copy';
 import { NOM_PRODUIT } from '@/lib/produit';
 
-export default function EcrmTrust() {
+/** `captures` : faux quand la page montre les captures dans sa propre section (accueil du produit). */
+export default function EcrmTrust({ captures = true }: { captures?: boolean } = {}) {
   return (
     <section className="ecrm-sec ecrm-trust" aria-labelledby="ecrm-trust-title">
       <div className="container">
@@ -41,6 +42,7 @@ export default function EcrmTrust() {
           </ul>
         </div>
 
+        {captures && (
         <div className="ecrm-captures">
           {TRUST.captures.map((c) => (
             <figure key={c} className="ecrm-capture" data-ecrm-reveal>
@@ -51,6 +53,7 @@ export default function EcrmTrust() {
             </figure>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

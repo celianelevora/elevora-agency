@@ -1,0 +1,45 @@
+/* LE SEUIL (aperçu) : deux portes, mobile d'abord. Agence = matière (scène sombre), produit = interface
+   (scène claire). Fonds : manifeste lib/fonds.ts (seuil-agence, seuil-produit). Aucune animation. */
+.seuil-page { min-height: 100vh; min-height: 100dvh; background: var(--cream); }
+.seuil { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.seuil__tete { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 20px 24px; text-align: center; background: var(--cream); border-bottom: 1px solid var(--line); }
+.seuil__logo { height: 16px; width: auto; }
+.seuil__titre { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 6.4vw, 44px); line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); }
+.seuil__portes { flex: 1; display: flex; flex-direction: column; }
+.seuil__porte { position: relative; flex: 1; display: flex; align-items: flex-end; min-height: 46vh; min-height: 46svh; padding: 0; background-repeat: no-repeat; background-size: cover; background-position: center top; }
+.seuil__porte--agence { background-color: var(--night-deep); background-image: var(--fond-seuil-agence); color: var(--cream); }
+.seuil__porte--produit { background-color: var(--cream); background-image: var(--fond-seuil-produit); color: var(--ink); border-top: 1px solid var(--line); }
+.seuil__contenu { width: 100%; padding: 28px 20px 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.seuil__intitule { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.seuil__porte--agence .seuil__intitule { color: var(--pink-light); }
+.seuil__porte--produit .seuil__intitule { color: var(--klein); }
+.seuil__nom { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 9vw, 64px); line-height: 1.02; letter-spacing: -0.02em; color: inherit; }
+.seuil__phrase { margin: 0 0 10px; max-width: 32ch; font-size: 16px; line-height: 1.55; }
+.seuil__porte--agence .seuil__phrase { color: rgba(234, 233, 238, 0.9); }
+.seuil__porte--produit .seuil__phrase { color: var(--ink-soft); }
+.seuil__bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; font-family: var(--sans); font-size: 15px; font-weight: 600; text-decoration: none; transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease); }
+/* L'agence garde ses pastilles arrondies, le produit ses angles d'interface (8 px). */
+.seuil__bouton--clair { border-radius: 999px; border: 1px solid rgba(234, 233, 238, 0.55); color: var(--cream); background: rgba(234, 233, 238, 0.06); }
+.seuil__bouton--clair:hover { border-color: var(--cream); background: rgba(234, 233, 238, 0.14); }
+.seuil__bouton--framboise { border-radius: 8px; background: var(--pink); color: var(--cream); }
+.seuil__bouton--framboise:hover { background: var(--pink-deep); }
+.seuil a:focus-visible { outline: 2px solid var(--klein); outline-offset: 3px; }
+.seuil__porte--agence a:focus-visible { outline-color: var(--cream); }
+.seuil__dernier { display: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.seuil__porte--agence .seuil__dernier { background: rgba(234, 233, 238, 0.14); color: var(--cream); }
+.seuil__porte--produit .seuil__dernier { background: var(--klein-tint); color: var(--klein-deep); }
+
+/* Mémoire du choix : le dernier univers visité passe en premier et porte sa mention. */
+.seuil[data-dernier="produit"] .seuil__porte--produit { order: -1; border-top: 0; }
+.seuil[data-dernier="produit"] .seuil__porte--agence { border-top: 1px solid var(--line); }
+.seuil[data-dernier="agence"] .seuil__porte--agence .seuil__dernier,
+.seuil[data-dernier="produit"] .seuil__porte--produit .seuil__dernier { display: inline-block; }
+
+@media (min-width: 768px) {
+  .seuil__tete { padding: 32px 32px 28px; }
+  .seuil__portes { flex-direction: row; }
+  .seuil__porte { min-height: 0; }
+  .seuil__porte--produit, .seuil[data-dernier="produit"] .seuil__porte--agence { border-top: 0; }
+  .seuil__contenu { padding: clamp(32px, 5vw, 72px); }
+  .seuil__phrase { font-size: 17px; }
+}

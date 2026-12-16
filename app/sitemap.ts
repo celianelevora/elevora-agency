@@ -16,6 +16,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/methode', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/tarifs', priority: 0.9, changeFrequency: 'monthly' as const },
     { url: '/elevora-crm', priority: 0.9, changeFrequency: 'monthly' as const },
+    // Espace produit (16/12/2026). Le seuil (/seuil) est une page d'aperçu non indexée : volontairement absent.
+    { url: '/elevora-crm/modules', priority: 0.8, changeFrequency: 'monthly' as const },
+    { url: '/elevora-crm/tarifs', priority: 0.9, changeFrequency: 'monthly' as const },
     { url: '/agence', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/contact', priority: 0.8, changeFrequency: 'yearly' as const },
     { url: '/demarrer-un-projet', priority: 0.8, changeFrequency: 'yearly' as const },

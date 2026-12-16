@@ -728,6 +728,27 @@ html.cine-hero .hdr .hdr-menu-toggle { color: rgba(234,233,238,0.9); }
   .hdr-cta { padding: 12px 18px; margin-left: 2px; font-size: 15px; gap: 7px; }
 }
 
+/* ============================================================
+   COMMUTATEUR D'UNIVERS dans l'en-tête de l'agence (16/12/2026).
+   Bureau : les deux univers après le logo ; au défilement (pilule de 920 px),
+   seul le lien vers le produit reste. Téléphone (< 768 px) : pastille à côté
+   du menu, et le commutateur complet en tête du tiroir.
+   ============================================================ */
+.hdr .hdr-univers { margin-left: 4px; }
+.hdr.scrolled .hdr-univers .univers__lien.est-ici { display: none; }
+.hdr.scrolled .hdr-univers .univers__lien { min-height: 32px; padding: 5px 12px; }
+.hdr-univers-mobile { display: none !important; }
+.drawer-univers { align-self: flex-start; margin: 4px 0 10px 8px; }
+@media (min-width: 1025px) and (max-width: 1439px) {
+  .hdr .hdr-divider { display: none; }
+  .hdr-nav .hdr-link { padding-left: 12px; padding-right: 12px; }
+}
+@media (max-width: 767px) {
+  .hdr .hdr-univers { display: none; }
+  .hdr-univers-mobile { display: inline-flex !important; margin-left: auto; }
+  .hdr-univers-mobile + .hdr-menu-toggle { margin-left: 4px; }
+}
+
 @media (max-width: 1024px) {
   .hdr-nav { display: none; }
   .hdr-cta { display: none; }
@@ -1629,6 +1650,16 @@ body:has(.home-with-cinematic-footer) {
   border-radius: 999px;
 }
 .site-footer-server .ic { color: #2B6CC4; }
+/* Bloc par univers (deux univers, 16/12/2026) : lien vers l'autre univers. */
+.site-footer-univers { margin-top: 18px; }
+.site-footer-univers a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  color: rgba(234,233,238,0.86); text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgba(232,82,126,0.6);
+}
+.site-footer-univers a:hover { color: #E8527E; }
+.site-footer-univers a:focus-visible { outline: 2px solid #2B6CC4; outline-offset: 3px; }
 
 .site-footer-cols {
   display: grid;

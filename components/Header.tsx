@@ -4,6 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import CommutateurUnivers from '@/components/CommutateurUnivers';
+import { NOM_PRODUIT } from '@/lib/produit';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,6 +66,10 @@ export default function Header() {
 
           <div className="hdr-divider" aria-hidden="true" />
 
+          {/* Commutateur des deux univers (16/12/2026) : bureau et tablette ; au défilement, seul
+              le lien vers le produit reste (voir globals.css, « COMMUTATEUR D'UNIVERS »). */}
+          <CommutateurUnivers actuel="agence" className="hdr-univers" />
+
           {/* Nav desktop */}
           <nav className="hdr-nav" aria-label="Navigation principale">
             <div
@@ -112,7 +118,9 @@ export default function Header() {
             <Link href="/realisations" className={`hdr-link${pathname === '/realisations' ? ' is-active' : ''}`} onClick={closeMenu}>Réalisations</Link>
             <Link href="/methode" className={`hdr-link${pathname === '/methode' ? ' is-active' : ''}`} onClick={closeMenu}>Méthode</Link>
             <Link href="/tarifs" className={`hdr-link${pathname === '/tarifs' ? ' is-active' : ''}`} onClick={closeMenu}>Tarifs</Link>
-            <Link href="/elevora-crm" className={`hdr-link${pathname === '/elevora-crm' ? ' is-active' : ''}`} onClick={closeMenu}>Elevora CRM</Link>
+            {/* Lien du menu de bureau vers le produit, remplacé le 16/12/2026 par le commutateur
+                d'univers placé après le logo (consigne « deux univers », § 3.1). Gardé ici :
+                <Link href="/elevora-crm" className={`hdr-link${pathname === '/elevora-crm' ? ' is-active' : ''}`} onClick={closeMenu}>Elevora CRM</Link> */}
             <Link href="/agence" className={`hdr-link${pathname === '/agence' ? ' is-active' : ''}`} onClick={closeMenu}>Agence</Link>
             <Link href="/contact" className={`hdr-link${pathname === '/contact' ? ' is-active' : ''}`} onClick={closeMenu}>Contact</Link>
           </nav>
@@ -126,6 +134,9 @@ export default function Header() {
               <polyline points="12 5 19 12 12 19" />
             </svg>
           </Link>
+
+          {/* Téléphone : pastille vers le produit, toujours visible à côté du menu. */}
+          <CommutateurUnivers actuel="agence" variante="compact" className="hdr-univers-mobile" onNavigate={closeMenu} />
 
           {/* Toggle mobile */}
           <button
@@ -154,6 +165,7 @@ export default function Header() {
 
       {/* Drawer mobile */}
       <div className={`hdr-mobile-drawer ${menuOpen ? 'open' : ''}`}>
+        <CommutateurUnivers actuel="agence" className="drawer-univers" onNavigate={closeMenu} />
         {/* Groupe SERVICES — libellé de catégorie pour qu'on comprenne que les
             5 liens suivants sont les pages de services (et non de la nav à plat). */}
         <span className="drawer-group-label" aria-hidden="true">Services</span>
@@ -171,7 +183,7 @@ export default function Header() {
         <Link href="/realisations" className="drawer-link" onClick={closeMenu}>Réalisations</Link>
         <Link href="/methode" className="drawer-link" onClick={closeMenu}>Méthode</Link>
         <Link href="/tarifs" className="drawer-link" onClick={closeMenu}>Tarifs</Link>
-        <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu}>Elevora CRM</Link>
+        <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu}>{NOM_PRODUIT}</Link>
         <Link href="/agence" className="drawer-link" onClick={closeMenu}>Agence</Link>
         <Link href="/contact" className="drawer-link" onClick={closeMenu}>Contact</Link>
         <Link href="/demarrer-un-projet" className="drawer-cta" onClick={closeMenu}>

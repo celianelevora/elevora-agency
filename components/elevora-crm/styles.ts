@@ -1,16 +1,18 @@
 /**
  * Elevora CRM — styles de la page /elevora-crm (classes préfixées `ecrm-`), injectés
  * comme sur les autres pages du site. Couleurs : variables de la charte uniquement.
- * Images de fond provisoires (réutilisées de /public) : voir
- * docs/images-a-generer-elevora-crm.md pour les images à générer.
+ * Fonds : depuis le 16/12/2026, les quatre emplacements de docs/images-a-generer-elevora-crm.md
+ * passent par le manifeste unique lib/fonds.ts (variables CSS --fond-<clé>, définies par la mise en
+ * page de l'espace produit). Anciennes images réutilisées, gardées dans public/ : fond-tarifs-master,
+ * faq-fond, reali-cta-bg, tarifs-bg-cta.
  */
 export const ECRM_CSS = `
 .ecrm-page {
   margin-top: -76px; padding-top: 76px;
   /* Image 1920 x 4000 posée en pleine largeur (hauteur = largeur x 2,08) ; un dégradé
      calé sur la même hauteur fond son bas dans la couleur de base, sans bord net. */
-  background-image: linear-gradient(to bottom, rgba(234,233,238,0) 72%, var(--cream) 100%), url('/fond-tarifs-master.png');
-  background-image: linear-gradient(to bottom, rgba(234,233,238,0) 72%, var(--cream) 100%), image-set(url('/fond-tarifs-master.webp') type('image/webp'), url('/fond-tarifs-master.png') type('image/png'));
+  /* Avant le 16/12/2026 : url('/fond-tarifs-master.webp'). Fond du manifeste : produit-fond-page. */
+  background-image: linear-gradient(to bottom, rgba(234,233,238,0) 72%, var(--cream) 100%), var(--fond-produit-fond-page);
   background-size: 100% calc(100vw * 2.08), 100% auto; background-position: top center; background-repeat: no-repeat;
   background-color: var(--cream);
   overflow-x: clip;
@@ -56,7 +58,8 @@ export const ECRM_CSS = `
 .ecrm-hero { position: relative; padding: clamp(72px,10vw,132px) 0 clamp(64px,8vw,104px); isolation: isolate; }
 .ecrm-hero::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url('/faq-fond.webp') right center / auto 100% no-repeat;
+  /* Avant le 16/12/2026 : url('/faq-fond.webp'). Fond du manifeste : produit-accueil-entete. */
+  background: var(--fond-produit-accueil-entete) right center / cover no-repeat;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 80%, transparent 100%);
   opacity: .92;
@@ -204,7 +207,8 @@ export const ECRM_CSS = `
 /* ---------- Questionnaire ---------- */
 .ecrm-quiz-sec { isolation: isolate; }
 .ecrm-quiz-sec::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url('/reali-cta-bg.jpg') right center / auto 100% no-repeat; opacity: .5;
+  /* Avant le 16/12/2026 : url('/reali-cta-bg.jpg'). Fond du manifeste : produit-questionnaire. */
+  background: var(--fond-produit-questionnaire) right center / cover no-repeat; opacity: .5;
   -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 50%, #000 35%, transparent 75%);
   mask-image: radial-gradient(ellipse 60% 70% at 78% 50%, #000 35%, transparent 75%); }
 .ecrm-quiz { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(22px,4vw,56px); align-items: start; }
@@ -268,7 +272,8 @@ export const ECRM_CSS = `
 
 /* ---------- Fin de page ---------- */
 .ecrm-final { position: relative; isolation: isolate; overflow: hidden; padding: clamp(80px,11vw,140px) 0; background: var(--night-deep); color: var(--cream); }
-.ecrm-final__bg { position: absolute; inset: 0; z-index: -1; background: url('/tarifs-bg-cta.jpg') center / cover no-repeat; }
+/* Avant le 16/12/2026 : url('/tarifs-bg-cta.jpg'). Fond du manifeste : produit-fin. */
+.ecrm-final__bg { position: absolute; inset: 0; z-index: -1; background: var(--fond-produit-fin) center / cover no-repeat; }
 .ecrm-final__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(13,13,26,.72) 0%, rgba(13,43,80,.5) 55%, rgba(13,13,26,.7) 100%); }
 .ecrm-final__inner { display: grid; justify-items: start; gap: 26px; }
 .ecrm-final__title { color: var(--cream); margin: 0; max-width: 760px; }

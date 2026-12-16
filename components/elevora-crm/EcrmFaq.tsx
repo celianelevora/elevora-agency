@@ -5,7 +5,7 @@ import { FAQ, FAQ_TITLE } from '@/lib/elevora-crm/copy';
 
 export default function EcrmFaq() {
   return (
-    <section className="ecrm-sec ecrm-faq" aria-labelledby="ecrm-faq-title">
+    <section className="ecrm-sec ecrm-faq" id="questions" aria-labelledby="ecrm-faq-title">
       <div className="container ecrm-faq__layout">
         <div className="ecrm-faq__head" data-ecrm-reveal>
           <span className="eyebrow">FAQ</span>

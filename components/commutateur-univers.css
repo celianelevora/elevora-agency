@@ -1,0 +1,36 @@
+/* Commutateur des deux univers (components/CommutateurUnivers.tsx). Couleurs de la charte uniquement. */
+.univers {
+  display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
+  padding: 3px; border-radius: 999px;
+  background: rgba(234, 233, 238, 0.72); border: 1px solid rgba(26, 26, 46, 0.12);
+  font-family: var(--sans);
+}
+.univers__lien {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  color: var(--ink-soft); text-decoration: none;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+.univers__lien:hover { color: var(--klein); background: rgba(27, 79, 138, 0.07); }
+.univers__lien.est-ici { background: var(--night); color: var(--cream); font-weight: 600; }
+.univers--depuis-produit .univers__lien.est-ici { background: var(--klein); }
+.univers__lien:focus-visible { outline: 2px solid var(--klein); outline-offset: 2px; }
+.univers__vers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.univers__fleche { flex-shrink: 0; opacity: .7; }
+
+/* Pastille : seulement l'autre univers. */
+.univers--compact { padding: 0; background: transparent; border-color: transparent; }
+.univers--compact .univers__lien { border: 1px solid rgba(26, 26, 46, 0.18); background: rgba(234, 233, 238, 0.6); color: var(--ink); font-weight: 600; min-height: 40px; padding: 6px 12px; }
+.univers--compact .univers__lien:hover { border-color: var(--klein); color: var(--klein); }
+
+/* En-tête de l'agence posé sur l'intro sombre de l'accueil (html.cine-hero) : version claire. */
+html.cine-hero .hdr .univers { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.24); }
+html.cine-hero .hdr .univers__lien { color: rgba(234, 233, 238, 0.86); }
+html.cine-hero .hdr .univers__lien:hover { color: #FFFFFF; background: rgba(234, 233, 238, 0.12); }
+html.cine-hero .hdr .univers__lien.est-ici { background: var(--cream); color: var(--night); }
+html.cine-hero .hdr .univers--compact .univers__lien { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.3); color: #FFFFFF; }
+
+@media (max-width: 380px) {
+  .univers--compact .univers__lien { padding: 6px 10px; font-size: 12px; }
+  .univers--compact .univers__fleche { display: none; }
+}

@@ -175,8 +175,13 @@ ok(() => {
 ok(() => {
   const read = (p) => readFileSync(join(ROOT, p), 'utf8');
   const header = read('components/Header.tsx');
-  assert.equal((header.match(/href="\/elevora-crm"/g) || []).length, 2, 'menu de bureau et tiroir mobile');
-  assert.ok(header.indexOf('>Tarifs</Link>') < header.indexOf('>Elevora CRM</Link>'), 'juste après Tarifs');
+  // Deux univers (16/12/2026) : le lien du menu de bureau est remplacé par le commutateur d'univers,
+  // présent trois fois (bureau, pastille téléphone, tiroir) ; le tiroir garde son lien juste après Tarifs.
+  const code = header.split('\n').filter((l) => !/^\s*(\/\/|\{\/\*|<Link href="\/elevora-crm" className=\{`hdr-link)/.test(l)).join('\n');
+  assert.equal((code.match(/<CommutateurUnivers actuel="agence"/g) || []).length, 3, 'commutateur : bureau, pastille téléphone, tiroir');
+  const tiroir = code.slice(code.indexOf('hdr-mobile-drawer'));
+  assert.ok(tiroir.indexOf('>Tarifs</Link>') > 0 && tiroir.indexOf('>Tarifs</Link>') < tiroir.indexOf('href="/elevora-crm" className="drawer-link"'), 'tiroir : juste après Tarifs');
+  assert.ok(tiroir.includes('>{NOM_PRODUIT}</Link>'), 'tiroir : nom du produit en constante');
   const tarifs = read('app/(agence)/tarifs/page.tsx');
   assert.ok(tarifs.includes('import CrmTarifCard from "@/components/CrmTarifCard";') && tarifs.includes('<CrmTarifCard />'));
   const crm = read('app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx');

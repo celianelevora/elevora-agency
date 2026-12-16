@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, Phone, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
+import { CROSS_LINK } from '@/lib/elevora-crm/copy';
+import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
+import { PIED_PRODUIT } from '@/lib/produit-textes';
 
 const serviceLinks = [
   { text: 'Site vitrine', href: '/services/site-vitrine' },
@@ -26,7 +29,12 @@ const contactInfo = [
   { icon: MapPin, text: 'Nantes, France', href: '#', isAddress: true },
 ];
 
-export default function Footer() {
+/**
+ * Pied de page PRINCIPAL, partagé par les deux univers (consigne § 3.2), avec un bloc par univers :
+ * un lien vers l'autre univers sous la description. Dans l'espace produit, la ligne d'hébergement
+ * précise qu'il s'agit du SITE (les données du produit sont hébergées ailleurs : voir sa FAQ).
+ */
+export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'produit' }) {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
@@ -50,8 +58,15 @@ export default function Footer() {
             </p>
             <div className="site-footer-server">
               <Server className="ic" size={14} />
-              Hébergé en Suisse par Infomaniak
+              {univers === 'produit' ? 'Ce site est hébergé en Suisse par Infomaniak' : 'Hébergé en Suisse par Infomaniak'}
             </div>
+            <p className="site-footer-univers">
+              {univers === 'produit' ? (
+                <Link href={ACCUEIL_AGENCE}>{PIED_PRODUIT.versAgence}</Link>
+              ) : (
+                <Link href={ACCUEIL_PRODUIT}>{CROSS_LINK.link}</Link>
+              )}
+            </p>
             <div className="site-footer-socials">
               <a
                 href="https://www.instagram.com/elevora_agency_/"
