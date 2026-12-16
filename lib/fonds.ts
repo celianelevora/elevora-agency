@@ -9,6 +9,14 @@
  * La liste pour ChatGPT (`docs/images-a-faire-par-chatgpt.md`) est écrite d'après lui par le script.
  *
  * Fichier SANS import et en TypeScript « effaçable » : il est aussi lu par `node` (script).
+ *
+ * ÉTAT AU 16/12/2026 (soir) : FONDS DE TRAVAIL. À la demande de Célian (« prépare quand même les fonds,
+ * qu'on se donne une idée claire »), les dégradés provisoires sont remplacés par des compositions
+ * faites avec sharp à partir des visuels du site d'origine (statues, colonnes, arches, amphore,
+ * escalier, marbre) : `scripts/fonds-travail.mjs`, qui écrit la source de chaque fond. Les dégradés
+ * sont gardés dans `docs/archives/fonds-provisoires-2026-12-16/`. Le principe ne change pas : ChatGPT
+ * (ou Célian) dépose plus tard la vraie image sous le même nom, et aucun script ne l'écrase (marque
+ * EXIF « elevora-fond-travail » ou « elevora-fond-provisoire » sur les fichiers remplaçables).
  */
 
 /** Rectangle en fractions de l'image (0 à 1) : x et y depuis le coin haut gauche. */
