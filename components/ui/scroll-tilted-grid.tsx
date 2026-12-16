@@ -5,10 +5,10 @@ import {
   useScroll,
   useTransform,
   useMotionTemplate,
-  useReducedMotion,
   cubicBezier,
 } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useMouvementReduit } from "@/lib/use-mouvement-reduit";
 
 const easeIntoFocus = cubicBezier(0.22, 1, 0.36, 1);
 const easeOutOfFocus = cubicBezier(0, 0, 0.58, 1);
@@ -74,7 +74,7 @@ function Tile({
     offset: ["start end", "end start"],
   });
 
-  const reduce = useReducedMotion();
+  const reduce = useMouvementReduit();
   const sign = side === "L" ? -1 : 1;
   const { aspectRatio, perspective, maxTilt, maxBlur, rounded } = config;
 

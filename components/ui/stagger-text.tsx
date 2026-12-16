@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { type Transition, type HTMLMotionProps, motion, useInView, useReducedMotion } from 'framer-motion';
+import { type Transition, type HTMLMotionProps, motion, useInView } from 'framer-motion';
+import { useMouvementReduit } from '@/lib/use-mouvement-reduit';
 
 /* ----------------------------------------------------------------------------
    StaggerText — animation lettre par lettre, declenchee au scroll.
@@ -83,7 +84,7 @@ export function StaggerText({
 }: StaggerTextProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMouvementReduit();
   const words = text.split(' ');
   const charTransition: Transition = transition ?? { ease: DEFAULT_EASE, duration: 0.5 };
 
@@ -92,7 +93,8 @@ export function StaggerText({
   if (prefersReducedMotion) {
     return (
       <span className={className} style={{ display: 'inline-block', ...((rest.style as React.CSSProperties) ?? {}) }}>
-        {text}
+        {/* Une boîte en ligne avale ses espaces de bord (« Une » + « obsession » se collaient). */}
+        {text.replace(/^ | $/g, '\u00A0')}
       </span>
     );
   }

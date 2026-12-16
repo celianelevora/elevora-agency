@@ -5,10 +5,10 @@ import {
   AnimatePresence,
   motion,
   useInView,
-  useReducedMotion,
   type UseInViewOptions,
   type Variants,
 } from "framer-motion";
+import { useMouvementReduit } from "@/lib/use-mouvement-reduit";
 
 type MarginType = UseInViewOptions["margin"];
 
@@ -40,7 +40,7 @@ export function BlurFade({
 }: BlurFadeProps) {
   const ref = useRef(null);
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMouvementReduit();
   // Accessibilite : mouvement reduit -> on neutralise translation + flou et on
   // affiche immediatement (un simple fondu d'opacite reste acceptable).
   const isInView = prefersReducedMotion ? true : !inView || inViewResult;
@@ -55,7 +55,9 @@ export function BlurFade({
       };
   const combinedVariants = variant || defaultVariants;
   return (
-    <AnimatePresence>
+    // Clé sur AnimatePresence : si la préférence diffère du rendu serveur, le bloc repart des bons états
+    // (fondu seul), sans que l'ancien reste à l'écran le temps de sortir.
+    <AnimatePresence key={prefersReducedMotion ? "reduit" : "plein"}>
       <motion.div
         ref={ref}
         initial="hidden"

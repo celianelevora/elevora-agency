@@ -68,6 +68,7 @@ export default function CookiesPage() {
           <tbody>
             <tr><td>Clé « elevora-cookie-consent » (stockage local)</td><td>Mémoriser votre choix dans le bandeau</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-univers » (stockage local)</td><td>Proposer en premier le dernier monde choisi</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-seuil-vu » (stockage de session)</td><td>Rejouer en plus court l'animation d'entrée de l'accueil déjà vue</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
           </tbody>
         </table>
 

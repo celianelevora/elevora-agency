@@ -9,6 +9,8 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
   Jamais de largeur, de hauteur, de marge : aucun décalage de mise en page.
 - Sans JavaScript, tout est lisible et cliquable : les états de départ sont posés par le script, jamais par le CSS.
 - « Réduire les animations » : fondus de 150 ms, sans aucun déplacement, et rien n'est jamais caché.
+- Quand la préférence change ce qui est rendu, lire `useMouvementReduit()` (`lib/use-mouvement-reduit.ts`),
+  jamais `useReducedMotion` de Framer Motion : le serveur ne connaît pas la préférence (erreur React #418).
 - Le premier affichage n'est jamais retardé ; une entrée de scène attend la fin de l'écran de chargement
   (`apresPreloader()`), jamais plus.
 - Pas de rebond, pas d'élastique, jamais de mouvement linéaire dans l'espace.
