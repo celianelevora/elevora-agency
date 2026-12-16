@@ -8,11 +8,19 @@ import { serverCatalog } from '@/lib/elevora-crm/api';
 import { TARIF_CARD } from '@/lib/elevora-crm/copy';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { entryPrice } from '@/lib/elevora-crm/state';
+import { fondUrl } from '@/lib/fonds';
 
+// Passe visuelle du 16/12/2026 : la carte porte la statue de l'espace produit (fond du manifeste
+// lib/fonds.ts, « produit-accueil-entete »), au lieu d'un encadré gris plat entre deux listes de prix.
 const CSS = `
-.crm-tcard { margin-top: clamp(26px,3.4vw,38px); padding: clamp(22px,3vw,36px); border-radius: var(--radius-lg);
-  border: 1px solid var(--line-strong); background: var(--night-tint);
+.crm-tcard { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(26px,3.4vw,38px);
+  padding: clamp(26px,3.4vw,44px) clamp(22px,3vw,40px); border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,.9); background: var(--cream);
+  box-shadow: 0 1px 2px rgba(26,26,46,.05), 0 36px 70px -48px rgba(13,43,80,.55);
   display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
+.crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--cream) 34%, rgba(234,233,238,.72) 62%, rgba(234,233,238,.2) 100%),
+    url('${fondUrl('produit-accueil-entete')}') right 28% / cover no-repeat; }
 .crm-tcard__title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px,2.6vw,32px); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
 .crm-tcard__hook { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 .crm-tcard__hook strong { color: var(--klein); font-weight: 600; }
@@ -25,6 +33,8 @@ const CSS = `
 .crm-tcard__btn:focus-visible { outline: 2px solid var(--klein); outline-offset: 3px; }
 @media (max-width: 620px) {
   .crm-tcard { grid-template-columns: 1fr; }
+  .crm-tcard::before { background: linear-gradient(180deg, var(--cream) 40%, rgba(234,233,238,.75) 100%),
+    url('${fondUrl('produit-accueil-entete', 'mobile')}') center bottom / cover no-repeat; }
   .crm-tcard__btn { width: 100%; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { .crm-tcard__btn { transition-duration: .15s; } }
