@@ -198,5 +198,43 @@ ok(() => {
   assert.ok(page.includes("canonical: PATH") && page.includes("const PATH = '/elevora-crm'"));
 }, 'intégrations');
 
+// 11. Deux univers (16/12/2026) : nom du produit en constante, aucun prix en dur, modules hors vente jamais
+//     achetables, fonds tous déclarés dans le manifeste, seuil non indexé et absent du plan du site.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*') && !l.trim().startsWith('{/*')).join('\n');
+  const nouveaux = [
+    'app/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
+    'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/produit/ProduitFooter.tsx',
+    'components/produit/VideoModule.tsx', 'lib/produit-textes.ts', 'lib/produit-seo.ts',
+  ];
+  for (const f of nouveaux) {
+    const code = strip(read(f));
+    assert.ok(!code.includes('Elevora CRM'), `${f} : nom du produit écrit en dur (utiliser NOM_PRODUIT)`);
+    assert.ok(!/\d[\d\s  ]*(,\d+)?\s?(€|euros?\b)/.test(code), `${f} : montant écrit en dur`);
+    assert.ok(!/[-−]\s?\d+\s?%|\b\d+\s?%\s+de\s+remise|plafond/i.test(code), `${f} : remise ou plafond écrit en dur`);
+  }
+  const { MODULES, FAMILLES } = { MODULES: JSON.parse(read('lib/modules-produit.ts').split('export const MODULES: ModuleProduit[] = ')[1].replace(/;\s*$/, '')), FAMILLES: null };
+  assert.ok(MODULES.length > 0 && MODULES.every((m) => typeof m.enVente === 'boolean'), 'instantané des modules');
+  const page = read('app/elevora-crm/modules/page.tsx');
+  assert.ok(page.includes("m.enVente ? MODULES_PAGE.disponible : MODULES_PAGE.bientot"), 'état « Bientôt disponible » pour les modules hors vente');
+  assert.ok(page.includes('<VideoModule src={VIDEOS_MODULES[m.code]}'), 'un cadre vidéo par module');
+  const videos = read('lib/videos-modules.ts');
+  for (const m of MODULES) assert.ok(new RegExp(`"${m.code}":`).test(videos), `adresse de vidéo prévue pour ${m.code}`);
+  // Fonds : toute variable --fond-<clé> utilisée existe dans le manifeste.
+  const manifeste = read('lib/fonds.ts');
+  const cles = [...manifeste.matchAll(/cle: '([a-z0-9-]+)'/g)].map((x) => x[1]);
+  const styles = ['app/elevora-crm/produit.css', 'app/seuil/seuil.css', 'components/elevora-crm/styles.ts'].map(read).join('\n');
+  for (const [, cle] of styles.matchAll(/var\(--fond-([a-z0-9-]+)\)/g)) assert.ok(cles.includes(cle), `fond inconnu du manifeste : ${cle}`);
+  assert.ok(!/url\('\/(fond-tarifs-master|faq-fond|reali-cta-bg|tarifs-bg-cta)/.test(strip(read('components/elevora-crm/styles.ts'))), 'les 4 emplacements passent par le manifeste');
+  // Seuil : non indexé, hors plan du site.
+  const seuil = read('app/seuil/page.tsx');
+  assert.ok(/robots: \{ index: false, follow: false/.test(seuil), 'seuil non indexé');
+  assert.ok(!read('app/sitemap.ts').includes("url: '/seuil'"), 'seuil absent du plan du site');
+  assert.ok(read('app/sitemap.ts').includes("url: '/elevora-crm/modules'") && read('app/sitemap.ts').includes("url: '/elevora-crm/tarifs'"));
+  // Commutateur dans l'en-tête du produit.
+  assert.ok((read('components/produit/ProduitHeader.tsx').match(/<CommutateurUnivers actuel="produit"/g) || []).length === 3, 'commutateur : bureau, pastille téléphone, tiroir');
+}, 'deux univers');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

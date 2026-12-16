@@ -49,9 +49,9 @@ function centresHalos(z) {
     { aire: z.y, c: [0.5, z.y / 2], d: [1, 0] },
   ].sort((a, b) => b.aire - a.aire);
   const b = bandes[0];
-  if (b.aire < 0.12) return [[0.06, 0.1], [0.94, 0.9]];
+  if (b.aire < 0.12) return [[0.06, 0.1], [0.94, 0.9], false];
   // Halo principal au centre de la bande, second décalé le long de la bande.
-  return [b.c, [Math.min(0.95, Math.max(0.05, b.c[0] + b.d[0] * 0.3)), Math.min(0.95, Math.max(0.05, b.c[1] + b.d[1] * 0.32))]];
+  return [b.c, [Math.min(0.95, Math.max(0.05, b.c[0] + b.d[0] * 0.3)), Math.min(0.95, Math.max(0.05, b.c[1] + b.d[1] * 0.32))], true];
 }
 
 /** Veines de marbre suggérées : quelques longues courbes fines, très pâles (déterministes selon la graine). */
@@ -78,12 +78,13 @@ function veines(largeur, hauteur, graine, couleur, opacite) {
 
 function svgFond(fond, largeur, hauteur, zone, graine) {
   const sombre = fond.scene === 'sombre';
-  const [h1, h2] = centresHalos(zone);
+  // `sujet` faux : le texte couvre presque toute l'image, aucun motif d'interface n'y est dessiné.
+  const [h1, h2, sujet] = centresHalos(zone);
   const r = Math.max(largeur, hauteur) * (sombre ? 0.6 : 0.46);
   const produit = fond.cle.startsWith('produit') || fond.cle === 'seuil-produit';
   // Quelques filets d'interface suggérés (produit seulement), dans la zone du sujet, très pâles.
   const filets = [];
-  if (produit) {
+  if (produit && sujet) {
     const cx = h1[0] * largeur;
     const cy = h1[1] * hauteur;
     const u = Math.min(largeur, hauteur) / 9;
@@ -106,7 +107,7 @@ function svgFond(fond, largeur, hauteur, zone, graine) {
   const op1 = sombre ? 0.55 : 0.30;
   const op2 = sombre ? 0.42 : 0.24;
   const veine = sombre ? COULEURS.nuitTresClair : '#7A7A7A';
-  const opVeine = sombre ? 0.10 : 0.16;
+  const opVeine = sombre ? 0.10 : 0.10;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${largeur}" height="${hauteur}" viewBox="0 0 ${largeur} ${hauteur}">
   <defs>
     ${fondBase}

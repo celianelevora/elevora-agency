@@ -2,7 +2,8 @@
 
 /**
  * En-tête de l'espace PRODUIT (univers « interface ») : barre pleine largeur, nette, gris perle.
- * - Bureau (768 px et plus) : nom du produit, commutateur d'univers, liens, bouton d'essai.
+ * - Bureau (768 px et plus) : nom du produit, commutateur d'univers, liens, bouton d'essai (bleu : le
+ *   seul point framboise de chaque vue reste le bouton d'essai de la page, charte).
  * - Téléphone (moins de 768 px) : nom, pastille vers l'agence, menu burger (règles des sites, § 7) :
  *   bouton de 44 px, aria-expanded, Échap ferme, clic sur un lien ou à côté ferme, défilement bloqué.
  * Aucune animation (décision de Célian du 16/12/2026) : le menu apparaît sans transition.
@@ -68,7 +69,7 @@ export default function ProduitHeader() {
 
         <CommutateurUnivers actuel="produit" className="pdt-hdr__univers" />
 
-        <nav className="pdt-hdr__nav" aria-label={`Navigation de ${NOM_PRODUIT}`}>
+        <nav className="pdt-hdr__nav" aria-label={`Navigation : ${NOM_PRODUIT}`}>
           {LIENS.map((l) => (
             <Link key={l.href} href={l.href} className={`pdt-hdr__lien${actif(l.href) ? ' est-actif' : ''}`} aria-current={actif(l.href) ? 'page' : undefined}>
               {l.libelle}
@@ -76,7 +77,7 @@ export default function ProduitHeader() {
           ))}
         </nav>
 
-        <a href={essai} className="pdt-btn pdt-btn--framboise pdt-hdr__essai">
+        <a href={essai} className="pdt-btn pdt-btn--bleu pdt-hdr__essai">
           {ENTETE_PRODUIT.essai}
         </a>
 
@@ -110,14 +111,14 @@ export default function ProduitHeader() {
 
       <div id="pdt-tiroir" ref={tiroir} className={`pdt-tiroir${ouvert ? ' est-ouvert' : ''}`} hidden={!ouvert}>
         <CommutateurUnivers actuel="produit" className="pdt-tiroir__univers" onNavigate={fermer} />
-        <nav aria-label={`Navigation de ${NOM_PRODUIT} (menu)`}>
+        <nav aria-label={`Menu : ${NOM_PRODUIT}`}>
           {LIENS.map((l) => (
             <Link key={l.href} href={l.href} className={`pdt-tiroir__lien${actif(l.href) ? ' est-actif' : ''}`} aria-current={actif(l.href) ? 'page' : undefined} onClick={fermer}>
               {l.libelle}
             </Link>
           ))}
         </nav>
-        <a href={essai} className="pdt-btn pdt-btn--framboise pdt-tiroir__essai" onClick={fermer}>
+        <a href={essai} className="pdt-btn pdt-btn--bleu pdt-tiroir__essai" onClick={fermer}>
           {ENTETE_PRODUIT.essai}
         </a>
       </div>

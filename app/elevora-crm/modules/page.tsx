@@ -41,10 +41,10 @@ export default function ModulesProduitPage() {
 
       <section className="pdt-entete pdt-entete--modules" aria-labelledby="pdt-modules-page-titre">
         <div className="container">
-          <span className="pdt-intitule">{MODULES_PAGE.intitule}</span>
+          <span className="pdt-intitule">{NOM_PRODUIT}</span>
           <h1 className="pdt-h1" id="pdt-modules-page-titre">
             {MODULES_PAGE.titreDebut}
-            <em>{NOM_PRODUIT}</em>
+            <em>{MODULES_PAGE.titreFin}</em>
           </h1>
           <p className="pdt-lead">{remplir(MODULES_PAGE.intro, nombres)}</p>
           <p className="pdt-entete__note">
@@ -82,12 +82,10 @@ export default function ModulesProduitPage() {
                 {f.modules.map((m) => (
                   <li key={m.code}>
                     <article className="pdt-module" aria-labelledby={`module-${m.code}`}>
-                      <div className="pdt-module__tete">
-                        <h3 id={`module-${m.code}`}>{m.nom}</h3>
-                        <span className={`pdt-statut ${m.enVente ? 'pdt-statut--dispo' : 'pdt-statut--bientot'}`}>
-                          {m.enVente ? MODULES_PAGE.disponible : MODULES_PAGE.bientot}
-                        </span>
-                      </div>
+                      <span className={`pdt-statut ${m.enVente ? 'pdt-statut--dispo' : 'pdt-statut--bientot'}`}>
+                        {m.enVente ? MODULES_PAGE.disponible : MODULES_PAGE.bientot}
+                      </span>
+                      <h3 id={`module-${m.code}`}>{m.nom}</h3>
                       {m.phrase && <p className="pdt-module__phrase">{m.phrase}</p>}
                       <details>
                         <summary>

@@ -43,10 +43,10 @@ export default async function TarifsProduitPage() {
 
       <section className="pdt-entete pdt-entete--tarifs" aria-labelledby="pdt-tarifs-titre">
         <div className="container">
-          <span className="pdt-intitule">{TARIFS.intitule}</span>
+          <span className="pdt-intitule">{NOM_PRODUIT}</span>
           <h1 className="pdt-h1" id="pdt-tarifs-titre">
             {TARIFS.titreDebut}
-            <em>{NOM_PRODUIT}</em>
+            <em>{TARIFS.titreFin}</em>
           </h1>
           <p className="pdt-lead">{TARIFS.intro}</p>
         </div>

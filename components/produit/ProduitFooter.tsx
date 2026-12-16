@@ -15,7 +15,7 @@ export default function ProduitFooter() {
           <p className="pdt-pied__nom">{NOM_PRODUIT}</p>
           <p className="pdt-pied__sig">{SIGNATURE_PRODUIT}</p>
         </div>
-        <nav className="pdt-pied__cols" aria-label={`Plan de ${NOM_PRODUIT}`}>
+        <nav className="pdt-pied__cols" aria-label={`Plan du site : ${NOM_PRODUIT}`}>
           <div>
             <p className="pdt-pied__titre">Le produit</p>
             <ul>

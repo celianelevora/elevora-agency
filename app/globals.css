@@ -739,6 +739,15 @@ html.cine-hero .hdr .hdr-menu-toggle { color: rgba(234,233,238,0.9); }
 .hdr.scrolled .hdr-univers .univers__lien { min-height: 32px; padding: 5px 12px; }
 .hdr-univers-mobile { display: none !important; }
 .drawer-univers { align-self: flex-start; margin: 4px 0 10px 8px; }
+/* Sous 1300 px, la pilule n'a pas la place des deux univers + six liens + bouton (mesuré : +44 px à 1200) :
+   comme au défilement, seul le lien vers le produit reste (l'agence est l'univers où l'on est). */
+@media (min-width: 1025px) and (max-width: 1299px) {
+  .hdr .hdr-univers .univers__lien.est-ici { display: none; }
+}
+/* 1025-1170 px (pilule déjà resserrée) : le lien vers le produit sans cadre autour (12 px gagnés). */
+@media (min-width: 1025px) and (max-width: 1170px) {
+  .hdr .hdr-univers { margin-left: 0; padding: 0; border-color: transparent; background: transparent; }
+}
 @media (min-width: 1025px) and (max-width: 1439px) {
   .hdr .hdr-divider { display: none; }
   .hdr-nav .hdr-link { padding-left: 12px; padding-right: 12px; }
@@ -746,7 +755,16 @@ html.cine-hero .hdr .hdr-menu-toggle { color: rgba(234,233,238,0.9); }
 @media (max-width: 767px) {
   .hdr .hdr-univers { display: none; }
   .hdr-univers-mobile { display: inline-flex !important; margin-left: auto; }
-  .hdr-univers-mobile + .hdr-menu-toggle { margin-left: 4px; }
+  .hdr-univers-mobile + .hdr-menu-toggle { margin-left: 0; }
+  /* Logo, pastille et menu doivent tenir dans la pilule dès 360 px de large. */
+  .hdr .bar { gap: 8px; }
+  .hdr .hdr-logo { margin-left: 4px; }
+  .hdr .hdr-logo img { height: 15px; }
+  .hdr .univers--compact .univers__fleche { display: none; }
+}
+@media (max-width: 380px) {
+  .hdr .hdr-logo img { height: 13px; }
+  .hdr .hdr-menu-toggle { padding: 8px; }
 }
 
 @media (max-width: 1024px) {
