@@ -4,6 +4,7 @@
  */
 import Link from 'next/link';
 import { TRUST } from '@/lib/elevora-crm/copy';
+import { NOM_PRODUIT } from '@/lib/produit';
 
 export default function EcrmTrust() {
   return (
@@ -12,8 +13,8 @@ export default function EcrmTrust() {
         <div className="ecrm-trust__grid">
           <div className="ecrm-trust__main" data-ecrm-reveal>
             <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-trust-title">
-              {TRUST.title.replace(/Elevora CRM$/, '')}
-              <em>Elevora CRM</em>
+              {TRUST.title.slice(0, TRUST.title.length - NOM_PRODUIT.length)}
+              <em>{NOM_PRODUIT}</em>
             </h2>
             <p className="ecrm-trust__text">{TRUST.text}</p>
             <p className="ecrm-trust__pay">{TRUST.payment}</p>

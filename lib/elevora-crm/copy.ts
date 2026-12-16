@@ -12,6 +12,7 @@
  * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
  */
 import type { IndividualOfferCode } from './types';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from '../produit';
 
 /** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
 export const IN_SERVICE = { bank: false, googleAgenda: false, googleMeet: false } as const;
@@ -29,31 +30,31 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 export const SEO = {
   // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
-  titleWithPrice: 'Elevora CRM : CRM en abonnement dès {entryTtc} TTC par mois',
+  titleWithPrice: `${NOM_PRODUIT} : CRM en abonnement dès {entryTtc} TTC par mois`,
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
-  titleFallback: 'Elevora CRM : CRM en abonnement',
+  titleFallback: `${NOM_PRODUIT} : CRM en abonnement`,
   description:
-    'Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de 30 jours avec carte bancaire, sans débit.',
+    `Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit.`,
 };
 
 export const HERO = {
-  eyebrow: 'Elevora CRM', // À RELIRE : petit intitulé au-dessus du titre (nom du produit)
+  eyebrow: `${NOM_PRODUIT}`, // À RELIRE : petit intitulé au-dessus du titre (nom du produit)
   title: 'Un CRM simple pour gérer vos clients, vos devis et vos factures',
   // Le même titre, coupé pour la mise en forme (fin en italique) : à garder identique à `title`.
   titleStart: 'Un CRM simple pour gérer ',
   titleEnd: 'vos clients, vos devis et vos factures',
   secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
   subtitle:
-    'Elevora CRM réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant 30 jours. Votre carte bancaire est enregistrée sans débit.',
-  button: 'Essayer gratuitement pendant 30 jours',
+    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Votre carte bancaire est enregistrée sans débit.`,
+  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
   belowButton: 'Carte bancaire à l’inscription. Aucun débit pendant l’essai.',
 };
 
 export const TRUST = {
-  title: 'Qui est derrière Elevora CRM',
-  text: 'Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. Elevora CRM est le même savoir-faire, proposé en abonnement.',
+  title: `Qui est derrière ${NOM_PRODUIT}`,
+  text: `Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. ${NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.`,
   guarantees: [
-    'Essai gratuit de 30 jours avec carte bancaire, sans débit',
+    `Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit`,
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
     'Prix affichés TTC, avec l\'équivalent hors taxes, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
@@ -197,11 +198,11 @@ export const ENTERPRISE = {
     // À RELIRE (D8) : le livret dit « 300 documents IA par mois et par licence, mis en commun ».
     '{docs} documents IA par mois et par licence, mis en commun',
   ],
-  button: 'Essayer gratuitement pendant 30 jours',
+  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
   note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
   custom: {
     title: 'CRM/ERP sur mesure',
-    text: 'Votre besoin dépasse Elevora CRM ? Elevora conçoit un CRM/ERP sur mesure, sur devis, en paiement unique.',
+    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis, en paiement unique.`,
     button: 'Demander un devis',
   },
   tradesTitle: 'Les dix métiers de l\'offre Entreprise',
@@ -283,7 +284,7 @@ export const QUIZ = {
   } as Record<string, string>,
   // Livret v2 tel quel : l'inscription reprend désormais l'offre du devis signé (reçu `#devis=`), la phrase est donc juste.
   below: 'Votre essai s\'ouvrira sur cette offre. Vous pourrez en changer à tout moment pendant l\'essai.',
-  button: 'Essayer gratuitement pendant 30 jours',
+  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
   // À RELIRE : libellés du récapitulatif du devis du serveur (absents du livret).
   summaryTitle: 'Votre sélection',
   summaryOffer: '{offer}, {volume} documents par mois',
@@ -309,7 +310,7 @@ export const COMPOSER = {
   discount: 'remise {rate}', // À RELIRE
   usageTitle: 'Fonctions d\'IA, à part', // À RELIRE
   empty: 'Cochez un ou plusieurs modules pour voir le prix.', // À RELIRE
-  button: 'Essayer gratuitement pendant 30 jours',
+  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
 };
 
 export interface FaqEntry {
@@ -331,7 +332,7 @@ export const FAQ: FaqGroup[] = [
         q: 'Les prix incluent-ils la TVA ?',
         a: 'Oui. Les prix sont affichés toutes taxes comprises (TTC), avec l\'équivalent hors taxes (HT) à côté. Sur votre facture, la TVA figure sur une ligne séparée.',
       },
-      { q: 'Y a-t-il des frais de mise en service ?', a: 'Non. Elevora CRM n\'a pas de frais de mise en service.' },
+      { q: 'Y a-t-il des frais de mise en service ?', a: `Non. ${NOM_PRODUIT} n'a pas de frais de mise en service.` },
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.
       { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 10 mois au lieu de 12, quel que soit le volume choisi.' },
       {
@@ -350,7 +351,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment fonctionne l\'essai ?',
-        a: 'Vous créez votre compte avec votre SIRET et votre carte bancaire. Vous utilisez Elevora CRM pendant 30 jours sans débit. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.',
+        a: `Vous créez votre compte avec votre SIRET et votre carte bancaire. Vous utilisez ${NOM_PRODUIT} pendant ${DUREE_ESSAI_JOURS} jours sans débit. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.`,
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
@@ -379,11 +380,11 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'À qui appartiennent mes données ?',
-        a: 'À vous. Le contenu que vous mettez dans Elevora CRM (clients, devis, factures, notes) reste votre propriété. Nous ne l\'utilisons que pour fournir le service : jamais pour entraîner une IA, faire de la prospection ou le vendre. Vous pouvez l\'exporter en entier à tout moment, même en lecture seule.',
+        a: `À vous. Le contenu que vous mettez dans ${NOM_PRODUIT} (clients, devis, factures, notes) reste votre propriété. Nous ne l'utilisons que pour fournir le service : jamais pour entraîner une IA, faire de la prospection ou le vendre. Vous pouvez l'exporter en entier à tout moment, même en lecture seule.`,
       },
       {
         q: 'Où sont hébergées mes données ?',
-        a: 'La base de données est hébergée à Paris, dans l\'Union européenne. Vos fichiers et les copies de sauvegarde sont hébergés en Suisse. Pour fonctionner, Elevora CRM utilise aussi des prestataires pour le paiement, l\'envoi d\'e-mails et l\'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.',
+        a: `La base de données est hébergée à Paris, dans l'Union européenne. Vos fichiers et les copies de sauvegarde sont hébergés en Suisse. Pour fonctionner, ${NOM_PRODUIT} utilise aussi des prestataires pour le paiement, l'envoi d'e-mails et l'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.`,
       },
       {
         q: 'Mes données sont-elles séparées de celles des autres clients ?',
@@ -392,11 +393,11 @@ export const FAQ: FaqGroup[] = [
       { q: 'La connexion est-elle protégée ?', a: 'Oui. La double authentification est incluse dans toutes les offres.' },
       {
         q: 'Que fait l\'IA de mes données ?',
-        a: 'L\'IA sert à préparer vos devis. Elle reçoit le texte de votre demande, votre catalogue de prestations avec prix et TVA, et vos modèles de devis. Elevora CRM ne lui transmet aucune donnée de vos fiches clients. Si vous écrivez dans votre demande le nom, l\'adresse, l\'e-mail ou le téléphone d\'un client enregistré, il est remplacé par un repère avant l\'envoi et remis dans le devis après la réponse. Un nom qui ne figure dans aucune de vos fiches ne peut pas être reconnu : évitez d\'en écrire dans votre demande. Vous relisez toujours le devis avant de l\'envoyer, et vous pouvez désactiver l\'IA dans vos réglages sans changer votre prix.',
+        a: `L'IA sert à préparer vos devis. Elle reçoit le texte de votre demande, votre catalogue de prestations avec prix et TVA, et vos modèles de devis. ${NOM_PRODUIT} ne lui transmet aucune donnée de vos fiches clients. Si vous écrivez dans votre demande le nom, l'adresse, l'e-mail ou le téléphone d'un client enregistré, il est remplacé par un repère avant l'envoi et remis dans le devis après la réponse. Un nom qui ne figure dans aucune de vos fiches ne peut pas être reconnu : évitez d'en écrire dans votre demande. Vous relisez toujours le devis avant de l'envoyer, et vous pouvez désactiver l'IA dans vos réglages sans changer votre prix.`,
       },
       {
         q: 'Puis-je suivre des dossiers médicaux ou des patients ?',
-        a: 'Non. Elevora CRM n\'est pas prévu pour stocker des données de santé, qui demandent un hébergement certifié.',
+        a: `Non. ${NOM_PRODUIT} n'est pas prévu pour stocker des données de santé, qui demandent un hébergement certifié.`,
       },
     ],
   },
@@ -410,12 +411,12 @@ export const FAQ: FaqGroup[] = [
       {
         q: 'Et la facture électronique ?',
         a: E_INVOICING_CONNECTED
-          ? 'Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques, et l\'émission devient obligatoire pour les micro-entreprises et les PME le 1er septembre 2027. Elevora CRM émet vos factures par une plateforme agréée partenaire : vous créez votre facture et vous cliquez sur envoyer. À l\'activation, vous désignez cette plateforme pour l\'émission de vos factures ; votre plateforme de réception ne change pas.'
-          : 'Elevora CRM prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré. L\'envoi par une plateforme agréée est en cours de mise en place.',
+          ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques, et l'émission devient obligatoire pour les micro-entreprises et les PME le 1er septembre 2027. ${NOM_PRODUIT} émet vos factures par une plateforme agréée partenaire : vous créez votre facture et vous cliquez sur envoyer. À l'activation, vous désignez cette plateforme pour l'émission de vos factures ; votre plateforme de réception ne change pas.`
+          : `${NOM_PRODUIT} prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré. L'envoi par une plateforme agréée est en cours de mise en place.`,
       },
       {
-        q: 'Elevora CRM remplace-t-il mon comptable ?',
-        a: 'Non. Dans l\'offre Pilotage, la pré-comptabilité produit un export CSV pour votre comptable. Elevora CRM ne garantit pas la conformité comptable.',
+        q: `${NOM_PRODUIT} remplace-t-il mon comptable ?`,
+        a: `Non. Dans l'offre Pilotage, la pré-comptabilité produit un export CSV pour votre comptable. ${NOM_PRODUIT} ne garantit pas la conformité comptable.`,
       },
     ],
   },
@@ -429,7 +430,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Quelle différence avec un CRM/ERP sur mesure ?',
-        a: 'Elevora CRM est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, en paiement unique, et reste votre propriété.',
+        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, en paiement unique, et reste votre propriété.`,
       },
     ],
   },
@@ -442,11 +443,11 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Que deviennent mes données ?',
-        a: 'Après la fin de la période payée, votre compte passe en lecture seule pendant 30 jours : vous pouvez consulter et exporter toutes vos données. Ensuite, le CRM est fermé, mais vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Vos données sont supprimées définitivement 90 jours après la fin de la période payée, et nous vous prévenons par e-mail à 30, 60 et 83 jours.',
+        a: `Après la fin de la période payée, votre compte passe en lecture seule pendant 30 jours : vous pouvez consulter et exporter toutes vos données. Ensuite, le CRM est fermé, mais vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Vos données sont supprimées définitivement 90 jours après la fin de la période payée, et nous vous prévenons par e-mail à 30, 60 et 83 jours.`,
       },
       {
         q: 'Que se passe-t-il si un paiement est refusé ?',
-        a: 'Vous gardez l\'accès normal pendant 7 jours, avec des relances par e-mail. Ensuite le compte passe en lecture seule pendant 30 jours, avec export complet. Sans régularisation, le CRM est ensuite fermé : vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Les données sont supprimées définitivement 90 jours après le premier échec de paiement.',
+        a: `Vous gardez l'accès normal pendant 7 jours, avec des relances par e-mail. Ensuite le compte passe en lecture seule pendant 30 jours, avec export complet. Sans régularisation, le CRM est ensuite fermé : vous pouvez encore exporter vos données ou choisir une offre depuis votre espace compte. Les données sont supprimées définitivement 90 jours après le premier échec de paiement.`,
       },
     ],
   },
@@ -462,25 +463,25 @@ export const FAQ: FaqGroup[] = [
 ];
 
 export const FINAL = {
-  title: 'Prêt à essayer Elevora CRM ?',
-  button: 'Essayer gratuitement pendant 30 jours',
+  title: `Prêt à essayer ${NOM_PRODUIT} ?`,
+  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
   belowButton: 'Carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
 };
 
 /** Livret 2.1 : carte sur la page Tarifs. */
 export const TARIF_CARD = {
-  title: 'Elevora CRM',
+  title: `${NOM_PRODUIT}`,
   // À RELIRE (fiche 11, D1) : le livret dit « Le CRM en abonnement, dès 15 € HT par mois. »
   hookBefore: 'Le CRM en abonnement, dès ',
   hookAfter: ' par mois.',
   hookFallback: 'Le CRM en abonnement.', // À RELIRE : repli si le prix n'a pas pu être lu
-  text: 'Devis, factures conformes et relances de paiement. Essai gratuit de 30 jours avec carte bancaire, sans débit.',
-  button: 'Découvrir Elevora CRM',
+  text: `Devis, factures conformes et relances de paiement. Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit.`,
+  button: `Découvrir ${NOM_PRODUIT}`,
 };
 
 /** Livret 2.2 : menu et encart sur la page du CRM/ERP sur mesure. */
 export const CROSS_LINK = {
-  text: 'Besoin plus simple et immédiat ? Découvrez Elevora CRM',
-  link: 'Découvrir Elevora CRM',
-  menu: 'Elevora CRM',
+  text: `Besoin plus simple et immédiat ? Découvrez ${NOM_PRODUIT}`,
+  link: `Découvrir ${NOM_PRODUIT}`,
+  menu: `${NOM_PRODUIT}`,
 };

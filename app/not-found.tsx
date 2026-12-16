@@ -1,11 +1,18 @@
 import Link from 'next/link';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata = {
   title: 'Page introuvable',
 };
 
 export default function NotFound() {
+  // Adresse inconnue : rendue dans la mise en page racine, sans univers ; on remet l'en-tête et le
+  // pied de page de l'agence (comme avant la séparation des deux univers).
   return (
+    <>
+    <Header />
+    <main id="main-content">
     <section style={{ padding: '120px 0 100px', textAlign: 'center' }}>
       <div className="container" style={{ maxWidth: 680 }}>
         <div
@@ -57,5 +64,8 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </main>
+    <Footer />
+    </>
   );
 }

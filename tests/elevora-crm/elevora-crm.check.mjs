@@ -177,9 +177,9 @@ ok(() => {
   const header = read('components/Header.tsx');
   assert.equal((header.match(/href="\/elevora-crm"/g) || []).length, 2, 'menu de bureau et tiroir mobile');
   assert.ok(header.indexOf('>Tarifs</Link>') < header.indexOf('>Elevora CRM</Link>'), 'juste après Tarifs');
-  const tarifs = read('app/tarifs/page.tsx');
+  const tarifs = read('app/(agence)/tarifs/page.tsx');
   assert.ok(tarifs.includes('import CrmTarifCard from "@/components/CrmTarifCard";') && tarifs.includes('<CrmTarifCard />'));
-  const crm = read('app/services/crm-outil-de-gestion/CrmClient.tsx');
+  const crm = read('app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx');
   assert.ok(crm.indexOf('<CrmCrossLink />') > 0 && crm.indexOf('<CrmCrossLink />') < crm.indexOf('{/* 7 — CTA'), 'encart avant l\'appel final');
   assert.ok(read('app/sitemap.ts').includes("{ url: '/elevora-crm', priority: 0.9, changeFrequency: 'monthly' as const }"));
   const cfg = read('next.config.js');
@@ -188,7 +188,7 @@ ok(() => {
   assert.ok(card.includes('entryPrice(catalog)') && card.includes('href="/elevora-crm"'));
   assert.ok(!card.includes("'use client'"));
   const xlink = read('components/CrmCrossLink.tsx');
-  assert.ok(xlink.includes('<aside className="crm-xlink" aria-label="Elevora CRM">') && xlink.includes('href="/elevora-crm"'));
+  assert.ok(xlink.includes('<aside className="crm-xlink" aria-label={NOM_PRODUIT}>') && xlink.includes('href="/elevora-crm"'));
   const page = read('app/elevora-crm/page.tsx');
   assert.ok(page.includes("canonical: PATH") && page.includes("const PATH = '/elevora-crm'"));
 }, 'intégrations');

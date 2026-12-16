@@ -2,6 +2,7 @@
  * Fin de page (livret 1.8) : section sombre, image de fond, bouton d'essai.
  */
 import { FINAL } from '@/lib/elevora-crm/copy';
+import { NOM_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
 
@@ -11,8 +12,8 @@ export default function EcrmFinal() {
       <div className="ecrm-final__bg" aria-hidden="true" />
       <div className="container ecrm-final__inner" data-ecrm-reveal>
         <h2 className="ecrm-h2 ecrm-final__title" id="ecrm-final-title">
-          {FINAL.title.replace(/Elevora CRM \?$/, '')}
-          <em>Elevora CRM ?</em>
+          {FINAL.title.slice(0, FINAL.title.length - NOM_PRODUIT.length - 2)}
+          <em>{NOM_PRODUIT} ?</em>
         </h2>
         <a href={signupFallback(CRM_API_BASE)} className="ecrm-btn ecrm-btn--pink ecrm-btn--lg">
           <span className="ecrm-btn__label">{FINAL.button}</span>

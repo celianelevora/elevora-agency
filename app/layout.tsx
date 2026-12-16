@@ -1,9 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Noto_Serif_Display, Montserrat } from "next/font/google";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import PageEnter from "@/components/PageEnter";
 import Preloader from "@/components/Preloader";
 import StructuredData from "@/components/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
@@ -90,11 +87,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="skip-link">Aller au contenu principal</a>
         <StructuredData data={[organizationSchema, websiteSchema, localBusinessSchema]} />
         <Preloader />
-        <Header />
-        <main id="main-content">
-          <PageEnter>{children}</PageEnter>
-        </main>
-        <Footer />
+        {/* Deux univers (consigne du 15/12/2026, § 3) : l'en-tête, le contenu principal et le pied
+            de page viennent de la mise en page de chaque univers : app/(agence)/layout.tsx pour
+            l'agence, app/elevora-crm/layout.tsx pour le produit. Aucune adresse ne change. */}
+        {children}
         {/* Slot pour pages qui veulent rendre du contenu APRES le footer
             (ex. /tarifs avec sa CTA "Discutons de votre projet" deplacee sous
             le footer). Voir composant <PostFooterPortal>. */}
