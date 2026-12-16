@@ -310,11 +310,11 @@ export const MODULES: ModuleProduit[] = [
     "code": "F7",
     "famille": "F",
     "nom": "Paiement en ligne",
-    "phrase": "Vos clients paient une facture ou un acompte par carte, depuis un lien.",
+    "phrase": "Paiement en ligne indisponible dans cette version.",
     "puces": [
-      "Lien de paiement sur le devis et la facture",
-      "Acompte payé à la signature",
-      "Facture marquée payée automatiquement"
+      "Prévu ultérieurement · Lien de paiement sur le devis et la facture",
+      "Prévu ultérieurement · Acompte payé à la signature",
+      "Prévu ultérieurement · Facture marquée payée automatiquement"
     ],
     "enVente": false,
     "requiert": [
@@ -482,11 +482,11 @@ export const MODULES: ModuleProduit[] = [
     "code": "O8",
     "famille": "O",
     "nom": "Sécurité renforcée",
-    "phrase": "Savoir qui se connecte, d'où, et limiter les appareils.",
+    "phrase": "Consulter les connexions et limiter les sessions ouvertes par membre.",
     "puces": [
       "Journal des connexions",
       "Appareils autorisés par utilisateur",
-      "Alerte en cas de connexion inhabituelle"
+      "Alerte de connexion inhabituelle indisponible dans cette version"
     ],
     "enVente": true,
     "requiert": []

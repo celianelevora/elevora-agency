@@ -55,7 +55,7 @@ const INCLUS = [
   'Back-office d’administration', 'Authentification sécurisée', 'Application hébergée chez Infomaniak (Suisse)',
   'Code source cédé après paiement intégral', 'Formation à la prise en main', 'Suivi 30 jours',
 ];
-const TARIF_NOTE = 'Le tarif dépend des fonctionnalités et des plateformes visées. On cadre le périmètre ensemble, puis devis ferme — paiement échelonné par modules.';
+const TARIF_NOTE = 'Le tarif dépend des fonctionnalités et des plateformes visées. On cadre le périmètre ensemble, puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis.';
 
 const FAQ = [
   { q: 'Web, mobile, ou les deux ?', a: 'On part de votre besoin. Souvent une Progressive Web App couvre web et mobile avec une seule base de code — moins cher, plus rapide à maintenir. Si le natif s’impose vraiment, on le fait.' },

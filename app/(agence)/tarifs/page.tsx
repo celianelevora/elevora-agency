@@ -89,7 +89,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Comment se passe le paiement ?",
-    a: "On cadre le projet, puis on signe un devis. Selon l’ampleur, le règlement peut être échelonné en plusieurs fois, calé sur les étapes de livraison, pour ne pas bloquer votre trésorerie. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel : hébergement, maintenance, sauvegardes et support.",
+    a: "On cadre le projet, puis on signe un devis. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel : hébergement, maintenance, sauvegardes et support.",
   },
   {
     q: "Le prix peut-il évoluer en cours de projet ?",

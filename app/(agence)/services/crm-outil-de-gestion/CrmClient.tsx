@@ -59,10 +59,10 @@ const INCLUS = [
   'Tableau de bord de pilotage', 'Migration de vos données', 'Copies et fichiers hébergés en Suisse',
   'Code source remis, selon nos CGV', 'Formation de vos équipes', 'Suivi 30 jours',
 ];
-const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — paiement échelonné, livraison module par module. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) : hébergement, maintenance corrective et de sécurité, sauvegardes et support.';
+const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis. Livraison module par module. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) : hébergement, maintenance corrective et de sécurité, sauvegardes et support.';
 
 const FAQ = [
-  { q: 'Comment se passe le paiement ?', a: 'On cadre le projet ensemble, puis on établit un devis ferme. Selon l’ampleur, le règlement peut s’échelonner en plusieurs fois, calé sur la livraison des modules. On s’adapte à votre trésorerie.' },
+  { q: 'Comment se passe le paiement ?', a: 'On cadre le projet ensemble, puis on établit un devis ferme. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier.' },
   { q: 'Sur mesure ou abonnement ?', a: 'Le sur-mesure quand votre façon de travailler ne rentre pas dans un outil standard : seulement les pages utiles, après un audit. L’abonnement quand vous voulez commencer tout de suite avec des fonctions prêtes à l’emploi.' },
   { q: 'Et mes données existantes ?', a: 'On les migre depuis vos tableurs ou votre ancien outil. Rien ne se perd : vous démarrez avec votre historique déjà en place.' },
   { q: 'Si j’ai besoin d’une évolution plus tard ?', a: 'On l’ajoute quand vous voulez, à votre rythme. Après paiement intégral du prix, vous gardez le droit de modifier l’outil et de le faire maintenir par le prestataire de votre choix.' },

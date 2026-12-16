@@ -202,7 +202,7 @@ export const ENTERPRISE = {
   note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
   custom: {
     title: 'CRM/ERP sur mesure',
-    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis, en paiement unique.`,
+    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.`,
     button: 'Demander un devis',
   },
   tradesTitle: 'Les dix métiers de l\'offre Entreprise',
@@ -430,7 +430,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Quelle différence avec un CRM/ERP sur mesure ?',
-        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, en paiement unique, et reste votre propriété.`,
+        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.`,
       },
     ],
   },

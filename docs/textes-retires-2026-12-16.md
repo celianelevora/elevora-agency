@@ -201,3 +201,24 @@ La page Réalisations d’avant le déplacement est conservée en entier dans
 | `ServiceHero.tsx et EcommerceClient.tsx (vitrine, e-commerce, landing, application)` | (aucun lien) | Un complément de notre métier principal : le CRM/ERP sur mesure | D1 (réponse de Célian). Texte À VALIDER |
 | `app/(agence)/agence/page.tsx` | Datacenters en Suisse, alimentés… | Selon Infomaniak : datacenters en Suisse, alimentés… | Forme finale de la phrase attribuée |
 | `lib/elevora-crm/copy.ts` | Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans offre confirmée, votre compte passe en lecture seule pendant 90 jours. Vous pouvez consulter et exporter vos données ou choisir une offre pour retrouver l’accès complet. Nous vous prévenons par e-mail 14 jours et 3 jours avant leur effacement. | Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans offre confirmée, votre compte passe en lecture seule pendant 90 jours. Vous pouvez consulter et exporter vos données ou choisir une offre pour retrouver l’accès complet. | Vérification du SaaS (elevora-crm-front, lecture seule) : aucune tâche ne programme d’e-mail 14 jours et 3 jours avant l’effacement d’un essai sans offre (config/subscriptions.php, chemin trial_ended : J-7, J-3, J-1 et J+1 de la fin de l’essai seulement). Promesse retirée. |
+
+## Dernières corrections du 16/12/2026 (échéancier et « paiement unique »)
+
+- `app/(agence)/tarifs/page.tsx`
+  - Avant : Selon l’ampleur, le règlement peut être échelonné en plusieurs fois, calé sur les étapes de livraison, pour ne pas bloquer votre trésorerie.
+  - Après : Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier.
+- `app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx`
+  - Avant : Selon l’ampleur, le règlement peut s’échelonner en plusieurs fois, calé sur la livraison des modules. On s’adapte à votre trésorerie.
+  - Après : Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier.
+- `app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx`
+  - Avant : puis devis ferme — paiement échelonné, livraison module par module.
+  - Après : puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis. Livraison module par module.
+- `app/(agence)/services/application-web-mobile/AppClient.tsx`
+  - Avant : puis devis ferme — paiement échelonné par modules.
+  - Après : puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis.
+- `lib/elevora-crm/copy.ts`
+  - Avant : Elevora conçoit un CRM/ERP sur mesure, sur devis, en paiement unique.
+  - Après : Elevora conçoit un CRM/ERP sur mesure, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.
+- `lib/elevora-crm/copy.ts`
+  - Avant : Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, en paiement unique, et reste votre propriété.
+  - Après : Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.
