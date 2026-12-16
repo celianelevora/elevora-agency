@@ -5,7 +5,8 @@
  * Sans JavaScript, tout reste visible : le masquage initial est fait par GSAP.
  */
 import { useRef, type ReactNode } from 'react';
-import { MOTION, ScrollTrigger, gsap, registerGsap, useGSAP } from './motion';
+import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, suivreHauteur } from '@/lib/mouvement';
+import { ScrollTrigger, gsap, registerGsap, useGSAP } from './motion';
 
 registerGsap();
 
@@ -14,25 +15,34 @@ export default function EcrmReveal({ children }: { children: ReactNode }) {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      suivreHauteur();
+      let vivant = true;
       const targets = () => gsap.utils.toArray<HTMLElement>('[data-ecrm-reveal]', scope.current);
+      // L'entrée attend la fin de l'écran de chargement et du rideau ; ensuite, plus aucun style en ligne.
+      const apres = (jouer: () => void) => void Promise.all([apresPreloader(), apresRideau()]).then(() => vivant && jouer());
+      const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.set(targets(), { autoAlpha: 0, y: 28 });
+        if (!targets().length) return;
+        gsap.set(targets(), { opacity: 0, y: MONTEE });
         ScrollTrigger.batch(targets(), {
-          start: 'top 88%',
+          start: 'top 86%',
           once: true,
-          onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: MOTION.reveal, ease: MOTION.ease, stagger: 0.08, overwrite: true }),
+          onEnter: (els) => apres(() => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: COURBE.entree, stagger: DECALAGE.standard, overwrite: true, clearProps: 'opacity,transform' })),
         });
       });
       mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set(targets(), { autoAlpha: 0 });
+        if (!targets().length) return;
+        gsap.set(targets(), { opacity: 0 });
         ScrollTrigger.batch(targets(), {
           start: 'top 92%',
           once: true,
-          onEnter: (els) => gsap.to(els, { autoAlpha: 1, duration: MOTION.reduced, overwrite: true }),
+          onEnter: (els) => apres(() => gsap.to(els, { opacity: 1, duration: DUREE.reduit, overwrite: true, clearProps: 'opacity' })),
         });
       });
-      return () => mm.revert();
+      return () => {
+        vivant = false;
+        mm.revert();
+      };
     },
     { scope },
   );

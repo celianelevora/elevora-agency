@@ -14,7 +14,8 @@ import { cardPrice, includedVolume, volumeForCard, type Period } from '@/lib/ele
 import type { Catalog, CatalogStep } from '@/lib/elevora-crm/types';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
-import { MOTION, gsap, prefersReducedMotion, registerGsap } from './motion';
+import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, suivreHauteur } from '@/lib/mouvement';
+import { MOTION, ScrollTrigger, gsap, prefersReducedMotion, registerGsap } from './motion';
 
 registerGsap();
 
@@ -75,15 +76,43 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
     return () => ro.disconnect();
   }, [recommended, step.quote_card]);
 
-  // Entrée des cartes au premier affichage.
+  // Entrée des cartes quand on les atteint ; le badge attend avec elles (data-attente, voir styles.ts).
   useLayoutEffect(() => {
-    const cards = gridRef.current?.querySelectorAll('.ecrm-card');
-    if (!cards?.length) return;
-    if (prefersReducedMotion()) {
-      gsap.fromTo(cards, { autoAlpha: 0 }, { autoAlpha: 1, duration: MOTION.reduced });
-    } else {
-      gsap.fromTo(cards, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: MOTION.reveal, ease: MOTION.ease, stagger: 0.09 });
-    }
+    const grid = gridRef.current;
+    const cards = grid?.querySelectorAll('.ecrm-card');
+    if (!grid || !cards?.length) return;
+    suivreHauteur();
+    const doux = prefersReducedMotion();
+    let vivant = true;
+    grid.dataset.attente = '';
+    gsap.set(cards, { opacity: 0, y: doux ? 0 : MONTEE });
+    const jouer = () => {
+      if (!vivant) return;
+      delete grid.dataset.attente;
+      gsap.to(cards, {
+        opacity: 1,
+        y: 0,
+        duration: doux ? DUREE.reduit : 0.9,
+        ease: doux ? 'none' : COURBE.entree,
+        stagger: doux ? 0 : DECALAGE.standard,
+        clearProps: 'opacity,transform',
+      });
+    };
+    const declencheur = ScrollTrigger.create({
+      trigger: grid,
+      start: 'top 86%',
+      once: true,
+      onEnter: () => void Promise.all([apresPreloader(), apresRideau()]).then(jouer),
+    });
+    grid.addEventListener('focusin', jouer, { once: true });
+    return () => {
+      vivant = false;
+      declencheur.kill();
+      grid.removeEventListener('focusin', jouer);
+      delete grid.dataset.attente;
+      gsap.killTweensOf(cards);
+      gsap.set(cards, { clearProps: 'opacity,transform' });
+    };
   }, []);
 
   const startOf = (code: string) => catalog.offers.find((o) => o.offer === code)?.ai_volume ?? 0;
@@ -120,7 +149,7 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
             </div>
             <p className="ecrm-card__hook">{copy.hook}</p>
             <EcrmPrice ttc={price.ttc} ht={price.ht} unit={unit} />
-            <p className="ecrm-card__threshold">{threshold ?? ' '}</p>
+            <p key={threshold ?? ''} className="ecrm-card__threshold">{threshold ?? ' '}</p>
             <ul className="ecrm-card__points">
               {copy.points.map((p) => (
                 <li key={p}>

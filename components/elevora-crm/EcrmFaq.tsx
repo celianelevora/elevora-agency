@@ -2,17 +2,19 @@
  * FAQ (livret 1.7, avec les remplacements D8) : accordéons natifs `<details>`.
  */
 import { FAQ, FAQ_TITLE } from '@/lib/elevora-crm/copy';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 export default function EcrmFaq() {
   return (
     <section className="ecrm-sec ecrm-faq" id="questions" aria-labelledby="ecrm-faq-title">
       <div className="container ecrm-faq__layout">
-        <div className="ecrm-faq__head" data-ecrm-reveal>
-          <span className="eyebrow">FAQ</span>
-          <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-faq-title">
-            {FAQ_TITLE}
+        <Revele className="ecrm-faq__head">
+          <span className="eyebrow" data-revele="monte">FAQ</span>
+          <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-faq-title" data-revele="lignes">
+            <Mots texte={FAQ_TITLE} />
           </h2>
-        </div>
+        </Revele>
         <div className="ecrm-faq__groups">
           {FAQ.map((group) => (
             <div key={group.title} className="ecrm-faq__group" data-ecrm-reveal>

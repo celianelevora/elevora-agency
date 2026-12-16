@@ -11,6 +11,8 @@ import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, MODULES_PAGE, remplir } from '@/lib/produit-textes';
 import { METIERS } from '@/lib/metiers-produit';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 const PATH = PAGES_PRODUIT.modules;
 const enVente = MODULES.filter((m) => m.enVente).length;
@@ -24,7 +26,7 @@ export const metadata: Metadata = metaProduit(PATH, MODULES_PAGE.seoTitre, rempl
  * Modules du produit (consigne § 6.2), d'après l'instantané de config/modules.json du SaaS.
  * Un module qui n'est pas en vente est marqué « Bientôt disponible » et n'est jamais présenté
  * comme achetable. Chaque module a son cadre vidéo (adresse vide aujourd'hui : « Vidéo à venir »).
- * Détail replié dans un <details> natif : lisible sans JavaScript, sans animation.
+ * Détail replié dans un <details> natif : lisible sans JavaScript (ouverture adoucie en CSS).
  */
 export default function ModulesProduitPage() {
   const familles = FAMILLES.map((f) => ({ ...f, modules: MODULES.filter((m) => m.famille === f.code) })).filter((f) => f.modules.length > 0);
@@ -42,19 +44,19 @@ export default function ModulesProduitPage() {
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
       <section className="pdt-entete pdt-entete--modules" aria-labelledby="pdt-modules-page-titre">
-        <div className="container">
-          <span className="pdt-intitule">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" id="pdt-modules-page-titre">
-            {MODULES_PAGE.titreDebut}
-            <em>{MODULES_PAGE.titreFin}</em>
+        <Revele className="container">
+          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
+          <h1 className="pdt-h1" data-revele="lignes" id="pdt-modules-page-titre">
+            <Mots texte={MODULES_PAGE.titreDebut} />
+            <em><Mots texte={MODULES_PAGE.titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{remplir(MODULES_PAGE.intro, nombres)}</p>
-          <p className="pdt-entete__note">
+          <p className="pdt-lead" data-revele="monte">{remplir(MODULES_PAGE.intro, nombres)}</p>
+          <p className="pdt-entete__note" data-revele="monte">
             {MODULES_PAGE.prixAvant}
             <Link href={PAGES_PRODUIT.tarifs}>{MODULES_PAGE.prixLien}</Link>
             {MODULES_PAGE.prixApres}
           </p>
-          <nav className="pdt-sommaire" aria-labelledby="pdt-sommaire-titre">
+          <nav className="pdt-sommaire" aria-labelledby="pdt-sommaire-titre" data-revele="monte">
             <p className="pdt-sommaire__titre" id="pdt-sommaire-titre">{MODULES_PAGE.sommaire}</p>
             <ul>
               {familles.map((f) => (
@@ -67,16 +69,16 @@ export default function ModulesProduitPage() {
               ))}
             </ul>
           </nav>
-        </div>
+        </Revele>
       </section>
 
       <div className="pdt-familles" data-catalogue={DATE_CATALOGUE}>
         {familles.map((f) => (
           <section key={f.code} id={`famille-${f.code}`} className="pdt-famille" aria-labelledby={`famille-${f.code}-titre`}>
-            <div className="container">
+            <Revele className="container">
               <div className="pdt-famille__tete">
-                <h2 className="pdt-h2" id={`famille-${f.code}-titre`}>{f.nom}</h2>
-                <span className="pdt-famille__compte">
+                <h2 className="pdt-h2" id={`famille-${f.code}-titre`} data-revele="lignes"><Mots texte={f.nom} /></h2>
+                <span className="pdt-famille__compte" data-revele="monte">
                   {f.modules.length === 1 ? MODULES_PAGE.compteUn : remplir(MODULES_PAGE.compte, { n: f.modules.length })}
                 </span>
                 {metierDe(f.code) && (
@@ -88,7 +90,7 @@ export default function ModulesProduitPage() {
               </div>
               <ul className="pdt-modules">
                 {f.modules.map((m) => (
-                  <li key={m.code}>
+                  <li key={m.code} data-revele="monte">
                     <article className="pdt-module" aria-labelledby={`module-${m.code}`}>
                       <span className={`pdt-statut ${m.enVente ? 'pdt-statut--dispo' : 'pdt-statut--bientot'}`}>
                         {m.enVente ? MODULES_PAGE.disponible : MODULES_PAGE.bientot}
@@ -122,7 +124,7 @@ export default function ModulesProduitPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Revele>
           </section>
         ))}
       </div>

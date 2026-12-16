@@ -59,7 +59,7 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
       <div className={`ecrm-quiz__result${answered ? ' is-on' : ''}`}>
         {/* Zone annoncée : présente dès le départ, remplie à la première réponse. */}
         <div aria-live="polite">
-          {answered && <p className="ecrm-quiz__phrase">{QUIZ.phrases[recommended] ?? ''}</p>}
+          {answered && <p key={recommended} className="ecrm-quiz__phrase">{QUIZ.phrases[recommended] ?? ''}</p>}
           {answered && movedTo !== null && <p className="ecrm-quiz__moved">{fill(QUIZ.volumeMoved, { volume: movedTo })}</p>}
         </div>
         {answered && (

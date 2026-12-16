@@ -11,6 +11,8 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { SECURITE } from '@/lib/produit-textes';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 const PATH = PAGES_PRODUIT.securite;
 
@@ -18,11 +20,11 @@ export const metadata: Metadata = metaProduit(PATH, SECURITE.seoTitre, SECURITE.
 
 function Prestataires({ titre, liste }: { titre: string; liste: { nom: string; role: string; lieu: string }[] }) {
   return (
-    <>
-      <h3 className="pdt-h3">{titre}</h3>
+    <Revele>
+      <h3 className="pdt-h3" data-revele="monte">{titre}</h3>
       <ul className="pdt-modules">
         {liste.map((p) => (
-          <li key={p.nom}>
+          <li key={p.nom} data-revele="monte">
             <article className="pdt-module">
               <h4>{p.nom}</h4>
               <dl className="pdt-fiche">
@@ -39,7 +41,7 @@ function Prestataires({ titre, liste }: { titre: string; liste: { nom: string; r
           </li>
         ))}
       </ul>
-    </>
+    </Revele>
   );
 }
 
@@ -63,59 +65,59 @@ export default function SecuritePage() {
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
       <section className="pdt-entete pdt-entete--securite" aria-labelledby="pdt-securite-titre">
-        <div className="container">
-          <span className="pdt-intitule">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" id="pdt-securite-titre">
-            {SECURITE.titreDebut}
-            <em>{SECURITE.titreFin}</em>
+        <Revele className="container">
+          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
+          <h1 className="pdt-h1" data-revele="lignes" id="pdt-securite-titre">
+            <Mots texte={SECURITE.titreDebut} />
+            <em><Mots texte={SECURITE.titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{SECURITE.intro}</p>
-          <div className="pdt-entete__actions">
+          <p className="pdt-lead" data-revele="monte">{SECURITE.intro}</p>
+          <div className="pdt-entete__actions" data-revele="monte">
             <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
               {HERO.button}
             </a>
           </div>
-          <p className="pdt-entete__sous">{HERO.belowButton}</p>
-        </div>
+          <p className="pdt-entete__sous" data-revele="monte">{HERO.belowButton}</p>
+        </Revele>
       </section>
 
       <section className="pdt-sec" aria-labelledby="pdt-lieux-titre">
-        <div className="container">
+        <Revele className="container">
           <div className="pdt-tete">
-            <h2 className="pdt-h2" id="pdt-lieux-titre">{lieux.titre}</h2>
-            <p className="pdt-texte">{lieux.note}</p>
+            <h2 className="pdt-h2" id="pdt-lieux-titre" data-revele="lignes"><Mots texte={lieux.titre} /></h2>
+            <p className="pdt-texte" data-revele="monte">{lieux.note}</p>
           </div>
           <ul className="pdt-lieux">
             {lieux.elements.map((l) => (
-              <li key={l.quoi}>
+              <li key={l.quoi} data-revele="monte">
                 <span className="pdt-lieux__quoi">{l.quoi}</span>
                 <span className="pdt-lieux__ou">{l.ou}</span>
                 <span className="pdt-lieux__qui">{l.qui}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-roles-titre">
-        <div className="container pdt-deux">
-          <h2 className="pdt-h2" id="pdt-roles-titre">{roles.titre}</h2>
+        <Revele className="container pdt-deux">
+          <h2 className="pdt-h2" id="pdt-roles-titre" data-revele="lignes"><Mots texte={roles.titre} /></h2>
           <ul className="pdt-points">
             {roles.points.map((p) => (
-              <li key={p}>{p}</li>
+              <li key={p} data-revele="monte">{p}</li>
             ))}
           </ul>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-protections-titre">
-        <div className="container">
+        <Revele className="container">
           <div className="pdt-tete">
-            <h2 className="pdt-h2" id="pdt-protections-titre">{protections.titre}</h2>
+            <h2 className="pdt-h2" id="pdt-protections-titre" data-revele="lignes"><Mots texte={protections.titre} /></h2>
           </div>
           <ul className="pdt-modules">
             {protections.elements.map((p) => (
-              <li key={p.nom}>
+              <li key={p.nom} data-revele="monte">
                 <article className="pdt-module">
                   <h3>{p.nom}</h3>
                   <p className="pdt-module__phrase">{p.texte}</p>
@@ -124,27 +126,27 @@ export default function SecuritePage() {
             ))}
           </ul>
           <p className="pdt-texte">{protections.limite}</p>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-ia-titre">
-        <div className="container pdt-deux">
+        <Revele className="container pdt-deux">
           <div>
-            <h2 className="pdt-h2" id="pdt-ia-titre">{ia.titre}</h2>
-            <p className="pdt-texte">{ia.intro}</p>
+            <h2 className="pdt-h2" id="pdt-ia-titre" data-revele="lignes"><Mots texte={ia.titre} /></h2>
+            <p className="pdt-texte" data-revele="monte">{ia.intro}</p>
           </div>
           <ul className="pdt-points">
             {ia.points.map((p) => (
-              <li key={p}>{p}</li>
+              <li key={p} data-revele="monte">{p}</li>
             ))}
           </ul>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-prestataires-titre">
-        <div className="container">
+        <Revele className="container">
           <div className="pdt-tete">
-            <h2 className="pdt-h2" id="pdt-prestataires-titre">{sousTraitants.titre}</h2>
+            <h2 className="pdt-h2" id="pdt-prestataires-titre" data-revele="lignes"><Mots texte={sousTraitants.titre} /></h2>
           </div>
           <Prestataires titre={sousTraitants.clientsTitre} liste={sousTraitants.clients} />
           <Prestataires titre={sousTraitants.compteTitre} liste={sousTraitants.compte} />
@@ -155,16 +157,16 @@ export default function SecuritePage() {
               {sousTraitants.liste}
             </a>
           </p>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-fin-contrat-titre">
-        <div className="container pdt-deux">
-          <h2 className="pdt-h2" id="pdt-fin-contrat-titre">{fin.titre}</h2>
+        <Revele className="container pdt-deux">
+          <h2 className="pdt-h2" id="pdt-fin-contrat-titre" data-revele="lignes"><Mots texte={fin.titre} /></h2>
           <div>
             <ul className="pdt-points">
               {fin.points.map((p) => (
-                <li key={p}>{p}</li>
+                <li key={p} data-revele="monte">{p}</li>
               ))}
             </ul>
             <p className="pdt-suite">
@@ -175,16 +177,16 @@ export default function SecuritePage() {
               {fin.faqApres}
             </p>
           </div>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-droits-titre">
-        <div className="container pdt-deux">
-          <h2 className="pdt-h2" id="pdt-droits-titre">{droits.titre}</h2>
+        <Revele className="container pdt-deux">
+          <h2 className="pdt-h2" id="pdt-droits-titre" data-revele="lignes"><Mots texte={droits.titre} /></h2>
           <div>
             <ul className="pdt-points">
               {droits.points.map((p) => (
-                <li key={p}>{p}</li>
+                <li key={p} data-revele="monte">{p}</li>
               ))}
             </ul>
             <h3 className="pdt-h3">{droits.documentsTitre}</h3>
@@ -196,7 +198,7 @@ export default function SecuritePage() {
               ))}
             </ul>
           </div>
-        </div>
+        </Revele>
       </section>
 
       <EcrmFinal />

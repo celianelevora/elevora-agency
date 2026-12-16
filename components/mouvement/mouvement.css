@@ -18,3 +18,13 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --m-court: 150ms; --m-standard: 150ms; --m-ample: 150ms; }
 }
+
+/* Mot d'un titre (<Mots>, variante « lignes » de <Revele>) : le masque est posé par le script seul. */
+.m-mot, .m-mot > span { display: inline-block; }
+
+/* Contenu qui vient de s'ouvrir ou d'arriver (accordéon, onglet, carte) : entrée courte, sans script. */
+@keyframes m-ouvre { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes m-fondu { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes m-ouvre { from { opacity: 0; } to { opacity: 1; } }
+}

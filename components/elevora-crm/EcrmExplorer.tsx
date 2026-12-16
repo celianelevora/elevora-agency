@@ -8,7 +8,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { StaggerText } from '@/components/ui/stagger-text';
+import Mots from '@/components/mouvement/Mots';
+import Revele from '@/components/mouvement/Revele';
 import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
@@ -148,16 +149,16 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
     <>
       <section className="ecrm-sec ecrm-offers" id="offres" aria-labelledby="ecrm-offers-title">
         <div className="container">
-          <div className="ecrm-head" data-ecrm-reveal>
-            <span className="eyebrow">{OFFERS.eyebrow}</span>
-            <h2 className="ecrm-h2" id="ecrm-offers-title">
-              <StaggerText text="Choisissez " />
+          <Revele className="ecrm-head">
+            <span className="eyebrow" data-revele="monte">{OFFERS.eyebrow}</span>
+            <h2 className="ecrm-h2" id="ecrm-offers-title" data-revele="lignes">
+              <Mots texte="Choisissez " />
               <em>
-                <StaggerText text="votre offre" />
+                <Mots texte="votre offre" />
               </em>
             </h2>
-            <p className="ecrm-sub">{OFFERS.subtitle}</p>
-          </div>
+            <p className="ecrm-sub" data-revele="monte">{OFFERS.subtitle}</p>
+          </Revele>
 
           <div className="ecrm-controls">
             <Segmented
@@ -235,12 +236,12 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       {catalog && tab === 'independent' && (
         <section className="ecrm-sec ecrm-compare" aria-labelledby="ecrm-table-title">
           <div className="container">
-            <div className="ecrm-head" data-ecrm-reveal>
-              <span className="eyebrow">{TABLE.eyebrow}</span>
-              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-table-title">
-                {TABLE.title}
+            <Revele className="ecrm-head">
+              <span className="eyebrow" data-revele="monte">{TABLE.eyebrow}</span>
+              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-table-title" data-revele="lignes">
+                <Mots texte={TABLE.title} />
               </h2>
-            </div>
+            </Revele>
             <EcrmTable offers={catalog.offers} />
             <ul className="ecrm-notes">
               {TABLE.notes.map((n) => (
@@ -254,15 +255,15 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       {catalog && (
         <section className="ecrm-sec ecrm-quiz-sec" aria-labelledby="ecrm-quiz-title">
           <div className="container">
-            <div className="ecrm-head" data-ecrm-reveal>
-              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-quiz-title">
-                <StaggerText text="Quelle offre " />
+            <Revele className="ecrm-head">
+              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-quiz-title" data-revele="lignes">
+                <Mots texte="Quelle offre " />
                 <em>
-                  <StaggerText text="pour moi ?" />
+                  <Mots texte="pour moi ?" />
                 </em>
               </h2>
-              <p className="ecrm-sub">{QUIZ.intro}</p>
-            </div>
+              <p className="ecrm-sub" data-revele="monte">{QUIZ.intro}</p>
+            </Revele>
             <EcrmQuestionnaire
               answers={answers}
               onAnswer={onAnswer}
@@ -280,13 +281,13 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       {showComposer && catalog && (
         <section className="ecrm-sec ecrm-compose-sec" aria-labelledby="ecrm-compose-title">
           <div className="container">
-            <div className="ecrm-head">
-              <span className="eyebrow">{COMPOSER.eyebrow}</span>
+            <Revele className="ecrm-head">
+              <span className="eyebrow" data-revele="monte">{COMPOSER.eyebrow}</span>
               <h2 className="ecrm-h2 ecrm-h2--md ecrm-todo-title" id="ecrm-compose-title">
                 {COMPOSER.title}
               </h2>
               <p className="ecrm-sub ecrm-todo">{COMPOSER.intro}</p>
-            </div>
+            </Revele>
             <EcrmComposer modules={catalog.modules} />
           </div>
         </section>

@@ -17,6 +17,8 @@ import { FAMILLES, MODULES } from '@/lib/modules-produit';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { ACCUEIL, remplir } from '@/lib/produit-textes';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 // Les prix du titre, de l'en-tête et des données structurées sont relus auprès du SaaS au plus une fois par heure.
 export const revalidate = 3600;
@@ -39,7 +41,7 @@ const chiffres = { enVente, bientot: MODULES.length - enVente, familles: FAMILLE
 /**
  * Accueil du produit (consigne § 6.1) : promesse, écrans du produit, modules, métiers servis,
  * confiance, questions, appel à l'essai. Les blocs repris de l'ancienne page gardent leurs
- * apparitions GSAP (EcrmReveal) ; ce qui est nouveau n'a aucune animation.
+ * apparitions GSAP (EcrmReveal) ; le reste suit le système de mouvement (<Revele>, docs/motion.md).
  */
 export default async function ElevoraCrmPage() {
   const catalog = await serverCatalog();
@@ -61,14 +63,14 @@ export default async function ElevoraCrmPage() {
 
       {/* 1. Promesse (livret 1.2) */}
       <section className="pdt-entete pdt-entete--accueil" aria-labelledby="pdt-accueil-titre">
-        <div className="container">
-          <span className="pdt-intitule">{HERO.eyebrow}</span>
-          <h1 className="pdt-h1" id="pdt-accueil-titre">
-            {HERO.titleStart}
-            <em>{titreFin}</em>
+        <Revele className="container">
+          <span className="pdt-intitule" data-revele="monte">{HERO.eyebrow}</span>
+          <h1 className="pdt-h1" id="pdt-accueil-titre" data-revele="lignes">
+            <Mots texte={HERO.titleStart} />
+            <em><Mots texte={titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{HERO.subtitle}</p>
-          <div className="pdt-entete__actions">
+          <p className="pdt-lead" data-revele="monte">{HERO.subtitle}</p>
+          <div className="pdt-entete__actions" data-revele="monte">
             <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
               {HERO.button}
             </a>
@@ -76,28 +78,28 @@ export default async function ElevoraCrmPage() {
               {HERO.secondary}
             </Link>
           </div>
-          <p className="pdt-entete__sous">{HERO.belowButton}</p>
+          <p className="pdt-entete__sous" data-revele="monte">{HERO.belowButton}</p>
           {entry && (
-            <p className="pdt-entete__prix">
+            <p className="pdt-entete__prix" data-revele="monte">
               {ACCUEIL.prixAvant}
               <strong>{formatEuros(entry.ttc)} TTC</strong>
               {ACCUEIL.prixApres}
             </p>
           )}
-        </div>
+        </Revele>
       </section>
 
       {/* 2. Le produit, écran par écran (légendes du livret 1.3 ; captures réelles à fournir) */}
       <section className="pdt-sec" aria-labelledby="pdt-captures-titre">
-        <div className="container">
+        <Revele className="container">
           <div className="pdt-tete">
-            <span className="pdt-intitule">{ACCUEIL.capturesIntitule}</span>
-            <h2 className="pdt-h2" id="pdt-captures-titre">{ACCUEIL.capturesTitre}</h2>
-            <p className="pdt-texte">{ACCUEIL.capturesTexte}</p>
+            <span className="pdt-intitule" data-revele="monte">{ACCUEIL.capturesIntitule}</span>
+            <h2 className="pdt-h2" id="pdt-captures-titre" data-revele="lignes"><Mots texte={ACCUEIL.capturesTitre} /></h2>
+            <p className="pdt-texte" data-revele="monte">{ACCUEIL.capturesTexte}</p>
           </div>
           <div className="pdt-fenetres">
             {TRUST.captures.map((legende) => (
-              <figure key={legende} className="pdt-fenetre">
+              <figure key={legende} className="pdt-fenetre" data-revele="monte">
                 <div className="pdt-fenetre__cadre">
                   <div className="pdt-fenetre__barre" aria-hidden="true">
                     <span />
@@ -110,58 +112,58 @@ export default async function ElevoraCrmPage() {
               </figure>
             ))}
           </div>
-        </div>
+        </Revele>
       </section>
 
       {/* 3. Modules (nombres comptés dans l'instantané du catalogue) */}
       <section className="pdt-sec" aria-labelledby="pdt-modules-titre" style={{ paddingTop: 0 }}>
-        <div className="container pdt-modules-teaser">
+        <Revele className="container pdt-modules-teaser">
           <div>
-            <span className="pdt-intitule">{ACCUEIL.modulesIntitule}</span>
-            <h2 className="pdt-h2" id="pdt-modules-titre">{ACCUEIL.modulesTitre}</h2>
-            <p className="pdt-texte">{remplir(ACCUEIL.modulesTexte, chiffres)}</p>
+            <span className="pdt-intitule" data-revele="monte">{ACCUEIL.modulesIntitule}</span>
+            <h2 className="pdt-h2" id="pdt-modules-titre" data-revele="lignes"><Mots texte={ACCUEIL.modulesTitre} /></h2>
+            <p className="pdt-texte" data-revele="monte">{remplir(ACCUEIL.modulesTexte, chiffres)}</p>
           </div>
           <div>
             <ul className="pdt-chiffres">
-              <li>
-                <span className="pdt-chiffres__n">{chiffres.enVente}</span>
+              <li data-revele="monte">
+                <span className="pdt-chiffres__n" data-revele="compte">{chiffres.enVente}</span>
                 <span className="pdt-chiffres__l">{ACCUEIL.modulesChiffres.enVente}</span>
               </li>
-              <li>
-                <span className="pdt-chiffres__n">{chiffres.bientot}</span>
+              <li data-revele="monte">
+                <span className="pdt-chiffres__n" data-revele="compte">{chiffres.bientot}</span>
                 <span className="pdt-chiffres__l">{ACCUEIL.modulesChiffres.bientot}</span>
               </li>
-              <li>
-                <span className="pdt-chiffres__n">{chiffres.familles}</span>
+              <li data-revele="monte">
+                <span className="pdt-chiffres__n" data-revele="compte">{chiffres.familles}</span>
                 <span className="pdt-chiffres__l">{ACCUEIL.modulesChiffres.familles}</span>
               </li>
             </ul>
-            <Link href={PAGES_PRODUIT.modules} className="pdt-btn pdt-btn--contour">
+            <Link href={PAGES_PRODUIT.modules} className="pdt-btn pdt-btn--contour" data-revele="monte">
               {ACCUEIL.modulesBouton}
             </Link>
           </div>
-        </div>
+        </Revele>
       </section>
 
       {/* 4. Métiers servis (livret 1.4, offre Entreprise) */}
       <section className="pdt-sec pdt-metiers" aria-labelledby="pdt-metiers-titre">
-        <div className="container">
+        <Revele className="container">
           <div className="pdt-tete">
-            <span className="pdt-intitule">{ACCUEIL.metiersIntitule}</span>
-            <h2 className="pdt-h2" id="pdt-metiers-titre">{ENTERPRISE.tradesTitle}</h2>
+            <span className="pdt-intitule" data-revele="monte">{ACCUEIL.metiersIntitule}</span>
+            <h2 className="pdt-h2" id="pdt-metiers-titre" data-revele="lignes"><Mots texte={ENTERPRISE.tradesTitle} /></h2>
           </div>
           <ul className="pdt-metiers__liste">
             {ENTERPRISE.trades.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t} data-revele="monte">{t}</li>
             ))}
           </ul>
           <div className="pdt-metiers__pied">
-            <p>{ENTERPRISE.tradesOther}</p>
-            <Link href={PAGES_PRODUIT.metiers} className="pdt-btn pdt-btn--clair">
+            <p data-revele="monte">{ENTERPRISE.tradesOther}</p>
+            <Link href={PAGES_PRODUIT.metiers} className="pdt-btn pdt-btn--clair" data-revele="monte">
               {ACCUEIL.metiersLien}
             </Link>
           </div>
-        </div>
+        </Revele>
       </section>
 
       {/* 5. Confiance et 6. Questions : blocs repris de l'ancienne page, avec leurs apparitions d'origine */}

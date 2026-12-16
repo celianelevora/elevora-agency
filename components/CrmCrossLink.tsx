@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import { CROSS_LINK } from '@/lib/elevora-crm/copy';
 import { NOM_PRODUIT } from '@/lib/produit';
+import Revele from '@/components/mouvement/Revele';
 
 const CSS = `
 .crm-xlink { background: var(--cream); border-top: 1px solid var(--line); padding: clamp(28px,4vw,44px) 0; }
@@ -21,12 +22,12 @@ export default function CrmCrossLink() {
   return (
     <aside className="crm-xlink" aria-label={NOM_PRODUIT}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div className="container crm-xlink__inner">
-        <p className="crm-xlink__text">{CROSS_LINK.text}</p>
-        <Link href="/elevora-crm" className="crm-xlink__link">
+      <Revele className="container crm-xlink__inner">
+        <p className="crm-xlink__text" data-revele="monte">{CROSS_LINK.text}</p>
+        <Link href="/elevora-crm" className="crm-xlink__link" data-revele="monte">
           {CROSS_LINK.link}
         </Link>
-      </div>
+      </Revele>
     </aside>
   );
 }

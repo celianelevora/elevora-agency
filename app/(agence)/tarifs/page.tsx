@@ -6,6 +6,7 @@ import StructuredData from "@/components/StructuredData";
 import CrmTarifCard from "@/components/CrmTarifCard";
 import { faqSchema, breadcrumbSchema } from "@/lib/seo";
 import type { Metadata } from "next";
+import Revele from "@/components/mouvement/Revele";
 
 export const metadata: Metadata = {
   title: { absolute: "Tarifs CRM/ERP sur mesure et création de site web — Elevora" },
@@ -183,9 +184,9 @@ export default function TarifsPage() {
               </BlurFade>
             </div>
 
-            <div className="tz-list">
+            <Revele className="tz-list">
               {PRINCIPAL.map((p) => (
-                <a href={p.href} className="tz-row" key={p.name}>
+                <a href={p.href} className="tz-row" key={p.name} data-revele="monte">
                   <div className="tz-row__main">
                     <div className="tz-row__name">{p.name}</div>
                     <div className="tz-row__desc">{p.desc}</div>
@@ -219,14 +220,20 @@ export default function TarifsPage() {
                   </div>
                 </a>
               ))}
-            </div>
+            </Revele>
 
-            <CrmTarifCard />
+            <Revele>
+              <div data-revele="monte">
+                <CrmTarifCard />
+              </div>
+            </Revele>
 
-            <h3 className="tz-complement">Pour compléter</h3>
-            <div className="tz-list">
+            <Revele>
+              <h3 className="tz-complement" data-revele="monte">Pour compléter</h3>
+            </Revele>
+            <Revele className="tz-list">
               {POINTS.map((p) => (
-                <a href={p.href} className="tz-row" key={p.name}>
+                <a href={p.href} className="tz-row" key={p.name} data-revele="monte">
                   <div className="tz-row__main">
                     <div className="tz-row__name">{p.name}</div>
                     <div className="tz-row__desc">{p.desc}</div>
@@ -260,16 +267,18 @@ export default function TarifsPage() {
                   </div>
                 </a>
               ))}
-            </div>
+            </Revele>
 
-            <p className="tz-note">
-              <span className="tz-note__dot" aria-hidden="true" />
-              <span>
-                Chaque projet est unique. Pour un site, on vous remet un{" "}
-                <strong>devis gratuit et détaillé sous 5 jours</strong> après un
-                premier échange ; pour un CRM/ERP, un premier chiffrage puis un audit.
-              </span>
-            </p>
+            <Revele>
+              <p className="tz-note" data-revele="monte">
+                <span className="tz-note__dot" aria-hidden="true" />
+                <span>
+                  Chaque projet est unique. Pour un site, on vous remet un{" "}
+                  <strong>devis gratuit et détaillé sous 5 jours</strong> après un
+                  premier échange ; pour un CRM/ERP, un premier chiffrage puis un audit.
+                </span>
+              </p>
+            </Revele>
           </div>
         </section>
 

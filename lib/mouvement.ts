@@ -99,4 +99,49 @@ export function apresPreloader(): Promise<void> {
   });
 }
 
+/**
+ * Attend que le rideau d'un passage entre mondes commence à découvrir la page (PassageUnivers pose
+ * `data-passage` sur <html> tant qu'il est là), pour qu'une apparition ne se joue pas derrière lui.
+ * Résout tout de suite hors passage ; limite de 5 s pour ne jamais rester figé.
+ */
+export function apresRideau(): Promise<void> {
+  return new Promise((resolve) => {
+    const html = typeof document === 'undefined' ? null : document.documentElement;
+    if (!html?.hasAttribute('data-passage')) return resolve();
+    const debut = performance.now();
+    const voir = () => {
+      const vers = html.getAttribute('data-passage');
+      // Première pièce du rideau encore à l'écran : colonne (elle remonte) ou dalle (elle descend).
+      const piece = vers
+        ? Array.from(document.querySelectorAll<HTMLElement>(vers === 'produit' ? '.passage__colonne' : '.passage__dalle')).find((n) => n.offsetParent !== null)
+        : null;
+      const r = piece?.getBoundingClientRect();
+      const parti = !vers || performance.now() - debut > 5000;
+      const enRoute = !!r && performance.now() - debut > 900 && (vers === 'produit' ? r.bottom < window.innerHeight * 0.75 : r.top > window.innerHeight * 0.25);
+      if (parti || enRoute) return resolve();
+      requestAnimationFrame(voir);
+    };
+    requestAnimationFrame(voir);
+  });
+}
+
+let suiviHauteur = false;
+/**
+ * Recale les déclencheurs au défilement quand la hauteur de la page change (accordéon ouvert, onglet des
+ * tarifs, image arrivée) : sans cela, un bloc pourrait ne jamais apparaître.
+ */
+export function suivreHauteur() {
+  if (suiviHauteur || typeof ResizeObserver === 'undefined') return;
+  suiviHauteur = true;
+  let hauteur = document.body.offsetHeight;
+  let attente = 0;
+  new ResizeObserver(() => {
+    const h = document.body.offsetHeight;
+    if (h === hauteur) return;
+    hauteur = h;
+    window.clearTimeout(attente);
+    attente = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+  }).observe(document.body);
+}
+
 export { gsap, ScrollTrigger, ScrollToPlugin, useGSAP };

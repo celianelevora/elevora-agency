@@ -6,6 +6,7 @@ import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
 import { breadcrumbSchema } from '@/lib/seo';
+import Revele from '@/components/mouvement/Revele';
 
 /** Generation de tuiles colorees pour la grille Inspirations (charte V2) */
 const gradientSVG = (color1: string, color2: string, label: string) => {
@@ -226,8 +227,8 @@ export default function PortfolioPage() {
               className={`reali-project ${p.reversed ? 'is-reversed' : ''}`}
               style={{ ['--p-bg' as any]: p.bg }}
             >
-              <div className="reali-project-media">
-                <div className="reali-project-cover">
+              <Revele className="reali-project-media">
+                <div className="reali-project-cover" data-revele="image">
                   <Image
                     src={p.cover}
                     alt={`${p.name} — ${p.tag}, projet réalisé par Elevora`}
@@ -238,22 +239,22 @@ export default function PortfolioPage() {
                   />
                 </div>
                 {p.details && p.details.length > 0 && (
-                  <div className="reali-project-details">
+                  <div className="reali-project-details" data-revele="monte">
                     {p.details.map((src, i) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={i} src={src} alt={`${p.name} — détail ${i + 1} du projet réalisé par Elevora`} loading="lazy" decoding="async" />
                     ))}
                   </div>
                 )}
-              </div>
+              </Revele>
 
-              <div className="reali-project-content">
-                <div className="reali-project-meta">
+              <Revele className="reali-project-content">
+                <div className="reali-project-meta" data-revele="monte">
                   <span className="tag">{p.type}</span>
                   <span className="tag">{p.year}</span>
 
                 </div>
-                <span className="reali-project-tagline">{p.tag}</span>
+                <span className="reali-project-tagline" data-revele="monte">{p.tag}</span>
                 <h2 className="reali-project-name"><StaggerText text={p.name} /></h2>
                 <BlurFade inView delay={0.08}>
                   <p className="reali-project-intro">{p.intro}</p>
@@ -269,13 +270,13 @@ export default function PortfolioPage() {
 
                 <div className="reali-project-highlights">
                   {p.highlights.map((h) => (
-                    <div key={h.label} className="reali-project-highlight">
+                    <div key={h.label} className="reali-project-highlight" data-revele="monte">
                       <span className="reali-project-highlight-label">{h.label}</span>
                       <span className="reali-project-highlight-value">{h.value}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </Revele>
             </article>
           ))}
         </div>
@@ -311,7 +312,7 @@ export default function PortfolioPage() {
       <section className="reali-cta-banner" aria-label="Démarrer un projet">
         <div className="reali-cta-banner-bg" aria-hidden="true" />
         <div className="reali-cta-banner-inner">
-          <div className="reali-cta-banner-content">
+          <Revele className="reali-cta-banner-content">
             <h2 className="reali-cta-banner-title">
               <StaggerText text="Le prochain projet," /><br />
               <span className="italic"><StaggerText text="c'est le vôtre ?" /></span>
@@ -321,14 +322,14 @@ export default function PortfolioPage() {
                 Premier échange gratuit. On comprend votre besoin et on vous dit honnêtement si on peut vous aider.
               </p>
             </BlurFade>
-            <a href="/demarrer-un-projet" className="reali-cta-banner-link">
+            <a href="/demarrer-un-projet" className="reali-cta-banner-link" data-revele="monte">
               Démarrer un projet
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
             </a>
-          </div>
+          </Revele>
         </div>
       </section>
     </>

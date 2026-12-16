@@ -13,6 +13,8 @@ import { MODULES } from '@/lib/modules-produit';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, METIERS_TEXTES, remplir } from '@/lib/produit-textes';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 // La disponibilité des modules est relue auprès du SaaS au plus une fois par heure.
 export const revalidate = 3600;
@@ -48,32 +50,32 @@ export default async function MetiersPage() {
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
       <section className="pdt-entete pdt-entete--metiers" aria-labelledby="pdt-metiers-page-titre">
-        <div className="container">
-          <span className="pdt-intitule">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" id="pdt-metiers-page-titre">
-            {METIERS_PAGE.titreDebut}
-            <em>{METIERS_PAGE.titreFin}</em>
+        <Revele className="container">
+          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
+          <h1 className="pdt-h1" data-revele="lignes" id="pdt-metiers-page-titre">
+            <Mots texte={METIERS_PAGE.titreDebut} />
+            <em><Mots texte={METIERS_PAGE.titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{METIERS_PAGE.intro}</p>
-          <div className="pdt-entete__actions">
+          <p className="pdt-lead" data-revele="monte">{METIERS_PAGE.intro}</p>
+          <div className="pdt-entete__actions" data-revele="monte">
             <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
               {HERO.button}
             </a>
           </div>
-          <p className="pdt-entete__sous">{HERO.belowButton}</p>
-        </div>
+          <p className="pdt-entete__sous" data-revele="monte">{HERO.belowButton}</p>
+        </Revele>
       </section>
 
       <section className="pdt-sec" aria-labelledby="pdt-metiers-choix-titre">
-        <div className="container">
-          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metiers-choix-titre">{METIERS_PAGE.listeTitre}</h2>
+        <Revele className="container">
+          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metiers-choix-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.listeTitre} /></h2>
           <ul className="pdt-modules">
             {METIERS.map((m) => {
               const textes = METIERS_TEXTES[m.slug];
               const n = modulesDuMetier(m.famille, MODULES).propres.filter((x) => estDisponible(x, catalog)).length;
               return (
-                <li key={m.slug}>
-                  <article className="pdt-module" aria-labelledby={`metier-${m.slug}`}>
+                <li key={m.slug} data-revele="monte">
+                  <article className="pdt-module pdt-module--cliquable" aria-labelledby={`metier-${m.slug}`}>
                     <span className={`pdt-statut ${n > 0 ? 'pdt-statut--dispo' : 'pdt-statut--bientot'}`}>
                       {n === 0 ? METIERS_PAGE.compteBientot : n === 1 ? METIERS_PAGE.compteDisponible : remplir(METIERS_PAGE.compteDisponibles, { n })}
                     </span>
@@ -88,7 +90,7 @@ export default async function MetiersPage() {
               );
             })}
           </ul>
-        </div>
+        </Revele>
       </section>
 
       <BlocSurMesure />

@@ -268,7 +268,16 @@ export const ECRM_CSS = `
 .ecrm-faq__item summary:hover { color: var(--klein); }
 .ecrm-faq__icon { flex-shrink: 0; color: var(--klein); transition: transform .3s var(--ease); }
 .ecrm-faq__item[open] .ecrm-faq__icon { transform: rotate(45deg); }
+.ecrm-faq__item[open] > p { animation: m-ouvre var(--m-court) var(--m-entree) both; }
 .ecrm-faq__item p { margin: 0 0 18px; font-size: 15px; line-height: 1.7; color: var(--ink-soft); max-width: 720px; }
+
+/* ---------- Changements en douceur (curseur, onglets, questionnaire) ----------
+   Keyframes et durées : components/mouvement/mouvement.css. Opacité et transformation seulement. */
+.ecrm-price__ttc, .ecrm-check { transition: color var(--m-court) var(--m-entree); }
+.ecrm-card__threshold, .ecrm-quiz__phrase { animation: m-fondu var(--m-court) both; }
+.ecrm-cards--four .ecrm-card--quote, .ecrm-ent, .ecrm-quiz__card { animation: m-ouvre var(--m-standard) var(--m-entree) both; }
+.ecrm-badge--float { transition: opacity var(--m-court) var(--m-entree); }
+.ecrm-cards[data-attente] .ecrm-badge--float { opacity: 0 !important; transition: none; }
 
 /* ---------- Fin de page ---------- */
 .ecrm-final { position: relative; isolation: isolate; overflow: hidden; padding: clamp(80px,11vw,140px) 0; background: var(--night-deep); color: var(--cream); }

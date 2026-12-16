@@ -32,9 +32,16 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 ## Les composants
 
 - **`<Revele>`** (`components/mouvement/Revele.tsx`) : apparition au défilement, une fois. On marque les
-  enfants : `data-revele="monte"` (paragraphes, cartes, boutons), `"masque"` (titre : `<h2 className="m-ligne"
-  data-revele="masque"><span>…</span></h2>`), `"trait"` (filet), `"image"` (l'image se découvre et se pose),
-  `"fondu"` (grands fonds). C'est l'outil à utiliser pour animer le contenu des pages.
+  enfants : `data-revele="monte"` (paragraphes, cartes, boutons), `"lignes"` (titre écrit avec `<Mots>` :
+  `<h2 data-revele="lignes"><Mots texte="Un titre" /></h2>`, chaque ligne monte à son tour), `"masque"`
+  (`<h2 className="m-ligne" data-revele="masque"><span>…</span></h2>`, une seule ligne), `"compte"` (nombre
+  entier qui monte), `"trait"` (filet), `"image"` (l'image se découvre et se pose), `"fondu"` (grands fonds).
+  L'entrée attend la fin de l'écran de chargement et du rideau de passage ; une fois jouée, aucun style en
+  ligne ne reste (les survols CSS reprennent la main) ; au clavier, l'élément atteint s'affiche aussitôt.
+  Les déclencheurs se recalent quand la hauteur de la page change (`suivreHauteur()`). C'est l'outil à
+  utiliser pour animer le contenu des pages.
+- **Ouvertures et changements** (sans script, `mouvement.css`) : `animation: m-ouvre` (accordéon, onglet,
+  carte qui arrive) ou `m-fondu` (texte remplacé) ; en mouvement réduit, fondu seul.
 - **Le passage** (`components/mouvement/PassageUnivers.tsx`, monté une fois dans `app/layout.tsx`) : tout lien
   `a[data-passage="agence|produit"]` qui change de monde joue la transition signature. Vers le produit,
   huit colonnes gris perle (une grille d'interface) montent puis repartent vers le haut ; vers l'agence, trois
@@ -44,6 +51,16 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 - **Le seuil** (`components/seuil/Seuil.tsx` et `SeuilMouvement.tsx`) : la statue partagée, premier écran de
   l'accueil. Réglage unique pour le débrancher : `SEUIL_SUR_ACCUEIL` dans `lib/produit.ts`. Images : manifeste
   `lib/fonds.ts` (`SEUIL_IMAGES_DEFINITIVES`, `STATUE_SEUIL`).
+
+## Ce qui est animé (16/12/2026, deuxième passe)
+
+- **Espace produit** (`/elevora-crm` et sous-pages) : titres ligne à ligne, listes et cartes en cascade,
+  trois chiffres qui montent (accueil), cartes des offres posées quand on les atteint, prix qui roule et
+  badge qui glisse au curseur, ouverture des questions et des détails de modules, carte d'un métier qui se
+  soulève au survol.
+- **Agence** : les animations d'avant sont inchangées ; ajout seulement sur ce qui était fixe (Portfolio :
+  images, repères, chiffres clés, bouton final ; Tarifs : listes de prix, carte du produit, note ; lien
+  CRM/ERP en haut des pages de sites ; encart du produit sur la page CRM/ERP).
 
 ## Régler image par image
 

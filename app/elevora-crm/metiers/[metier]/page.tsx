@@ -15,6 +15,8 @@ import { MODULES } from '@/lib/modules-produit';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, METIERS_TEXTES } from '@/lib/produit-textes';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -65,18 +67,18 @@ export default async function MetierPage({ params }: Props) {
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
       <section className={`pdt-entete pdt-entete--metier-${entree.slug}`} aria-labelledby="pdt-metier-titre">
-        <div className="container">
-          <Link href={PAGES_PRODUIT.metiers} className="pdt-retour">
+        <Revele className="container">
+          <Link href={PAGES_PRODUIT.metiers} className="pdt-retour" data-revele="monte">
             <span aria-hidden="true">←</span> {METIERS_PAGE.retour}
           </Link>
-          <span className="pdt-intitule">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" id="pdt-metier-titre">
-            {textes.titreDebut}
-            <em>{textes.titreFin}</em>
+          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
+          <h1 className="pdt-h1" data-revele="lignes" id="pdt-metier-titre">
+            <Mots texte={textes.titreDebut} />
+            <em><Mots texte={textes.titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{textes.texte}</p>
-          {aucun && <p className="pdt-entete__note">{METIERS_PAGE.aucunDisponible}</p>}
-          <div className="pdt-entete__actions">
+          <p className="pdt-lead" data-revele="monte">{textes.texte}</p>
+          {aucun && <p className="pdt-entete__note" data-revele="monte">{METIERS_PAGE.aucunDisponible}</p>}
+          <div className="pdt-entete__actions" data-revele="monte">
             <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
               {HERO.button}
             </a>
@@ -84,30 +86,30 @@ export default async function MetierPage({ params }: Props) {
               {METIERS_PAGE.tarifs}
             </Link>
           </div>
-          <p className="pdt-entete__sous">
+          <p className="pdt-entete__sous" data-revele="monte">
             {HERO.belowButton}
             {aucun && ` ${METIERS_PAGE.essaiPortee}`}
           </p>
-        </div>
+        </Revele>
       </section>
 
       <section className="pdt-sec" aria-labelledby="pdt-metier-modules-titre">
-        <div className="container">
-          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metier-modules-titre">{METIERS_PAGE.propresTitre}</h2>
+        <Revele className="container">
+          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metier-modules-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.propresTitre} /></h2>
           <ul className="pdt-modules">
             {propres.map((m) => (
-              <li key={m.code}>
+              <li key={m.code} data-revele="monte">
                 <CarteModule module={m} disponible={estDisponible(m, catalog)} puces />
               </li>
             ))}
           </ul>
           {prerequis.length > 0 && (
             <div className="pdt-prerequis">
-              <h2 className="pdt-h2">{METIERS_PAGE.prerequisTitre}</h2>
-              <p className="pdt-texte">{METIERS_PAGE.prerequisTexte}</p>
+              <h2 className="pdt-h2" data-revele="lignes"><Mots texte={METIERS_PAGE.prerequisTitre} /></h2>
+              <p className="pdt-texte" data-revele="monte">{METIERS_PAGE.prerequisTexte}</p>
               <ul className="pdt-modules">
                 {prerequis.map((m) => (
-                  <li key={m.code}>
+                  <li key={m.code} data-revele="monte">
                     <CarteModule module={m} disponible={estDisponible(m, catalog)} />
                   </li>
                 ))}
@@ -119,7 +121,7 @@ export default async function MetierPage({ params }: Props) {
               {METIERS_PAGE.tousModules}
             </Link>
           </p>
-        </div>
+        </Revele>
       </section>
 
       <nav className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-autres-metiers-titre">

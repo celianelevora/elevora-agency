@@ -3,13 +3,14 @@ import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
 import EcrmExplorer from '@/components/elevora-crm/EcrmExplorer';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
-import EcrmReveal from '@/components/elevora-crm/EcrmReveal';
 import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import { breadcrumbSchema } from '@/lib/seo';
 import { serverCatalog } from '@/lib/elevora-crm/api';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { TARIFS } from '@/lib/produit-textes';
+import Revele from '@/components/mouvement/Revele';
+import Mots from '@/components/mouvement/Mots';
 
 // Catalogue relu auprès du SaaS au plus une fois par heure pour le premier rendu ; le navigateur le relit
 // ensuite à jour. Serveur indisponible : message clair, aucun prix affiché (EcrmExplorer).
@@ -42,20 +43,18 @@ export default async function TarifsProduitPage() {
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
       <section className="pdt-entete pdt-entete--tarifs" aria-labelledby="pdt-tarifs-titre">
-        <div className="container">
-          <span className="pdt-intitule">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" id="pdt-tarifs-titre">
-            {TARIFS.titreDebut}
-            <em>{TARIFS.titreFin}</em>
+        <Revele className="container">
+          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
+          <h1 className="pdt-h1" data-revele="lignes" id="pdt-tarifs-titre">
+            <Mots texte={TARIFS.titreDebut} />
+            <em><Mots texte={TARIFS.titreFin} /></em>
           </h1>
-          <p className="pdt-lead">{TARIFS.intro}</p>
-        </div>
+          <p className="pdt-lead" data-revele="monte">{TARIFS.intro}</p>
+        </Revele>
       </section>
 
       <div className="ecrm-page">
-        <EcrmReveal>
-          <EcrmExplorer initialCatalog={catalog} />
-        </EcrmReveal>
+        <EcrmExplorer initialCatalog={catalog} />
         <div className="container pdt-tarifs-faq">
           <p>
             {TARIFS.questionsAvant}
