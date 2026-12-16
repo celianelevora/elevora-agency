@@ -7,28 +7,28 @@ import { BlurFade } from '@/components/ui/blur-fade';
 const STEPS = [
   {
     num: '01',
-    label: 'Cadrage',
+    label: 'Audit et cadrage',
     title: 'On comprend votre activité',
-    desc: "Atelier de découverte, objectifs business, contraintes techniques. On part de votre métier, pas d'un template.",
+    desc: "Audit de votre besoin, objectifs business, contraintes techniques. On part de votre métier, pas d'un template.",
     duration: '~ 1 semaine',
   },
   {
     num: '02',
-    label: 'Design',
+    label: 'Conception',
     title: 'On dessine, vous validez',
     desc: 'Maquettes interactives, allers-retours, validation page par page avant la moindre ligne de code.',
     duration: '~ 2 semaines',
   },
   {
     num: '03',
-    label: 'Développement',
+    label: 'Construction',
     title: 'On construit, vous suivez',
     desc: "Code propre, performances optimisées, environnement de test partagé pour suivre l'avancement en direct.",
     duration: '~ 3-5 semaines',
   },
   {
     num: '04',
-    label: 'Livraison',
+    label: 'Mise en route',
     title: 'On livre, on reste là',
     desc: 'Mise en ligne, formation à la gestion, suivi sur 30 jours inclus. Vous repartez totalement autonome.',
     duration: '+ suivi 30j',

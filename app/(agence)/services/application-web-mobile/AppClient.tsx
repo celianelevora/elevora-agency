@@ -47,19 +47,19 @@ const STACK = [
   { l: 'Front', t: 'Next.js · React · TypeScript', d: 'Interfaces rapides, robustes, maintenables.' },
   { l: 'Back', t: 'Node.js · PostgreSQL', d: 'Logique métier fiable, données structurées.' },
   { l: 'Mobile', t: 'PWA · React Native', d: 'Une base de code, tous les écrans.' },
-  { l: 'Infra', t: 'Infomaniak · Suisse', d: 'Hébergement souverain, RGPD natif, vert.' },
+  { l: 'Infra', t: 'Infomaniak · Suisse', d: 'Pour l’application. Selon le projet, la base de données peut être hébergée ailleurs.' },
 ];
 
 const INCLUS = [
   'Cadrage produit complet', 'Maquettes cliquables validées', 'Développement 100 % sur mesure',
-  'Back-office d’administration', 'Authentification sécurisée', 'Hébergement Infomaniak (Suisse)',
-  'Code source entièrement à vous', 'Formation à la prise en main', 'Garantie & suivi 30 jours',
+  'Back-office d’administration', 'Authentification sécurisée', 'Application hébergée chez Infomaniak (Suisse)',
+  'Code source cédé après paiement intégral', 'Formation à la prise en main', 'Suivi 30 jours',
 ];
 const TARIF_NOTE = 'Le tarif dépend des fonctionnalités et des plateformes visées. On cadre le périmètre ensemble, puis devis ferme — paiement échelonné par modules.';
 
 const FAQ = [
   { q: 'Web, mobile, ou les deux ?', a: 'On part de votre besoin. Souvent une Progressive Web App couvre web et mobile avec une seule base de code — moins cher, plus rapide à maintenir. Si le natif s’impose vraiment, on le fait.' },
-  { q: 'Le code m’appartient vraiment ?', a: 'Oui, à 100 %. Vous récupérez le dépôt, les accès et la documentation. Aucune dépendance à nous, aucun abonnement caché pour utiliser votre propre outil.' },
+  { q: 'Le code m’appartient vraiment ?', a: 'Après paiement intégral du prix, Elevora vous cède les droits d’exploitation sur les livrables finaux, codes sources compris. Nos outils et bibliothèques préexistants restent notre propriété, avec un droit d’usage pour les besoins de votre projet.' },
   { q: 'En combien de temps une première version ?', a: 'Comptez 2 à 4 mois pour un produit solide selon le périmètre. On livre par modules, donc vous voyez l’application prendre forme très tôt — pas au bout de quatre mois.' },
   { q: 'Et après le lancement ?', a: 'Formation, documentation et un suivi de 30 jours inclus. Au-delà, on propose maintenance et évolutions au rythme que vous voulez, sans engagement.' },
 ];
@@ -81,6 +81,7 @@ export default function AppClient() {
         image={`${IMG}/img-1.webp`}
         theme="light"
         glow
+        complementCrm
         eyebrow="Application web & mobile"
         title={
           <>
@@ -89,7 +90,7 @@ export default function AppClient() {
             <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--pink)', fontWeight: 500 }}>en application.</span>
           </>
         }
-        lead="Web, mobile, outil métier : on conçoit et on code l’application sur mesure qui fait gagner du temps à votre équipe — et qui vous appartient à 100 %."
+        lead="Web, mobile, outil métier : on conçoit et on code l’application sur mesure qui fait gagner du temps à votre équipe — dont le code source vous est cédé après paiement intégral."
         primary={{ label: 'Décrire mon projet', href: '/contact' }}
         secondary={{ label: 'Voir la méthode', href: '/methode' }}
         tags={['iOS & Android', 'Web app / PWA', 'Sur devis']}

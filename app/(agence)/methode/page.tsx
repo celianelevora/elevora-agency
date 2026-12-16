@@ -7,14 +7,14 @@ import { howToSchema, breadcrumbSchema } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Méthode Elevora en 4 étapes — création de site web' },
+  title: { absolute: 'Méthode Elevora en 4 étapes — CRM/ERP et création de site web' },
   description:
-    "Notre méthode en 4 étapes : cadrage, design, développement, livraison. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
+    "Notre méthode en 4 étapes : audit et cadrage, conception, construction, mise en route. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
   alternates: { canonical: '/methode' },
   openGraph: {
-    title: 'Méthode Elevora en 4 étapes — création de site web',
+    title: 'Méthode Elevora en 4 étapes — CRM/ERP et création de site web',
     description:
-      "Notre méthode en 4 étapes : cadrage, design, développement, livraison. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
+      "Notre méthode en 4 étapes : audit et cadrage, conception, construction, mise en route. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
     url: 'https://elevora-agency.com/methode',
     type: 'website',
   },
@@ -27,22 +27,22 @@ export default function MethodePage() {
         data={[breadcrumbSchema([{ name: 'Accueil', path: '/' }, { name: 'Méthode', path: '/methode' }]), howToSchema({
           name: 'La méthode Elevora en 4 étapes',
           description:
-            "De l'idée à la mise en ligne : cadrage, design, développement, livraison.",
+            "De l'audit à la mise en route : audit et cadrage, conception, construction, mise en route.",
           steps: [
             {
-              name: 'Cadrage',
-              text: 'Atelier de découverte, objectifs business, contraintes techniques, devis ferme. ~1 semaine.',
+              name: 'Audit et cadrage',
+              text: 'Audit du besoin, atelier de découverte, objectifs business, contraintes techniques, devis ferme. ~1 semaine.',
             },
             {
-              name: 'Design',
-              text: 'Design conçu directement dans votre futur site, validé page par page sur une URL privée. Deux allers-retours d’ajustement inclus. ~2 semaines.',
+              name: 'Conception',
+              text: 'Conception directement dans votre futur outil ou site, validé page par page sur une URL privée. Deux allers-retours d’ajustement inclus. ~2 semaines.',
             },
             {
-              name: 'Développement',
+              name: 'Construction',
               text: 'Code propre par sprints hebdomadaires, environnement de test partagé. ~3 à 5 semaines.',
             },
             {
-              name: 'Livraison',
+              name: 'Mise en route',
               text: 'Mise en ligne, formation à la gestion, suivi 30 jours inclus. ~1 semaine + suivi.',
             },
           ],
@@ -54,7 +54,7 @@ export default function MethodePage() {
         <div className="methode-hero-inner">
           <div className="methode-hero-content">
             <div className="methode-hero-meta">
-              <span className="methode-hero-meta-label">4 étapes · 7 à 9 semaines</span>
+              <span className="methode-hero-meta-label">4 étapes · de l’audit à la mise en route</span>
             </div>
             <h1 className="methode-hero-title">
               <StaggerText text="De l'idée à la mise en ligne," /><br />
@@ -110,7 +110,7 @@ export default function MethodePage() {
           {/* ETAPE 01 — CADRAGE : image Penseur lavande clair */}
           <FlowSection
             className="methode-step-first"
-            aria-label="Étape 1 — Cadrage"
+            aria-label="Étape 1 — Audit et cadrage"
             style={{
               backgroundImage: 'url(/methode-step-1.png)',
               backgroundSize: 'cover',
@@ -121,18 +121,18 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-klein">01</span>
-                <span className="methode-step-tag">Cadrage · ~ 1 semaine</span>
+                <span className="methode-step-tag">Audit et cadrage · ~ 1 semaine</span>
                 <h2 className="methode-step-title">
                   On comprend<br />
                   <span className="italic methode-italic-klein">avant</span> d'agir.
                 </h2>
                 <p className="methode-step-lead">
-                  Premier rendez-vous : on parle de votre métier, de vos clients,
-                  de vos concurrents. On définit les objectifs concrets et les
+                  D'abord un audit de votre façon de travailler : votre métier,
+                  vos clients, vos outils. Puis le cadrage : on définit les objectifs concrets et les
                   indicateurs qui diront si c'est réussi.
                 </p>
                 <ul className="methode-step-points">
-                  <li>Atelier de découverte (2 à 3 heures)</li>
+                  <li>Audit du besoin : atelier de découverte (2 à 3 heures)</li>
                   <li>Analyse de la concurrence et des références</li>
                   <li>Définition des objectifs business chiffrés</li>
                   <li>Rédaction du brief technique</li>
@@ -155,7 +155,7 @@ export default function MethodePage() {
 
           {/* ETAPE 02 — DESIGN : image colonnes neon bleu nuit */}
           <FlowSection
-            aria-label="Étape 2 — Design"
+            aria-label="Étape 2 — Conception"
             style={{
               backgroundImage: 'url(/methode-step-2.png)',
               backgroundSize: 'cover',
@@ -166,20 +166,19 @@ export default function MethodePage() {
             <div className="methode-step methode-step-dark">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">02</span>
-                <span className="methode-step-tag methode-step-tag-light">Design · ~ 2 semaines</span>
+                <span className="methode-step-tag methode-step-tag-light">Conception · ~ 2 semaines</span>
                 <h2 className="methode-step-title methode-step-title-light">
                   On dessine.<br />
                   Vous <span className="italic methode-italic-pink">validez.</span>
                 </h2>
                 <p className="methode-step-lead methode-step-lead-light">
-                  Pas de maquette figée : on conçoit vos pages directement dans
-                  votre futur site, sur une URL privée. Vous cliquez, vous
-                  naviguez, vous testez en conditions réelles. Deux
+                  On monte vos pages en maquettes cliquables sur une URL privée.
+                  Vous cliquez, vous naviguez, vous testez en conditions réelles. Deux
                   allers-retours d’ajustement sont inclus à cette étape.
                 </p>
                 <ul className="methode-step-points methode-step-points-light">
                   <li>Direction artistique sur 2-3 pistes</li>
-                  <li>Maquettes haute-fidélité de toutes les pages</li>
+                  <li>Maquettes haute-fidélité cliquables des pages utiles</li>
                   <li>Aperçu navigable sur URL privée, sur tous vos écrans</li>
                   <li>Deux allers-retours d’ajustement inclus</li>
                 </ul>
@@ -190,7 +189,7 @@ export default function MethodePage() {
                     <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-light">Ce que vous repartez avec</span>
                   </div>
                   <ul className="methode-deliverable-list methode-deliverable-list-light">
-                    <li><span className="bullet bullet-pink" /> Maquettes haute-fidélité de toutes les pages</li>
+                    <li><span className="bullet bullet-pink" /> Maquettes haute-fidélité cliquables des pages utiles</li>
                     <li><span className="bullet bullet-pink" /> Charte graphique appliquée à l'ensemble</li>
                     <li><span className="bullet bullet-pink" /> Aperçu en ligne sur URL privée</li>
                   </ul>
@@ -201,7 +200,7 @@ export default function MethodePage() {
 
           {/* ETAPE 03 — DEVELOPPEMENT : image temple marbre lavande clair (theme clair) */}
           <FlowSection
-            aria-label="Étape 3 — Développement"
+            aria-label="Étape 3 — Construction"
             style={{
               backgroundImage: 'url(/methode-step-3.png)',
               backgroundSize: 'cover',
@@ -212,14 +211,14 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">03</span>
-                <span className="methode-step-tag">Développement · ~ 3 à 5 semaines</span>
+                <span className="methode-step-tag">Construction · ~ 3 à 5 semaines</span>
                 <h2 className="methode-step-title">
                   Du code <span className="italic methode-italic-pink">propre.</span><br />
                   Pas de magie.
                 </h2>
                 <p className="methode-step-lead">
-                  Développement par sprints hebdomadaires. Vous voyez le site
-                  progresser semaine après semaine sur une URL privée. Aucune
+                  Développement par sprints hebdomadaires. Vous voyez votre outil
+                  ou votre site progresser semaine après semaine sur une URL privée. Aucune
                   surprise à la livraison.
                 </p>
                 <ul className="methode-step-points">
@@ -236,8 +235,8 @@ export default function MethodePage() {
                   </div>
                   <ul className="methode-deliverable-list">
                     <li><span className="bullet bullet-pink" /> Démos de progression chaque semaine</li>
-                    <li><span className="bullet bullet-pink" /> Code source propre sur GitHub à votre nom</li>
-                    <li><span className="bullet bullet-pink" /> Score PageSpeed 90+ garanti</li>
+                    <li><span className="bullet bullet-pink" /> Code source propre, cédé après paiement intégral</li>
+                    <li><span className="bullet bullet-pink" /> Performance mesurée avant la livraison</li>
                   </ul>
                 </div>
               </div>
@@ -246,7 +245,7 @@ export default function MethodePage() {
 
           {/* ETAPE 04 — LIVRAISON : image statue rose pastel apaisee */}
           <FlowSection
-            aria-label="Étape 4 — Livraison"
+            aria-label="Étape 4 — Mise en route"
             style={{
               backgroundImage: 'url(/methode-step-4.png)',
               backgroundSize: 'cover',
@@ -257,7 +256,7 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink-deep">04</span>
-                <span className="methode-step-tag methode-step-tag-pink">Livraison · ~ 1 semaine + suivi 30j</span>
+                <span className="methode-step-tag methode-step-tag-pink">Mise en route · ~ 1 semaine + suivi 30j</span>
                 <h2 className="methode-step-title">
                   On vous <span className="italic methode-italic-pink-deep">forme.</span><br />
                   On reste là.
@@ -269,9 +268,9 @@ export default function MethodePage() {
                 </p>
                 <ul className="methode-step-points">
                   <li>Mise en ligne sur votre nom de domaine</li>
-                  <li>Formation 1h30 (captée en vidéo, offerte)</li>
+                  <li>Formation à la prise en main (site : 1h30, vidéo offerte)</li>
                   <li>30 jours de suivi corrections inclus</li>
-                  <li>Maintenance annuelle en option (tarif selon le site)</li>
+                  <li>Site : maintenance en option. CRM/ERP : abonnement annuel</li>
                 </ul>
               </div>
               <div className="methode-step-right">
@@ -280,7 +279,7 @@ export default function MethodePage() {
                     <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-pink">Ce que vous repartez avec</span>
                   </div>
                   <ul className="methode-deliverable-list">
-                    <li><span className="bullet bullet-pink-deep" /> Site en ligne avec votre nom de domaine</li>
+                    <li><span className="bullet bullet-pink-deep" /> Outil ou site en ligne avec votre nom de domaine</li>
                     <li><span className="bullet bullet-pink-deep" /> Vidéo de formation personnalisée</li>
                     <li><span className="bullet bullet-pink-deep" /> 30 jours de suivi inclus</li>
                   </ul>

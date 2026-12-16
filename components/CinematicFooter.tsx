@@ -12,7 +12,7 @@
    Bloc CTA cinématique (crème, DA Elevora), personnalisé sur le
    visuel demandé :
      marquee de marque · « On démarre votre projet ? » · sous-titre ·
-     2 boutons (Démarrer un projet / Voir nos réalisations) ·
+     2 boutons (Démarrer un projet / Voir notre portfolio) ·
      pavés (Sites web / Outils de gestion / Méthode / Tarifs) ·
      immense filigrane ELEVORA en fond.
 
@@ -31,8 +31,8 @@ const MARQUEE = [
 ];
 
 const PILLS = [
+  { label: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' },
   { label: 'Sites web', href: '/services/site-vitrine' },
-  { label: 'Outils de gestion', href: '/services/crm-outil-de-gestion' },
   { label: 'Méthode', href: '/methode' },
   { label: 'Tarifs', href: '/tarifs' },
 ];
@@ -72,7 +72,7 @@ export function CinematicFooter() {
           </h2>
           <p className="elv-cta-sub">
             Premier échange gratuit et sans engagement. On comprend votre besoin,
-            on évalue la faisabilité, on vous propose un devis ferme sous 5 jours.
+            on évalue la faisabilité. Pour un site, devis ferme sous 5 jours ; pour un CRM/ERP, un premier chiffrage puis un audit.
           </p>
 
           <div className="elv-cta-actions">
@@ -85,8 +85,8 @@ export function CinematicFooter() {
                 </svg>
               </span>
             </Link>
-            <Link href="/realisations" className="elv-cta-btn-ghost">
-              Voir nos réalisations
+            <Link href="/portfolio" className="elv-cta-btn-ghost">
+              Voir notre portfolio
             </Link>
           </div>
 

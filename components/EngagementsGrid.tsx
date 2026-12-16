@@ -14,7 +14,7 @@ const ENGAGEMENTS = [
     ),
     iconClass: 'icon-box-pink',
     title: 'Hébergement Infomaniak',
-    desc: "Serveurs suisses, énergie verte, RGPD natif. Vos données ne quittent pas l'Europe.",
+    desc: "Les sites sont hébergés en Suisse par Infomaniak. Pour un outil de gestion, la base de données peut être hébergée ailleurs : on vous le précise.",
   },
   {
     icon: (
@@ -24,7 +24,7 @@ const ENGAGEMENTS = [
     ),
     iconClass: 'icon-box-blue',
     title: 'Le code vous appartient',
-    desc: 'Pas de location, pas de dépendance. Vous repartez avec votre site, vos accès, votre liberté.',
+    desc: 'Après paiement intégral du prix, les droits sur les livrables, code source compris, vous sont cédés.',
   },
   {
     icon: (
@@ -35,7 +35,7 @@ const ENGAGEMENTS = [
     ),
     iconClass: 'icon-box-pink',
     title: 'Aucune sous-traitance offshore',
-    desc: 'Tout est fait à Nantes, par nous. Vous parlez aux gens qui codent votre projet.',
+    desc: 'Tout est fait par nous. Vous parlez aux gens qui codent votre projet.',
   },
   {
     icon: (
@@ -59,7 +59,7 @@ const ENGAGEMENTS = [
     ),
     iconClass: 'icon-box-pink',
     title: 'Stack moderne & maintenue',
-    desc: 'Next.js, TypeScript, Tailwind. Pas de bricolage WordPress, pas de plugin obscur.',
+    desc: 'Next.js, TypeScript, Tailwind : un socle maintenu.',
   },
   {
     icon: (

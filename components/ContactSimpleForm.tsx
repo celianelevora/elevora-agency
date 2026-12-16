@@ -51,7 +51,7 @@ export default function ContactSimpleForm() {
           Merci pour votre message
         </h2>
         <p style={{ color: 'var(--ink-soft)', fontSize: 15 }}>
-          Nous revenons vers vous dans les plus brefs délais.
+          Nous revenons vers vous sous 48 heures ouvrées.
         </p>
       </div>
     );

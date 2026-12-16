@@ -280,12 +280,12 @@ function confirmEmail(formType: string, d: Record<string, any>): { subject: stri
 
   <tr><td style="padding:30px 46px 0;">
     <div style="border-top:1px solid ${HAIR};padding-top:26px;font-family:${SERIF};font-style:italic;font-size:18px;line-height:1.5;color:${INK};">
-      <span style="color:${GOLD};font-style:normal;">&#10022;</span>&nbsp; Un seul interlocuteur, du devis à la mise en ligne.
+      <span style="color:${GOLD};font-style:normal;">&#10022;</span>&nbsp; Un interlocuteur dédié, du devis à la mise en ligne.
     </div>
   </td></tr>
 
   <tr><td style="padding:28px 46px 0;">
-    ${button('https://elevora-agency.com/realisations', 'Découvrir nos réalisations')}
+    ${button('https://elevora-agency.com/portfolio', 'Découvrir notre portfolio')}
   </td></tr>
 
   <tr><td style="padding:32px 46px 8px;">

@@ -6,19 +6,19 @@ import { BlurFade } from '@/components/ui/blur-fade';
 
 const POINTS = [
   {
+    eyebrow: 'Outils',
+    title: "Et si votre quotidien était plus simple ?",
+    body: "Devis, factures, rendez-vous, suivi client, stock, équipe… Un seul endroit pour tout suivre : moins de temps perdu, moins d'oublis.",
+  },
+  {
     eyebrow: 'Visibilité',
     title: "Vos clients vous cherchent en ligne. Et trouvent vos concurrents.",
-    body: "Aujourd'hui, 88% des gens regardent un site web avant de pousser la porte d'un commerce ou de passer un appel. Si vous n'apparaissez pas, ou si votre site donne mauvaise impression, vous perdez ces clients sans même le savoir.",
+    body: "Un client peut chercher votre site avant de pousser la porte d'un commerce ou de passer un appel. Si vous n'apparaissez pas, ou si votre site donne mauvaise impression, vous perdez ces clients sans même le savoir.",
   },
   {
     eyebrow: 'Image',
-    title: "Un site web fatigué, c'est une entreprise qu'on imagine fatiguée.",
-    body: "Votre savoir-faire mérite mieux qu'un site générique fait à la va-vite ou bricolé en interne il y a 5 ans. La qualité perçue de votre activité passe d'abord par votre vitrine numérique — surtout pour un premier contact.",
-  },
-  {
-    eyebrow: 'Outils',
-    title: "Et si votre quotidien était plus simple ?",
-    body: "Devis, factures, rendez-vous, suivi client, stock, équipe… On vous a vendu dix outils différents qui ne se parlent pas. Le résultat : du temps perdu, des oublis, et l'impression de travailler pour ses logiciels. Ça peut s'arrêter.",
+    title: "Votre site est le premier contact avec vos clients.",
+    body: "La qualité perçue de votre activité passe d'abord par votre vitrine numérique — surtout pour un premier contact.",
   },
 ];
 
@@ -45,13 +45,13 @@ export default function WhyNow() {
         <div className="whynow-head">
           <span className="eyebrow">02 — Le constat</span>
           <h2 className="whynow-title">
-            <StaggerText text="Pourquoi un site, " />
+            <StaggerText text="Pourquoi un outil, " />
             <span className="italic"><StaggerText text="pourquoi maintenant" /></span>
             <StaggerText text=" ?" />
           </h2>
           <BlurFade inView delay={0.1}>
             <p className="whynow-lead">
-              On ne va pas vous mentir : refondre son site ou changer ses outils,
+              Soyons clairs : changer ses outils ou refondre son site,
               ce n'est jamais le bon moment. Sauf que pendant qu'on attend, le
               monde, lui, n'attend pas.
             </p>

@@ -46,7 +46,7 @@ const CONSTRUIT = [
   { kw: 'Sur mesure', t: 'Design 100 % sur mesure', d: 'Pas de template recyclé. Chaque pixel est pensé pour votre marque, votre univers, vos clients.' },
   { kw: 'Visible', t: 'Référencement natif', d: 'Structure SEO propre dès le premier jour. Google comprend votre site, vos clients vous trouvent.' },
   { kw: 'Autonome', t: 'Back-office simple', d: 'Vous modifiez vos textes, vos photos, vos actualités en toute autonomie. Sans toucher une ligne de code.' },
-  { kw: 'Rapide', t: 'Performance maximale', d: 'Chargement quasi instantané, Core Web Vitals au vert. Un site rapide retient ses visiteurs.' },
+  { kw: 'Rapide', t: 'Performance mesurée', d: 'Vitesse mesurée avant la livraison. Un site rapide retient ses visiteurs.' },
 ];
 const CONSTRUIT_INTRO = 'Peu importe le format, ces quatre piliers sont systématiques. C’est notre standard, jamais une option.';
 
@@ -59,16 +59,14 @@ const APPROCHE = [
 
 const SOCLE_LEAD = 'Next.js, hébergement suisse Infomaniak, base de données fiable. Un socle solide, durable, prêt à grandir avec vous.';
 const SOCLE_STATS = [
-  { v: 90, s: '+/100', l: 'Score PageSpeed garanti', d: 0 },
-  { v: 99.9, s: '%', l: 'Disponibilité serveur', d: 1 },
   { v: 0, s: '€', l: 'Frais cachés', d: 0 },
-  { v: 30, s: ' j', l: 'Garantie incluse', d: 0 },
+  { v: 30, s: ' j', l: 'Suivi inclus', d: 0 },
 ];
 
 const INCLUS = [
   'Design 100 % sur mesure', 'Jusqu’à 6 pages soignées', 'Référencement (SEO) natif',
   'Back-office pour tout modifier', 'Responsive mobile & tablette', 'Nom de domaine + e-mail pro',
-  'Formation à la prise en main', 'Garantie 30 jours après livraison',
+  'Formation à la prise en main', 'Suivi 30 jours après livraison',
 ];
 const TARIF_NOTE = 'Paiement en deux fois : 30 % à la commande, le solde à la livraison. Devis ferme, sans engagement.';
 
@@ -110,6 +108,7 @@ export default function VitrineClient() {
         image={`${IMG}/img-1.webp`}
         theme="dark"
         glow
+        complementCrm
         eyebrow="Site vitrine"
         title={
           <>
@@ -123,7 +122,7 @@ export default function VitrineClient() {
         }
         lead="Le digne représentant de votre activité sur le web. Conçu pour rassurer, convaincre et retenir, dès le premier regard."
         primary={{ label: 'Démarrer mon projet', href: '/contact' }}
-        secondary={{ label: 'Voir nos réalisations', href: '/realisations' }}
+        secondary={{ label: 'Voir notre portfolio', href: '/portfolio' }}
         tags={['Design sur mesure', 'SEO natif', 'À partir de 625 € HT']}
         below={
           <>
@@ -293,8 +292,8 @@ export default function VitrineClient() {
         title={`Votre vitrine vous attend.<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">Construisons-la.</span>`}
         description="Premier échange gratuit. On comprend votre besoin, on vous propose un devis ferme sous 5 jours."
         primaryLabel="Démarrer mon projet"
-        secondaryLabel="Voir nos réalisations"
-        secondaryHref="/realisations"
+        secondaryLabel="Voir notre portfolio"
+        secondaryHref="/portfolio"
         showContactInfo
       />
     </>

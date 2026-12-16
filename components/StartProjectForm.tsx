@@ -4,20 +4,20 @@ import { useState } from 'react';
 import PhoneInput from './PhoneInput';
 
 const PROJECT_TYPES = [
+  'CRM/ERP sur mesure',
   'Site vitrine',
   'Site e-commerce',
-  'CRM / outil de gestion',
   'Refonte d\'un site existant',
   'Application web',
   'Autre',
 ];
 
 const OBJECTIVES = [
+  'Gestion client',
+  'Automatisation',
   'Visibilité',
   'Prise de rendez-vous',
   'Vente en ligne',
-  'Automatisation',
-  'Gestion client',
   'Image professionnelle',
   'Autre',
 ];

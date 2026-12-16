@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from "@/lib/produit";
 
 const questions = [
   {
@@ -23,16 +24,28 @@ const questions = [
       "Oui. On vous livre un site que vous pouvez gérer en autonomie, et on vous forme à son utilisation. Pour les modifications plus techniques, on reste disponibles via un accompagnement à la demande, sans engagement.",
   },
   {
+    id: "item-crm",
+    title: "Combien coûte un CRM/ERP sur mesure ?",
+    content:
+      "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) qui couvre l’hébergement, la maintenance corrective et de sécurité, les sauvegardes et le support.",
+  },
+  {
+    id: "item-produit",
+    title: `Qu’est-ce que ${NOM_PRODUIT} ?`,
+    content:
+      `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Votre carte bancaire est enregistrée sans débit.`,
+  },
+  {
     id: "item-3",
     title: "Combien coûte un site avec Elevora ?",
     content:
-      "Nos sites démarrent à 500 € HT pour une landing page, 625 € HT pour un site vitrine et 1 700 € HT pour une boutique en ligne. Les applications et outils de gestion sur mesure font l'objet d'un devis. Le tarif final dépend du périmètre — on le cadre ensemble, sans coût caché.",
+      "Nos sites démarrent à 500 € HT pour une landing page, 625 € HT pour un site vitrine et 1 700 € HT pour une boutique en ligne. Les applications sur mesure font l'objet d'un devis. Le tarif final dépend du périmètre — on le cadre ensemble, sans coût caché.",
   },
   {
     id: "item-4",
     title: "Proposez-vous un paiement en plusieurs fois ?",
     content:
-      "Oui. Selon le projet, on peut échelonner le règlement en plusieurs fois, calé sur les étapes de livraison, pour étaler l'investissement sans bloquer votre trésorerie. Aucun abonnement imposé.",
+      "Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel pour l'hébergement et la maintenance.",
   },
   {
     id: "item-5",

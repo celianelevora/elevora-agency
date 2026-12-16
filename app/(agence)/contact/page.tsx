@@ -8,12 +8,12 @@ import { breadcrumbSchema } from '@/lib/seo';
 export const metadata: Metadata = {
   title: { absolute: 'Contact Elevora — parlons de votre projet web' },
   description:
-    "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond rapidement et sans détour.",
+    "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.",
   alternates: { canonical: '/contact' },
   openGraph: {
     title: 'Contact Elevora — parlons de votre projet web',
     description:
-      "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond rapidement et sans détour.",
+      "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.",
     url: 'https://elevora-agency.com/contact',
     type: 'website',
   },
@@ -36,7 +36,7 @@ export default function ContactPage() {
           <BlurFade inView delay={0.15}>
             <p className="form-page-lead">
               Un renseignement, un projet en tête, ou simplement l'envie d'en parler ?
-              Remplissez ce formulaire : on revient vers vous rapidement.
+              Remplissez ce formulaire : on revient vers vous sous 48 heures ouvrées.
             </p>
           </BlurFade>
         </header>

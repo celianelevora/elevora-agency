@@ -272,14 +272,14 @@ export default function CinematicHero({
                   <polyline points="12 5 19 12 12 19" />
                 </svg>
               </Link>
-              <Link href="/realisations" className="cine2-cta-ghost">
-                Voir nos réalisations
+              <Link href="/portfolio" className="cine2-cta-ghost">
+                Voir notre portfolio
               </Link>
             </div>
           </div>
           <p className="cine2-tagline">
-            Sites web, identité visuelle
-            <br />& accompagnement digital. Nantes.
+            CRM/ERP et outils sur mesure.
+            <br />Sites web et identité visuelle. Nantes.
           </p>
           {/* Indice de scroll : trait lumineux seul — le mot « défiler » a été
               retiré (demande Célian, 23/08). Le div reste : le JS anime cueRef. */}
@@ -299,18 +299,17 @@ export default function CinematicHero({
           <div className="cine2-promise-cards">
             <article className="cine2-pcard">
               <span className="cine2-pcard-n">N°1</span>
-              <h3>Un seul interlocuteur</h3>
+              <h3>Un interlocuteur dédié</h3>
               <p>
-                Vous parlez à ceux qui conçoivent votre site. Jamais à un
-                intermédiaire qui transmet, déforme, ralentit.
+                Un interlocuteur dédié du devis à la mise en ligne.
               </p>
             </article>
             <article className="cine2-pcard">
               <span className="cine2-pcard-n">N°2</span>
               <h3>Des délais tenus</h3>
               <p>
-                Le planning est posé dès le premier rendez-vous. Il ne bouge
-                plus, et vous savez toujours où en est votre projet.
+                Le planning est posé dès le premier rendez-vous, et vous savez
+                toujours où en est votre projet.
               </p>
             </article>
           </div>

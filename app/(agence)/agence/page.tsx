@@ -7,6 +7,7 @@ import ScrollRevealText from '@/components/ui/scroll-reveal-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
 import { breadcrumbSchema } from '@/lib/seo';
+import { NOM_PRODUIT } from '@/lib/produit';
 
 export const metadata: Metadata = {
   title: { absolute: "L'agence Elevora — équipe web nantaise & artisanale" },
@@ -71,7 +72,7 @@ const APPROACH = [
   {
     num: '03',
     title: 'Accompagner',
-    desc: "Le site est en ligne ? Le vrai travail commence. Formation, suivi 30 jours offert, évolutions à la demande.",
+    desc: "Votre outil ou votre site est en ligne ? Le vrai travail commence. Formation, suivi 30 jours offert, évolutions à la demande.",
   },
 ];
 
@@ -86,22 +87,22 @@ const CONCERNS = [
   {
     icon: 'lightning',
     label: 'Performance',
-    title: 'Charger en moins d\'une seconde.',
-    desc: "Images optimisées automatiquement, code minifié, hébergement européen rapide. Vos visiteurs ne partent pas avant d'avoir vu votre page.",
+    title: 'Des pages qui chargent vite.',
+    desc: "Images optimisées automatiquement, code minifié, hébergement européen rapide.",
     tags: ['Core Web Vitals', 'Images WebP', 'CDN'],
   },
   {
     icon: 'shield',
     label: 'Sécurité & RGPD',
     title: 'Vos données — et celles de vos clients.',
-    desc: "Hébergement Infomaniak (Suisse, ISO 27001), HTTPS systématique, mentions légales et bandeau cookies conformes, sauvegardes quotidiennes.",
-    tags: ['ISO 27001', 'RGPD', 'SSL'],
+    desc: "Sites chez un hébergeur certifié ISO 27001 (Infomaniak, Suisse), HTTPS systématique, mentions légales et bandeau cookies conformes, sauvegardes quotidiennes.",
+    tags: ['Hébergeur ISO 27001', 'RGPD', 'SSL'],
   },
   {
     icon: 'devices',
     label: 'Mobile & responsive',
     title: 'Aussi beau sur iPhone que sur 4K.',
-    desc: "Mobile-first, testé sur tous les formats. Plus de 60% de votre trafic vient du mobile — c'est notre référence de départ, pas une adaptation après coup.",
+    desc: "Mobile-first, testé sur tous les formats. Le mobile est notre référence de départ, pas une adaptation après coup.",
     tags: ['Mobile-first', 'Breakpoints', 'Tactile'],
   },
   {
@@ -115,8 +116,8 @@ const CONCERNS = [
     icon: 'chart',
     label: 'Mesure & pilotage',
     title: 'Savoir ce qui fonctionne.',
-    desc: "Analytics respectueux de la vie privée, tableau de bord clair, suivi des conversions. Vous savez d'où viennent vos clients — et pourquoi ils restent.",
-    tags: ['Plausible', 'GA4', 'Heatmaps'],
+    desc: "Un tableau de bord clair, suivi des conversions. Vous savez d'où viennent vos clients — et pourquoi ils restent.",
+    tags: ['Plausible', 'Conversions', 'Tableau de bord'],
   },
 ];
 
@@ -779,13 +780,14 @@ export default function AgencePage() {
             </div>
             <div className="agence-origine-right">
               <BlurFade inView delay={0}>
-                <p>On a grandi dans un secteur où les agences prometteuses finissent par décevoir — devis flous, délais qui glissent, interlocuteurs injoignables une fois le chèque encaissé. On l'a vécu des deux côtés de la table.</p>
+                <p>On s'engage sur trois choses : un devis clair, un planning tenu, un interlocuteur joignable.</p>
               </BlurFade>
               <BlurFade inView delay={0.1}>
-                <p>Fin 2025, à Nantes, on a créé Elevora. Pas pour révolutionner le marché — pour faire simplement ce qu'on s'engage à faire, avec des vrais gens derrière chaque projet. Légère, directe, joignable.</p>
+                <p>En mai 2026, à Nantes, on a créé Elevora. Pas pour révolutionner le marché — pour faire simplement ce qu'on s'engage à faire, avec des vrais gens derrière chaque projet. Légère, directe, joignable.</p>
               </BlurFade>
               <BlurFade inView delay={0.2}>
                 <p>On est jeunes, assumés, et motivés par quelque chose que les grosses structures ont souvent perdu : l'envie que chaque client reparte avec quelque chose de bien fait.</p>
+                <p style={{ marginTop: 22 }}>Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. {NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.</p>
               </BlurFade>
             </div>
           </div>
@@ -948,22 +950,22 @@ export default function AgencePage() {
                 <StaggerText text="Vos sites tournent sur" />
                 <br />
                 <em>
-                  <StaggerText text="les datacenters les plus" />
+                  <StaggerText text="des datacenters" />
                   <br />
-                  <StaggerText text="écologiques d'Europe." />
+                  <StaggerText text="en Suisse." />
                 </em>
               </h2>
               <div className="eco-infomaniak">
                 Partenaire d'hébergement <span className="eco-infomaniak-logo">infomaniak</span>
               </div>
               <ScrollRevealText
-                text="On a choisi Infomaniak pour héberger l'intégralité de nos projets. Pas pour suivre une tendance — parce que leurs engagements sont vérifiables, certifiés, et concrets."
+                text="On a choisi Infomaniak pour héberger nos sites. Pas pour suivre une tendance — parce que leurs engagements sont vérifiables, certifiés, et concrets."
               />
               <ScrollRevealText
-                text="Datacenters en Suisse, alimentés à 100% en énergie renouvelable (hydraulique et solaire). Refroidis par air extérieur depuis 2013 — zéro climatisation. Serveurs utilisés 15 ans avant remplacement. Compensation CO₂ à 200% via myclimate."
+                text="Selon Infomaniak : datacenters en Suisse, alimentés à 100% en énergie renouvelable (hydraulique et solaire). Refroidis par air extérieur depuis 2013 — zéro climatisation. Serveurs utilisés 15 ans avant remplacement. Compensation CO₂ à 200% via myclimate."
               />
               <ScrollRevealText
-                text="Bonus en 2025 : leur nouveau datacenter D4 revalorise 100% de sa chaleur pour chauffer 6 000 logements à Genève."
+                text="Toujours selon Infomaniak : leur nouveau datacenter D4 revalorise 100% de sa chaleur pour chauffer 6 000 logements à Genève."
               />
               <a href="https://www.infomaniak.com/fr/ecologie" target="_blank" rel="noopener noreferrer" className="eco-link">
                 Voir les engagements d'Infomaniak

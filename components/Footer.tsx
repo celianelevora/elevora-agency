@@ -5,18 +5,19 @@ import { CROSS_LINK } from '@/lib/elevora-crm/copy';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import { PIED_PRODUIT } from '@/lib/produit-textes';
 
-const serviceLinks = [
+const crmLink = { text: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' };
+
+const complementLinks = [
   { text: 'Site vitrine', href: '/services/site-vitrine' },
   { text: 'Site e-commerce', href: '/services/site-ecommerce' },
   { text: 'Landing page', href: '/services/landing-page' },
   { text: 'Application web & mobile', href: '/services/application-web-mobile' },
-  { text: 'CRM & outil de gestion', href: '/services/crm-outil-de-gestion' },
 ];
 
 const agenceLinks = [
   { text: 'À propos', href: '/agence' },
   { text: 'Méthode', href: '/methode' },
-  { text: 'Réalisations', href: '/realisations' },
+  { text: 'Portfolio', href: '/portfolio' },
   { text: 'Tarifs', href: '/tarifs' },
   { text: 'Nos engagements', href: '/agence#engagements' },
   { text: 'Contact', href: '/contact' },
@@ -53,8 +54,8 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
               />
             </Link>
             <p className="site-footer-desc">
-              Agence digitale nantaise. Sites web qui convertissent et outils de
-              gestion sur mesure pour les indépendants et les PME.
+              Agence digitale nantaise. CRM/ERP et outils de gestion sur mesure,
+              complétés par des sites web, pour les indépendants et les PME.
             </p>
             <div className="site-footer-server">
               <Server className="ic" size={14} />
@@ -94,7 +95,11 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
             <div className="site-footer-col">
               <p className="site-footer-col-title">Services</p>
               <ul>
-                {serviceLinks.map(({ text, href }) => (
+                <li><Link href={crmLink.href}>{crmLink.text}</Link></li>
+              </ul>
+              <p className="site-footer-col-title site-footer-col-sous-titre">Compléments</p>
+              <ul>
+                {complementLinks.map(({ text, href }) => (
                   <li key={text}><Link href={href}>{text}</Link></li>
                 ))}
               </ul>

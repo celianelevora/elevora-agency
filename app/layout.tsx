@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     default: "Elevora — Agence digitale à Nantes",
     template: "%s — Elevora",
   },
-  description: "Elevora, agence digitale nantaise. Sites web qui convertissent et outils de gestion sur mesure pour indépendants et PME.",
-  keywords: ["agence web Nantes", "création site internet", "outils de gestion", "développement web", "CRM sur mesure"],
+  description: "Elevora, agence digitale nantaise. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour indépendants et PME.",
+  keywords: ["agence web Nantes", "CRM sur mesure", "outils de gestion", "création site internet", "développement web"],
   authors: [{ name: "Elevora" }],
   creator: "Elevora",
   publisher: "Elevora",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Elevora — Agence digitale à Nantes",
-    description: "Sites web qui convertissent et outils de gestion sur mesure.",
+    description: "Outils de gestion sur mesure et sites web.",
     url: "https://elevora-agency.com",
     siteName: "Elevora",
     locale: "fr_FR",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Elevora — Agence digitale à Nantes",
-    description: "Sites web qui convertissent et outils de gestion sur mesure.",
+    description: "Outils de gestion sur mesure et sites web.",
     images: ["/og-image.png"],
   },
 };

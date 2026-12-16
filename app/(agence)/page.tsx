@@ -12,16 +12,17 @@ import RomanRail from '@/components/RomanRail';
 import StructuredData from '@/components/StructuredData';
 import { faqSchema, videoSchema } from '@/lib/seo';
 import type { Metadata } from 'next';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from '@/lib/produit';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Agence digitale à Nantes — Elevora | Sites web & gestion' },
+  title: { absolute: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web' },
   description:
-    'Elevora, agence digitale nantaise. Sites web qui convertissent et outils de gestion sur mesure pour indépendants et PME. Devis ferme, hébergement Infomaniak.',
+    'Elevora, agence digitale nantaise. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour indépendants et PME. Devis ferme.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Agence digitale à Nantes — Elevora | Sites web & gestion',
+    title: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web',
     description:
-      'Elevora, agence digitale nantaise. Sites web qui convertissent et outils de gestion sur mesure pour indépendants et PME. Devis ferme, hébergement Infomaniak.',
+      'Elevora, agence digitale nantaise. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour indépendants et PME. Devis ferme.',
     url: 'https://elevora-agency.com/',
     type: 'website',
   },
@@ -43,14 +44,24 @@ export default function HomePage() {
               "Oui. On vous livre un site que vous pouvez gérer en autonomie, et on vous forme à son utilisation. Pour les modifications plus techniques, on reste disponibles via un accompagnement à la demande, sans engagement.",
           },
           {
+            question: 'Combien coûte un CRM/ERP sur mesure ?',
+            answer:
+              "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) qui couvre l’hébergement, la maintenance corrective et de sécurité, les sauvegardes et le support.",
+          },
+          {
+            question: `Qu’est-ce que ${NOM_PRODUIT} ?`,
+            answer:
+              `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Votre carte bancaire est enregistrée sans débit.`,
+          },
+          {
             question: 'Combien coûte un site avec Elevora ?',
             answer:
-              "Nos sites démarrent à 500 € HT pour une landing page, 625 € HT pour un site vitrine et 1 700 € HT pour une boutique en ligne. Les applications et outils de gestion sur mesure font l'objet d'un devis. Le tarif final dépend du périmètre — on le cadre ensemble, sans coût caché.",
+              "Nos sites démarrent à 500 € HT pour une landing page, 625 € HT pour un site vitrine et 1 700 € HT pour une boutique en ligne. Les applications sur mesure font l'objet d'un devis. Le tarif final dépend du périmètre — on le cadre ensemble, sans coût caché.",
           },
           {
             question: 'Proposez-vous un paiement en plusieurs fois ?',
             answer:
-              "Oui. Selon le projet, on peut échelonner le règlement en plusieurs fois, calé sur les étapes de livraison, pour étaler l'investissement sans bloquer votre trésorerie. Aucun abonnement imposé.",
+              "Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel pour l'hébergement et la maintenance.",
           },
           {
             question: 'Que se passe-t-il après la mise en ligne ?',
@@ -68,7 +79,7 @@ export default function HomePage() {
         videoSchema({
           name: 'Elevora — ouverture cinématique',
           description:
-            "Séquence d'ouverture du site Elevora : la statue emblème de l'agence, entre marbre et lumière, introduit notre univers — sites web qui convertissent et outils de gestion sur mesure.",
+            "Séquence d'ouverture du site Elevora : la statue emblème de l'agence, entre marbre et lumière, introduit notre univers — outils de gestion sur mesure et sites web.",
           contentPath: '/hero-intro.mp4',
           thumbnailPath: '/scrub-frames/f_001.webp',
           uploadDate: '2026-07-02',
@@ -111,7 +122,7 @@ export default function HomePage() {
         {/* Manifeste */}
         <div id="manifeste" data-roman-section data-roman="05" data-roman-title="Manifeste"><Manifesto /></div>
         {/* 06 — Réalisations */}
-        <div id="realisations" data-roman-section data-roman="06" data-roman-title="Réalisations" className="sec-warm"><ProjectShowcase /></div>
+        <div id="realisations" data-roman-section data-roman="06" data-roman-title="Portfolio" className="sec-warm"><ProjectShowcase /></div>
       </div>
 
       {/* 07 — Méthode (sombre) */}

@@ -27,45 +27,45 @@ const IMG = '/services/crm';
 const H2 = (size: string): React.CSSProperties => ({ fontSize: size, fontWeight: 500, letterSpacing: '-0.012em', lineHeight: 1.06 });
 
 const PROBLEME = [
-  { t: 'Trop générique', d: 'Les logiciels du marché vous forcent à entrer dans leur logique au lieu d’épouser la vôtre.' },
-  { t: 'Trop rigide', d: 'Vous adaptez vos process à l’outil, alors que ce devrait être exactement l’inverse.' },
-  { t: 'Trop dépendant', d: 'Vos données vivent chez quelqu’un d’autre, qui change ses conditions et sa stratégie quand il veut.' },
+  { t: 'Un audit d’abord', d: 'On étudie votre façon de travailler avant de construire quoi que ce soit.' },
+  { t: 'Les pages utiles', d: 'Seulement les pages dont vous avez besoin, à votre direction artistique.' },
+  { t: 'Un échange direct', d: 'Vous échangez directement avec ceux qui conçoivent votre outil.' },
 ];
 
 const CATEGORIES = [
   { t: 'CRM & clients', d: 'Pipeline, relances, historique. Conçu pour votre cycle de vente.', tags: ['Pipeline', 'Relances'] },
-  { t: 'Facturation', d: 'Devis, factures, impayés, export comptable conforme.', tags: ['Devis', 'Export FEC'] },
-  { t: 'RH & paie', d: 'Salariés, congés, notes de frais, plannings. RGPD natif.', tags: ['Congés', 'Frais'] },
+  { t: 'Facturation', d: 'Devis, factures, impayés, export comptable.', tags: ['Devis', 'Export FEC'] },
+  { t: 'RH', d: 'Salariés, congés, notes de frais, plannings.', tags: ['Congés', 'Frais'] },
   { t: 'Planning & ops', d: 'Interventions, chantiers, ordres de service. Mobile inclus.', tags: ['Plannings', 'Mobile'] },
   { t: 'Extranet client', d: 'Un espace privé : suivi, documents, factures, support.', tags: ['Espace', 'Docs'] },
   { t: 'Outil métier', d: 'Un besoin que rien ne couvre ? On part de zéro avec vous.', tags: ['Sur mesure', 'Évolutif'] },
 ];
 
 const COMPARE = [
-  { crit: 'Le périmètre', saas: 'Celui de l’éditeur, ni plus ni moins', sur: 'Exactement le vôtre, rien d’inutile' },
-  { crit: 'Vos données', saas: 'Chez l’éditeur, soumises à ses CGU', sur: 'À vous, hébergées en Suisse' },
-  { crit: 'Les évolutions', saas: 'Au rythme de l’éditeur', sur: 'Au vôtre, quand vous voulez' },
-  { crit: 'La propriété', saas: 'Vous dépendez de la plateforme', sur: 'Code, base et accès sont à vous' },
+  { crit: 'Le périmètre', saas: 'Des fonctions et des modules prêts à l’emploi', sur: 'Seulement les pages dont vous avez besoin' },
+  { crit: 'Vos données', saas: 'Exportables à tout moment', sur: 'Une base de données dédiée' },
+  { crit: 'Les évolutions', saas: 'Au fil des versions du produit', sur: 'Au vôtre, quand vous voulez' },
+  { crit: 'La propriété', saas: 'Un service en abonnement', sur: 'Code source cédé après paiement intégral' },
 ];
 
 const RAISONS = [
-  { big: 'Précis', t: 'Pensé pour votre métier', d: 'On part de vos process réels, pas d’un logiciel standard. L’outil épouse votre façon de travailler — pas l’inverse.' },
-  { big: 'Vous', t: 'Vous décidez ce qu’il fait', d: 'Chaque écran, chaque champ, chaque automatisation répond à un besoin que vous avez validé. Rien d’inutile, rien qui manque.' },
-  { big: 'À vous', t: 'L’outil et les données vous appartiennent', d: 'Code source, base de données, accès serveur : tout est à votre nom, hébergé en Suisse. Vous n’êtes jamais bloqué par la roadmap d’un éditeur.' },
+  { big: 'Précis', t: 'Pensé pour votre métier', d: 'On part de vos process réels. L’outil épouse votre façon de travailler — pas l’inverse.' },
+  { big: 'Vous', t: 'Vous décidez ce qu’il fait', d: 'Chaque écran, chaque champ, chaque automatisation répond à un besoin que vous avez validé. Seulement les pages dont vous avez besoin.' },
+  { big: 'À vous', t: 'L’outil et les données vous appartiennent', d: 'Après paiement intégral du prix, les droits sur le code source vous sont cédés. La base de données est un projet dédié ; les copies et les fichiers sont en Suisse. Si l’abonnement s’arrête, le code source et les accès vous sont remis sur votre demande.' },
 ];
 
 const INCLUS = [
-  'Cadrage complet de vos process', 'Maquettes validées avant le code', 'Modules développés sur mesure',
-  'Tableau de bord de pilotage', 'Migration de vos données', 'Hébergement Infomaniak (Suisse)',
-  'Code & données 100 % à vous', 'Formation de vos équipes', 'Garantie & suivi 30 jours',
+  'Audit et cadrage de vos process', 'Maquettes validées avant le code', 'Modules développés sur mesure',
+  'Tableau de bord de pilotage', 'Migration de vos données', 'Copies et fichiers hébergés en Suisse',
+  'Code source remis, selon nos CGV', 'Formation de vos équipes', 'Suivi 30 jours',
 ];
-const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — paiement échelonné, livraison module par module.';
+const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — paiement échelonné, livraison module par module. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) : hébergement, maintenance corrective et de sécurité, sauvegardes et support.';
 
 const FAQ = [
   { q: 'Comment se passe le paiement ?', a: 'On cadre le projet ensemble, puis on établit un devis ferme. Selon l’ampleur, le règlement peut s’échelonner en plusieurs fois, calé sur la livraison des modules. On s’adapte à votre trésorerie.' },
-  { q: 'Pourquoi pas un logiciel du marché ?', a: 'Un logiciel standard vous fait entrer dans sa logique, héberge vos données chez lui et évolue à son rythme. Un outil sur mesure épouse vos process, garde vos données chez vous, et évolue quand vous le décidez.' },
+  { q: 'Sur mesure ou abonnement ?', a: 'Le sur-mesure quand votre façon de travailler ne rentre pas dans un outil standard : seulement les pages utiles, après un audit. L’abonnement quand vous voulez commencer tout de suite avec des fonctions prêtes à l’emploi.' },
   { q: 'Et mes données existantes ?', a: 'On les migre depuis vos tableurs ou votre ancien outil. Rien ne se perd : vous démarrez avec votre historique déjà en place.' },
-  { q: 'Si j’ai besoin d’une évolution plus tard ?', a: 'On l’ajoute quand vous voulez, à votre rythme. Le code est à vous : vous n’êtes jamais bloqué par la roadmap d’un éditeur.' },
+  { q: 'Si j’ai besoin d’une évolution plus tard ?', a: 'On l’ajoute quand vous voulez, à votre rythme. Après paiement intégral du prix, vous gardez le droit de modifier l’outil et de le faire maintenir par le prestataire de votre choix.' },
 ];
 
 function Arrow() {
@@ -85,7 +85,7 @@ export default function CrmClient() {
         image={`${IMG}/img-1.webp`}
         theme="dark"
         glow
-        eyebrow="CRM & outil de gestion"
+        eyebrow="CRM/ERP sur mesure"
         title={
           <>
             L’outil qui vous va.
@@ -97,16 +97,16 @@ export default function CrmClient() {
         lead="CRM, facturation, RH, extranet, outil métier. On développe l’outil dont votre entreprise a vraiment besoin — pour centraliser, automatiser et enfin tout maîtriser."
         primary={{ label: 'Discuter de mon outil', href: '/contact' }}
         secondary={{ label: 'Voir la méthode', href: '/methode' }}
-        tags={['Sur mesure', 'Code à vous', 'Hébergé en Suisse']}
+        tags={['Sur mesure', 'Code à vous', 'Audit préalable']}
       />
 
       {/* 2 — LE PROBLÈME (img-2 rose, clair) — entête + liste de douleurs */}
       <SectionBg image={`${IMG}/img-2.webp`} scrim="light-strong" parallax={55} py={146} glow="blush">
         <div className="crm-prob">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Le problème</span></Reveal>
-            <RevealText as="h2" text="Vous avez essayé les outils du marché. Ils ne vous vont pas." emphasis="pas" style={{ margin: '22px 0 18px', ...H2('clamp(29px,3.8vw,48px)') }} />
-            <Reveal delay={0.1}><p style={{ fontSize: 16, lineHeight: 1.74, color: 'var(--ink-soft)', maxWidth: 360 }}>Un logiciel pensé pour tout le monde n’est jamais pensé pour vous.</p></Reveal>
+            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Notre façon de faire</span></Reveal>
+            <RevealText as="h2" text="Quand votre façon de travailler ne rentre pas dans un outil standard." emphasis="standard" style={{ margin: '22px 0 18px', ...H2('clamp(29px,3.8vw,48px)') }} />
+            <Reveal delay={0.1}><p style={{ fontSize: 16, lineHeight: 1.74, color: 'var(--ink-soft)', maxWidth: 360 }}>Pas un logiciel tout prêt en abonnement : un outil construit pour vous, après un audit de votre besoin.</p></Reveal>
           </div>
           <div className="crm-prob__list">
             {PROBLEME.map((p, i) => (
@@ -147,13 +147,13 @@ export default function CrmClient() {
       {/* 4 — SAAS vs SUR-MESURE (img-4 rose, clair) — comparatif */}
       <SectionBg image={`${IMG}/img-4.webp`} scrim="light-strong" parallax={50} py={146} glow="blush">
         <div style={{ maxWidth: 660, margin: '0 auto 56px', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)', justifyContent: 'center' }}>SaaS vs sur-mesure</span></Reveal>
-          <RevealText as="h2" text="Le standard du marché, ou le vôtre." emphasis="vôtre" style={{ margin: '22px 0 0', ...H2('clamp(29px,3.8vw,48px)') }} />
+          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)', justifyContent: 'center' }}>Abonnement ou sur mesure</span></Reveal>
+          <RevealText as="h2" text="En abonnement, ou sur mesure." emphasis="mesure" style={{ margin: '22px 0 0', ...H2('clamp(29px,3.8vw,48px)') }} />
         </div>
         <div className="crm-cmp">
           <div className="crm-cmp__head">
             <div />
-            <div className="crm-cmp__saashead">Solutions du marché</div>
+            <div className="crm-cmp__saashead">En abonnement</div>
             <div className="crm-cmp__surhead">Sur mesure Elevora</div>
           </div>
           {COMPARE.map((c, i) => (
@@ -244,7 +244,7 @@ export default function CrmClient() {
         noBleed
         eyebrow="On en parle ?"
         title={`Un outil qui vous ressemble,<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">ça se construit.</span>`}
-        description="Premier échange gratuit. Racontez-nous comment vous travaillez aujourd’hui, on identifie le bon outil et on vous chiffre tout ça sous 5 jours."
+        description="Premier échange gratuit. Racontez-nous comment vous travaillez aujourd’hui, on vous donne un premier chiffrage sous 5 jours, puis on audite votre besoin."
         primaryLabel="Discuter de mon outil"
         secondaryLabel="Voir la méthode"
         secondaryHref="/methode"
@@ -294,7 +294,7 @@ const CRM_CSS = `
   .crm-cmp__row { grid-template-columns: 1fr; gap: 0; }
   .crm-cmp__row > div { padding: 12px 18px; border-top: none; }
   .crm-cmp__crit { padding-top: 22px; border-top: 0.5px solid var(--line); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
-  .crm-cmp__saas::before { content: 'Marché — '; color: var(--ink-muted); font-weight: 600; }
+  .crm-cmp__saas::before { content: 'Abonnement — '; color: var(--ink-muted); font-weight: 600; }
   .crm-cmp__sur { background: rgba(27,79,138,.07); border-radius: 10px; margin: 4px 12px 16px; }
   .crm-cmp__sur::before { content: 'Sur mesure — '; color: var(--klein); font-weight: 700; }
 }

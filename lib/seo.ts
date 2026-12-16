@@ -9,7 +9,7 @@ export const SITE = {
   name: 'Elevora',
   legalName: 'Elevora',
   description:
-    "Agence digitale à Nantes. Sites web qui convertissent et outils de gestion sur mesure pour artisans, commerçants, PME et indépendants.",
+    "Agence digitale à Nantes. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour artisans, commerçants, PME et indépendants.",
   email: 'contact@elevora-agency.com',
   phone: '+33778435721',
   phoneDisplay: '+33 7 78 43 57 21',
@@ -42,7 +42,7 @@ export const organizationSchema: Record<string, unknown> = {
   email: SITE.email,
   telephone: SITE.phone,
   founder: { '@type': 'Person', name: SITE.founder },
-  foundingDate: '2025',
+  foundingDate: '2026-05-26',
   address: {
     '@type': 'PostalAddress',
     addressLocality: SITE.address.city,

@@ -81,6 +81,8 @@ const nextConfig = {
   //    si le sous-domaine www pointe vers ce même site.
   async redirects() {
     return [
+      // 16/12/2026 : « Réalisations » est devenue « Portfolio » (redirection 301).
+      { source: '/realisations', destination: '/portfolio', statusCode: 301 },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.elevora-agency.com' }],

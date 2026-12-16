@@ -67,12 +67,12 @@ export default function ProjectShowcase() {
     <section className="projects-section">
       <div className="container">
         <div className="projects-head">
-          <span className="eyebrow">06 — Réalisations</span>
+          <span className="eyebrow">06 — Portfolio</span>
           <h2 className="projects-title">
             <StaggerText text="Ce qu'on a livré" /><br />
             <span className="italic"><StaggerText text="jusqu'ici." /></span>
           </h2>
-          <Link href="/realisations" className="projects-cta">
+          <Link href="/portfolio" className="projects-cta">
             Voir tous les projets
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="5" y1="12" x2="19" y2="12" />
@@ -109,7 +109,7 @@ export default function ProjectShowcase() {
 function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
-      href="/realisations"
+      href="/portfolio"
       className={`project-card project-card-${project.span}`}
       style={{ ['--project-bg' as any]: project.bg }}
     >

@@ -17,7 +17,7 @@ export default function ForWho() {
             <p>
               On travaille avec les <em>artisans</em>, les <em>commerçants</em>,
               les <em>PME</em> et les <em>indépendants</em> qui ont un vrai
-              métier — et qui veulent arrêter de bricoler leur site.
+              métier — et qui ont besoin d'un outil à la hauteur de leur façon de travailler.
             </p>
           </BlurFade>
           <span className="forwho-mark forwho-mark-end">»</span>

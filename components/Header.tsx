@@ -93,6 +93,11 @@ export default function Header() {
                 </svg>
               </a>
               <div className={`hdr-dropdown-menu hdr-dropdown-menu-wide ${servicesOpen ? 'open' : ''}`}>
+                <Link href="/services/crm-outil-de-gestion" className={`hdr-dropdown-item hdr-dropdown-principal${pathname === '/services/crm-outil-de-gestion' ? ' is-active' : ''}`} onClick={closeServices}>
+                  <span className="item-title">CRM/ERP sur mesure</span>
+                  <span className="item-sub">Pilotez votre activité</span>
+                </Link>
+                <span className="hdr-dropdown-label">Compléments</span>
                 <Link href="/services/site-vitrine" className={`hdr-dropdown-item${pathname === '/services/site-vitrine' ? ' is-active' : ''}`} onClick={closeServices}>
                   <span className="item-title">Site Vitrine</span>
                   <span className="item-sub">Présentez votre activité avec élégance</span>
@@ -109,13 +114,9 @@ export default function Header() {
                   <span className="item-title">Application</span>
                   <span className="item-sub">Web & mobile sur mesure</span>
                 </Link>
-                <Link href="/services/crm-outil-de-gestion" className={`hdr-dropdown-item${pathname === '/services/crm-outil-de-gestion' ? ' is-active' : ''}`} onClick={closeServices}>
-                  <span className="item-title">CRM & Outil de gestion</span>
-                  <span className="item-sub">Pilotez votre activité</span>
-                </Link>
               </div>
             </div>
-            <Link href="/realisations" className={`hdr-link${pathname === '/realisations' ? ' is-active' : ''}`} onClick={closeMenu}>Réalisations</Link>
+            <Link href="/portfolio" className={`hdr-link${pathname === '/portfolio' ? ' is-active' : ''}`} onClick={closeMenu}>Portfolio</Link>
             <Link href="/methode" className={`hdr-link${pathname === '/methode' ? ' is-active' : ''}`} onClick={closeMenu}>Méthode</Link>
             <Link href="/tarifs" className={`hdr-link${pathname === '/tarifs' ? ' is-active' : ''}`} onClick={closeMenu}>Tarifs</Link>
             {/* Lien du menu de bureau vers le produit, remplacé le 16/12/2026 par le commutateur
@@ -170,17 +171,20 @@ export default function Header() {
             5 liens suivants sont les pages de services (et non de la nav à plat). */}
         <span className="drawer-group-label" aria-hidden="true">Services</span>
         <div className="drawer-group" role="group" aria-label="Services">
+          <Link href="/services/crm-outil-de-gestion" className="drawer-link drawer-link-sub" onClick={closeMenu}>CRM/ERP sur mesure</Link>
+        </div>
+        <span className="drawer-group-label" aria-hidden="true">Compléments</span>
+        <div className="drawer-group" role="group" aria-label="Compléments">
           <Link href="/services/site-vitrine" className="drawer-link drawer-link-sub" onClick={closeMenu}>Site Vitrine</Link>
           <Link href="/services/site-ecommerce" className="drawer-link drawer-link-sub" onClick={closeMenu}>Site E-commerce</Link>
           <Link href="/services/landing-page" className="drawer-link drawer-link-sub" onClick={closeMenu}>Landing page</Link>
           <Link href="/services/application-web-mobile" className="drawer-link drawer-link-sub" onClick={closeMenu}>Application</Link>
-          <Link href="/services/crm-outil-de-gestion" className="drawer-link drawer-link-sub" onClick={closeMenu}>CRM & Outil de gestion</Link>
         </div>
 
         {/* Séparateur entre le groupe Services et la navigation principale. */}
         <span className="drawer-divider" aria-hidden="true" />
 
-        <Link href="/realisations" className="drawer-link" onClick={closeMenu}>Réalisations</Link>
+        <Link href="/portfolio" className="drawer-link" onClick={closeMenu}>Portfolio</Link>
         <Link href="/methode" className="drawer-link" onClick={closeMenu}>Méthode</Link>
         <Link href="/tarifs" className="drawer-link" onClick={closeMenu}>Tarifs</Link>
         <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu}>{NOM_PRODUIT}</Link>

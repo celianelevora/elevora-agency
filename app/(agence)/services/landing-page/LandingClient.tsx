@@ -22,7 +22,7 @@ const IMG = '/services/landing-page';
 const H2 = (size: string): React.CSSProperties => ({ fontSize: size, fontWeight: 500, letterSpacing: '-0.012em', lineHeight: 1.06 });
 
 const ANATOMIE = [
-  { t: 'Une accroche qui claque', d: 'Les 3 premières secondes décident de tout. On écrit un titre qui capte et donne envie de lire la suite.' },
+  { t: 'Une accroche qui claque', d: 'Les premières secondes comptent. On écrit un titre qui capte et donne envie de lire la suite.' },
   { t: 'Une promesse claire', d: 'Le visiteur doit comprendre en un instant ce qu’il gagne. Pas de jargon, pas de flou : un bénéfice net.' },
   { t: 'La preuve qui rassure', d: 'Témoignages, chiffres, logos clients. On lève les doutes avant même qu’ils n’apparaissent.' },
   { t: 'Un seul appel à l’action', d: 'Une landing page = un objectif. Tout converge vers un bouton, répété au bon moment, impossible à manquer.' },
@@ -38,13 +38,13 @@ const USAGES = [
 const INCLUS = [
   'Page unique haute conversion', 'Copywriting orienté action', 'Tracking & analytics posés',
   'Connexion CRM / Brevo', 'Test A/B au lancement', 'Formulaire intelligent',
-  'Responsive mobile parfait', 'En ligne sous une semaine', 'Garantie 30 jours',
+  'Responsive mobile parfait', 'En ligne en 2 à 4 semaines', 'Suivi 30 jours',
 ];
 const TARIF_NOTE = 'Idéale pour une campagne, un lancement ou une publicité. Paiement en deux fois possible, devis ferme renvoyé sous 5 jours.';
 
 const FAQ = [
   { q: 'Pourquoi une landing page plutôt qu’une page de mon site ?', a: 'Parce qu’une landing page n’a qu’un seul objectif et zéro distraction : pas de menu, pas de liens qui font fuir. Tout est calibré pour transformer le visiteur en contact ou en client.' },
-  { q: 'Le tarif de 600 € est-il vraiment tout compris ?', a: 'Oui : design, copywriting, tracking, connexion à votre CRM et test A/B au lancement. Le seul variable, c’est si vous voulez plusieurs versions de page ou une intégration spécifique.' },
+  { q: 'Le tarif de 500 € HT est-il vraiment tout compris ?', a: 'Oui : design, copywriting, tracking, connexion à votre CRM et test A/B au lancement. Le seul variable, c’est si vous voulez plusieurs versions de page ou une intégration spécifique.' },
   { q: 'En combien de temps ma page est-elle en ligne ?', a: 'De deux à quatre semaines selon l’ampleur du projet et votre réactivité sur les contenus. Pour une page simple et pressée, on peut tenir la semaine en express ; on s’aligne toujours sur l’échéance de votre campagne.' },
   { q: 'Comment je sais si elle convertit ?', a: 'On pose le tracking et les analytics dès le départ, et on peut lancer un test A/B. Vous voyez vos chiffres en clair : visites, conversions, coût par contact.' },
 ];
@@ -93,6 +93,7 @@ export default function LandingClient() {
         image={`${IMG}/img-1.webp`}
         theme="dark"
         glow
+        complementCrm
         eyebrow="Landing page"
         title={
           <>
@@ -104,7 +105,7 @@ export default function LandingClient() {
         }
         lead="Idéale pour une campagne, un lancement, un événement. Chaque élément est pensé pour transformer le visiteur en lead, puis en client."
         primary={{ label: 'Créer ma landing page', href: '/contact' }}
-        secondary={{ label: 'Voir nos réalisations', href: '/realisations' }}
+        secondary={{ label: 'Voir notre portfolio', href: '/portfolio' }}
         tags={['Copywriting', 'A/B test', 'À partir de 500 € HT']}
       />
 
@@ -150,16 +151,16 @@ export default function LandingClient() {
       {/* 5 — CE QU'ON GARANTIT (img-5 sombre) — grand chiffre au dégradé animé */}
       <SectionBg image={`${IMG}/img-5.webp`} scrim="dark-strong" parallax={70} py={156} glow="pink-klein">
         <div style={{ textAlign: 'center', maxWidth: 760, margin: '0 auto' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Ce qu’on garantit</span></Reveal>
+          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Le délai</span></Reveal>
           <Reveal delay={0.1}>
             <div className="flow-text" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 'clamp(58px,9.5vw,124px)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1, margin: '16px 0 8px' }}>
-              1 semaine
+              2 à 4 semaines
             </div>
           </Reveal>
-          <RevealText as="h2" text="Votre landing page en ligne dès une semaine." emphasis="semaine." style={{ margin: '0 0 24px', color: '#EAE9EE', ...H2('clamp(26px,3.4vw,42px)') }} />
+          <RevealText as="h2" text="Votre landing page en ligne en 2 à 4 semaines." emphasis="semaines" style={{ margin: '0 0 24px', color: '#EAE9EE', ...H2('clamp(26px,3.4vw,42px)') }} />
           <Reveal delay={0.2}>
             <p style={{ fontSize: 17, lineHeight: 1.75, color: 'rgba(234,233,238,.76)', maxWidth: 540, margin: '0 auto' }}>
-              Pour une page simple, on tient le délai d’une semaine. Sur un projet plus riche, comptez 2 à 4 semaines maximum — copywriting, design, tracking et mise en ligne compris.
+              Comptez 2 à 4 semaines, copywriting, design, tracking et mise en ligne compris. Pour une page simple et pressée, on peut tenir la semaine en express.
             </p>
           </Reveal>
         </div>

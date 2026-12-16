@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/services/landing-page', priority: 0.8, changeFrequency: 'monthly' as const },
     { url: '/services/application-web-mobile', priority: 0.9, changeFrequency: 'monthly' as const },
     { url: '/services/crm-outil-de-gestion', priority: 0.9, changeFrequency: 'monthly' as const },
-    { url: '/realisations', priority: 0.8, changeFrequency: 'monthly' as const },
+    { url: '/portfolio', priority: 0.8, changeFrequency: 'monthly' as const },
     { url: '/methode', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/tarifs', priority: 0.9, changeFrequency: 'monthly' as const },
     { url: '/elevora-crm', priority: 0.9, changeFrequency: 'monthly' as const },

@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { GlowField } from '@/components/ServiceFX';
+import LienCrmErp from '@/components/LienCrmErp';
 
 type CTA = { label: string; href: string };
 
@@ -31,6 +32,8 @@ interface ServiceHeroProps {
   tags?: string[];
   /** halos colores animes derriere l'image (defaut: off). */
   glow?: boolean;
+  /** Page « complément » du CRM/ERP : lien vers lui en haut du hero. */
+  complementCrm?: boolean;
   /** Contenu de la "partie 2" rendu SOUS le hero, sur la MEME image continue
       (img-1). Quand fourni, l'image couvre hero + partie 2 sans coupure. */
   below?: ReactNode;
@@ -46,6 +49,7 @@ export default function ServiceHero({
   secondary,
   tags,
   glow = false,
+  complementCrm = false,
   below,
 }: ServiceHeroProps) {
   const ref = useRef<HTMLElement>(null);
@@ -87,6 +91,7 @@ export default function ServiceHero({
       initial="hidden"
       animate="visible"
     >
+      {complementCrm && <LienCrmErp color={ink} />}
       <motion.span variants={item} className="svc-eyebrow svc-hero-eyebrow" style={{ color: eyebrowCol, marginBottom: 22 }}>
         {eyebrow}
       </motion.span>

@@ -8,18 +8,30 @@ import { faqSchema, breadcrumbSchema } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: "Tarifs création de site web — Elevora | Devis gratuit" },
+  title: { absolute: "Tarifs CRM/ERP sur mesure et création de site web — Elevora" },
   description:
-    "Tarifs Elevora : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT. Applications et outils de gestion sur devis. Devis gratuit sous 5 jours.",
+    "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications sur devis.",
   alternates: { canonical: "/tarifs" },
   openGraph: {
-    title: "Tarifs création de site web — Elevora | Devis gratuit",
+    title: "Tarifs CRM/ERP sur mesure et création de site web — Elevora",
     description:
-      "Tarifs Elevora : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT. Applications et outils de gestion sur devis. Devis gratuit sous 5 jours.",
+      "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications sur devis.",
     url: "https://elevora-agency.com/tarifs",
     type: "website",
   },
 };
+
+/* D2 (16/12/2026) : la page ouvre sur le CRM/ERP (fourchette seulement, jamais les paliers),
+   puis le produit, puis les sites et applications « pour compléter ». */
+const PRINCIPAL = [
+  {
+    name: "CRM/ERP sur mesure",
+    desc: "Votre logiciel métier, après un audit : CRM, facturation, RH, extranet. Plus un abonnement annuel (10 % du prix du projet, minimum 500 € HT).",
+    from: null,
+    amount: "de 2 000 à 17 500 € HT",
+    href: "/services/crm-outil-de-gestion",
+  },
+];
 
 const POINTS = [
   {
@@ -50,13 +62,6 @@ const POINTS = [
     amount: "Sur devis",
     href: "/services/application-web-mobile",
   },
-  {
-    name: "CRM & outil de gestion",
-    desc: "Votre logiciel métier : CRM, facturation, RH, extranet.",
-    from: null,
-    amount: "Sur devis",
-    href: "/services/crm-outil-de-gestion",
-  },
 ];
 
 const PRINCIPES = [
@@ -84,7 +89,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Comment se passe le paiement ?",
-    a: "On cadre le projet, puis on signe un devis. Selon l’ampleur, le règlement peut être échelonné en plusieurs fois, calé sur les étapes de livraison, pour ne pas bloquer votre trésorerie. Aucun abonnement imposé.",
+    a: "On cadre le projet, puis on signe un devis. Selon l’ampleur, le règlement peut être échelonné en plusieurs fois, calé sur les étapes de livraison, pour ne pas bloquer votre trésorerie. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel : hébergement, maintenance, sauvegardes et support.",
   },
   {
     q: "Le prix peut-il évoluer en cours de projet ?",
@@ -118,6 +123,7 @@ const TZ_CSS = `
 .tz-row__amount--devis { font-style: italic; color: var(--pink); }
 .tz-row__arrow { color: var(--ink-muted); opacity: 0; transform: translateX(-6px); transition: opacity .4s var(--ease), transform .4s var(--ease), color .4s var(--ease); flex-shrink: 0; }
 .tz-row:hover .tz-row__arrow { opacity: 1; transform: translateX(0); color: var(--klein); }
+.tz-complement { margin: clamp(40px,5vw,64px) 0 14px; font-family: var(--serif); font-weight: 500; font-size: clamp(22px,2.6vw,32px); color: var(--ink); }
 .tz-note { margin-top: clamp(26px,3.4vw,38px); font-size: 14.5px; color: var(--ink-soft); display: flex; align-items: center; gap: 12px; line-height: 1.5; }
 .tz-note strong { color: var(--klein); font-weight: 600; }
 .tz-note__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); flex-shrink: 0; }
@@ -170,14 +176,15 @@ export default function TarifsPage() {
               </h2>
               <BlurFade inView delay={0.1}>
                 <p className="tz-sub">
-                  Voici à partir de combien démarre chaque type de projet. Le tarif
-                  final dépend du périmètre — on l’établit ensemble, sans coût caché.
+                  L’outil de gestion sur mesure d’abord, l’abonnement ensuite, puis les
+                  sites et applications pour compléter. Le tarif final dépend du
+                  périmètre — on l’établit ensemble, sans coût caché.
                 </p>
               </BlurFade>
             </div>
 
             <div className="tz-list">
-              {POINTS.map((p) => (
+              {PRINCIPAL.map((p) => (
                 <a href={p.href} className="tz-row" key={p.name}>
                   <div className="tz-row__main">
                     <div className="tz-row__name">{p.name}</div>
@@ -216,12 +223,51 @@ export default function TarifsPage() {
 
             <CrmTarifCard />
 
+            <h3 className="tz-complement">Pour compléter</h3>
+            <div className="tz-list">
+              {POINTS.map((p) => (
+                <a href={p.href} className="tz-row" key={p.name}>
+                  <div className="tz-row__main">
+                    <div className="tz-row__name">{p.name}</div>
+                    <div className="tz-row__desc">{p.desc}</div>
+                  </div>
+                  <div className="tz-row__price">
+                    <div className="tz-row__pricetext">
+                      {p.from && <span className="tz-row__from">{p.from}</span>}
+                      <span
+                        className={
+                          p.from
+                            ? "tz-row__amount"
+                            : "tz-row__amount tz-row__amount--devis"
+                        }
+                      >
+                        {p.amount}
+                      </span>
+                    </div>
+                    <svg
+                      className="tz-row__arrow"
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </div>
+                </a>
+              ))}
+            </div>
+
             <p className="tz-note">
               <span className="tz-note__dot" aria-hidden="true" />
               <span>
-                Chaque projet est unique. On vous remet un{" "}
+                Chaque projet est unique. Pour un site, on vous remet un{" "}
                 <strong>devis gratuit et détaillé sous 5 jours</strong> après un
-                premier échange.
+                premier échange ; pour un CRM/ERP, un premier chiffrage puis un audit.
               </span>
             </p>
           </div>
@@ -265,13 +311,13 @@ export default function TarifsPage() {
               {[
                 {
                   title: 'Le code source',
-                  desc: "Vous êtes propriétaire de votre site, du premier au dernier fichier. Dépôt GitHub à votre nom.",
+                  desc: "Après paiement intégral du prix, les droits sur les livrables finaux, code source compris, vous sont cédés.",
                   icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>),
                   color: 'klein',
                 },
                 {
                   title: 'Hébergement vert',
-                  desc: 'Serveurs Infomaniak en Suisse, énergie 100% renouvelable. Backup quotidien automatique.',
+                  desc: (<>Pour les sites : serveurs en Suisse, énergie 100 % renouvelable (<a href="https://www.infomaniak.com/fr/ecologie" target="_blank" rel="noopener noreferrer">selon Infomaniak</a>). Sauvegarde quotidienne automatique.</>),
                   icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M2 22V12h20v10" /><path d="M9 22V12" /><path d="M15 22V12" /><path d="M2 12 12 2l10 10" /></svg>),
                   color: 'pink',
                 },
@@ -295,7 +341,7 @@ export default function TarifsPage() {
                 },
                 {
                   title: 'Formation incluse',
-                  desc: "1h30 pour vous montrer comment gérer le site au quotidien. Vidéo de la séance offerte.",
+                  desc: "Pour un site : 1h30 pour vous montrer comment le gérer au quotidien. Vidéo de la séance offerte.",
                   icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" /></svg>),
                   color: 'pink',
                 },
@@ -357,7 +403,7 @@ export default function TarifsPage() {
       <CTASection
         eyebrow="Parlons de votre projet"
         title={`Discutons de<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 400;">votre projet.</span>`}
-        description="Pas sûr du périmètre idéal ? On en discute lors d'un premier échange gratuit et sans engagement, puis on vous remet un devis détaillé sous 5 jours."
+        description="Pas sûr du périmètre idéal ? On en discute lors d'un premier échange gratuit et sans engagement, puis on vous remet un devis détaillé sous 5 jours pour un site, ou un premier chiffrage avant l’audit pour un CRM/ERP."
         primaryLabel="Prendre rendez-vous"
         secondaryLabel="07 78 43 57 21"
         secondaryHref="tel:+33778435721"

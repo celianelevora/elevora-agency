@@ -12,6 +12,7 @@
  */
 
 import Link from 'next/link';
+import LienCrmErp from '@/components/LienCrmErp';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import CTASection from '@/components/CTASection';
@@ -23,21 +24,20 @@ const H2 = (size: string): React.CSSProperties => ({ fontSize: size, fontWeight:
 
 const POURQUOI = [
   { kw: 'Histoire', t: 'Créateurs & marques', d: 'Vous fabriquez, vous créez, vous vendez. Votre boutique doit raconter votre histoire autant que vendre vos produits.' },
-  { kw: 'Indépendance', t: 'Commerces physiques', d: 'Vous voulez vendre en ligne sans dépendre des marketplaces qui prennent leur commission. On vous rend indépendant.' },
+  { kw: 'Indépendance', t: 'Commerces physiques', d: 'Vous voulez vendre en ligne depuis votre propre boutique, à votre nom.' },
   { kw: 'Scalabilité', t: 'Marques en croissance', d: 'Votre catalogue s’étend, vos volumes augmentent. On construit une base technique qui suit votre rythme sans casser.' },
 ];
 
 const STATS = [
-  { v: 0, s: '%', l: 'de commission sur vos ventes' },
+  { v: 0, s: '%', l: 'de commission Elevora sur vos ventes' },
   { v: 100, s: '%', l: 'de vos données vous appartiennent' },
-  { v: 70, s: '%', l: 'des achats faits sur mobile' },
   { v: 24, s: '/7', l: 'votre boutique vend pour vous' },
 ];
 
 const CONSTRUIT = [
   { t: 'Tunnel de conversion optimisé', d: 'Chaque étape du parcours d’achat est pensée pour réduire les abandons de panier et maximiser vos ventes.' },
   { t: 'Fiches produit qui vendent', d: 'Photos, descriptions, avis, cross-selling. La fiche produit est votre meilleur vendeur, on la soigne.' },
-  { t: 'Mobile-first absolu', d: 'Plus de 70 % des achats se font sur mobile. Votre boutique est parfaite sur chaque écran, sans exception.' },
+  { t: 'Mobile-first absolu', d: 'Votre boutique est pensée d’abord pour le téléphone, puis adaptée à chaque écran.' },
 ];
 
 const FONCTIONS = [
@@ -52,12 +52,12 @@ const FONCTIONS = [
 const INCLUS = [
   'Boutique 100 % sur mesure', 'Paiement Stripe sécurisé', 'Gestion stocks & commandes',
   'Fiches produits illimitées', 'Comptes clients & historique', 'Codes promo & relance panier',
-  'Responsive mobile & tablette', 'Référencement (SEO) natif', 'Formation + garantie 30 jours',
+  'Responsive mobile & tablette', 'Référencement (SEO) natif', 'Formation + suivi 30 jours',
 ];
-const TARIF_NOTE = 'Le tarif final dépend de votre catalogue et de vos intégrations. Paiement échelonné : 30 % à la commande, le solde réparti sur le projet.';
+const TARIF_NOTE = 'Le tarif final dépend de votre catalogue et de vos intégrations. Paiement échelonné : 30 % à la commande, le solde à la livraison.';
 
 const FAQ = [
-  { q: 'Pourquoi pas Shopify ou une marketplace ?', a: 'Parce qu’une boutique sur mesure vous appartient à 100 %. Aucune commission sur vos ventes, aucune dépendance à une plateforme, et une expérience pensée pour votre marque — pas pour un template.' },
+  { q: 'Qu’apporte une boutique sur mesure ?', a: 'Une boutique à votre nom, sans commission de marketplace sur vos ventes, et une expérience pensée pour votre marque.' },
   { q: 'Comment se passent les paiements ?', a: 'On intègre Stripe : cartes, Apple Pay, Google Pay, paiement en plusieurs fois. Sécurisé, conforme, et les fonds arrivent directement sur votre compte.' },
   { q: 'Pourrai-je gérer mes produits seul ?', a: 'Oui. Vous ajoutez vos produits, gérez vos stocks, suivez vos commandes et éditez vos prix depuis un back-office clair. On vous forme à la prise en main.' },
   { q: 'Combien de temps pour lancer la boutique ?', a: 'Comptez 6 à 10 semaines selon la taille du catalogue et les intégrations. On avance par étapes, avec des points réguliers pour valider ensemble.' },
@@ -94,13 +94,14 @@ function HeroPourQui() {
       <div style={{ position: 'relative', zIndex: 2 }}>
         {/* HERO */}
         <motion.div className="container" variants={stagger} initial="hidden" animate="visible" style={{ minHeight: 'calc(100vh + 76px)', paddingTop: 'clamp(104px, 12vh, 156px)', paddingBottom: 64 }}>
+          <LienCrmErp color="var(--ink)" />
           <motion.span variants={item} className="svc-eyebrow svc-hero-eyebrow" style={{ color: 'var(--klein)', marginBottom: 22 }}>Site e-commerce</motion.span>
           <motion.h1 variants={item} style={{ margin: '18px 0 30px', maxWidth: 860, color: 'var(--ink)', lineHeight: 1.02 }}>
             Vendez en ligne.<br />
             <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--pink)', fontWeight: 500 }}>Vraiment.</span>
           </motion.h1>
           <motion.p variants={item} className="lead" style={{ marginBottom: 44, maxWidth: 600, color: 'var(--ink-soft)' }}>
-            Une boutique sur mesure pensée pour vendre, fidéliser et scaler. Sans commission de marketplace, sans dépendance, 100 % à vous.
+            Une boutique sur mesure pensée pour vendre, fidéliser et scaler. Une boutique à votre nom, pensée pour votre marque.
           </motion.p>
           <motion.div variants={item} style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
             <motion.div whileHover={{ y: -3, scale: 1.03 }} whileTap={{ scale: 0.95 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }} style={{ display: 'inline-flex' }}>
@@ -156,7 +157,7 @@ export default function EcommerceClient() {
       <SectionBg image={`${IMG}/img-2.webp`} scrim="dark-strong" parallax={65} py={144} glow="klein-pink">
         <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 70px' }}>
           <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Le sur-mesure paie</span></Reveal>
-          <RevealText as="h2" text="Sortir des marketplaces, c’est reprendre le contrôle." emphasis="contrôle." style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,50px)') }} />
+          <RevealText as="h2" text="Une boutique à votre nom, sous votre contrôle." emphasis="contrôle" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,50px)') }} />
         </div>
         <div className="ecom-stats">
           {STATS.map((s, i) => (
@@ -275,8 +276,8 @@ export default function EcommerceClient() {
         title={`Votre catalogue mérite<br>une <span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">vraie</span> boutique.`}
         description="Premier échange gratuit. On évalue votre projet, votre catalogue, vos besoins, et on vous chiffre tout ça sous 5 jours."
         primaryLabel="Lancer ma boutique"
-        secondaryLabel="Voir nos réalisations"
-        secondaryHref="/realisations"
+        secondaryLabel="Voir notre portfolio"
+        secondaryHref="/portfolio"
         showContactInfo
       />
     </>
@@ -304,7 +305,7 @@ const ECOM_CSS = `
 }
 
 /* Bandeau de chiffres */
-.ecom-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.ecom-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
 .ecom-stat { text-align: center; padding: 0 clamp(14px,2vw,30px); border-left: 0.5px solid rgba(234,233,238,.14); }
 .ecom-stat:first-child { border-left: none; }
 @media (max-width: 780px) {
