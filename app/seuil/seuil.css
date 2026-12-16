@@ -234,6 +234,22 @@ html[data-univers="produit"] .seuil__porte--produit .seuil__dernier { display: i
   .seuil__carte--puce { left: 52%; top: 66%; }
 }
 
+/* Bandeau des cookies ouvert (hauteur publiée par components/CookieBanner.tsx) : les deux portes et
+   leurs boutons restent au-dessus de lui. Sans bandeau, rien ne change. */
+@media (max-width: 767px) {
+  html[data-cookies] .seuil { min-height: calc(100svh - var(--cookie-h, 0px)); }
+  html[data-cookies] .seuil__scene { height: clamp(150px, calc(100svh - var(--cookie-h, 0px) - 384px), 47svh); min-height: 0; }
+  html[data-cookies] .seuil__tete { top: calc(clamp(150px, calc(100svh - var(--cookie-h, 0px) - 384px), 47svh) - 14px); }
+  html[data-cookies] .seuil__porte { gap: 4px; padding: 14px 20px; }
+  html[data-cookies] .seuil__phrase { margin-bottom: 2px; }
+  /* Le bandeau lui-même se resserre sur le seuil (ses styles sont en ligne : priorité nécessaire). */
+  html[data-cookies]:has(.seuil) [data-cookie-banner] { padding: 12px 16px !important; gap: 10px !important; }
+  html[data-cookies]:has(.seuil) [data-cookie-banner] p { font-size: 13px !important; line-height: 1.45 !important; }
+}
+@media (min-width: 768px) {
+  html[data-cookies] .seuil__portes { bottom: calc(var(--cookie-h, 0px) + 24px); }
+}
+
 /* « Réduire les animations » : aucun déplacement ; la porte survolée se marque par son contraste. */
 @media (prefers-reduced-motion: reduce) {
   .seuil__bouton svg { transition: none; }

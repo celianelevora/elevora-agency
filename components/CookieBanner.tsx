@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 /* ============================================================
    CookieBanner — conformité CNIL (minimal).
@@ -14,6 +14,25 @@ const STORAGE_KEY = 'elevora-cookie-consent';
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  const boite = useRef<HTMLDivElement>(null);
+
+  // La hauteur du bandeau est publiée sur <html> (--cookie-h) : le seuil remonte ses deux portes
+  // au-dessus de lui (app/seuil/seuil.css), à toutes les largeurs.
+  useEffect(() => {
+    const el = boite.current;
+    if (!visible || !el) return;
+    const html = document.documentElement;
+    const mesurer = () => html.style.setProperty('--cookie-h', `${el.offsetHeight}px`);
+    mesurer();
+    html.setAttribute('data-cookies', '');
+    const ro = new ResizeObserver(mesurer);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      html.removeAttribute('data-cookies');
+      html.style.removeProperty('--cookie-h');
+    };
+  }, [visible]);
 
   useEffect(() => {
     try {
@@ -36,6 +55,8 @@ export default function CookieBanner() {
 
   return (
     <div
+      ref={boite}
+      data-cookie-banner
       role="dialog"
       aria-label="Gestion des cookies"
       aria-live="polite"

@@ -41,8 +41,8 @@ export default function CookiesPage() {
     <LegalLayout
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="8 novembre 2026"
-      version="2.1"
+      lastUpdate="16 décembre 2026"
+      version="2.2"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -59,13 +59,15 @@ export default function CookiesPage() {
         <p>À la date de la dernière mise à jour de la présente politique, <strong>le site elevora-agency.com ne dépose aucun cookie sur votre appareil</strong>. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
 
         <h3>2.1 Information enregistrée sur votre appareil</h3>
-        <p>La seule information que le site enregistre sur votre appareil est <strong>votre choix dans le bandeau d'information</strong> (« Accepter » ou « Refuser »), afin de ne pas vous le redemander à chaque page. Elle est conservée dans le stockage local de votre navigateur (<em>localStorage</em>), sans date d'expiration, jusqu'à ce que vous effaciez les données du site. Elle n'est jamais envoyée à nos serveurs.</p>
+        <p>Le site enregistre sur votre appareil <strong>votre choix dans le bandeau d'information</strong> (« Accepter » ou « Refuser »), afin de ne pas vous le redemander à chaque page. Cette information est conservée dans le stockage local de votre navigateur (<em>localStorage</em>), sans date d'expiration, jusqu'à ce que vous effaciez les données du site. Elle n'est jamais envoyée à nos serveurs.</p>
+        <p>Le site garde aussi dans votre navigateur (clé « elevora-univers ») le dernier monde choisi, agence ou produit : une préférence technique, sans traceur.</p>
         <table>
           <thead>
             <tr><th>Information</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
           </thead>
           <tbody>
             <tr><td>Clé « elevora-cookie-consent » (stockage local)</td><td>Mémoriser votre choix dans le bandeau</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-univers » (stockage local)</td><td>Proposer en premier le dernier monde choisi</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
           </tbody>
         </table>
 
