@@ -283,7 +283,11 @@ export const ECRM_CSS = `
 .ecrm-final { position: relative; isolation: isolate; overflow: hidden; padding: clamp(80px,11vw,140px) 0; background: var(--night-deep); color: var(--cream); }
 /* Avant le 16/12/2026 : url('/tarifs-bg-cta.jpg'). Fond du manifeste : produit-fin. */
 .ecrm-final__bg { position: absolute; inset: 0; z-index: -1; background: var(--fond-produit-fin) center / cover no-repeat; }
-.ecrm-final__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(13,13,26,.72) 0%, rgba(13,43,80,.5) 55%, rgba(13,13,26,.7) 100%); }
+.ecrm-final__bg { background-position: right center; }
+/* Passe visuelle du 16/12/2026 : voile plus léger à droite, la statue du fond reste visible. */
+.ecrm-final__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,13,26,.82) 0%, rgba(13,13,26,.55) 45%, rgba(13,13,26,.12) 100%), linear-gradient(to bottom, rgba(13,13,26,.35), rgba(13,13,26,0) 30%, rgba(13,13,26,0) 70%, rgba(13,13,26,.5)); }
+.ecrm-final__filigrane { position: absolute; left: 50%; bottom: -0.2em; z-index: -1; transform: translateX(-50%); white-space: nowrap; pointer-events: none; user-select: none;
+  font-family: var(--serif); font-weight: 300; font-size: clamp(72px, 13vw, 210px); line-height: 1; letter-spacing: -0.02em; color: rgba(234,233,238,.06); }
 .ecrm-final__inner { display: grid; justify-items: start; gap: 26px; }
 .ecrm-final__title { color: var(--cream); margin: 0; max-width: 760px; }
 .ecrm-final__title em { color: var(--pink-light); }
@@ -314,6 +318,8 @@ export const ECRM_CSS = `
   .ecrm-slider__tick:not(:first-child):not(:last-child):not(.is-on) { font-size: 0; }
   .ecrm-slider__tick:not(:first-child):not(:last-child):not(.is-on)::before { content: ''; display: block; width: 3px; height: 3px; margin-top: 4px; border-radius: 50%; background: var(--line-strong); }
   .ecrm-hero__cta .ecrm-btn, .ecrm-hero__cta .cta-secondary, .ecrm-final .ecrm-btn { width: 100%; justify-content: center; }
+  .ecrm-final__bg { background-position: center bottom; }
+  .ecrm-final__bg::after { background: linear-gradient(to bottom, rgba(13,13,26,.85) 0%, rgba(13,13,26,.6) 55%, rgba(13,13,26,.2) 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ecrm-btn, .ecrm-card, .ecrm-seg__item label, .ecrm-faq__icon, .ecrm-btn__arrow { transition-duration: .15s !important; }

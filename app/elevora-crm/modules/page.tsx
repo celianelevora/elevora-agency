@@ -72,9 +72,11 @@ export default function ModulesProduitPage() {
         </Revele>
       </section>
 
-      <div className="pdt-familles" data-catalogue={DATE_CATALOGUE}>
-        {familles.map((f) => (
+      <div className="pdt-familles pdt-texture" data-catalogue={DATE_CATALOGUE}>
+        {familles.map((f, i) => (
           <section key={f.code} id={`famille-${f.code}`} className="pdt-famille" aria-labelledby={`famille-${f.code}-titre`}>
+            {/* Numéro fantôme de la famille (décor), comme les cartes 01 02 03 du site d'origine. */}
+            <span className="pdt-famille__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <Revele className="container">
               <div className="pdt-famille__tete">
                 <h2 className="pdt-h2" id={`famille-${f.code}-titre`} data-revele="lignes"><Mots texte={f.nom} /></h2>

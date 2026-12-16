@@ -66,7 +66,7 @@ export default async function MetiersPage() {
         </Revele>
       </section>
 
-      <section className="pdt-sec" aria-labelledby="pdt-metiers-choix-titre">
+      <section className="pdt-sec pdt-texture" aria-labelledby="pdt-metiers-choix-titre">
         <Revele className="container">
           <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metiers-choix-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.listeTitre} /></h2>
           <ul className="pdt-modules">

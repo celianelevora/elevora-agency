@@ -19,6 +19,8 @@ import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { ACCUEIL, remplir } from '@/lib/produit-textes';
 import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
+import EcransProduit from '@/components/produit/EcransProduit';
+import BandeauModules from '@/components/produit/BandeauModules';
 
 // Les prix du titre, de l'en-tête et des données structurées sont relus auprès du SaaS au plus une fois par heure.
 export const revalidate = 3600;
@@ -97,21 +99,8 @@ export default async function ElevoraCrmPage() {
             <h2 className="pdt-h2" id="pdt-captures-titre" data-revele="lignes"><Mots texte={ACCUEIL.capturesTitre} /></h2>
             <p className="pdt-texte" data-revele="monte">{ACCUEIL.capturesTexte}</p>
           </div>
-          <div className="pdt-fenetres">
-            {TRUST.captures.map((legende) => (
-              <figure key={legende} className="pdt-fenetre" data-revele="monte">
-                <div className="pdt-fenetre__cadre">
-                  <div className="pdt-fenetre__barre" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                  <div className="pdt-fenetre__ecran">{TRUST.capturePlaceholder}</div>
-                </div>
-                <figcaption>{legende}</figcaption>
-              </figure>
-            ))}
-          </div>
+          {/* Passe visuelle du 16/12/2026 : une liste numérotée et un grand écran (avant : quatre petites fenêtres). */}
+          <EcransProduit legendes={TRUST.captures} vide={TRUST.capturePlaceholder} />
         </Revele>
       </section>
 
@@ -144,6 +133,9 @@ export default async function ElevoraCrmPage() {
           </div>
         </Revele>
       </section>
+
+      {/* Bandeau des modules en vente (comme le bandeau défilant de l'accueil agence). */}
+      <BandeauModules />
 
       {/* 4. Métiers servis (livret 1.4, offre Entreprise) */}
       <section className="pdt-sec pdt-metiers" aria-labelledby="pdt-metiers-titre">

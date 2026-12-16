@@ -81,7 +81,7 @@ export default function SecuritePage() {
         </Revele>
       </section>
 
-      <section className="pdt-sec" aria-labelledby="pdt-lieux-titre">
+      <section className="pdt-sec pdt-sec--nuit" aria-labelledby="pdt-lieux-titre">
         <Revele className="container">
           <div className="pdt-tete">
             <h2 className="pdt-h2" id="pdt-lieux-titre" data-revele="lignes"><Mots texte={lieux.titre} /></h2>
@@ -110,7 +110,7 @@ export default function SecuritePage() {
         </Revele>
       </section>
 
-      <section className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-protections-titre">
+      <section className="pdt-sec pdt-texture" aria-labelledby="pdt-protections-titre">
         <Revele className="container">
           <div className="pdt-tete">
             <h2 className="pdt-h2" id="pdt-protections-titre" data-revele="lignes"><Mots texte={protections.titre} /></h2>

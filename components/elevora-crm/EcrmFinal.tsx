@@ -12,6 +12,8 @@ export default function EcrmFinal() {
   return (
     <section className="ecrm-final" aria-labelledby="ecrm-final-title">
       <div className="ecrm-final__bg" aria-hidden="true" />
+      {/* Filigrane du nom (décor), comme le mot « ELEVORA » géant sous l'appel final de l'accueil agence. */}
+      <span className="ecrm-final__filigrane" aria-hidden="true">{NOM_PRODUIT}</span>
       <Revele className="container ecrm-final__inner">
         <h2 className="ecrm-h2 ecrm-final__title" id="ecrm-final-title" data-revele="lignes">
           <Mots texte={FINAL.title.slice(0, FINAL.title.length - NOM_PRODUIT.length - 2)} />

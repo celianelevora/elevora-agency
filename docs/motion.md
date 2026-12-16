@@ -68,3 +68,13 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 
 Ajouter `?mouvement-debug` à l'adresse : GSAP est exposé dans la console. Exemple sur l'accueil :
 `gsap.globalTimeline.pause(); __seuilEntree.time(1.2)` fige l'entrée du seuil à 1,2 s.
+
+## Passe visuelle du 16/12/2026 (soir)
+
+- **En-têtes du produit** : le fond est un calque (`.pdt-entete::before`) qui dérive lentement au
+  défilement (9 % de sa hauteur, léger zoom), en CSS pur (`animation-timeline: view()`) : rien côté
+  script, aucun décalage de mise en page. Navigateurs sans cette fonction ou « réduire les animations » :
+  fond immobile.
+- **Écran par écran** (`components/produit/EcransProduit.tsx`) : changement d'écran en fondu (`m-fondu`).
+- **Bandeau des modules** (`components/produit/BandeauModules.tsx`) : défilement lent (70 s), pause au
+  survol ; « réduire les animations » : immobile, les noms passent à la ligne.

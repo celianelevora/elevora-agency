@@ -95,26 +95,43 @@
 .pdt-sec { padding: clamp(56px, 7vw, 104px) 0; position: relative; }
 .pdt-tete { max-width: 760px; margin-bottom: clamp(28px, 4vw, 48px); }
 
-/* ---------- En-têtes de page (fonds du manifeste) ---------- */
-.pdt-entete { position: relative; isolation: isolate; padding: clamp(64px, 9vw, 128px) 0 clamp(56px, 7vw, 104px); background-color: var(--cream); background-repeat: no-repeat; background-size: cover; background-position: right center; }
-.pdt-entete--accueil { background-image: var(--fond-produit-accueil-entete); }
-.pdt-entete--modules { background-image: var(--fond-produit-modules-entete); }
-.pdt-entete--tarifs { background-image: var(--fond-produit-tarifs-entete); }
-.pdt-entete--metiers { background-image: var(--fond-produit-metiers-entete); }
-.pdt-entete--metier-batiment { background-image: var(--fond-produit-metier-batiment); }
-.pdt-entete--metier-entretien { background-image: var(--fond-produit-metier-entretien); }
-.pdt-entete--metier-immobilier { background-image: var(--fond-produit-metier-immobilier); }
-.pdt-entete--metier-camping-hebergement { background-image: var(--fond-produit-metier-camping-hebergement); }
-.pdt-entete--metier-traiteur-reception { background-image: var(--fond-produit-metier-traiteur-reception); }
-.pdt-entete--metier-dossiers-juridique { background-image: var(--fond-produit-metier-dossiers-juridique); }
-.pdt-entete--metier-commerce { background-image: var(--fond-produit-metier-commerce); }
-.pdt-entete--securite { background-image: var(--fond-produit-securite-entete); }
+/* ---------- En-têtes de page (fonds du manifeste) ----------
+   Passe du 16/12/2026 (comparaison avec le site d'origine) : le fond est porté par un calque
+   (::before) qui dérive lentement au défilement, en CSS pur (animation liée au défilement, sans
+   script) ; navigateurs sans cette fonction ou « réduire les animations » : fond fixe. */
+.pdt-entete { position: relative; isolation: isolate; overflow: clip; padding: clamp(72px, 10vw, 148px) 0 clamp(64px, 8vw, 120px); background-color: var(--cream); }
+.pdt-entete::before {
+  content: ''; position: absolute; inset: -6% 0 -6% 0; z-index: -1; pointer-events: none;
+  background: var(--entete-fond) right center / cover no-repeat;
+}
+/* Fondu bas : pas de couture avec la section suivante (comme les fondus du site d'origine). */
+.pdt-entete::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(234, 233, 238, 0), var(--cream)); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pdt-entete::before { animation: pdt-derive linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes pdt-derive { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 9%, 0) scale(1.03); } }
+.pdt-entete--accueil { --entete-fond: var(--fond-produit-accueil-entete); }
+.pdt-entete--modules { --entete-fond: var(--fond-produit-modules-entete); }
+.pdt-entete--tarifs { --entete-fond: var(--fond-produit-tarifs-entete); }
+.pdt-entete--metiers { --entete-fond: var(--fond-produit-metiers-entete); }
+.pdt-entete--metier-batiment { --entete-fond: var(--fond-produit-metier-batiment); }
+.pdt-entete--metier-entretien { --entete-fond: var(--fond-produit-metier-entretien); }
+.pdt-entete--metier-immobilier { --entete-fond: var(--fond-produit-metier-immobilier); }
+.pdt-entete--metier-camping-hebergement { --entete-fond: var(--fond-produit-metier-camping-hebergement); }
+.pdt-entete--metier-traiteur-reception { --entete-fond: var(--fond-produit-metier-traiteur-reception); }
+.pdt-entete--metier-dossiers-juridique { --entete-fond: var(--fond-produit-metier-dossiers-juridique); }
+.pdt-entete--metier-commerce { --entete-fond: var(--fond-produit-metier-commerce); }
+.pdt-entete--securite { --entete-fond: var(--fond-produit-securite-entete); }
+.pdt-entete .pdt-lead { text-shadow: 0 0 24px rgba(234, 233, 238, 0.9); }
 .pdt-entete__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 32px; }
 .pdt-entete__sous { margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); }
 .pdt-entete__prix { margin: 22px 0 0; font-size: 15px; color: var(--ink); }
 .pdt-entete__prix strong { font-family: var(--serif); font-weight: 400; font-size: 1.35em; color: var(--klein); font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) {
-  .pdt-entete { background-position: center bottom; padding-top: 40px; padding-bottom: clamp(160px, 46vw, 240px); }
+  .pdt-entete { padding-top: 40px; padding-bottom: clamp(190px, 56vw, 280px); }
+  .pdt-entete::before { background-position: center bottom; }
   .pdt-entete__actions .pdt-btn { width: 100%; }
 }
 
@@ -264,3 +281,90 @@
 @media (max-width: 600px) { .pdt-pied__cols { grid-template-columns: 1fr; gap: 20px; } .pdt-pied__inner { padding: 0 20px; } }
 .pdt-btn--bleu { background: var(--klein); color: var(--cream); }
 .pdt-btn--bleu:hover { background: var(--klein-deep); }
+
+/* =====================================================================
+   PASSE VISUELLE DU 16/12/2026 (docs/comparaison-visuelle.md)
+   Ce que le site d'origine fait et que l'espace produit ne faisait pas :
+   matière derrière les cartes, scènes de nuit, numéros fantômes, bandeau.
+   ===================================================================== */
+
+/* ---------- Matière : texture de marbre et de voiles derrière les listes ---------- */
+.pdt-texture { background: var(--cream) var(--fond-produit-fond-page) top center / 100% auto repeat-y; }
+.pdt-texture .pdt-module, .pdt-texture .pdt-lieux li { background: rgba(255, 255, 255, 0.62); border-color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- « Écran par écran » (structure reprise de 21st.dev, « Features With Panel ») ---------- */
+.pdt-ecrans { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.pdt-ecrans__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pdt-ecrans__choix {
+  width: 100%; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: 4px 16px; min-height: 56px;
+  padding: 18px 18px 18px 0; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer;
+  font: inherit; color: var(--ink-soft); transition: color var(--m-court) var(--m-entree);
+}
+.pdt-ecrans__liste li:last-child .pdt-ecrans__choix { border-bottom: 1px solid var(--line); }
+.pdt-ecrans__num { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: 34px; line-height: 1; color: var(--line-strong); transition: color var(--m-court) var(--m-entree); font-variant-numeric: tabular-nums; }
+.pdt-ecrans__legende { font-size: 16px; line-height: 1.5; }
+.pdt-ecrans__choix:hover { color: var(--ink); }
+.pdt-ecrans__choix:hover .pdt-ecrans__num { color: var(--klein-bright); }
+.pdt-ecrans__choix[aria-selected="true"] { color: var(--ink); }
+.pdt-ecrans__choix[aria-selected="true"] .pdt-ecrans__num { color: var(--klein); }
+.pdt-ecrans__choix[aria-selected="true"] .pdt-ecrans__legende { font-weight: 600; }
+.pdt-ecrans__choix:focus-visible { outline: 2px solid var(--klein); outline-offset: 2px; border-radius: 8px; }
+.pdt-ecrans__scene { position: sticky; top: 96px; }
+.pdt-ecrans__cadre {
+  position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 2px rgba(26, 26, 46, 0.06), 0 40px 80px -48px rgba(13, 43, 80, 0.55);
+}
+.pdt-ecrans__barre { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: rgba(234, 233, 238, 0.8); }
+.pdt-ecrans__barre span { width: 9px; height: 9px; border-radius: 50%; background: var(--night-tint); border: 1px solid var(--line-strong); }
+.pdt-ecrans__ecran {
+  position: relative; aspect-ratio: 16 / 10; display: grid; align-content: end; padding: clamp(20px, 3vw, 36px); overflow: hidden;
+  /* Grille d'interface très fine sur le marbre du fond de page : l'écran attend sa vraie capture. */
+  background:
+    linear-gradient(rgba(27, 79, 138, 0.06) 1px, transparent 1px) 0 0 / 100% 40px,
+    linear-gradient(90deg, rgba(27, 79, 138, 0.06) 1px, transparent 1px) 0 0 / 40px 100%,
+    linear-gradient(135deg, rgba(234, 233, 238, 0.4), rgba(227, 237, 248, 0.85)),
+    var(--fond-produit-fond-page) center / cover;
+}
+.pdt-ecrans__fantome { position: absolute; right: clamp(12px, 2vw, 28px); top: -0.08em; font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(140px, 16vw, 260px); line-height: 1; color: rgba(27, 79, 138, 0.1); pointer-events: none; font-variant-numeric: tabular-nums; }
+.pdt-ecrans__vide { position: relative; margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.pdt-ecrans__texte { position: relative; margin: 8px 0 0; font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; color: var(--ink); max-width: 26ch; }
+.pdt-ecrans__ecran > * { animation: m-fondu var(--m-standard) var(--m-entree) both; }
+@media (max-width: 900px) {
+  .pdt-ecrans { grid-template-columns: 1fr; }
+  .pdt-ecrans__scene { position: static; order: -1; }
+}
+
+/* ---------- Bandeau des modules en vente (comme le bandeau défilant de l'accueil agence) ---------- */
+.pdt-defile { overflow: hidden; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: 18px 0; background: rgba(234, 233, 238, 0.6); }
+.pdt-defile__piste { display: flex; width: max-content; animation: pdt-defile 70s linear infinite; }
+.pdt-defile__groupe { display: flex; flex-shrink: 0; }
+.pdt-defile__mot { display: inline-flex; align-items: center; font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(19px, 1.8vw, 24px); color: var(--ink); white-space: nowrap; }
+.pdt-defile__mot::after { content: ''; width: 7px; height: 7px; margin: 0 clamp(24px, 3vw, 44px); background: var(--klein); transform: rotate(45deg); opacity: 0.55; }
+.pdt-defile:hover .pdt-defile__piste { animation-play-state: paused; }
+@keyframes pdt-defile { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pdt-defile__piste { animation: none; width: auto; flex-wrap: wrap; justify-content: center; row-gap: 8px; padding: 0 var(--gutter); }
+  .pdt-defile__groupe + .pdt-defile__groupe { display: none; }
+  .pdt-defile__groupe { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+}
+
+/* ---------- Familles de modules : numéro fantôme, comme les cartes 01 02 03 du site d'origine ---------- */
+.pdt-famille { position: relative; }
+.pdt-famille__n { position: absolute; top: clamp(8px, 2vw, 24px); right: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter))); font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(88px, 11vw, 168px); line-height: 1; color: rgba(27, 79, 138, 0.08); pointer-events: none; font-variant-numeric: tabular-nums; z-index: 0; }
+.pdt-famille .container { position: relative; z-index: 1; }
+
+/* ---------- Métiers (nuit) : la ligne survolée s'éclaire ---------- */
+.pdt-metiers__liste li { transition: color var(--m-court) var(--m-entree); }
+.pdt-metiers__liste li::before { transition: color var(--m-court) var(--m-entree); }
+.pdt-metiers__liste li:hover::before { color: var(--klein-bright); }
+
+/* ---------- Scène de nuit d'une section (page Sécurité : où sont vos données) ---------- */
+.pdt-sec--nuit { isolation: isolate; color: var(--cream); background: var(--night-deep) var(--fond-produit-metiers) center / cover no-repeat; }
+.pdt-sec--nuit .pdt-h2 { color: var(--cream); }
+.pdt-sec--nuit .pdt-texte { color: rgba(234, 233, 238, 0.86); }
+.pdt-sec--nuit .pdt-lieux li { background: rgba(13, 13, 26, 0.42); border-color: rgba(234, 233, 238, 0.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pdt-sec--nuit .pdt-lieux__quoi { color: rgba(234, 233, 238, 0.78); }
+.pdt-sec--nuit .pdt-lieux__ou { color: var(--cream); }
+.pdt-sec--nuit .pdt-lieux__qui { color: rgba(234, 233, 238, 0.86); }
+.pdt-sec--nuit a:focus-visible { outline-color: var(--cream); }

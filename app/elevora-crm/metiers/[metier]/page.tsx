@@ -93,7 +93,7 @@ export default async function MetierPage({ params }: Props) {
         </Revele>
       </section>
 
-      <section className="pdt-sec" aria-labelledby="pdt-metier-modules-titre">
+      <section className="pdt-sec pdt-texture" aria-labelledby="pdt-metier-modules-titre">
         <Revele className="container">
           <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metier-modules-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.propresTitre} /></h2>
           <ul className="pdt-modules">
