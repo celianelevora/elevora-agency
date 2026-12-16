@@ -135,12 +135,23 @@ export function suivreHauteur() {
   suiviHauteur = true;
   let hauteur = document.body.offsetHeight;
   let attente = 0;
+  // Recalage quand la page est immobile : pendant un défilement (retour du navigateur compris), on attend.
+  const recaler = (vu: number) => {
+    attente = window.setTimeout(() => {
+      const y = window.scrollY;
+      if (y !== vu) return recaler(y);
+      // GSAP rétablit après coup une position mémorisée, parfois celle de la page précédente (on arrivait
+      // au milieu d'une page, ou de retour sur le seuil) : la page reste exactement où elle est.
+      ScrollTrigger.refresh();
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }, 200);
+  };
   new ResizeObserver(() => {
     const h = document.body.offsetHeight;
     if (h === hauteur) return;
     hauteur = h;
     window.clearTimeout(attente);
-    attente = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    recaler(window.scrollY);
   }).observe(document.body);
 }
 

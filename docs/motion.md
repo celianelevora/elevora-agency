@@ -40,7 +40,7 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
   entier qui monte), `"trait"` (filet), `"image"` (l'image se découvre et se pose), `"fondu"` (grands fonds).
   L'entrée attend la fin de l'écran de chargement et du rideau de passage ; une fois jouée, aucun style en
   ligne ne reste (les survols CSS reprennent la main) ; au clavier, l'élément atteint s'affiche aussitôt.
-  Les déclencheurs se recalent quand la hauteur de la page change (`suivreHauteur()`). C'est l'outil à
+  Les déclencheurs se recalent quand la hauteur de la page change (`suivreHauteur()`, une fois le défilement arrêté et sans déplacer la page). C'est l'outil à
   utiliser pour animer le contenu des pages.
 - **Ouvertures et changements** (sans script, `mouvement.css`) : `animation: m-ouvre` (accordéon, onglet,
   carte qui arrive) ou `m-fondu` (texte remplacé) ; en mouvement réduit, fondu seul.
