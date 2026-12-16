@@ -742,7 +742,7 @@ export default function AgencePage() {
           .approche-step:last-child { border-bottom: none; }
           .concerns-grid { grid-template-columns: 1fr; }
           .valeurs-grid { grid-template-columns: 1fr; gap: 36px; }
-          .eco-grid { grid-template-columns: 1fr; gap: 48px; }
+          .eco-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
           .agence-cta-inner { flex-direction: column; align-items: flex-start; }
           .agence-cta-right { text-align: left; }
           .agence-approche-head { flex-direction: column; align-items: flex-start; }

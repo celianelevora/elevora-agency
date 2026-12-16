@@ -355,7 +355,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
-        a: 'Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans offre confirmée, votre compte passe en lecture seule pendant 90 jours. Vous pouvez consulter et exporter vos données ou choisir une offre pour retrouver l’accès complet. Nous vous prévenons par e-mail 14 jours et 3 jours avant leur effacement.',
+        a: 'Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans offre confirmée, votre compte passe en lecture seule pendant 90 jours. Vous pouvez consulter et exporter vos données ou choisir une offre pour retrouver l’accès complet.',
       },
       {
         q: 'Y a-t-il un engagement ?',

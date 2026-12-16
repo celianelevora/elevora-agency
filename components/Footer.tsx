@@ -19,7 +19,7 @@ const agenceLinks = [
   { text: 'Méthode', href: '/methode' },
   { text: 'Portfolio', href: '/portfolio' },
   { text: 'Tarifs', href: '/tarifs' },
-  { text: 'Nos engagements', href: '/agence#engagements' },
+  { text: 'Nos engagements', href: '/#engagements' },
   { text: 'Contact', href: '/contact' },
   { text: 'Démarrer un projet', href: '/demarrer-un-projet' },
 ];

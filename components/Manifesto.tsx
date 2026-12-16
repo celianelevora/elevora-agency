@@ -32,7 +32,7 @@ export default function Manifesto() {
                 <div className="manifesto-pillar-num">01</div>
                 <h3 className="manifesto-pillar-title">Des outils de gestion sur mesure</h3>
                 <p>
-                  <strong>CRM, facturation, gestion clients, RH, opérations.</strong>
+                  <strong>CRM, facturation, gestion clients, RH, opérations.</strong>{' '}
                   On développe l'outil dont votre entreprise a besoin, sans
                   fonction inutile. Vous décrivez votre métier, on construit l'outil qui vous
                   ressemble.

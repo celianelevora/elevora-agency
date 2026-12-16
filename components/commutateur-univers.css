@@ -23,12 +23,13 @@
 .univers--compact .univers__lien { border: 1px solid rgba(26, 26, 46, 0.18); background: rgba(234, 233, 238, 0.6); color: var(--ink); font-weight: 600; min-height: 40px; padding: 6px 12px; }
 .univers--compact .univers__lien:hover { border-color: var(--klein); color: var(--klein); }
 
-/* En-tête de l'agence posé sur l'intro sombre de l'accueil (html.cine-hero) : version claire. */
-html.cine-hero .hdr .univers { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.24); }
-html.cine-hero .hdr .univers__lien { color: rgba(234, 233, 238, 0.86); }
-html.cine-hero .hdr .univers__lien:hover { color: #FFFFFF; background: rgba(234, 233, 238, 0.12); }
-html.cine-hero .hdr .univers__lien.est-ici { background: var(--cream); color: var(--night); }
-html.cine-hero .hdr .univers--compact .univers__lien { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.3); color: #FFFFFF; }
+/* En-tête de l'agence posé sur l'intro sombre de l'accueil (html.cine-hero) : version claire
+   (barre seulement : le menu du téléphone a un fond clair). */
+html.cine-hero .hdr .bar .univers { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.24); }
+html.cine-hero .hdr .bar .univers__lien { color: rgba(234, 233, 238, 0.86); }
+html.cine-hero .hdr .bar .univers__lien:hover { color: #FFFFFF; background: rgba(234, 233, 238, 0.12); }
+html.cine-hero .hdr .bar .univers__lien.est-ici { background: var(--cream); color: var(--night); }
+html.cine-hero .hdr .bar .univers--compact .univers__lien { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.3); color: #FFFFFF; }
 
 @media (max-width: 380px) {
   .univers--compact .univers__lien { padding: 6px 10px; font-size: 12px; }

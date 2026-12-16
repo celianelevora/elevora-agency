@@ -49,6 +49,14 @@ const modules = Object.entries(brut).map(([code, m]) => ({
 }));
 const inconnues = [...new Set(modules.map((m) => m.famille))].filter((f) => !FAMILLES.some(([c]) => c === f));
 if (inconnues.length) throw new Error(`Familles sans nom : ${inconnues.join(', ')} (ajouter leur nom dans FAMILLES).`);
+// Les puces du catalogue citent parfois un autre module par son code interne (« F7 », « IA8 ») :
+// le visiteur doit lire son nom.
+const noms = new Map(modules.map((m) => [m.code, m.nom]));
+for (const m of modules) {
+  m.puces = m.puces.map((p) =>
+    p.replace(/(?:le module )?\b([A-Z]{1,2}\d{1,2})\b/g, (tout, code) => (noms.has(code) ? `le module « ${noms.get(code)} »` : tout)),
+  );
+}
 // Ordre : famille, puis numéro du code (V2 avant V10).
 const rang = (m) => FAMILLES.findIndex(([c]) => c === m.famille);
 const num = (m) => Number.parseInt(m.code.replace(/^\D+/, ''), 10) || 0;

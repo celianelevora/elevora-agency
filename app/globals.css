@@ -634,12 +634,17 @@ html.cine-hero .hdr .hdr-menu-toggle { color: rgba(234,233,238,0.9); }
   top: 86px;
   left: 16px;
   right: 16px;
-  background: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.97);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   border: 0.5px solid rgba(10,10,10,0.08);
   border-radius: 22px;
   padding: 14px;
+  /* Menu plus haut que l'écran : il défile, le bouton « Démarrer un projet » reste atteignable. */
+  max-height: calc(100vh - 98px);
+  max-height: calc(100dvh - 98px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 22px 60px rgba(20,20,30,0.14);
   transform: translateY(-8px);
   transition: all 0.3s var(--ease);
@@ -2382,7 +2387,8 @@ body:has(.home-with-cinematic-footer) {
   z-index: 3;
 }
 .eng-card {
-  padding: 1.6cqw 1.9cqw 1.6cqw 1.7cqw;
+  /* Marges serrées en haut et en bas : le texte le plus long doit tenir dans le cadre dessiné sur l'image. */
+  padding: 1cqw 1.9cqw 0.4cqw 1.7cqw;
   display: flex;
   flex-direction: column;
   /* flex-start (et non center) : les 6 icones alignees sur la meme ligne
@@ -2467,7 +2473,7 @@ body:has(.home-with-cinematic-footer) {
 .eng-card-desc {
   font-family: var(--sans);
   font-size: 0.84cqw;
-  line-height: 1.55;
+  line-height: 1.42;
   color: var(--ink-soft);
 }
 
@@ -2491,7 +2497,7 @@ body:has(.home-with-cinematic-footer) {
   .eng-card .ic { width: 18px; height: 18px; }
   .eng-card:hover .icon-box { box-shadow: 0 8px 18px rgba(27,79,138,0.25); }
   .eng-card-title { font-size: 17px; margin-bottom: 6px; }
-  .eng-card-desc { font-size: 14px; }
+  .eng-card-desc { font-size: 14px; line-height: 1.55; }
 }
 @media (max-width: 600px) {
   .eng-cards { grid-template-columns: 1fr; }
@@ -2640,7 +2646,7 @@ body:has(.home-with-cinematic-footer) {
   align-items: start;
 }
 @media (max-width: 1000px) {
-  .legal-grid { grid-template-columns: 1fr; gap: 40px; }
+  .legal-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .legal-toc { display: none; }
 }
 
@@ -2817,6 +2823,10 @@ body:has(.home-with-cinematic-footer) {
   color: var(--legal-red-deep);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+/* Sur téléphone, un tableau large défile dans son cadre au lieu d'élargir (et de rogner) la page. */
+@media (max-width: 700px) {
+  .legal-content table { display: block; overflow-x: auto; }
 }
 
 @media (max-width: 700px) {
@@ -3145,6 +3155,8 @@ body:has(.home-with-cinematic-footer) {
   color: var(--ink);
 }
 .whynow-title .italic { color: var(--klein); font-style: italic; }
+/* Téléphone : le point d'interrogation reste sur la ligne du titre. */
+@media (max-width: 420px) { .whynow-title { font-size: 8.2vw; } }
 .whynow-lead {
   font-size: 17px;
   line-height: 1.65;

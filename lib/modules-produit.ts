@@ -180,7 +180,7 @@ export const MODULES: ModuleProduit[] = [
       "Accès sécurisé par lien personnel",
       "Documents à signer, factures à télécharger",
       "Messages et documents partagés",
-      "Paiement en ligne avec le module F7"
+      "Paiement en ligne avec le module « Paiement en ligne »"
     ],
     "enVente": false,
     "requiert": []
@@ -818,7 +818,7 @@ export const MODULES: ModuleProduit[] = [
     "puces": [
       "Prix, unité, TVA et décomposition",
       "Coefficient de perte",
-      "Quantités depuis une photo avec IA8"
+      "Quantités depuis une photo avec le module « Devis depuis un e-mail ou une photo »"
     ],
     "enVente": false,
     "requiert": []
