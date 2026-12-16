@@ -36,4 +36,12 @@ export const PAGES_PRODUIT = {
  * la page d'accueil, l'accueil de l'agence devra avoir sa propre adresse).
  */
 export const ACCUEIL_AGENCE = '/';
+
+/**
+ * LE SEUIL SUR L'ACCUEIL (16/12/2026) : le choix entre les deux mondes est le premier écran de « / »,
+ * DANS le flux, au-dessus de l'accueil de l'agence (qui reste complet dessous : mêmes adresses,
+ * mêmes titres, même h1). Mettre `false` débranche le seuil : l'accueil redevient exactement celui
+ * d'avant (l'aperçu /seuil reste disponible). C'est le seul réglage à changer.
+ */
+export const SEUIL_SUR_ACCUEIL = true;
 export const ACCUEIL_PRODUIT = PAGES_PRODUIT.accueil;

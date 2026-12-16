@@ -12,7 +12,8 @@ import RomanRail from '@/components/RomanRail';
 import StructuredData from '@/components/StructuredData';
 import { faqSchema, videoSchema } from '@/lib/seo';
 import type { Metadata } from 'next';
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from '@/lib/produit';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, SEUIL_SUR_ACCUEIL } from '@/lib/produit';
+import Seuil from '@/components/seuil/Seuil';
 
 export const metadata: Metadata = {
   title: { absolute: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web' },
@@ -104,6 +105,10 @@ export default function HomePage() {
       {/* Ouverture cinématique (réécrite de zéro) : hero Hero.mp4 en boucle +
           scrub Image_1_à_2 piloté au scroll + promesse figée sur la dernière
           frame. Tout est dans CinematicHero (section + scène sticky). */}
+      {/* LE SEUIL (16/12/2026) : premier écran, le choix entre l'agence et le produit. Dans le flux ;
+          l'accueil de l'agence suit, inchangé. Réglage unique : SEUIL_SUR_ACCUEIL (lib/produit.ts). */}
+      {SEUIL_SUR_ACCUEIL && <Seuil contexte="accueil" />}
+
       <CinematicHero />
 
       {/* Parties 2+3 — fond gris commun (Le constat + Pour qui) */}

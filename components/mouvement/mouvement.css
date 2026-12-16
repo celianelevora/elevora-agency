@@ -1,0 +1,20 @@
+/* SYSTÈME DE MOUVEMENT : équivalents CSS des réglages de lib/mouvement.ts (mode d'emploi : docs/motion.md).
+   À utiliser pour les transitions CSS simples (survols, focus) afin de garder le même tempo que GSAP. */
+:root {
+  --m-reduit: 150ms;
+  --m-court: 350ms;
+  --m-standard: 700ms;
+  --m-ample: 1000ms;
+  --m-entree: cubic-bezier(0.16, 1, 0.3, 1);   /* expo.out */
+  --m-geste: cubic-bezier(0.76, 0, 0.24, 1);   /* power4.inOut */
+  --m-sortie: cubic-bezier(0.55, 0, 1, 0.45);  /* power3.in */
+}
+
+/* Ligne masquée : <span class="m-ligne" data-revele="masque"><span>Texte</span></span>.
+   Le texte monte derrière le bord de la ligne. Sans script : visible. */
+.m-ligne { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.m-ligne > * { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --m-court: 150ms; --m-standard: 150ms; --m-ample: 150ms; }
+}

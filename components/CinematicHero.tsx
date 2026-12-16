@@ -152,6 +152,7 @@ export default function CinematicHero({
     const playHero = () => heroVid.play().catch(() => {});
     heroVid.addEventListener("canplay", playHero);
 
+    let topNow = 0;
     const drive = (P: number) => {
       // ---- LIAISON hero -> canvas (fondu, les 2 montrent la même pose) ----
       // Sur mobile : xfade forcé à 0 -> la vidéo reste visible, le canvas (vide,
@@ -195,13 +196,16 @@ export default function CinematicHero({
 
       // ---- header : texte clair tant que la statue est à l'écran, puis
       //      bascule clair (texte sombre) juste avant la partie 01. ----
-      setDark(P < 0.997);
+      // Seuil sur l'accueil (16/12/2026) : tant que l'ouverture n'a pas atteint le haut de l'écran
+      // (le seuil est au-dessus), l'en-tête garde son style normal.
+      setDark(P < 0.997 && topNow <= 60);
     };
 
     const tick = () => {
       const rect = section.getBoundingClientRect();
       const total = section.offsetHeight - vh;
       const P = total > 0 ? clamp01(-rect.top / total) : 0;
+      topNow = rect.top;
       drive(P);
       raf = requestAnimationFrame(tick);
     };

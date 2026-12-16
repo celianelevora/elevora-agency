@@ -1,0 +1,51 @@
+# Le mouvement du site (16/12/2026)
+
+Accord de Célian du 16/12/2026 : « typé motion design, beau, propre ». Registre : musée, lumière,
+lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà installé), aucune autre bibliothèque.
+
+## Les règles
+
+- On n'anime que `transform`, `opacity`, `clip-path` (et un filtre léger s'il tient 60 images par seconde).
+  Jamais de largeur, de hauteur, de marge : aucun décalage de mise en page.
+- Sans JavaScript, tout est lisible et cliquable : les états de départ sont posés par le script, jamais par le CSS.
+- « Réduire les animations » : fondus de 150 ms, sans aucun déplacement, et rien n'est jamais caché.
+- Le premier affichage n'est jamais retardé ; une entrée de scène attend la fin de l'écran de chargement
+  (`apresPreloader()`), jamais plus.
+- Pas de rebond, pas d'élastique, jamais de mouvement linéaire dans l'espace.
+
+## Les réglages (`lib/mouvement.ts`, équivalents CSS dans `components/mouvement/mouvement.css`)
+
+| Nom | Valeur | Pour quoi |
+|---|---|---|
+| `DUREE.reduit` | 0,15 s | fondu « réduire les animations », retour d'un survol |
+| `DUREE.court` | 0,35 s | survol, focus, petite pièce, sortie d'un texte |
+| `DUREE.standard` | 0,7 s | apparition d'un bloc, d'un titre, d'une carte |
+| `DUREE.ample` | 1 s | geste ample : coupe du seuil, passage d'un monde à l'autre |
+| `DUREE.scene` | 1,6 s | lumière qui monte sur une image entière |
+| `COURBE.entree` | `expo.out` (`--m-entree`) | tout ce qui arrive |
+| `COURBE.geste` | `power4.inOut` (`--m-geste`) | ce qui traverse l'écran |
+| `COURBE.sortie` | `power3.in` (`--m-sortie`) | ce qui part |
+| `COURBE.souffle` | `sine.inOut` | fonds qui respirent (boucles) |
+| `DECALAGE` | 0,04 / 0,08 / 0,14 s | entre éléments d'un groupe (un groupe dure moins d'une demi-seconde) |
+| `MONTEE` | 24 px | distance d'une apparition qui monte |
+
+## Les composants
+
+- **`<Revele>`** (`components/mouvement/Revele.tsx`) : apparition au défilement, une fois. On marque les
+  enfants : `data-revele="monte"` (paragraphes, cartes, boutons), `"masque"` (titre : `<h2 className="m-ligne"
+  data-revele="masque"><span>…</span></h2>`), `"trait"` (filet), `"image"` (l'image se découvre et se pose),
+  `"fondu"` (grands fonds). C'est l'outil à utiliser pour animer le contenu des pages.
+- **Le passage** (`components/mouvement/PassageUnivers.tsx`, monté une fois dans `app/layout.tsx`) : tout lien
+  `a[data-passage="agence|produit"]` qui change de monde joue la transition signature. Vers le produit,
+  huit colonnes gris perle (une grille d'interface) montent puis repartent vers le haut ; vers l'agence, trois
+  dalles de nuit portant chacune un morceau de la statue descendent, la statue se recompose, puis elles
+  s'ouvrent vers le bas. Le retour du navigateur d'un monde à l'autre pose le rideau et l'ouvre. Limite de 4 s :
+  jamais d'écran bloqué. Pour un nouveau lien d'un monde vers l'autre, il suffit d'ajouter `data-passage`.
+- **Le seuil** (`components/seuil/Seuil.tsx` et `SeuilMouvement.tsx`) : la statue partagée, premier écran de
+  l'accueil. Réglage unique pour le débrancher : `SEUIL_SUR_ACCUEIL` dans `lib/produit.ts`. Images : manifeste
+  `lib/fonds.ts` (`SEUIL_IMAGES_DEFINITIVES`, `STATUE_SEUIL`).
+
+## Régler image par image
+
+Ajouter `?mouvement-debug` à l'adresse : GSAP est exposé dans la console. Exemple sur l'accueil :
+`gsap.globalTimeline.pause(); __seuilEntree.time(1.2)` fige l'entrée du seuil à 1,2 s.

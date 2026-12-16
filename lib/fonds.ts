@@ -297,6 +297,17 @@ export const FONDS: readonly Fond[] = [
   },
 ];
 
+/**
+ * LE SEUIL et LE PASSAGE (motion design du 16/12/2026). Tant que les fonds « seuil-agence » et
+ * « seuil-produit » ci-dessus sont provisoires (dégradés), la statue de l'ouverture de l'accueil
+ * (dernière image de sa séquence) sert aux deux moitiés du seuil et au rideau de matière du passage :
+ * une même statue, coupée en deux. Quand ChatGPT a déposé les vraies images sous ces deux noms,
+ * passer SEUIL_IMAGES_DEFINITIVES à true : la moitié « matière » prend seuil-agence et la moitié
+ * « interface » prend seuil-produit (les fragments d'interface dessinés en HTML restent par-dessus).
+ */
+export const SEUIL_IMAGES_DEFINITIVES = false;
+export const STATUE_SEUIL = { src: '/scrub-frames/f_122.webp', largeur: 1916, hauteur: 1080 };
+
 /** Adresse publique d'un fond. */
 export function fondUrl(cle: string, format: 'ordinateur' | 'mobile' = 'ordinateur'): string {
   return `${DOSSIER_FONDS}/${cle}${format === 'mobile' ? SUFFIXE_MOBILE : ''}.webp`;

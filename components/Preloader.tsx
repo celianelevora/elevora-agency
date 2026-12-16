@@ -32,6 +32,10 @@ export default function Preloader() {
     let outTimer = 0;
     const holdTimer = window.setTimeout(() => {
       root.classList.add("elv-out");
+      // Signal pour les entrées de scène (lib/mouvement.ts, apresPreloader) : elles démarrent
+      // pendant que le préchargeur s'efface, jamais derrière lui.
+      document.documentElement.dataset.preloader = "sortie";
+      window.dispatchEvent(new Event("elevora:preloader-sortie"));
       outTimer = window.setTimeout(() => setDone(true), OUT);
     }, HOLD);
 

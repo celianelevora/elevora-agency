@@ -4,6 +4,7 @@ import { Noto_Serif_Display, Montserrat } from "next/font/google";
 import Preloader from "@/components/Preloader";
 import StructuredData from "@/components/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
+import PassageUnivers from "@/components/mouvement/PassageUnivers";
 import { organizationSchema, websiteSchema, localBusinessSchema } from "@/lib/seo";
 
 // POLICES — charte Elevora 2026 (« Trois polices, trois rôles »).
@@ -80,12 +81,22 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${playfair.variable} ${montserrat.variable}`}>
+    // data-scroll-behavior : Next coupe le défilement doux pendant les changements de page (le passage
+    // d'un monde à l'autre replace la page sans glisser). suppressHydrationWarning : le petit script
+    // ci-dessous pose data-univers sur <html> avant l'affichage.
+    <html lang="fr" className={`${playfair.variable} ${montserrat.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* Dernier univers choisi (stockage local « elevora-univers », sans traceur) : lu AVANT l'affichage
+            pour que le seuil propose ce monde en premier, sans décalage. Valeurs contrôlées. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var v=localStorage.getItem('elevora-univers');if(v==='agence'||v==='produit')document.documentElement.setAttribute('data-univers',v)}catch(e){}" }} />
+      </head>
       {/* Plus aucun <link> de police externe : Noto Serif Display et Montserrat
           sont self-hostées par next/font (zéro requête Fontshare/Google au runtime). */}
       <body>
         <a href="#main-content" className="skip-link">Aller au contenu principal</a>
         <StructuredData data={[organizationSchema, websiteSchema, localBusinessSchema]} />
+        {/* Sans JavaScript, le préchargeur ne partirait jamais : on ne le montre pas du tout. */}
+        <noscript dangerouslySetInnerHTML={{ __html: '<style>.elv-preloader{display:none!important}</style>' }} />
         <Preloader />
         {/* Deux univers (consigne du 15/12/2026, § 3) : l'en-tête, le contenu principal et le pied
             de page viennent de la mise en page de chaque univers : app/(agence)/layout.tsx pour
@@ -96,6 +107,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             le footer). Voir composant <PostFooterPortal>. */}
         <div id="post-footer-slot" />
         <CookieBanner />
+        {/* Le passage d'un monde à l'autre (transition signature, 16/12/2026) : invisible au repos. */}
+        <PassageUnivers />
       </body>
     </html>
   );

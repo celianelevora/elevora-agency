@@ -4,7 +4,9 @@
  *
  * - `variante="complet"` : les deux univers côte à côte, celui où l'on est est marqué (fond et graisse).
  * - `variante="compact"` : seulement l'autre univers, en pastille (barres étroites, téléphone).
- * Sans animation (décision de Célian du 16/12/2026) : seuls les survols et le focus changent la couleur.
+ * Passage d'un monde à l'autre (accord de Célian du 16/12/2026 pour les animations) : le lien vers
+ * l'AUTRE univers porte `data-passage` ; components/mouvement/PassageUnivers.tsx l'intercepte et joue
+ * la transition signature. Sans JavaScript, c'est un lien ordinaire.
  */
 import Link from 'next/link';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT, NOM_PRODUIT } from '@/lib/produit';
@@ -42,6 +44,7 @@ export default function CommutateurUnivers({
             href={u.href}
             className={`univers__lien${ici ? ' est-ici' : ''}`}
             aria-current={ici ? 'true' : undefined}
+            data-passage={ici ? undefined : u.cle}
             onClick={onNavigate}
           >
             {variante === 'compact' && <span className="univers__vers">Aller à</span>}

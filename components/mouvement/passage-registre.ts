@@ -1,0 +1,52 @@
+/**
+ * Petit registre partagé entre la transition de passage (PassageUnivers) et le seuil.
+ * Le seuil, tant qu'il est affiché, déclare un « prélude » : le geste qu'il joue lui-même quand on
+ * choisit une porte (la coupe qui balaie l'écran). Le passage attend la fin du prélude, puis pose son
+ * rideau déjà fermé et change de page : aucun raccord visible.
+ */
+export type Univers = 'agence' | 'produit';
+export type Prelude = (vers: Univers) => Promise<void>;
+
+/** Clé du stockage local : dernier univers choisi (préférence technique, aucun traceur). */
+export const CLE_UNIVERS = 'elevora-univers';
+
+let prelude: Prelude | null = null;
+
+export function definirPrelude(p: Prelude): () => void {
+  prelude = p;
+  return () => {
+    if (prelude === p) prelude = null;
+  };
+}
+
+export function obtenirPrelude(): Prelude | null {
+  return prelude;
+}
+
+/** Univers d'une adresse : l'espace produit vit sous /elevora-crm, tout le reste est l'agence. */
+export function universDe(chemin: string): Univers | 'seuil' {
+  if (chemin === '/seuil' || chemin.startsWith('/seuil/')) return 'seuil';
+  return chemin === '/elevora-crm' || chemin.startsWith('/elevora-crm/') ? 'produit' : 'agence';
+}
+
+export function memoriserUnivers(u: Univers) {
+  try {
+    window.localStorage.setItem(CLE_UNIVERS, u);
+  } catch {
+    /* stockage refusé : rien à faire */
+  }
+}
+
+/** Relit le dernier univers et le pose sur <html> (data-univers), comme le script de app/layout.tsx. */
+export function lireUnivers(): Univers | null {
+  let v: string | null = null;
+  try {
+    v = window.localStorage.getItem(CLE_UNIVERS);
+  } catch {
+    /* stockage refusé */
+  }
+  const u = v === 'agence' || v === 'produit' ? v : null;
+  if (u) document.documentElement.setAttribute('data-univers', u);
+  else document.documentElement.removeAttribute('data-univers');
+  return u;
+}
