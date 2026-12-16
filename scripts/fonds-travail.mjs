@@ -225,13 +225,14 @@ async function composer(fond, format) {
 
   if (recette.traitement === 'texture') {
     // Grande texture verticale : la source couvre le format, éclaircie vers le gris perle, grille d'interface presque invisible.
+    // Haut et bas fondus dans le gris perle : posée en mosaïque verticale (.pdt-texture), elle ne laisse pas de couture.
     const base = await sharp(readFileSync(recette.source)).resize(l, h, { fit: 'cover' })
       .modulate({ saturation: 0.75 }).linear(0.72, 0.28 * 236).png().toBuffer();
     const pas = format === 'mobile' ? 72 : 96;
     let grille = '';
     for (let x = pas; x < l; x += pas) grille += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="rgba(27,79,138,0.035)" stroke-width="1"/>`;
     for (let y = pas; y < h; y += pas) grille += `<line x1="0" y1="${y}" x2="${l}" y2="${y}" stroke="rgba(27,79,138,0.035)" stroke-width="1"/>`;
-    const fondu = `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0.7" stop-color="#EAE9EE" stop-opacity="0"/><stop offset="1" stop-color="#EAE9EE" stop-opacity="1"/></linearGradient>`;
+    const fondu = `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAE9EE" stop-opacity="1"/><stop offset="0.08" stop-color="#EAE9EE" stop-opacity="0"/><stop offset="0.7" stop-color="#EAE9EE" stop-opacity="0"/><stop offset="1" stop-color="#EAE9EE" stop-opacity="1"/></linearGradient>`;
     const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><defs>${fondu}</defs>${grille}<rect width="100%" height="100%" fill="url(#f)"/></svg>`);
     return sharp(base).composite([{ input: svg }, { input: await grain(l, h, 9), blend: 'over' }]);
   }

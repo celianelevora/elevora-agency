@@ -14,7 +14,8 @@ const CSS = `
 .crm-xlink { position: relative; isolation: isolate; overflow: hidden; background: var(--cream); border-top: 1px solid var(--line); padding: clamp(48px,7vw,96px) 0; }
 .crm-xlink::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, var(--cream) 30%, rgba(234,233,238,.6) 62%, rgba(234,233,238,.05) 100%),
-    url('${fondUrl('produit-accueil-entete')}') right 30% / cover no-repeat; }
+    url('${fondUrl('produit-accueil-entete')}') 100% 18% / auto 150% no-repeat; }
+@media (min-width: 620px) { .crm-xlink__inner { padding-right: 30%; } }
 .crm-xlink__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; }
 .crm-xlink__text { margin: 0; max-width: 22ch; font-family: var(--serif); font-weight: 300; font-size: clamp(26px,3.2vw,42px); line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
 .crm-xlink__link { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 24px; border-radius: 999px;

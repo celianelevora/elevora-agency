@@ -20,7 +20,8 @@ const CSS = `
   display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
 .crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, var(--cream) 34%, rgba(234,233,238,.72) 62%, rgba(234,233,238,.2) 100%),
-    url('${fondUrl('produit-accueil-entete')}') right 28% / cover no-repeat; }
+    url('${fondUrl('produit-accueil-entete')}') 100% 22% / auto 190% no-repeat; }
+@media (min-width: 621px) { .crm-tcard { padding-right: clamp(40px, 26%, 300px); } }
 .crm-tcard__title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px,2.6vw,32px); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
 .crm-tcard__hook { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 .crm-tcard__hook strong { color: var(--klein); font-weight: 600; }
