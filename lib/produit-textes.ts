@@ -13,7 +13,7 @@ export function remplir(texte: string, valeurs: Record<string, string | number>)
 }
 
 export const ENTETE_PRODUIT = {
-  liens: { presentation: 'Présentation', modules: 'Modules', tarifs: 'Tarifs', questions: 'Questions' },
+  liens: { presentation: 'Présentation', modules: 'Modules', metiers: 'Métiers', tarifs: 'Tarifs', securite: 'Sécurité', questions: 'Questions' },
   essai: 'Essayer gratuitement', // consigne du 15/12, § 3.3 : appel à l'action du produit
 };
 
@@ -82,4 +82,223 @@ export const SEUIL = {
 
 export const PIED_PRODUIT = {
   versAgence: 'L’agence Elevora',
+  metiers: 'Métiers',
+  securite: 'Sécurité et données',
 };
+
+/* ---------------------------------------------------------------------------------------------
+   PAGES PAR MÉTIER (16/12/2026). « À VALIDER PAR CÉLIAN ».
+   Les textes décrivent le métier, pas des fonctions livrées : ce que fait chaque module vient
+   du catalogue du SaaS (lib/modules-produit.ts), avec son état (disponible ou bientôt).
+   --------------------------------------------------------------------------------------------- */
+export const METIERS_PAGE = {
+  seoTitre: `${NOM_PRODUIT} par métier : bâtiment, immobilier, camping, traiteur`,
+  seoDescription: `Les modules de ${NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce, avec leur disponibilité.`,
+  intitule: 'Métiers',
+  titreDebut: 'Votre métier, ',
+  titreFin: 'module par module',
+  intro: 'Choisissez votre métier pour voir les modules qui le concernent, et lesquels sont disponibles aujourd’hui.',
+  listeTitre: 'Choisissez votre métier',
+  voir: 'Voir les modules',
+  autres: 'Les autres métiers',
+  retour: 'Tous les métiers',
+  aucunDisponible: 'Les modules propres à ce métier sont en préparation : ils ne sont pas encore en vente.',
+  essaiPortee: 'L’essai porte sur les offres et les modules disponibles aujourd’hui.',
+  propresTitre: 'Les modules du métier',
+  prerequisTitre: 'À prendre avec',
+  prerequisTexte: 'Des modules du métier s’appuient sur ces modules généraux.',
+  compteDisponibles: '{n} modules disponibles',
+  compteDisponible: '1 module disponible',
+  compteBientot: 'Bientôt disponible',
+  tousModules: 'Voir tous les modules',
+  tarifs: 'Voir les tarifs',
+  videoLien: 'Détail et vidéo',
+  pageMetier: 'Page du métier',
+};
+
+/** Clés : adresses de lib/metiers-produit.ts. */
+export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; titreFin: string; accroche: string; texte: string }> = {
+  'batiment': {
+    nom: 'Bâtiment',
+    titreDebut: 'Pour le ',
+    titreFin: 'bâtiment',
+    accroche: 'Des chantiers qui avancent lot par lot et se facturent par étapes.',
+    texte: 'Dans le bâtiment, une affaire ne s’arrête pas au devis signé. Le chantier avance lot par lot, se facture à l’avancement et se décale au gré des aléas. Les modules ci-dessous portent sur ce suivi, de la mesure à la retenue de garantie.',
+  },
+  'entretien': {
+    nom: 'Entretien',
+    titreDebut: 'Pour ',
+    titreFin: 'l’entretien',
+    accroche: 'Des prestations qui reviennent au fil des saisons, chez les mêmes clients.',
+    texte: 'Tonte, taille ou ramassage reviennent au fil des saisons, chez les mêmes clients. Il faut savoir quoi faire, chez qui et quand, puis garder la trace de chaque passage.',
+  },
+  'immobilier': {
+    nom: 'Immobilier',
+    titreDebut: 'Pour ',
+    titreFin: 'l’immobilier',
+    accroche: 'Du mandat à l’acte, sans perdre une échéance de vue.',
+    texte: 'Entre le mandat et l’acte, une vente passe par des visites, des offres et des échéances. L’enjeu est de ne perdre aucune information, ni aucun acquéreur, en chemin.',
+  },
+  'camping-hebergement': {
+    nom: 'Camping et hébergement',
+    titreDebut: 'Pour le camping ',
+    titreFin: 'et l’hébergement',
+    accroche: 'Un parc qui se remplit sur un calendrier, saison après saison.',
+    texte: 'Un parc d’hébergements se remplit sur un calendrier, avec des tarifs qui changent selon la saison, des acomptes, des soldes et une taxe de séjour à déclarer.',
+  },
+  'traiteur-reception': {
+    nom: 'Traiteur et réception',
+    titreDebut: 'Pour le traiteur ',
+    titreFin: 'et la réception',
+    accroche: 'Chaque événement a sa date, ses invités et ses contraintes.',
+    texte: 'Chaque événement a sa date, son lieu, son nombre d’invités et ses contraintes alimentaires. Le devis, les acomptes et la production s’organisent autour.',
+  },
+  'dossiers-juridique': {
+    nom: 'Dossiers et juridique',
+    titreDebut: 'Pour les dossiers ',
+    titreFin: 'et le juridique',
+    accroche: 'Des pièces, des échéances, du temps à facturer.',
+    texte: 'Un dossier rassemble des pièces, des échéances et un référent. Le temps passé doit se retrouver sur la facture, et l’accès au dossier rester limité aux bonnes personnes.',
+  },
+  'commerce': {
+    nom: 'Commerce',
+    titreDebut: 'Pour le ',
+    titreFin: 'commerce',
+    accroche: 'Des commandes à prendre, à préparer et à remettre à l’heure.',
+    texte: 'Dans un commerce de proximité, les commandes se prennent, se préparent et se remettent à l’heure, parfois sur mesure avec un acompte, pendant que le stock reste à surveiller.',
+  },
+};
+
+/* ---------------------------------------------------------------------------------------------
+   PAGE SÉCURITÉ (16/12/2026). « À VALIDER PAR CÉLIAN ».
+   Uniquement des faits écrits dans les documents du SaaS (version de travail du 06/12/2026,
+   CRM SAAS/elevora-crm-front/resources/legal) : « DPA » = accord de sous-traitance, « ST » = liste
+   des sous-traitants, « PC » = politique de confidentialité, « IA » = notice sur l'IA. Les points
+   marqués « à confirmer » dans ces documents ne sont PAS repris. Aucune certification, aucun taux.
+   Si un document change, corriger ici.
+   --------------------------------------------------------------------------------------------- */
+export const SECURITE = {
+  seoTitre: `${NOM_PRODUIT} : sécurité, données et conformité`,
+  seoDescription: `Où sont hébergées les données de ${NOM_PRODUIT}, quels sous-traitants les traitent, ce que reçoit l’IA et ce que deviennent vos données à la fin du contrat.`,
+  intitule: 'Sécurité',
+  titreDebut: 'Sécurité, données ',
+  titreFin: 'et conformité',
+  intro: 'Où sont vos données, qui les traite et ce qui les protège. Cette page reprend les documents du service, sans rien y ajouter.',
+
+  lieux: {
+    titre: 'Où sont vos données',
+    // Source : DPA, annexe 1 (« Lieux ») ; ST, A1 et A2.
+    note: 'La base de données n’est pas en Suisse : elle est hébergée à Paris, dans l’Union européenne.',
+    elements: [
+      { quoi: 'La base de données', ou: 'Paris, Union européenne', qui: 'Supabase' },
+      { quoi: 'L’application et vos fichiers', ou: 'Suisse', qui: 'Infomaniak' },
+      { quoi: 'Les sauvegardes', ou: 'Suisse', qui: 'Infomaniak' },
+    ],
+  },
+
+  roles: {
+    titre: 'Vos données restent les vôtres',
+    points: [
+      // Source : DPA, 2.3 ; PC, 1 et 5.
+      'Les données de vos clients sont traitées pour faire fonctionner le service, sur vos instructions. Elles ne servent ni à notre propre compte, ni à de la prospection, ni à entraîner un modèle d’IA.',
+      // Source : PC, 3.
+      'Pour ces données, vous êtes responsable de traitement et Elevora est votre sous-traitant. Pour les données de votre compte (identité, facturation, connexions), Elevora est responsable de traitement.',
+      // Source : PC, 1 et 6.
+      'Elevora ne vend aucune donnée.',
+      // Source : DPA, annexe 2, point 4 ; CGV, 13.1.
+      'Le propriétaire du compte peut exporter l’ensemble des données, après une nouvelle saisie de son mot de passe.',
+    ],
+  },
+
+  protections: {
+    titre: 'Ce qui les protège',
+    elements: [
+      // Source : DPA, annexe 2, point 1.
+      { nom: 'Comptes séparés', texte: 'Chaque compte est isolé par des règles d’accès ligne par ligne dans la base de données, et le compte est vérifié à chaque requête. Des tests d’attaque entre deux comptes sont rejoués à chaque étape du développement.' },
+      // Source : DPA, annexe 2, points 2 et 3.
+      { nom: 'Connexion', texte: 'Les échanges sont protégés par TLS. La double authentification est disponible, le compte se verrouille après des échecs répétés et une vérification anti-robot protège l’inscription et la connexion.' },
+      // Source : DPA, annexe 2, point 2 ; PC, 4.
+      { nom: 'Mots de passe', texte: 'Ils ne sont jamais enregistrés en clair : seule leur empreinte est conservée.' },
+      // Source : DPA, annexe 2, point 4.
+      { nom: 'Rôles et droits', texte: 'Les droits se règlent par module et par action, et les refus sont appliqués par le serveur.' },
+      // Source : DPA, annexe 2, point 5 ; PC, 4.
+      { nom: 'Accès d’Elevora', texte: 'Notre équipe n’accède à vos données que pour la maintenance, le support que vous demandez et la sécurité, avec des droits restreints et un journal d’audit conservé 12 mois.' },
+      // Source : DPA, annexe 1 (« Sauvegardes ») et annexe 2, point 8.
+      { nom: 'Sauvegardes', texte: 'Une copie chiffrée chaque jour, conservée 30 jours, et une copie mensuelle hors ligne, conservée 3 mois.' },
+    ],
+    // Source : PC, 9.
+    limite: 'Aucune sécurité n’est absolue. En cas de violation touchant les données de vos clients, nous vous prévenons sans retard indu.',
+  },
+
+  ia: {
+    titre: 'L’intelligence artificielle',
+    // Source : IA, 1 ; FAQ du service (« vous pouvez désactiver l’IA dans vos réglages »).
+    intro: 'Les fonctions d’IA sont facultatives et se règlent dans votre compte. Le modèle utilisé est Claude, fourni par Anthropic Ireland Limited.',
+    points: [
+      // Source : IA, 2 ; DPA, annexe 2, point 7.
+      'Avant l’envoi, les noms, adresses, e-mails et téléphones qui figurent dans vos fiches, ainsi que ce qui a la forme d’un e-mail ou d’un téléphone, sont remplacés par des repères. Si ce masquage échoue, rien n’est envoyé.',
+      // Source : IA, 2 (« Ce qui n’est pas masqué »).
+      'Limite à connaître : un nom que vous écrivez vous-même et qui ne correspond à aucune fiche part tel quel. N’écrivez pas de données sensibles dans une zone de texte libre.',
+      // Source : IA, 1 et 3 ; ST, A3.
+      'Vos données de clients ne servent pas à entraîner un modèle. Le contenu des demandes et des réponses est conservé 30 jours, puis supprimé.',
+      // Source : IA, 1 et 4.
+      'L’IA propose, vous décidez : aucun envoi, signature, paiement ni suppression sans votre confirmation, et aucune décision automatique sur une personne.',
+    ],
+  },
+
+  sousTraitants: {
+    titre: 'Les prestataires qui traitent des données',
+    colonnes: { role: 'Rôle', lieu: 'Lieu' },
+    // Source : ST, partie A (sous-traitants ultérieurs).
+    clientsTitre: 'Pour les données de vos clients',
+    clients: [
+      { nom: 'Infomaniak', role: 'Hébergement de l’application, fichiers et sauvegardes', lieu: 'Suisse' },
+      { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Paris ; société établie à Singapour' },
+      { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; lieu de traitement en cours de confirmation' },
+      { nom: 'Resend', role: 'Envoi des e-mails que vous décidez d’envoyer', lieu: 'États-Unis' },
+      { nom: 'Sentry', role: 'Détection des erreurs, données personnelles retirées avant l’envoi', lieu: 'Traitement en Allemagne ; société établie aux États-Unis' },
+      { nom: 'Better Stack', role: 'Supervision de la disponibilité et journaux techniques nettoyés', lieu: 'Pays en cours de confirmation' },
+    ],
+    // Source : ST, partie B.
+    compteTitre: 'Pour votre compte et votre abonnement',
+    compte: [
+      { nom: 'Stripe', role: 'Paiement de l’abonnement ; Elevora ne voit jamais le numéro de carte', lieu: 'Irlande et États-Unis' },
+      { nom: 'Cloudflare', role: 'Vérification anti-robot à l’inscription et à la connexion', lieu: 'États-Unis' },
+    ],
+    // Source : ST, « Fonctions facultatives » ; DPA, 6.4.
+    facultatifs: 'Des fonctions facultatives, comme la voix de synthèse et la transcription (ElevenLabs), n’ajoutent un prestataire qu’une fois activées. La plateforme de facturation électronique n’est pas encore raccordée et la liaison bancaire est reportée.',
+    // Source : DPA, 7.1 ; PC, 7.
+    transferts: 'Hors de l’Union européenne, les transferts s’appuient sur la décision d’adéquation pour la Suisse, sur le cadre de protection des données UE-États-Unis ou sur les clauses contractuelles types de la Commission européenne.',
+    liste: 'Voir la liste officielle, tenue à jour',
+  },
+
+  fin: {
+    titre: 'À la fin du contrat',
+    points: [
+      // Source : DPA, 10.1 ; CGV, 9.3 ; config/subscriptions.php (résiliation).
+      'Après la fin de la période payée, le compte reste en lecture seule pendant 30 jours, avec export complet.',
+      'Les données sont supprimées au 90e jour suivant la fin de la période payée.',
+      // Source : DPA, 10.2.
+      'Les sauvegardes expirent ensuite : 30 jours pour les copies quotidiennes, 3 mois pour les copies mensuelles.',
+    ],
+    faqAvant: 'Impayé, essai, résiliation : voir les ',
+    faqLien: 'questions fréquentes',
+    faqApres: '.',
+  },
+
+  droits: {
+    titre: 'Conformité et droits',
+    points: [
+      // Source : DPA, en-tête (article 28 du RGPD ; « fait partie du contrat (CGV, article 3) »).
+      'Un accord de sous-traitance des données (article 28 du RGPD) fait partie du contrat.',
+      // Source : DPA, 8.1.
+      'Recherche, export, rectification et effacement d’une personne : vous avez les moyens de répondre aux demandes de vos clients.',
+      // Source : PC, 8 ; politique de cookies, 1.
+      'Aucun cookie de mesure d’audience, de publicité ou de suivi dans le service.',
+      // Source : PC, 2 et 10.
+      'Aucun délégué à la protection des données n’est désigné : pour toute question, écrivez à contact@elevora-agency.com. Vous pouvez aussi saisir la CNIL.',
+    ],
+    documentsTitre: 'Les documents du service',
+  },
+};
+// Fin de SECURITE

@@ -2,7 +2,8 @@
 
 /**
  * En-tête de l'espace PRODUIT (univers « interface ») : barre pleine largeur, nette, gris perle.
- * - Bureau (768 px et plus) : nom du produit, commutateur d'univers, liens, bouton d'essai (bleu : le
+ * - Bureau (768 px et plus) : nom du produit, commutateur d'univers, liens (à partir de 1200 px, sinon
+ *   dans le menu), bouton d'essai (bleu : le
  *   seul point framboise de chaque vue reste le bouton d'essai de la page, charte).
  * - Téléphone (moins de 768 px) : nom, pastille vers l'agence, menu burger (règles des sites, § 7) :
  *   bouton de 44 px, aria-expanded, Échap ferme, clic sur un lien ou à côté ferme, défilement bloqué.
@@ -20,7 +21,9 @@ import { ENTETE_PRODUIT } from '@/lib/produit-textes';
 const LIENS = [
   { href: PAGES_PRODUIT.accueil, libelle: ENTETE_PRODUIT.liens.presentation },
   { href: PAGES_PRODUIT.modules, libelle: ENTETE_PRODUIT.liens.modules },
+  { href: PAGES_PRODUIT.metiers, libelle: ENTETE_PRODUIT.liens.metiers },
   { href: PAGES_PRODUIT.tarifs, libelle: ENTETE_PRODUIT.liens.tarifs },
+  { href: PAGES_PRODUIT.securite, libelle: ENTETE_PRODUIT.liens.securite },
   { href: PAGES_PRODUIT.questions, libelle: ENTETE_PRODUIT.liens.questions },
 ];
 
@@ -56,7 +59,12 @@ export default function ProduitHeader() {
   }, [ouvert]);
 
   const fermer = () => setOuvert(false);
-  const actif = (href: string) => !href.includes('#') && pathname === href;
+  // La page d'un métier garde « Métiers » marqué (« true » : section courante, pas la page elle-même).
+  const courant = (href: string): 'page' | 'true' | undefined => {
+    if (href.includes('#')) return undefined;
+    if (pathname === href) return 'page';
+    return href === PAGES_PRODUIT.metiers && pathname.startsWith(`${href}/`) ? 'true' : undefined;
+  };
   const essai = signupFallback(CRM_API_BASE);
 
   return (
@@ -71,7 +79,7 @@ export default function ProduitHeader() {
 
         <nav className="pdt-hdr__nav" aria-label={`Navigation : ${NOM_PRODUIT}`}>
           {LIENS.map((l) => (
-            <Link key={l.href} href={l.href} className={`pdt-hdr__lien${actif(l.href) ? ' est-actif' : ''}`} aria-current={actif(l.href) ? 'page' : undefined}>
+            <Link key={l.href} href={l.href} className={`pdt-hdr__lien${courant(l.href) ? ' est-actif' : ''}`} aria-current={courant(l.href)}>
               {l.libelle}
             </Link>
           ))}
@@ -113,7 +121,7 @@ export default function ProduitHeader() {
         <CommutateurUnivers actuel="produit" className="pdt-tiroir__univers" onNavigate={fermer} />
         <nav aria-label={`Menu : ${NOM_PRODUIT}`}>
           {LIENS.map((l) => (
-            <Link key={l.href} href={l.href} className={`pdt-tiroir__lien${actif(l.href) ? ' est-actif' : ''}`} aria-current={actif(l.href) ? 'page' : undefined} onClick={fermer}>
+            <Link key={l.href} href={l.href} className={`pdt-tiroir__lien${courant(l.href) ? ' est-actif' : ''}`} aria-current={courant(l.href)} onClick={fermer}>
               {l.libelle}
             </Link>
           ))}

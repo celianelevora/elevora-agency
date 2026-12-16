@@ -26,8 +26,8 @@
 .pdt-marque__sig { font-family: var(--sans); font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); line-height: 1; }
 .pdt-hdr__nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .pdt-hdr__lien {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 8px;
-  font-size: 14.5px; font-weight: 500; color: var(--ink-soft); text-decoration: none;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none;
   transition: background-color .2s var(--ease), color .2s var(--ease);
 }
 .pdt-hdr__lien:hover { background: rgba(27, 79, 138, 0.07); color: var(--klein); }
@@ -55,7 +55,7 @@
 
 /* Tablette : liens dans le menu, commutateur et bouton d'essai restent dans la barre. */
 /* (Sélecteurs préfixés par .pdt-hdr : ils doivent l'emporter sur .pdt-btn et .univers, écrits ailleurs.) */
-@media (max-width: 1099px) {
+@media (max-width: 1199px) {
   .pdt-hdr .pdt-hdr__nav { display: none; }
   .pdt-hdr .pdt-hdr__essai { margin-left: auto; }
   .pdt-hdr .pdt-hdr__burger { display: inline-flex; }
@@ -67,7 +67,7 @@
   .pdt-hdr .pdt-hdr__univers-mobile { display: inline-flex; margin-left: auto; }
   .pdt-tiroir:not([hidden]) { top: 64px; max-height: calc(100dvh - 64px); padding: 16px 16px 24px; }
 }
-@media (min-width: 1100px) { .pdt-tiroir:not([hidden]) { display: none; } }
+@media (min-width: 1200px) { .pdt-tiroir:not([hidden]) { display: none; } }
 
 /* ---------- Boutons (interface : angles de 8 px) ---------- */
 .pdt-btn {
@@ -99,6 +99,15 @@
 .pdt-entete--accueil { background-image: var(--fond-produit-accueil-entete); }
 .pdt-entete--modules { background-image: var(--fond-produit-modules-entete); }
 .pdt-entete--tarifs { background-image: var(--fond-produit-tarifs-entete); }
+.pdt-entete--metiers { background-image: var(--fond-produit-metiers-entete); }
+.pdt-entete--metier-batiment { background-image: var(--fond-produit-metier-batiment); }
+.pdt-entete--metier-entretien { background-image: var(--fond-produit-metier-entretien); }
+.pdt-entete--metier-immobilier { background-image: var(--fond-produit-metier-immobilier); }
+.pdt-entete--metier-camping-hebergement { background-image: var(--fond-produit-metier-camping-hebergement); }
+.pdt-entete--metier-traiteur-reception { background-image: var(--fond-produit-metier-traiteur-reception); }
+.pdt-entete--metier-dossiers-juridique { background-image: var(--fond-produit-metier-dossiers-juridique); }
+.pdt-entete--metier-commerce { background-image: var(--fond-produit-metier-commerce); }
+.pdt-entete--securite { background-image: var(--fond-produit-securite-entete); }
 .pdt-entete__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 32px; }
 .pdt-entete__sous { margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); }
 .pdt-entete__prix { margin: 22px 0 0; font-size: 15px; color: var(--ink); }
@@ -178,6 +187,42 @@
 .pdt-module details[open] summary svg { transform: rotate(180deg); }
 .pdt-module ul { margin: 6px 0 14px; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.55; color: var(--ink); }
 .pdt-module__requis { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); }
+
+/* ---------- Pages par métier et Sécurité ---------- */
+.pdt-retour { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; margin-bottom: 12px; font-size: 14px; font-weight: 500; color: var(--klein); text-decoration: none; }
+.pdt-retour:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pdt-module h3, .pdt-module h4 { scroll-margin-top: 120px; }
+.pdt-module h4 { margin: 0; font-family: var(--sans); font-size: 16.5px; font-weight: 600; line-height: 1.35; letter-spacing: 0; color: var(--ink); }
+.pdt-module > ul { margin-bottom: 0; }
+.pdt-module__lien { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin-top: auto; font-size: 14px; font-weight: 600; color: var(--klein); text-decoration: underline; text-underline-offset: 3px; }
+.pdt-module__lien:hover { color: var(--klein-deep); }
+.pdt-h2--liste { margin: 0 0 24px; }
+.pdt-h3 { margin: 32px 0 14px; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--klein); }
+.pdt-prerequis { margin-top: clamp(40px, 5vw, 64px); }
+.pdt-prerequis .pdt-texte { margin-bottom: 24px; }
+.pdt-suite { margin: 24px 0 0; font-size: 15.5px; color: var(--ink-soft); }
+.pdt-suite a { display: inline-flex; align-items: center; min-height: 44px; }
+.pdt-sec--filet { border-top: 1px solid var(--line); }
+.pdt-sommaire--plat { margin-top: 0; }
+.pdt-sur-mesure { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; }
+.pdt-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.pdt-deux > .pdt-h2 { margin: 0; }
+.pdt-deux ul + .pdt-h3 { margin-top: 32px; }
+.pdt-points { list-style: none; margin: 0; padding: 0; }
+.pdt-points li { padding: 16px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.65; color: var(--ink); }
+.pdt-lieux { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pdt-lieux li { display: flex; flex-direction: column; gap: 8px; padding: 24px 20px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.5); }
+.pdt-lieux__quoi { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.pdt-lieux__ou { font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.15; color: var(--klein); }
+.pdt-lieux__qui { font-size: 14.5px; color: var(--ink); }
+.pdt-fiche { margin: 0; display: grid; gap: 8px; }
+.pdt-fiche dt { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.pdt-fiche dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.pdt-documents { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.pdt-documents a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.pdt-famille__lien { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-size: 14px; font-weight: 600; }
+@media (max-width: 900px) { .pdt-deux, .pdt-lieux { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .pdt-documents { grid-template-columns: 1fr; } }
 
 /* ---------- Cadre vidéo d'un module (components/produit/VideoModule.tsx) ---------- */
 .video-module { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--night-deep); }

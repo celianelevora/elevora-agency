@@ -6,10 +6,11 @@
  * Le curseur de volume ne s'applique pas ici.
  */
 import { useState } from 'react';
+import Link from 'next/link';
 import { ENTERPRISE, fill } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { formatEuros } from '@/lib/elevora-crm/format';
-import { quoteRequestUrl, signupFallback } from '@/lib/elevora-crm/links';
+import { signupFallback } from '@/lib/elevora-crm/links';
 import { clampSeats, enterpriseTotal, type Period } from '@/lib/elevora-crm/state';
 import type { CatalogOffer } from '@/lib/elevora-crm/types';
 import EcrmPrice from './EcrmPrice';
@@ -109,9 +110,10 @@ export default function EcrmEnterprise({ offer, period }: Props) {
             </h3>
           </div>
           <p className="ecrm-card__hook">{ENTERPRISE.custom.text}</p>
-          <a className="ecrm-btn ecrm-btn--blue ecrm-card__cta" href={quoteRequestUrl(CRM_API_BASE)}>
+          {/* Devis sur mesure : le formulaire « Démarrer un projet » du site (16/12/2026). */}
+          <Link className="ecrm-btn ecrm-btn--blue ecrm-card__cta" href="/demarrer-un-projet">
             <span className="ecrm-btn__label">{ENTERPRISE.custom.button}</span>
-          </a>
+          </Link>
         </article>
       </div>
 

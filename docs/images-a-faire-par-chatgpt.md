@@ -225,6 +225,204 @@ réécrit jamais une vraie image (il reconnaît les provisoires à une marque da
 - **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
 - **Prompt** : La même statue grecque que la porte « L'agence », même cadrage, mais en lumière du jour sur fond gris perle (#EAE9EE) : son marbre est traversé et partiellement remplacé par des fragments d'interface nets et translucides (cartes, calendrier, courbe, lignes de facture), sans aucun texte lisible ; reflets bleus, un seul accent framboise. La moitié basse est gris perle presque uni. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
 
+### 19. produit-metiers-entete.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metiers-entete.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers : en-tête (titre de la liste des métiers).
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Trois mains de statues grecques en marbre blanc, dans le tiers droit de l'image, tenant chacune un objet de métier en marbre (une truelle, une clé, un rameau d'olivier), reliées par de fines lignes d'interface translucides, sans texte ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 20. produit-metiers-entete-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metiers-entete-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers : en-tête (titre de la liste des métiers).
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Trois mains de statues grecques en marbre blanc, dans le tiers droit de l'image, tenant chacune un objet de métier en marbre (une truelle, une clé, un rameau d'olivier), reliées par de fines lignes d'interface translucides, sans texte ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 21. produit-metier-batiment.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-batiment.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/batiment : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 14 Ko
+- **Prompt** : Chapiteau antique en marbre blanc posé sur des blocs taillés, avec un fil à plomb et une truelle en marbre, dans le tiers droit de l'image ; des cotes et un plan d'interface très fins, sans texte ni chiffre, s'y superposent ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 22. produit-metier-batiment-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-batiment-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/batiment : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 8 Ko
+- **Prompt** : Chapiteau antique en marbre blanc posé sur des blocs taillés, avec un fil à plomb et une truelle en marbre, dans le tiers droit de l'image ; des cotes et un plan d'interface très fins, sans texte ni chiffre, s'y superposent ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 23. produit-metier-entretien.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-entretien.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/entretien : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Buste de statue grecque couronné de feuilles, entouré de branches de laurier et d'olivier, dans le tiers droit de l'image ; un cercle de fines cartes d'interface sans texte évoque les saisons ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 24. produit-metier-entretien-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-entretien-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/entretien : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Buste de statue grecque couronné de feuilles, entouré de branches de laurier et d'olivier, dans le tiers droit de l'image ; un cercle de fines cartes d'interface sans texte évoque les saisons ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 25. produit-metier-immobilier.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-immobilier.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/immobilier : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Façade de temple grec en modèle réduit, en marbre blanc, et une grande clé antique, dans le tiers droit de l'image ; des fiches d'interface translucides sans texte flottent devant les colonnes ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 26. produit-metier-immobilier-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-immobilier-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/immobilier : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Façade de temple grec en modèle réduit, en marbre blanc, et une grande clé antique, dans le tiers droit de l'image ; des fiches d'interface translucides sans texte flottent devant les colonnes ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 27. produit-metier-camping-hebergement.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-camping-hebergement.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/camping-hebergement : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Statue grecque voyageuse, drapée, près d'un pin parasol et d'une arche claire, dans le tiers droit de l'image ; une grille de calendrier translucide, sans texte ni chiffre, traverse le marbre ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 28. produit-metier-camping-hebergement-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-camping-hebergement-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/camping-hebergement : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Statue grecque voyageuse, drapée, près d'un pin parasol et d'une arche claire, dans le tiers droit de l'image ; une grille de calendrier translucide, sans texte ni chiffre, traverse le marbre ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 29. produit-metier-traiteur-reception.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-traiteur-reception.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/traiteur-reception : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 14 Ko
+- **Prompt** : Amphore, coupe et grappe de raisin en marbre blanc, disposées comme une table de réception antique, dans le tiers droit de l'image ; quelques cartes d'interface fines et translucides, sans texte, autour ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 30. produit-metier-traiteur-reception-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-traiteur-reception-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/traiteur-reception : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Amphore, coupe et grappe de raisin en marbre blanc, disposées comme une table de réception antique, dans le tiers droit de l'image ; quelques cartes d'interface fines et translucides, sans texte, autour ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 31. produit-metier-dossiers-juridique.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-dossiers-juridique.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/dossiers-juridique : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Rouleaux et tablettes antiques en marbre blanc près d'une balance, dans le tiers droit de l'image ; des feuillets d'interface translucides sans texte se rangent en pile nette ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 32. produit-metier-dossiers-juridique-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-dossiers-juridique-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/dossiers-juridique : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 8 Ko
+- **Prompt** : Rouleaux et tablettes antiques en marbre blanc près d'une balance, dans le tiers droit de l'image ; des feuillets d'interface translucides sans texte se rangent en pile nette ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 33. produit-metier-commerce.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-commerce.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/commerce : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 15 Ko
+- **Prompt** : Panier et jarres en marbre blanc sur un comptoir antique, dans le tiers droit de l'image ; des cartes d'interface translucides sans texte ni prix s'alignent au-dessus ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 34. produit-metier-commerce-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-metier-commerce-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/metiers/commerce : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 8 Ko
+- **Prompt** : Panier et jarres en marbre blanc sur un comptoir antique, dans le tiers droit de l'image ; des cartes d'interface translucides sans texte ni prix s'alignent au-dessus ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
+### 35. produit-securite-entete.webp (ordinateur)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-securite-entete.webp`
+- **Dimensions** : 2560 x 1000 px
+- **Poids maximal** : 300 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/securite : en-tête.
+- **Zone laissée au texte** : de 0 % à 60 % en largeur, de 0 % à 100 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 14 Ko
+- **Prompt** : Statue grecque d'Athéna casquée, de trois quarts, tenant un bouclier rond en marbre blanc, dans le tiers droit de l'image ; des anneaux d'interface fins et translucides, sans texte, entourent le bouclier ; aucun cadenas, aucun logo ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.
+
+### 36. produit-securite-entete-mobile.webp (téléphone)
+
+- **Chemin complet** : `C:\Users\celia\OneDrive\Bureau\Elevora\Site web Elevora\Site-elevora-crm\public\fonds\produit-securite-entete-mobile.webp`
+- **Dimensions** : 1080 x 1400 px
+- **Poids maximal** : 200 Ko
+- **Scène** : claire (gris perle)
+- **Usage** : Espace produit, page /elevora-crm/securite : en-tête.
+- **Zone laissée au texte** : de 0 % à 100 % en largeur, de 0 % à 72 % en hauteur. Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.
+- **État au moment de l'écriture de cette liste** : provisoire, 9 Ko
+- **Prompt** : Statue grecque d'Athéna casquée, de trois quarts, tenant un bouclier rond en marbre blanc, dans le tiers droit de l'image ; des anneaux d'interface fins et translucides, sans texte, entourent le bouclier ; aucun cadenas, aucun logo ; reflets bleus, un seul accent framboise. Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin. Cadrage vertical pour téléphone : respecter la zone du texte ci-dessus.
+
 ## Ce qui n'est PAS à générer : les captures du produit
 
 Les quatre cadres « Capture d'écran à ajouter » de la page `/elevora-crm` (bloc de confiance) attendent de **vraies

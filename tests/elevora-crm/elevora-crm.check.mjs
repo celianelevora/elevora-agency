@@ -207,6 +207,8 @@ ok(() => {
     'app/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
     'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/produit/ProduitFooter.tsx',
     'components/produit/VideoModule.tsx', 'lib/produit-textes.ts', 'lib/produit-seo.ts',
+    'app/elevora-crm/metiers/page.tsx', 'app/elevora-crm/metiers/[metier]/page.tsx', 'app/elevora-crm/securite/page.tsx',
+    'components/produit/CarteModule.tsx', 'components/produit/BlocSurMesure.tsx', 'lib/metiers-produit.ts',
   ];
   for (const f of nouveaux) {
     const code = strip(read(f));
@@ -235,6 +237,61 @@ ok(() => {
   // Commutateur dans l'en-tête du produit.
   assert.ok((read('components/produit/ProduitHeader.tsx').match(/<CommutateurUnivers actuel="produit"/g) || []).length === 3, 'commutateur : bureau, pastille téléphone, tiroir');
 }, 'deux univers');
+
+// 12. Pages par métier et page Sécurité (16/12/2026).
+const metiers = await import('../../lib/metiers-produit.ts');
+const textes = readFileSync(join(ROOT, 'lib/produit-textes.ts'), 'utf8');
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const { METIERS, modulesDuMetier, estDisponible } = metiers;
+  const MODULES = JSON.parse(read('lib/modules-produit.ts').split('export const MODULES: ModuleProduit[] = ')[1].replace(/;\s*$/, ''));
+  assert.deepEqual(METIERS.map((m) => m.famille), ['BA', 'EN', 'IM', 'CA', 'RE', 'JU', 'CO'], 'les 7 familles métier');
+  assert.equal(new Set(METIERS.map((m) => m.slug)).size, METIERS.length, 'adresses uniques');
+  const fonds = read('lib/fonds.ts');
+  const css = read('app/elevora-crm/produit.css');
+  for (const m of METIERS) {
+    assert.ok(/^[a-z-]+$/.test(m.slug), m.slug);
+    assert.ok(textes.includes(`'${m.slug}': {`), `texte du métier ${m.slug}`);
+    assert.ok(fonds.includes(`cle: 'produit-metier-${m.slug}'`), `fond du métier ${m.slug}`);
+    assert.ok(css.includes(`var(--fond-produit-metier-${m.slug})`), `fond posé : ${m.slug}`);
+    const { propres, prerequis } = modulesDuMetier(m.famille, MODULES);
+    assert.ok(propres.length > 0 && propres.every((x) => x.famille === m.famille));
+    assert.ok(prerequis.every((x) => x.famille !== m.famille), 'prérequis hors famille');
+    const tous = new Set([...propres, ...prerequis].map((x) => x.code));
+    for (const x of [...propres, ...prerequis]) for (const r of x.requiert) assert.ok(tous.has(r), `${x.code} : ${r} manque`);
+  }
+  // Disponibilité : le serveur fait foi ; l'instantané ne sert que s'il ne répond pas.
+  const liste = (...codes) => ({ modules: codes.map((code) => ({ code })) });
+  assert.equal(estDisponible({ code: 'BA1', enVente: false }, liste('F1')), false);
+  assert.equal(estDisponible({ code: 'BA1', enVente: false }, liste('F1', 'BA1')), true);
+  assert.equal(estDisponible({ code: 'F1', enVente: true }, liste('V1')), false);
+  assert.equal(estDisponible({ code: 'F1', enVente: true }, null), true);
+  assert.equal(estDisponible({ code: 'BA1', enVente: false }, null), false);
+  assert.equal(estDisponible({ code: 'F1', enVente: true }, liste()), true);
+  // Aucun total ni prix sur les pages métier.
+  for (const f of ['app/elevora-crm/metiers/page.tsx', 'app/elevora-crm/metiers/[metier]/page.tsx', 'components/produit/CarteModule.tsx']) {
+    assert.ok(!/formatEuros|_cents|requestQuote/.test(read(f)), `${f} : aucun montant`);
+  }
+}, 'métiers');
+
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const securite = textes.slice(textes.indexOf('export const SECURITE'), textes.indexOf('// Fin de SECURITE'));
+  assert.ok(securite.length > 1000, 'textes de la page Sécurité');
+  const code = securite.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.ok(!/certifi|ISO ?27|HDS|SecNumCloud|99,\d|taux de disponibilité|chiffrées? au repos|disques? chiffrés?/i.test(code), 'aucune promesse non prouvée');
+  assert.ok(code.includes('n’est pas en Suisse'), 'la base de données n’est pas en Suisse');
+  assert.ok(read('lib/elevora-crm/copy.ts').includes('SECURITY_PAGE_URL: string | null = PAGES_PRODUIT.securite'), 'lien Sécurité du bloc de confiance');
+  // Devis CRM sur mesure : le formulaire existant, aucune nouvelle route d'envoi.
+  assert.ok(read('components/elevora-crm/EcrmEnterprise.tsx').includes('href="/demarrer-un-projet"'));
+  assert.ok(read('components/produit/BlocSurMesure.tsx').includes('href="/demarrer-un-projet"'));
+  assert.ok(read('components/produit/ProduitFooter.tsx').includes('href="/demarrer-un-projet"'));
+  assert.deepEqual(readdirSync(join(ROOT, 'app/api')), ['contact'], 'aucune nouvelle route');
+  const plan = read('app/sitemap.ts');
+  assert.ok(plan.includes("url: '/elevora-crm/metiers'") && plan.includes("url: '/elevora-crm/securite'") && plan.includes('METIERS.map'));
+  const entete = read('components/produit/ProduitHeader.tsx');
+  assert.ok(entete.includes('PAGES_PRODUIT.metiers') && entete.includes('PAGES_PRODUIT.securite'), 'menu');
+}, 'sécurité, devis, plan du site');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

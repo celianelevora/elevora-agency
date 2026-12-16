@@ -9,12 +9,14 @@ import { DATE_CATALOGUE, FAMILLES, MODULES } from '@/lib/modules-produit';
 import { VIDEOS_MODULES } from '@/lib/videos-modules';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
-import { MODULES_PAGE, remplir } from '@/lib/produit-textes';
+import { METIERS_PAGE, MODULES_PAGE, remplir } from '@/lib/produit-textes';
+import { METIERS } from '@/lib/metiers-produit';
 
 const PATH = PAGES_PRODUIT.modules;
 const enVente = MODULES.filter((m) => m.enVente).length;
 const nombres = { total: MODULES.length, familles: FAMILLES.length, enVente };
 const nomDe = (code: string) => MODULES.find((m) => m.code === code)?.nom ?? code;
+const metierDe = (famille: string) => METIERS.find((m) => m.famille === famille)?.slug;
 
 export const metadata: Metadata = metaProduit(PATH, MODULES_PAGE.seoTitre, remplir(MODULES_PAGE.seoDescription, nombres));
 
@@ -77,6 +79,12 @@ export default function ModulesProduitPage() {
                 <span className="pdt-famille__compte">
                   {f.modules.length === 1 ? MODULES_PAGE.compteUn : remplir(MODULES_PAGE.compte, { n: f.modules.length })}
                 </span>
+                {metierDe(f.code) && (
+                  <Link href={`${PAGES_PRODUIT.metiers}/${metierDe(f.code)}`} className="pdt-famille__lien pdt-lien">
+                    {METIERS_PAGE.pageMetier}
+                    <span className="pdt-sr"> : {f.nom}</span>
+                  </Link>
+                )}
               </div>
               <ul className="pdt-modules">
                 {f.modules.map((m) => (

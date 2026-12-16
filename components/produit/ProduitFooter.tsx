@@ -5,10 +5,11 @@
 import Link from 'next/link';
 import { NOM_PRODUIT, PAGES_PRODUIT, SIGNATURE_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
-import { quoteRequestUrl, signupFallback } from '@/lib/elevora-crm/links';
+import { PIED_PRODUIT } from '@/lib/produit-textes';
+import { signupFallback } from '@/lib/elevora-crm/links';
 
 /** Documents publiés par l'application (routes `/legal/<chemin>` du SaaS). */
-const DOCUMENTS_SERVICE = [
+export const DOCUMENTS_SERVICE = [
   ['cgv', 'Conditions générales de vente'],
   ['cgu', 'Conditions générales d’utilisation'],
   ['privacy', 'Politique de confidentialité'],
@@ -33,7 +34,9 @@ export default function ProduitFooter() {
             <ul>
               <li><Link href={PAGES_PRODUIT.accueil}>Présentation</Link></li>
               <li><Link href={PAGES_PRODUIT.modules}>Modules</Link></li>
+              <li><Link href={PAGES_PRODUIT.metiers}>{PIED_PRODUIT.metiers}</Link></li>
               <li><Link href={PAGES_PRODUIT.tarifs}>Tarifs</Link></li>
+              <li><Link href={PAGES_PRODUIT.securite}>{PIED_PRODUIT.securite}</Link></li>
               <li><Link href={PAGES_PRODUIT.questions}>Questions fréquentes</Link></li>
             </ul>
           </div>
@@ -41,7 +44,7 @@ export default function ProduitFooter() {
             <p className="pdt-pied__titre">Commencer</p>
             <ul>
               <li><a href={signupFallback(CRM_API_BASE)}>Essai gratuit</a></li>
-              <li><a href={quoteRequestUrl(CRM_API_BASE)}>Demander un devis personnalisé</a></li>
+              <li><Link href="/demarrer-un-projet">Demander un devis personnalisé</Link></li>
               <li><Link href="/contact">Contact</Link></li>
             </ul>
           </div>

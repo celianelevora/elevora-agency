@@ -51,6 +51,19 @@ export const STYLE_COMMUN =
   "sans aucun texte lisible. Jamais de noir pur, jamais de blanc pur en fond, aucune couleur hors du bleu, du framboise, " +
   "de la nuit et du gris. Aucun texte, aucun logo, aucune marque, aucun visage réel ni personne identifiable.";
 
+/** En-tête d'une page claire du produit : mêmes formats et même zone de texte pour toutes. */
+const ENTETE_PAGE: Pick<Fond, 'scene' | 'ordinateur' | 'mobile' | 'zoneTexte'> = {
+  scene: 'claire',
+  ordinateur: { largeur: 2560, hauteur: 1000, poidsMaxKo: 300 },
+  mobile: { largeur: 1080, hauteur: 1400, poidsMaxKo: 200 },
+  zoneTexte: {
+    ordinateur: { x: 0, y: 0, l: 0.6, h: 1 },
+    mobile: { x: 0, y: 0, l: 1, h: 0.72 },
+    consigne: "Ordinateur : les 60 % de gauche restent presque unis. Téléphone : sujet en bas, pâle.",
+  },
+};
+const RESTE_CLAIR = "Le reste : marbre gris perle très clair presque uni (#EAE9EE). Lumière de musée douce, grain fin.";
+
 export const FONDS: readonly Fond[] = [
   {
     cle: 'produit-accueil-entete',
@@ -204,6 +217,83 @@ export const FONDS: readonly Fond[] = [
       "La même statue grecque que la porte « L'agence », même cadrage, mais en lumière du jour sur fond gris perle (#EAE9EE) : son marbre " +
       "est traversé et partiellement remplacé par des fragments d'interface nets et translucides (cartes, calendrier, courbe, lignes de " +
       "facture), sans aucun texte lisible ; reflets bleus, un seul accent framboise. La moitié basse est gris perle presque uni.",
+  },
+  // Pages par métier et page Sécurité (16/12/2026). Ajoutés EN FIN de liste : les provisoires précédents ne changent pas.
+  {
+    cle: 'produit-metiers-entete',
+    usage: 'Espace produit, page /elevora-crm/metiers : en-tête (titre de la liste des métiers).',
+    ...ENTETE_PAGE,
+    prompt:
+      "Trois mains de statues grecques en marbre blanc, dans le tiers droit de l'image, tenant chacune un objet de métier en marbre " +
+      "(une truelle, une clé, un rameau d'olivier), reliées par de fines lignes d'interface translucides, sans texte ; reflets bleus, " +
+      "un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-batiment',
+    usage: 'Espace produit, page /elevora-crm/metiers/batiment : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Chapiteau antique en marbre blanc posé sur des blocs taillés, avec un fil à plomb et une truelle en marbre, dans le tiers droit " +
+      "de l'image ; des cotes et un plan d'interface très fins, sans texte ni chiffre, s'y superposent ; reflets bleus, un seul accent " +
+      "framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-entretien',
+    usage: 'Espace produit, page /elevora-crm/metiers/entretien : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Buste de statue grecque couronné de feuilles, entouré de branches de laurier et d'olivier, dans le tiers droit de l'image ; un " +
+      "cercle de fines cartes d'interface sans texte évoque les saisons ; reflets bleus, un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-immobilier',
+    usage: 'Espace produit, page /elevora-crm/metiers/immobilier : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Façade de temple grec en modèle réduit, en marbre blanc, et une grande clé antique, dans le tiers droit de l'image ; des fiches " +
+      "d'interface translucides sans texte flottent devant les colonnes ; reflets bleus, un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-camping-hebergement',
+    usage: 'Espace produit, page /elevora-crm/metiers/camping-hebergement : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Statue grecque voyageuse, drapée, près d'un pin parasol et d'une arche claire, dans le tiers droit de l'image ; une grille de " +
+      "calendrier translucide, sans texte ni chiffre, traverse le marbre ; reflets bleus, un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-traiteur-reception',
+    usage: 'Espace produit, page /elevora-crm/metiers/traiteur-reception : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Amphore, coupe et grappe de raisin en marbre blanc, disposées comme une table de réception antique, dans le tiers droit de " +
+      "l'image ; quelques cartes d'interface fines et translucides, sans texte, autour ; reflets bleus, un seul accent framboise. " +
+      RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-dossiers-juridique',
+    usage: 'Espace produit, page /elevora-crm/metiers/dossiers-juridique : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Rouleaux et tablettes antiques en marbre blanc près d'une balance, dans le tiers droit de l'image ; des feuillets d'interface " +
+      "translucides sans texte se rangent en pile nette ; reflets bleus, un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-metier-commerce',
+    usage: 'Espace produit, page /elevora-crm/metiers/commerce : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Panier et jarres en marbre blanc sur un comptoir antique, dans le tiers droit de l'image ; des cartes d'interface translucides " +
+      "sans texte ni prix s'alignent au-dessus ; reflets bleus, un seul accent framboise. " + RESTE_CLAIR,
+  },
+  {
+    cle: 'produit-securite-entete',
+    usage: 'Espace produit, page /elevora-crm/securite : en-tête.',
+    ...ENTETE_PAGE,
+    prompt:
+      "Statue grecque d'Athéna casquée, de trois quarts, tenant un bouclier rond en marbre blanc, dans le tiers droit de l'image ; des " +
+      "anneaux d'interface fins et translucides, sans texte, entourent le bouclier ; aucun cadenas, aucun logo ; reflets bleus, un seul " +
+      "accent framboise. " + RESTE_CLAIR,
   },
 ];
 

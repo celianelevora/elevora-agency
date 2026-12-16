@@ -25,6 +25,8 @@ export const PAGES_PRODUIT = {
   accueil: '/elevora-crm',
   modules: '/elevora-crm/modules',
   tarifs: '/elevora-crm/tarifs',
+  metiers: '/elevora-crm/metiers',
+  securite: '/elevora-crm/securite',
   questions: '/elevora-crm#questions',
 } as const;
 

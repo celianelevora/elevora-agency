@@ -157,7 +157,7 @@ export default async function ElevoraCrmPage() {
           </ul>
           <div className="pdt-metiers__pied">
             <p>{ENTERPRISE.tradesOther}</p>
-            <Link href={`${PAGES_PRODUIT.modules}#famille-BA`} className="pdt-btn pdt-btn--clair">
+            <Link href={PAGES_PRODUIT.metiers} className="pdt-btn pdt-btn--clair">
               {ACCUEIL.metiersLien}
             </Link>
           </div>

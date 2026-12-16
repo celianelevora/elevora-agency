@@ -12,14 +12,14 @@
  * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
  */
 import type { IndividualOfferCode } from './types';
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from '../produit';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, PAGES_PRODUIT } from '../produit';
 
 /** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
 export const IN_SERVICE = { bank: false, googleAgenda: false, googleMeet: false } as const;
 /** FAQ « Et la facture électronique ? » : texte « [tant que non branchée] ». */
 export const E_INVOICING_CONNECTED = false;
-/** Page « Sécurité » : pas encore publiée (D10) ; le mot s'affiche sans lien. */
-export const SECURITY_PAGE_URL: string | null = null;
+/** Page « Sécurité, données et conformité » (16/12/2026). Mettre `null` pour afficher le mot sans lien. */
+export const SECURITY_PAGE_URL: string | null = PAGES_PRODUIT.securite;
 
 export const TODO = 'À ÉCRIRE';
 
