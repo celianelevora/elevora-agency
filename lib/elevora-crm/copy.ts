@@ -3,8 +3,10 @@
  *
  * Source : livret de textes v2 du 06/12/2026 (`Elevora_H1_Livret-de-textes_v2.md`,
  * sections 1.1 à 1.8, 2.1 et 2.2), recopié au caractère près. Le livret v2 est plus
- * récent que la fiche 10 du 28/11 (essai de 30 jours avec carte bancaire sans débit,
- * au lieu de 14 jours sans carte) : c'est lui qui fait foi ici.
+ * récent que la fiche 10 du 28/11 : c'est lui qui fait foi ici, SAUF l'essai. Décision de
+ * Célian du 17/12/2026 : essai de 30 jours SANS carte bancaire, partout (le livret disait « avec
+ * carte bancaire, sans débit »). Même jour : plus d'abonnement annuel affiché pour le CRM/ERP sur
+ * mesure, « Transport et logistique » retiré des métiers, facture électronique « Bientôt disponible ».
  *
  * Les REMPLACEMENTS imposés par les décisions de Célian (prix en TTC, plus de prix ni de
  * quota d'avant le tarif par volume) viennent de la fiche 10, décisions D1 à D10, et
@@ -34,7 +36,7 @@ export const SEO = {
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
   titleFallback: `${NOM_PRODUIT} : CRM en abonnement`,
   description:
-    `Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit.`,
+    `Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
 };
 
 export const HERO = {
@@ -45,16 +47,16 @@ export const HERO = {
   titleEnd: 'vos clients, vos devis et vos factures',
   secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
   subtitle:
-    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Votre carte bancaire est enregistrée sans débit.`,
+    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
-  belowButton: 'Carte bancaire à l’inscription. Aucun débit pendant l’essai.',
+  belowButton: 'Sans carte bancaire à l’inscription.',
 };
 
 export const TRUST = {
   title: `Qui est derrière ${NOM_PRODUIT}`,
   text: `Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. ${NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.`,
   guarantees: [
-    `Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit`,
+    `Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire`,
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
     'Prix affichés TTC, avec l\'équivalent hors taxes, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
@@ -202,10 +204,10 @@ export const ENTERPRISE = {
   note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
   custom: {
     title: 'CRM/ERP sur mesure',
-    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.`,
+    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis.`,
     button: 'Demander un devis',
   },
-  tradesTitle: 'Les dix métiers de l\'offre Entreprise',
+  tradesTitle: 'Les neuf métiers de l\'offre Entreprise',
   trades: [
     'Maçonnerie et gros œuvre',
     'Électricité, plomberie, chauffage',
@@ -216,7 +218,6 @@ export const ENTERPRISE = {
     'Restauration et événementiel',
     'Cabinets juridiques et conseil',
     'Commerce de proximité',
-    'Transport et logistique',
   ],
   tradesOther: 'Autre métier : CRM entreprise de base.',
 };
@@ -351,7 +352,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment fonctionne l\'essai ?',
-        a: `Vous créez votre compte avec votre SIRET et votre carte bancaire. Vous utilisez ${NOM_PRODUIT} pendant ${DUREE_ESSAI_JOURS} jours sans débit. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.`,
+        a: `Vous créez votre compte avec votre SIRET, sans carte bancaire. Vous utilisez ${NOM_PRODUIT} gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.`,
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
@@ -412,7 +413,7 @@ export const FAQ: FaqGroup[] = [
         q: 'Et la facture électronique ?',
         a: E_INVOICING_CONNECTED
           ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques, et l'émission devient obligatoire pour les micro-entreprises et les PME le 1er septembre 2027. ${NOM_PRODUIT} émet vos factures par une plateforme agréée partenaire : vous créez votre facture et vous cliquez sur envoyer. À l'activation, vous désignez cette plateforme pour l'émission de vos factures ; votre plateforme de réception ne change pas.`
-          : `${NOM_PRODUIT} prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré. L'envoi par une plateforme agréée est en cours de mise en place.`,
+          : `Bientôt disponible. ${NOM_PRODUIT} prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré ; l'envoi par une plateforme agréée ouvrira dès que la plateforme partenaire sera en service.`,
       },
       {
         q: `${NOM_PRODUIT} remplace-t-il mon comptable ?`,
@@ -430,7 +431,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Quelle différence avec un CRM/ERP sur mesure ?',
-        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis, avec un abonnement annuel pour l’hébergement et la maintenance.`,
+        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis.`,
       },
     ],
   },
@@ -465,7 +466,7 @@ export const FAQ: FaqGroup[] = [
 export const FINAL = {
   title: `Prêt à essayer ${NOM_PRODUIT} ?`,
   button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
-  belowButton: 'Carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
+  belowButton: 'Sans carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
 };
 
 /** Livret 2.1 : carte sur la page Tarifs. */
@@ -475,7 +476,7 @@ export const TARIF_CARD = {
   hookBefore: 'Le CRM en abonnement, dès ',
   hookAfter: ' par mois.',
   hookFallback: 'Le CRM en abonnement.', // À RELIRE : repli si le prix n'a pas pu être lu
-  text: `Devis, factures conformes et relances de paiement. Essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit.`,
+  text: `Devis, factures conformes et relances de paiement. Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   button: `Découvrir ${NOM_PRODUIT}`,
 };
 

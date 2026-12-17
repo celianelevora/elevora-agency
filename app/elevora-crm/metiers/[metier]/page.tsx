@@ -11,7 +11,7 @@ import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
-import { MODULES } from '@/lib/modules-produit';
+import { MODULES } from '@/lib/modules-site';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, METIERS_TEXTES } from '@/lib/produit-textes';

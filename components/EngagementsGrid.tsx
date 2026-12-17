@@ -34,7 +34,7 @@ const ENGAGEMENTS = [
       </svg>
     ),
     iconClass: 'icon-box-pink',
-    title: 'Aucune sous-traitance offshore',
+    title: 'Aucun développement sous-traité à l’étranger',
     desc: 'Tout est fait par nous. Vous parlez aux gens qui codent votre projet.',
   },
   {

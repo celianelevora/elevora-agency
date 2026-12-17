@@ -144,10 +144,7 @@ export default function MentionsLegalesPage() {
       <section id="mediation" className="legal-section">
         <span className="legal-section-num">10</span>
         <h2>Médiation</h2>
-        <p>Conformément à l'article L. 612-1 du Code de la consommation, tout client consommateur a le droit de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d'un litige avec Elevora.</p>
-        <div className="legal-info">
-          Pour engager une procédure de médiation, le client devra préalablement avoir tenté de résoudre le litige directement auprès d'Elevora par une réclamation écrite à <a href="mailto:contact@elevora-agency.com">contact@elevora-agency.com</a>.
-        </div>
+        <p><strong>Médiation de la consommation.</strong> Conformément aux articles L. 612-1 et L. 616-1 du Code de la consommation, tout client consommateur peut recourir gratuitement à un médiateur de la consommation en cas de litige avec Elevora, après lui avoir adressé une réclamation écrite (Elevora, 96 rue des Sports, 44840 Les Sorinières, ou <a href="mailto:contact@elevora-agency.com">contact@elevora-agency.com</a>) restée sans solution. Elevora adhère au service du médiateur CM2C, Centre de la Médiation de la Consommation de Conciliateurs de Justice, 49 rue de Ponthieu, 75008 Paris, <a href="https://www.cm2c.net" target="_blank" rel="noopener noreferrer">https://www.cm2c.net</a>. La médiation de la consommation ne concerne pas les litiges entre professionnels.</p>
       </section>
     </LegalLayout>
   );

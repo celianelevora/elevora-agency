@@ -13,6 +13,12 @@ import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
 import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
 import { parseCatalog, parseQuote } from './parse';
 import type { Catalog, Quote, QuoteParams } from './types';
+import { horsVenteSurLeSite } from '../modules-site';
+
+/** Décisions du 17/12/2026 (lib/modules-site.ts) : un module non promis ou « Bientôt disponible » n'est jamais proposé à l'achat sur le site. */
+function pourLeSite(catalog: Catalog): Catalog {
+  return { ...catalog, modules: catalog.modules.filter((m) => !horsVenteSurLeSite(m.code)) };
+}
 
 export { parseCatalog, parseQuote };
 
@@ -65,11 +71,11 @@ async function getJson(url: string, signal?: AbortSignal, retried = false): Prom
 export async function loadCatalog(signal?: AbortSignal): Promise<Catalog> {
   if (CRM_API_DEMO) {
     await wait(250, signal);
-    return DEMO_CATALOG;
+    return pourLeSite(DEMO_CATALOG);
   }
   const catalog = parseCatalog(await getJson(catalogApiUrl(CRM_API_BASE), signal));
   if (!catalog) throw new CrmApiError('unavailable');
-  return catalog;
+  return pourLeSite(catalog);
 }
 
 /** Devis signé du serveur (navigateur) : lignes, HT, TVA, TTC et reçu pour l'essai. */
@@ -93,7 +99,7 @@ export async function requestQuote(params: QuoteParams, signal?: AbortSignal): P
  * Mis en cache une heure ; null si l'API ne répond pas (la page reste servie, sans prix).
  */
 export async function serverCatalog(): Promise<Catalog | null> {
-  if (CRM_API_DEMO) return DEMO_CATALOG;
+  if (CRM_API_DEMO) return pourLeSite(DEMO_CATALOG);
   try {
     const res = await fetch(catalogApiUrl(CRM_API_BASE), {
       headers: { Accept: 'application/json' },
@@ -101,7 +107,8 @@ export async function serverCatalog(): Promise<Catalog | null> {
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
-    return parseCatalog(await res.json());
+    const catalog = parseCatalog(await res.json());
+    return catalog ? pourLeSite(catalog) : null;
   } catch {
     return null;
   }

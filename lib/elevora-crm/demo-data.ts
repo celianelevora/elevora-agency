@@ -5,8 +5,8 @@
  *
  * Tiré des exemples du compte rendu `2026-12-08-passage-site-crm.md` et des prix
  * connus au 09/12/2026 : Essentiel 15 € TTC, Croissance 39 €, Pilotage 69 € ;
- * Entreprise 99 € TTC (82,50 € HT) pour 2 licences puis 20 € HT par licence
- * (décision de Célian du 09/12) ; grille v3 des modules (socle 9 €, petit 3 €,
+ * Entreprise 99 € HT pour 2 licences (décision de Célian du 17/12, avant : 99 € TTC) puis
+ * 20 € HT par licence (décision du 09/12) ; grille v3 des modules (socle 9 €, petit 3 €,
  * moyen 6 €, grand 10 € HT, remises par tranche).
  *
  * Les fonctions ci-dessous IMITENT le serveur pour que la démonstration réponde à
@@ -25,7 +25,7 @@ const OFFERS = [
   { code: 'croissance', label: 'Croissance', start: 50, monthly: 3250, yearly: 32500 },
   { code: 'pilotage', label: 'Pilotage', start: 100, monthly: 5750, yearly: 57500 },
 ] as const;
-const ENTERPRISE = { base: 8250, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100 };
+const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100 };
 const GRID = { core: 900, sizes: { small: 300, medium: 600, large: 1000 } as Record<string, number> };
 const DISCOUNTS = [
   { from: 1, bp: 0 },

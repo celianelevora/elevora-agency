@@ -60,7 +60,7 @@ const TARIF_NOTE = 'Le tarif dépend des fonctionnalités et des plateformes vis
 const FAQ = [
   { q: 'Web, mobile, ou les deux ?', a: 'On part de votre besoin. Souvent une Progressive Web App couvre web et mobile avec une seule base de code — moins cher, plus rapide à maintenir. Si le natif s’impose vraiment, on le fait.' },
   { q: 'Le code m’appartient vraiment ?', a: 'Après paiement intégral du prix, Elevora vous cède les droits d’exploitation sur les livrables finaux, codes sources compris. Nos outils et bibliothèques préexistants restent notre propriété, avec un droit d’usage pour les besoins de votre projet.' },
-  { q: 'En combien de temps une première version ?', a: 'Comptez 2 à 4 mois pour un produit solide selon le périmètre. On livre par modules, donc vous voyez l’application prendre forme très tôt — pas au bout de quatre mois.' },
+  { q: 'En combien de temps une première version ?', a: 'Comptez 8 à 16 semaines pour un produit solide selon le périmètre. On livre par modules, donc vous voyez l’application prendre forme très tôt — pas au bout de quatre mois.' },
   { q: 'Et après le lancement ?', a: 'Formation, documentation et un suivi de 30 jours inclus. Au-delà, on propose maintenance et évolutions au rythme que vous voulez, sans engagement.' },
 ];
 
@@ -159,12 +159,12 @@ export default function AppClient() {
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>Budget</div>
               <div style={{ marginTop: 8 }}>
-                <span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(54px,8vw,104px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 0.9 }}>Sur devis</span>
+                <Link href="/demarrer-un-projet" style={{ textDecoration: 'none' }}><span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(54px,8vw,104px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 0.9 }}>Sur devis</span></Link>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 22 }}>
                 <span style={{ width: 34, height: 1, background: 'var(--line-strong)' }} aria-hidden />
                 <span style={{ fontSize: 14, color: 'var(--ink-muted)' }}>livré en</span>
-                <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 'clamp(25px,3vw,34px)', color: 'var(--pink)' }}>2 à 4 mois</span>
+                <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 'clamp(25px,3vw,34px)', color: 'var(--pink)' }}>8 à 16 semaines</span>
               </div>
               <p style={{ marginTop: 28, fontSize: 14.5, lineHeight: 1.7, color: 'var(--ink-soft)', maxWidth: 420 }}>{TARIF_NOTE}</p>
               <div style={{ marginTop: 32 }}>

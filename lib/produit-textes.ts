@@ -34,7 +34,7 @@ export const ACCUEIL = {
 
 export const TARIFS = {
   seoTitre: `Tarifs ${NOM_PRODUIT} : offres, modules à la carte et essai gratuit`,
-  seoDescription: `Les offres de ${NOM_PRODUIT} pour indépendants et entreprises, la composition module par module et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours avec carte bancaire, sans débit.`,
+  seoDescription: `Les offres de ${NOM_PRODUIT} pour indépendants et entreprises, la composition module par module et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   intitule: 'Tarifs',
   titreDebut: 'Offres et ',
   titreFin: 'tarifs',

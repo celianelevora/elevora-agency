@@ -13,7 +13,7 @@ import { formatEuros } from '@/lib/elevora-crm/format';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { entryPrice } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
-import { FAMILLES, MODULES } from '@/lib/modules-produit';
+import { FAMILLES, MODULES } from '@/lib/modules-site';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { ACCUEIL, remplir } from '@/lib/produit-textes';

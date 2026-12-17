@@ -5,7 +5,7 @@
  * lisible est sur la page Modules ; le bandeau est donc caché aux lecteurs d'écran.
  * « Réduire les animations » : immobile, les noms passent à la ligne (produit.css).
  */
-import { MODULES } from '@/lib/modules-produit';
+import { MODULES } from '@/lib/modules-site';
 
 export default function BandeauModules() {
   const noms = MODULES.filter((m) => m.enVente).map((m) => m.nom);

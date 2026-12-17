@@ -194,7 +194,7 @@ export default function CGVPage() {
         <span className="legal-section-num">11</span>
         <h2>Fin de l'abonnement, remise des accès et continuité</h2>
         <h3>11.1 Remise des accès à l'arrêt de l'abonnement</h3>
-        <p>Lorsque l'abonnement annuel n'est pas renouvelé, est résilié ou prend fin pour toute autre cause, Elevora remet au client, sur sa demande et au plus tard dans les <strong>[30] jours</strong> de la fin de l'abonnement :</p>
+        <p>Lorsque l'abonnement annuel n'est pas renouvelé, est résilié ou prend fin pour toute autre cause, Elevora remet au client, sur sa demande et au plus tard dans les <strong>30 jours</strong> de la fin de l'abonnement :</p>
         <ul>
           <li>l'<strong>export complet de ses données</strong>, dans des formats ouverts ;</li>
           <li>le <strong>code source</strong> du CRM et la documentation de déploiement ;</li>

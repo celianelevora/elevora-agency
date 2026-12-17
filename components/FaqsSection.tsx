@@ -27,13 +27,13 @@ const questions = [
     id: "item-crm",
     title: "Combien coûte un CRM/ERP sur mesure ?",
     content:
-      "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) qui couvre l’hébergement, la maintenance corrective et de sécurité, les sauvegardes et le support.",
+      "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin.",
   },
   {
     id: "item-produit",
     title: `Qu’est-ce que ${NOM_PRODUIT} ?`,
     content:
-      `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Votre carte bancaire est enregistrée sans débit.`,
+      `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   },
   {
     id: "item-3",
@@ -45,7 +45,7 @@ const questions = [
     id: "item-4",
     title: "Proposez-vous un paiement en plusieurs fois ?",
     content:
-      "Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel pour l'hébergement et la maintenance.",
+      "Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.",
   },
   {
     id: "item-5",

@@ -108,11 +108,11 @@ ok(() => {
   assert.equal(answersCode([true, true, false]), '110');
 }, 'questionnaire');
 
-// 6. Licences Entreprise : 99 € TTC (82,50 € HT) pour 2, puis 20 € HT par licence (décision du 09/12).
+// 6. Licences Entreprise : 99 € HT pour 2 (décision du 17/12, avant : 99 € TTC), puis 20 € HT par licence (décision du 09/12).
 ok(() => {
   const ent = enterpriseOffer(C);
-  assert.deepEqual(enterpriseTotal(ent, 2), { ht: 8250, ttc: 9900 });
-  assert.deepEqual(enterpriseTotal(ent, 5), { ht: 14250, ttc: 17100 });
+  assert.deepEqual(enterpriseTotal(ent, 2), { ht: 9900, ttc: 11880 });
+  assert.deepEqual(enterpriseTotal(ent, 5), { ht: 15900, ttc: 19080 });
   assert.equal(ent.ai_documents_per_license, 100);
   for (const [raw, want] of [['1', 2], ['51', 50], ['', 2], ['abc', 2], ['2.7', 2], [' 7 ', 7], [3, 3]]) assert.equal(clampSeats(raw, 2, 50), want, `licences ${raw}`);
 }, 'Entreprise');
@@ -125,7 +125,7 @@ ok(() => {
   const comp = demoQuote({ selectedOffer: 'composition', modules: ['F1'] });
   assert.deepEqual([comp.ht_cents, comp.vat_cents, comp.ttc_cents], [1900, 380, 2280]);
   const ent = demoQuote({ selectedOffer: 'entreprise', seats: 5 });
-  assert.deepEqual(ent.lines.map((l) => [l.code, l.quantity, l.monthly_cents]), [['entreprise', 1, 8250], ['seats', 3, 6000]]);
+  assert.deepEqual(ent.lines.map((l) => [l.code, l.quantity, l.monthly_cents]), [['entreprise', 1, 9900], ['seats', 3, 6000]]);
   assert.throws(() => demoQuote({ selectedOffer: 'essentiel', volume: 150 }), DemoChooseOffer, 'volume au-delà de la plage refusé');
   assert.throws(() => demoQuote({ selectedOffer: 'entreprise', seats: 1 }), DemoChooseOffer);
   // Volume envoyé pour une carte grisée : ramené dans la plage de l'offre (le serveur refuse au-delà).
@@ -157,11 +157,11 @@ ok(() => {
     const demo = f.endsWith('demo-data.ts');
     // Les commentaires citent l'ancien texte du livret : on ne contrôle que le code et les chaînes.
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-    for (const bad of ['15 € HT', '29 € HT', '49 € HT', '490 € HT', '300 documents', '20 documents par mois', 'pendant 14 jours', 'sans carte bancaire', '[si en service]', '[si branchée]', '[tant que non branchée]']) {
+    for (const bad of ['15 € HT', '29 € HT', '49 € HT', '490 € HT', '300 documents', '20 documents par mois', 'pendant 14 jours', 'avec carte bancaire', 'sans débit', 'Carte bancaire à l’inscription', '[si en service]', '[si branchée]', '[tant que non branchée]']) {
       assert.ok(!code.includes(bad), `${f} contient « ${bad} »`);
     }
     if (!demo) {
-      assert.ok(!/\b(1250|3250|5750|8250|12500|32500|57500)\b/.test(code), `${f} : montant en dur`);
+      assert.ok(!/\b(1250|3250|5750|8250|9900|12500|32500|57500)\b/.test(code), `${f} : montant en dur`);
       assert.ok(!/extra_?document|EXTRA\./i.test(code), `${f} : prix du document supplémentaire`);
     }
   }

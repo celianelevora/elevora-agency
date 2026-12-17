@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const PRINCIPAL = [
   {
     name: "CRM/ERP sur mesure",
-    desc: "Votre logiciel métier, après un audit : CRM, facturation, RH, extranet. Plus un abonnement annuel (10 % du prix du projet, minimum 500 € HT).",
+    desc: "Votre logiciel métier, après un audit : CRM, facturation, RH, extranet.",
     from: null,
     amount: "de 2 000 à 17 500 € HT",
     href: "/services/crm-outil-de-gestion",
@@ -61,7 +61,8 @@ const POINTS = [
     desc: "Un produit sur mesure : dashboards, espaces clients, outils métier.",
     from: null,
     amount: "Sur devis",
-    href: "/services/application-web-mobile",
+    // Décision du 17/12/2026 : « Sur devis » mène à « Démarrer un projet ».
+    href: "/demarrer-un-projet",
   },
 ];
 
@@ -90,7 +91,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Comment se passe le paiement ?",
-    a: "On cadre le projet, puis on signe un devis. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé. Un CRM/ERP sur mesure comprend un abonnement annuel : hébergement, maintenance, sauvegardes et support.",
+    a: "On cadre le projet, puis on signe un devis. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.",
   },
   {
     q: "Le prix peut-il évoluer en cours de projet ?",
@@ -338,7 +339,7 @@ export default function TarifsPage() {
                 },
                 {
                   title: 'Fondateurs accessibles',
-                  desc: "Pas d'intermédiaire commercial. Vous parlez directement à Célian de A à Z.",
+                  desc: "Vous parlez directement à Célian de A à Z.",
                   icon: (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>),
                   color: 'pink',
                 },

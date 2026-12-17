@@ -45,7 +45,7 @@ const TARIF_NOTE = 'Idéale pour une campagne, un lancement ou une publicité. P
 const FAQ = [
   { q: 'Pourquoi une landing page plutôt qu’une page de mon site ?', a: 'Parce qu’une landing page n’a qu’un seul objectif et zéro distraction : pas de menu, pas de liens qui font fuir. Tout est calibré pour transformer le visiteur en contact ou en client.' },
   { q: 'Le tarif de 500 € HT est-il vraiment tout compris ?', a: 'Oui : design, copywriting, tracking, connexion à votre CRM et test A/B au lancement. Le seul variable, c’est si vous voulez plusieurs versions de page ou une intégration spécifique.' },
-  { q: 'En combien de temps ma page est-elle en ligne ?', a: 'De deux à quatre semaines selon l’ampleur du projet et votre réactivité sur les contenus. Pour une page simple et pressée, on peut tenir la semaine en express ; on s’aligne toujours sur l’échéance de votre campagne.' },
+  { q: 'En combien de temps ma page est-elle en ligne ?', a: 'De deux à quatre semaines selon l’ampleur du projet et votre réactivité sur les contenus. On s’aligne toujours sur l’échéance de votre campagne.' },
   { q: 'Comment je sais si elle convertit ?', a: 'On pose le tracking et les analytics dès le départ, et on peut lancer un test A/B. Vous voyez vos chiffres en clair : visites, conversions, coût par contact.' },
 ];
 
@@ -160,7 +160,7 @@ export default function LandingClient() {
           <RevealText as="h2" text="Votre landing page en ligne en 2 à 4 semaines." emphasis="semaines" style={{ margin: '0 0 24px', color: '#EAE9EE', ...H2('clamp(26px,3.4vw,42px)') }} />
           <Reveal delay={0.2}>
             <p style={{ fontSize: 17, lineHeight: 1.75, color: 'rgba(234,233,238,.76)', maxWidth: 540, margin: '0 auto' }}>
-              Comptez 2 à 4 semaines, copywriting, design, tracking et mise en ligne compris. Pour une page simple et pressée, on peut tenir la semaine en express.
+              Comptez 2 à 4 semaines, copywriting, design, tracking et mise en ligne compris.
             </p>
           </Reveal>
         </div>

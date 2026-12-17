@@ -5,7 +5,7 @@ import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import VideoModule from '@/components/produit/VideoModule';
 import { breadcrumbSchema } from '@/lib/seo';
-import { DATE_CATALOGUE, FAMILLES, MODULES } from '@/lib/modules-produit';
+import { DATE_CATALOGUE, FAMILLES, MODULES } from '@/lib/modules-site';
 import { VIDEOS_MODULES } from '@/lib/videos-modules';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';

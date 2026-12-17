@@ -17,14 +17,14 @@ const STEPS = [
     label: 'Conception',
     title: 'On dessine, vous validez',
     desc: 'Maquettes interactives, allers-retours, validation page par page avant la moindre ligne de code.',
-    duration: '~ 2 semaines',
+    duration: 'selon le projet',
   },
   {
     num: '03',
     label: 'Construction',
     title: 'On construit, vous suivez',
     desc: "Code propre, performances optimisées, environnement de test partagé pour suivre l'avancement en direct.",
-    duration: '~ 3-5 semaines',
+    duration: 'selon le projet',
   },
   {
     num: '04',

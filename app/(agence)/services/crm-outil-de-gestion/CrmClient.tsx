@@ -59,7 +59,7 @@ const INCLUS = [
   'Tableau de bord de pilotage', 'Migration de vos données', 'Copies et fichiers hébergés en Suisse',
   'Code source remis, selon nos CGV', 'Formation de vos équipes', 'Suivi 30 jours',
 ];
-const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis. Livraison module par module. S’y ajoute un abonnement annuel de 10 % du prix du projet (minimum 500 € HT) : hébergement, maintenance corrective et de sécurité, sauvegardes et support.';
+const TARIF_NOTE = 'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme — 30 % à la signature, le solde à la livraison, sauf autre échéancier prévu au devis. Livraison module par module.';
 
 const FAQ = [
   { q: 'Comment se passe le paiement ?', a: 'On cadre le projet ensemble, puis on établit un devis ferme. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier.' },
@@ -192,7 +192,7 @@ export default function CrmClient() {
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>Budget</div>
               <div style={{ marginTop: 8 }}>
-                <span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(54px,8vw,104px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 0.9 }}>Sur devis</span>
+                <Link href="/demarrer-un-projet" style={{ textDecoration: 'none' }}><span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(54px,8vw,104px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 0.9 }}>Sur devis</span></Link>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 22 }}>
                 <span style={{ width: 34, height: 1, background: 'var(--line-strong)' }} aria-hidden />

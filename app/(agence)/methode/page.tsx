@@ -35,11 +35,11 @@ export default function MethodePage() {
             },
             {
               name: 'Conception',
-              text: 'Conception directement dans votre futur outil ou site, validé page par page sur une URL privée. Deux allers-retours d’ajustement inclus. ~2 semaines.',
+              text: 'Conception directement dans votre futur outil ou site, validé page par page sur une URL privée. Deux allers-retours d’ajustement inclus.',
             },
             {
               name: 'Construction',
-              text: 'Code propre par sprints hebdomadaires, environnement de test partagé. ~3 à 5 semaines.',
+              text: 'Code propre par sprints hebdomadaires, environnement de test partagé. Durée selon le type de projet : landing page 2 à 4 semaines, site vitrine 4 à 8 semaines, boutique en ligne 6 à 10 semaines, CRM/ERP sur mesure 6 à 12 semaines, application web ou mobile 8 à 16 semaines, de l’audit à la mise en ligne.',
             },
             {
               name: 'Mise en route',
@@ -166,7 +166,7 @@ export default function MethodePage() {
             <div className="methode-step methode-step-dark">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">02</span>
-                <span className="methode-step-tag methode-step-tag-light">Conception · ~ 2 semaines</span>
+                <span className="methode-step-tag methode-step-tag-light">Conception · selon le projet</span>
                 <h2 className="methode-step-title methode-step-title-light">
                   On dessine.<br />
                   Vous <span className="italic methode-italic-pink">validez.</span>
@@ -211,7 +211,7 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">03</span>
-                <span className="methode-step-tag">Construction · ~ 3 à 5 semaines</span>
+                <span className="methode-step-tag">Construction · selon le projet</span>
                 <h2 className="methode-step-title">
                   Du code <span className="italic methode-italic-pink">propre.</span><br />
                   Pas de magie.
@@ -270,7 +270,7 @@ export default function MethodePage() {
                   <li>Mise en ligne sur votre nom de domaine</li>
                   <li>Formation à la prise en main (site : 1h30, vidéo offerte)</li>
                   <li>30 jours de suivi corrections inclus</li>
-                  <li>Site : maintenance en option. CRM/ERP : abonnement annuel</li>
+                  <li>Site : maintenance en option</li>
                 </ul>
               </div>
               <div className="methode-step-right">
