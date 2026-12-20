@@ -5,17 +5,18 @@
  * dans le HTML. Les états de départ sont posés ici, jamais dans le CSS : sans JavaScript tout est visible.
  *
  * 1. Entrée de scène (après le préchargeur) : la lumière monte sur la statue, la coupe se trace du haut
- *    vers le bas, l'interface s'ouvre depuis la coupe, ses tracés et ses deux fragments se posent, puis
- *    les deux portes. Version courte si le seuil a déjà été vu pendant la visite.
+ *    vers le bas, le produit s'ouvre depuis la coupe, ses fenêtres, son prix et Bulle se posent
+ *    (components/accueil/univers-saas-mouvement.ts), puis les deux portes. Version courte si le seuil a déjà été vu pendant la visite.
  * 2. Respiration : le survol (souris) ou le focus clavier d'une porte fait gagner un peu de place à sa
  *    moitié, l'autre se retire. Au toucher, la moitié touchée respire avant le départ.
  * 3. Départ : la moitié choisie gagne tout l'écran, puis le passage enchaîne vers l'autre monde (ou,
  *    sur l'accueil, la page descend vers l'ouverture de l'agence).
- * 4. Fond vivant : un halo qui respire sur la matière, un balayage lent sur l'interface ; à l'arrêt
+ * 4. Fond vivant : un halo qui respire sur la matière, Bulle qui flotte côté produit ; à l'arrêt
  *    dès que le seuil sort de l'écran.
  */
 import { useLayoutEffect, useRef } from 'react';
 import { COURBE, DECALAGE, DUREE, apresPreloader, gsap, pointeurPrecis, preparerGsap, reduit } from '@/lib/mouvement';
+import { ambianceUniversSaas, entreeUniversSaas } from '@/components/accueil/univers-saas-mouvement';
 import { definirPrelude, lireUnivers, memoriserUnivers, type Univers } from '@/components/mouvement/passage-registre';
 
 const VU = 'elevora-seuil-vu';
@@ -35,15 +36,12 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
     const matiere = un('.seuil__matiere');
     const interf = un('.seuil__interface');
     const statueM = un('.seuil__matiere .seuil__cadre');
-    const statueI = un('.seuil__interface .seuil__cadre');
+    const usaas = un('.usaas'); // l'univers du produit (components/accueil/UniversSaas.tsx)
+    const visuelI = un('.usaas__visuel');
     const coupe = un('.seuil__coupe'); // porte la position (translation)
     const trait = un('.seuil__coupe-trait'); // le trait lui-même (se trace, s'efface)
     const halo = un('.seuil__halo');
     const voile = un('.seuil__voile');
-    const balayage = un('.seuil__balayage');
-    const traces = q<SVGGeometryElement>('.seuil__trace');
-    const cartes = q('.seuil__carte');
-    const compteur = seuil.querySelector<HTMLElement>('[data-compte]');
     const tete = q('.seuil__tete > *');
     const portes = { agence: un('[data-porte="agence"]'), produit: un('[data-porte="produit"]') };
     const lienDe = (u: Univers) => portes[u].querySelector<HTMLAnchorElement>('a')!;
@@ -78,12 +76,13 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         gsap.to(coupeObj, { v, duration: duree, ease, overwrite: 'auto', onUpdate: poserCoupe });
 
       /* ---------- fond vivant (arrêté hors écran et en mode réduit) ---------- */
-      const ambiance = gsap.timeline({ paused: true, repeat: -1 });
-      if (!doux) {
-        ambiance
-          .to(halo, { opacity: 1, duration: 4.5, ease: COURBE.souffle, yoyo: true, repeat: 1 }, 0)
-          .fromTo(balayage, { yPercent: -100 }, { yPercent: 900, duration: 6, ease: 'none' }, 1.5);
-      }
+      const ambianceMatiere = gsap.timeline({ paused: true, repeat: -1 });
+      if (!doux) ambianceMatiere.to(halo, { opacity: 1, duration: 4.5, ease: COURBE.souffle, yoyo: true, repeat: 1 }, 0);
+      const ambianceProduit = ambianceUniversSaas(usaas);
+      const ambiance = {
+        play: () => { ambianceMatiere.play(); ambianceProduit.play(); },
+        pause: () => { ambianceMatiere.pause(); ambianceProduit.pause(); },
+      };
       const html = document.documentElement;
       const io = new IntersectionObserver(([e]) => {
         if (e.isIntersecting && !entreeEnCours) ambiance.play(); else ambiance.pause();
@@ -101,16 +100,12 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         const fondu = gsap.to([scene, ...toutesPieces], { autoAlpha: 1, duration: DUREE.reduit, ease: 'none', paused: true });
         apresPreloader().then(() => { if (vivant) fondu.play(); });
       } else if (visible) {
-        const longs = traces.map((t) => (typeof t.getTotalLength === 'function' ? t.getTotalLength() : 0));
         gsap.set(statueM, { autoAlpha: 0, scale: 1.08 });
         gsap.set(trait, { scaleY: 0 });
         coupeObj.v = coupeRepos;
         coupeObj.ouv = 0;
         poserCoupe();
         entreeEnCours = true;
-        gsap.set(statueI, { x: -28 });
-        traces.forEach((t, i) => gsap.set(t, { strokeDasharray: longs[i] + 1, strokeDashoffset: longs[i] + 1 }));
-        gsap.set(cartes, { autoAlpha: 0, y: 16 });
         gsap.set(tete, { autoAlpha: 0, y: 12 });
         gsap.set(piecesDe('agence').concat(piecesDe('produit')), { autoAlpha: 0, y: 18 });
         gsap.set(seuil.querySelectorAll('.seuil__ligne > span'), { autoAlpha: 1, yPercent: 105, y: 0 });
@@ -126,26 +121,17 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
           .to(trait, { scaleY: 1, duration: 1.1 * k, ease: COURBE.geste }, 0.35 * k)
           .addLabel('interface', 0.95 * k)
           .to(coupeObj, { ouv: 1, duration: 1.15 * k, ease: COURBE.geste, onUpdate: poserCoupe }, 'interface')
-          .to(statueI, { x: 0, duration: 1.4 * k }, 'interface')
-          .to(traces, { strokeDashoffset: 0, duration: 1.3 * k, ease: 'power2.inOut', stagger: 0.04 * k }, `interface+=${0.45 * k}`)
-          .to(cartes, { autoAlpha: 1, y: 0, duration: DUREE.standard, stagger: DECALAGE.large }, `interface+=${0.7 * k}`)
+          .add(entreeUniversSaas(usaas, k), `interface+=${0.3 * k}`)
           .addLabel('portes', 1.25 * k)
           .to(tete, { autoAlpha: 1, y: 0, duration: DUREE.standard }, 'portes')
           .to(piecesDe('agence'), { autoAlpha: 1, y: 0, duration: 0.9, stagger: DECALAGE.standard }, `portes+=${0.1 * k}`)
           .to(portes.agence.querySelector('.seuil__ligne > span'), { yPercent: 0, duration: 1.1 }, '<')
           .to(piecesDe('produit'), { autoAlpha: 1, y: 0, duration: 0.9, stagger: DECALAGE.standard }, `portes+=${0.24 * k}`)
           .to(portes.produit.querySelector('.seuil__ligne > span'), { yPercent: 0, duration: 1.1 }, '<');
-        if (compteur) {
-          const cible = Number(compteur.dataset.compte) || 0;
-          const c = { n: 0 };
-          compteur.textContent = '0';
-          tl.to(c, { n: cible, duration: 1.2, ease: 'power2.out', onUpdate: () => { compteur.textContent = String(Math.round(c.n)); } }, `interface+=${0.8 * k}`);
-        }
         tl.eventCallback('onComplete', () => {
           entreeEnCours = false;
           coupeObj.ouv = 1;
           poserCoupe();
-          gsap.set([...traces], { clearProps: 'strokeDasharray,strokeDashoffset' });
           try { sessionStorage.setItem(VU, '1'); } catch { /* rien */ }
           ambiance.play();
         });
@@ -165,8 +151,7 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         const cible = u === 'agence' ? coupeRepos + COUPE.respire : u === 'produit' ? coupeRepos - COUPE.respire : coupeRepos;
         versCoupe(cible, u ? DUREE.ample : 0.8);
         gsap.to(statueM, { scale: u === 'agence' ? 1.03 : 1, duration: 1.4, ease: COURBE.entree, overwrite: 'auto' });
-        gsap.to(statueI, { scale: u === 'produit' ? 1.03 : 1, duration: 1.4, ease: COURBE.entree, overwrite: 'auto' });
-        gsap.to(cartes, { y: u === 'produit' ? -6 : 0, duration: 1, ease: COURBE.entree, stagger: 0.05, overwrite: 'auto' });
+        gsap.to(visuelI, { scale: u === 'produit' ? 1.025 : 1, duration: 1.4, ease: COURBE.entree, overwrite: 'auto' });
       };
       const moitieSous = (x: number): Univers => (x / seuil.clientWidth * 100 < coupeObj.v ? 'agence' : 'produit');
 
@@ -212,12 +197,12 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         const tl = gsap.timeline({ onComplete: resolve });
         tl.to([...autres, ...tete], { autoAlpha: 0, y: -8, duration: DUREE.court, ease: COURBE.sortie, stagger: 0.03 }, 0)
           .add(versCoupe(u === 'agence' ? 100 : 0, 0.95, COURBE.geste), 0.05)
-          .to(u === 'agence' ? statueM : statueI, { scale: 1, duration: 0.95, ease: COURBE.geste, overwrite: 'auto' }, 0.05)
+          .to(u === 'agence' ? statueM : visuelI, { scale: 1, duration: 0.95, ease: COURBE.geste, overwrite: 'auto' }, 0.05)
           .to(trait, { autoAlpha: 0, duration: DUREE.court }, 0.7)
           .to(piecesDe(u), { autoAlpha: 0, y: -10, duration: DUREE.court, ease: COURBE.sortie, stagger: 0.03 }, 0.55);
         // Vers le produit, le voile de l'interface finit en gris perle plein : le rideau du passage prend le relais sans raccord.
         if (u === 'produit') {
-          tl.to([...cartes, seuil.querySelector('.seuil__traces'), seuil.querySelector('.seuil__grille')], { autoAlpha: 0, duration: DUREE.court, ease: COURBE.sortie }, 0.5)
+          tl.to(usaas, { autoAlpha: 0, duration: DUREE.court, ease: COURBE.sortie }, 0.5)
             .to(voile, { opacity: 1, duration: 0.4, ease: 'power1.in' }, 0.6);
         }
       });
@@ -226,11 +211,11 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         actif = null;
         seuil.dataset.respire = '';
         delete seuil.dataset.depart;
-        gsap.killTweensOf([coupeObj, voile, trait, statueM, statueI, ...toutesPieces]);
+        gsap.killTweensOf([coupeObj, voile, trait, statueM, visuelI, usaas, ...toutesPieces]);
         coupeObj.v = coupeRepos;
         coupeObj.ouv = 1;
         poserCoupe();
-        gsap.set([voile, trait, statueM, statueI, ...cartes, ...toutesPieces, seuil.querySelector('.seuil__traces'), seuil.querySelector('.seuil__grille')], { clearProps: 'opacity,visibility,transform' });
+        gsap.set([voile, trait, statueM, visuelI, usaas, ...toutesPieces], { clearProps: 'opacity,visibility,transform' });
       };
 
       // Prélude du passage (navigation vers l'autre page) : la moitié choisie gagne l'écran.

@@ -1,0 +1,163 @@
+/* L'UNIVERS SAAS de l'accueil, « la table lumineuse » (components/accueil/UniversSaas.tsx).
+   Couleurs de la charte uniquement ; aucun framboise ici (le seul point framboise de l'écran est le
+   bouton de la porte du produit). Deux polices : Noto Serif Display et Montserrat.
+   Aucune animation dans ce fichier, sauf le fondu du texte entre « moitié » et « plein écran » :
+   sans JavaScript tout est visible, le script pose les états de départ (univers-saas-mouvement.ts).
+   Toutes les mesures partent du composant (unités cq*) : il tient dans n'importe quel cadre. */
+
+.usaas {
+  position: absolute; inset: 0; overflow: hidden; container-type: size;
+  font-family: var(--sans); color: var(--ink); background: var(--cream);
+}
+
+/* ---------- le fond ---------- */
+.usaas__fond {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(64cqw 78cqh at 92% 6%, rgba(43, 108, 196, 0.20), rgba(43, 108, 196, 0) 70%),
+    linear-gradient(180deg, var(--klein-tint) 0%, var(--cream) 62%);
+}
+/* Fantôme de la statue : la matière se prolonge un instant après la coupe, puis laisse la place au
+   produit. Même cadrage que la statue du seuil (variable --cadre-haut du seuil, 0 ailleurs). */
+.usaas__statue {
+  position: absolute; left: 0; right: 0; top: var(--cadre-haut, 0px); bottom: calc(var(--cadre-haut, 0px) * -1);
+  isolation: isolate; opacity: 0.9;
+  background: linear-gradient(180deg, rgba(13, 43, 80, 0.20), rgba(13, 43, 80, 0.28)), var(--klein-tint);
+  -webkit-mask-image: linear-gradient(90deg, transparent 36%, #0D0D1A 46%, #0D0D1A 52%, transparent 74%);
+  mask-image: linear-gradient(90deg, transparent 36%, #0D0D1A 46%, #0D0D1A 52%, transparent 74%);
+  transition: opacity var(--m-standard, 700ms) var(--m-entree, ease);
+}
+.usaas__statue img { object-fit: cover; object-position: 50% 50%; mix-blend-mode: screen; filter: grayscale(1) contrast(1.2) brightness(1.12); }
+.usaas[data-etendue="plein"] .usaas__statue { opacity: 0; }
+.usaas__lumiere { /* lumière de table, sous les fenêtres */
+  position: absolute; left: 50%; right: 0; top: 0; bottom: 0;
+  background: radial-gradient(46cqw 60cqh at 52% 46%, rgba(234, 233, 238, 0.9), rgba(234, 233, 238, 0) 72%);
+}
+
+/* ---------- le visuel (toujours dans la moitié droite) ---------- */
+.usaas__visuel {
+  /* Largeur de la fenêtre de devant : tout le visuel en découle. La hauteur du bandeau des cookies
+     (publiée par CookieBanner) est retirée pour que la porte du produit, remontée, reste dégagée. */
+  --u-l: min(42cqw, calc(56cqh - var(--cookie-h, 0px) * 0.9));
+  --u-barre: 26px;
+  --u-bulle: clamp(56px, calc(var(--u-l) * 0.19), 116px);
+  position: absolute; inset: 0; pointer-events: none; transform-origin: 74% 42%;
+}
+.usaas__groupe { position: absolute; left: 55cqw; top: 22cqh; width: var(--u-l); }
+
+.usaas__fenetre {
+  position: relative; border-radius: 12px; overflow: hidden;
+  background: var(--night-tint);
+  border: 1px solid rgba(13, 43, 80, 0.16);
+  box-shadow: 0 1px 2px rgba(13, 13, 26, 0.10), 0 24px 56px rgba(13, 43, 80, 0.22);
+}
+.usaas__fenetre--avant { z-index: 2; }
+.usaas__fenetre--fond {
+  position: absolute; z-index: 1; left: 56%; top: calc(var(--u-l) * -0.16); width: 80%;
+  box-shadow: 0 1px 2px rgba(13, 13, 26, 0.08), 0 14px 36px rgba(13, 43, 80, 0.14);
+}
+.usaas__fenetre--fond::after { /* la fenêtre du fond recule : voile clair */
+  content: ''; position: absolute; inset: 0; background: rgba(227, 237, 248, 0.34);
+}
+.usaas__barre {
+  display: flex; align-items: center; gap: 12px; height: var(--u-barre); padding: 0 12px;
+  background: var(--cream); border-bottom: 1px solid rgba(13, 43, 80, 0.12);
+}
+.usaas__points { display: inline-flex; gap: 5px; }
+.usaas__points i { width: 7px; height: 7px; border-radius: 50%; background: #B8B8B8; }
+.usaas__barre-nom { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-soft); white-space: nowrap; }
+.usaas__ecran { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; }
+/* La capture est agrandie depuis son coin haut gauche : on lit le menu, le titre et les chiffres. */
+.usaas__ecran img { object-fit: cover; object-position: 0 0; transform-origin: 0 0; transform: translate(-3%, -2.5%) scale(1.3); }
+
+/* Bulle, perchée sur le coin de la fenêtre. */
+.usaas__bulle {
+  position: absolute; z-index: 3; left: calc(var(--u-bulle) * -0.46); top: calc(var(--u-bulle) * -0.80);
+  width: var(--u-bulle); height: var(--u-bulle);
+}
+.usaas__bulle svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.usaas__parole {
+  position: absolute; z-index: 3; left: calc(var(--u-bulle) * 0.62); top: calc(var(--u-bulle) * -0.60);
+  margin: 0; padding: 9px 14px; white-space: nowrap;
+  font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink);
+  background: var(--cream); border: 1px solid rgba(13, 43, 80, 0.14); border-radius: 12px 12px 12px 4px;
+  box-shadow: 0 1px 2px rgba(13, 13, 26, 0.08), 0 10px 24px rgba(13, 43, 80, 0.14);
+}
+
+/* Le prix : une étiquette de nuit, accrochée au bas de la fenêtre. */
+.usaas__prix {
+  position: absolute; z-index: 3; left: -28px; bottom: -34px;
+  display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; row-gap: 0;
+  padding: 12px 18px 13px; white-space: nowrap;
+  color: var(--cream); background: var(--night); border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(13, 13, 26, 0.20), 0 18px 40px rgba(13, 13, 26, 0.28);
+}
+.usaas__prix-des { grid-column: 1 / -1; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(234, 233, 238, 0.85); }
+.usaas__prix-montant { font-family: var(--serif); font-weight: 300; font-size: clamp(34px, calc(var(--u-l) * 0.094), 52px); line-height: 1.05; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.usaas__prix-unite { font-size: 12px; font-weight: 600; color: rgba(234, 233, 238, 0.9); }
+
+/* ---------- le texte (plein écran seulement ; tient dans les 38 % de gauche) ---------- */
+.usaas__texte {
+  position: absolute; z-index: 4; left: clamp(32px, 5cqw, 80px); width: min(33cqw, 34rem); top: 18cqh; bottom: 12cqh;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px;
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--m-court, 350ms) var(--m-sortie, ease), visibility 0s linear var(--m-court, 350ms);
+}
+.usaas[data-etendue="plein"] .usaas__texte {
+  opacity: 1; visibility: visible;
+  transition: opacity var(--m-standard, 700ms) var(--m-entree, ease) 250ms, visibility 0s linear 0s;
+}
+.usaas__surtitre { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--klein); }
+.usaas__titre {
+  margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 3.7cqw, 62px); line-height: 1.08;
+  letter-spacing: -0.02em; color: var(--ink); text-wrap: balance;
+}
+.usaas__titre em { font-style: italic; color: var(--klein); }
+.usaas__accroche { margin: 0; max-width: 38ch; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
+.usaas__modules { display: flex; flex-wrap: wrap; gap: 8px; max-width: 21rem; margin: 0; padding: 0; list-style: none; }
+.usaas__modules li {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--klein-deep);
+  border: 1px solid rgba(27, 79, 138, 0.38); background: rgba(227, 237, 248, 0.6);
+}
+.usaas__lien {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0;
+  font-size: 15px; font-weight: 600; color: var(--klein-deep); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1px no-repeat;
+}
+.usaas__lien svg { flex-shrink: 0; transition: transform var(--m-court, 350ms) var(--m-entree, ease); }
+.usaas__lien:hover svg, .usaas__lien:focus-visible svg { transform: translateX(3px); }
+.usaas__lien:focus-visible { outline: 2px solid var(--klein); outline-offset: 4px; border-radius: 4px; }
+
+/* ---------- tablette en hauteur : le visuel remonte un peu, la bulle de dialogue passe au-dessus ---------- */
+@container (max-aspect-ratio: 1 / 1) and (min-width: 768px) {
+  .usaas__groupe { left: 54cqw; top: 24cqh; }
+  .usaas__parole { left: calc(var(--u-bulle) * 0.5); top: calc(var(--u-bulle) * -0.74); }
+}
+
+/* ---------- téléphone : une fenêtre qui déborde à droite, Bulle et le prix ---------- */
+@media (max-width: 767px) {
+  .usaas__visuel { --u-l: 80cqw; --u-barre: 20px; --u-bulle: 54px; }
+  .usaas__groupe { left: 53cqw; top: 31cqh; }
+  /* La capture glisse sous la barre latérale du CRM : on montre les chiffres, pas le menu. */
+  .usaas__fenetre--avant .usaas__ecran img { transform: translate(-31%, -8%) scale(1.3); }
+  /* La fenêtre du fond passe à gauche : elle n'apparaît qu'en plein écran. */
+  .usaas__fenetre--fond { left: -62%; top: 10%; width: 50%; }
+  .usaas__bulle { left: 6px; top: calc(var(--u-bulle) * -0.84); }
+  .usaas__parole { display: none; }
+  .usaas__barre { gap: 8px; padding: 0 8px; }
+  .usaas__points i { width: 5px; height: 5px; }
+  .usaas__barre-nom { font-size: 9px; }
+  .usaas__prix { left: 8px; bottom: -26px; padding: 8px 12px 9px; column-gap: 6px; }
+  .usaas__prix-des { font-size: 9px; }
+  .usaas__prix-montant { font-size: 32px; }
+  .usaas__prix-unite { font-size: 10px; }
+  .usaas__statue { -webkit-mask-image: linear-gradient(90deg, transparent 30%, #0D0D1A 46%, #0D0D1A 54%, transparent 84%); mask-image: linear-gradient(90deg, transparent 30%, #0D0D1A 46%, #0D0D1A 54%, transparent 84%); }
+  /* Le texte reste porté par la porte du produit, sous la scène. */
+  .usaas__texte { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usaas__lien svg { transition: none; }
+  .usaas__texte, .usaas[data-etendue="plein"] .usaas__texte { transition: opacity 150ms linear, visibility 0s linear 0s; }
+  .usaas__statue { transition: opacity 150ms linear; }
+}

@@ -302,3 +302,22 @@ export const SECURITE = {
   },
 };
 // Fin de SECURITE
+
+/* ---------------------------------------------------------------------------------------------
+   UNIVERS SAAS DE L'ACCUEIL (20/12/2026), components/accueil/UniversSaas.tsx. « À VALIDER PAR CÉLIAN ».
+   Le prix n'est pas écrit ici : il vient de la grille (lib/elevora-crm/grille-v3.ts, offre la moins chère).
+   --------------------------------------------------------------------------------------------- */
+export const UNIVERS_SAAS = {
+  surtitre: `${NOM_PRODUIT}, fait à Nantes`,
+  titreDebut: 'Devis, factures, planning : tout au même ',
+  titreFin: 'endroit',
+  /** {prix} : montant mensuel HT de l'offre la moins chère ; {jours} : durée de l'essai. */
+  accroche: 'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Essai gratuit de {jours} jours, sans carte bancaire.',
+  modules: ['Clients', 'Devis', 'Factures', 'Relances', 'Pipeline', 'Planning'],
+  lien: 'Voir les modules',
+  prixDes: 'Dès',
+  prixUnite: 'HT par mois',
+  /** Ce que dit Bulle (elle fait visiter le CRM : aucune promesse sur l'assistant IA, pas encore en vente). */
+  parole: 'Je vous fais visiter ?',
+  fenetres: { avant: 'Vue d’ensemble', fond: 'Calendrier' },
+};

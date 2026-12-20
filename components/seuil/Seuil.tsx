@@ -4,14 +4,15 @@ import { CROSS_LINK } from '@/lib/elevora-crm/copy';
 import { SEUIL_IMAGES_DEFINITIVES, STATUE_SEUIL, fondUrl } from '@/lib/fonds';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import { SEUIL } from '@/lib/produit-textes';
+import UniversSaas from '@/components/accueil/UniversSaas';
 import SeuilMouvement from './SeuilMouvement';
 import '@/app/seuil/seuil.css';
 
 /**
  * LE SEUIL, piste « la statue partagée » (choix de Claude, accord de Célian du 16/12/2026) :
- * UNE statue coupée en deux. À gauche la MATIÈRE (marbre, lumière de musée : l'agence) ; à droite la
- * même statue traversée d'INTERFACE (voile clair, grille, tracés, deux fragments de l'outil, en
- * HTML/SVG) : le produit. Survol et focus font respirer une moitié ; choisir une porte la fait gagner
+ * UNE statue coupée en deux. À gauche la MATIÈRE (marbre, lumière de musée : l'agence) ; à droite le
+ * PRODUIT, sur une table de lumière : components/accueil/UniversSaas.tsx (vraies captures du CRM, Bulle,
+ * le prix ; depuis le 20/12/2026, l'ancienne moitié est dans docs/archives/seuil-interface-2026-12-20/). Survol et focus font respirer une moitié ; choisir une porte la fait gagner
  * tout l'écran, puis le passage (components/mouvement/PassageUnivers.tsx) mène à l'autre monde.
  *
  * Deux usages :
@@ -48,46 +49,9 @@ export default function Seuil({ contexte }: { contexte: 'accueil' | 'page' }) {
         </div>
 
         <div className="seuil__moitie seuil__interface">
-          <div className="seuil__cadre">
-            <Image src={srcInterface} alt="" fill loading="eager" sizes="100vw" className="seuil__statue seuil__statue--interface" />
-          </div>
+          {/* L'univers du produit (20/12/2026) : composant à part, qui tient aussi en plein écran. */}
+          <UniversSaas statue={srcInterface} />
           <span className="seuil__voile" />
-          <span className="seuil__grille" />
-          <span className="seuil__balayage" />
-          {/* Tracés posés sur la statue : même cadrage que l'image (slice = object-fit: cover). */}
-          <svg className="seuil__traces" viewBox={`0 0 ${STATUE_SEUIL.largeur} ${STATUE_SEUIL.hauteur}`} preserveAspectRatio="xMidYMid slice">
-            <circle className="seuil__trace seuil__trace--anneau" cx="962" cy="250" r="318" />
-            <line className="seuil__trace seuil__trace--repere" x1="958" y1="222" x2="1760" y2="222" />
-            <g className="seuil__trace-graduations">
-              {Array.from({ length: 12 }, (_, i) => (
-                <line key={i} className="seuil__trace seuil__trace--graduation" x1={1000 + i * 64} y1="222" x2={1000 + i * 64} y2={i % 4 === 0 ? 240 : 232} />
-              ))}
-            </g>
-            <line className="seuil__trace seuil__trace--mesure" x1="1636" y1="222" x2="1636" y2="402" />
-            <line className="seuil__trace seuil__trace--repere" x1="958" y1="402" x2="1652" y2="402" />
-            <path className="seuil__trace seuil__trace--contour" d="M1150 598 C 1250 610 1350 650 1420 720 S 1500 880 1506 1080" />
-            <g className="seuil__visee">
-              <circle className="seuil__trace" cx="1034" cy="222" r="17" />
-              <line className="seuil__trace" x1="1034" y1="196" x2="1034" y2="248" />
-              <line className="seuil__trace" x1="1008" y1="222" x2="1060" y2="222" />
-            </g>
-            <text className="seuil__cote" x="1652" y="318">1 : 1,618</text>
-          </svg>
-          {/* Deux fragments de l'outil (illustration, données fictives). */}
-          <div className="seuil__cartes">
-            <div className="seuil__carte seuil__carte--chiffre">
-              <span className="seuil__carte-libelle">Devis signés</span>
-              <span className="seuil__carte-valeur"><span data-compte="12">12</span><small>ce mois-ci</small></span>
-              <svg className="seuil__courbe" viewBox="0 0 120 32" preserveAspectRatio="none">
-                <path d="M0 28 C 14 27 20 22 32 22 S 52 25 62 17 S 84 13 94 9 S 112 6 120 3" />
-              </svg>
-            </div>
-            <div className="seuil__carte seuil__carte--puce">
-              <i />
-              <span>Relance envoyée</span>
-              <span className="seuil__carte-ref">F-0118</span>
-            </div>
-          </div>
         </div>
 
         <span className="seuil__coupe"><span className="seuil__coupe-trait" /></span>

@@ -1,6 +1,7 @@
 /* LE SEUIL, « la statue partagée » (components/seuil/Seuil.tsx, mouvement : SeuilMouvement.tsx).
-   Une statue coupée en deux : à gauche la matière (l'agence), à droite la même statue traversée
-   d'interface (le produit). Mobile d'abord : la scène en haut, les deux portes empilées dessous.
+   Une statue coupée en deux : à gauche la matière (l'agence), à droite le produit sur sa table de
+   lumière (components/accueil/UniversSaas.tsx et univers-saas.css, depuis le 20/12/2026 ; l'ancienne
+   moitié « interface » est dans docs/archives/seuil-interface-2026-12-20/). Mobile d'abord : la scène en haut, les deux portes empilées dessous.
    Ancienne version fixe : docs/archives/seuil-fixe-2026-12-16/. Couleurs de la charte uniquement ;
    un seul point framboise (le bouton du produit). Aucune animation ici : tout est visible sans
    JavaScript, le script pose les états de départ. */
@@ -43,7 +44,6 @@ html[data-seuil="visible"] .roman-rail { opacity: 0; visibility: hidden; transit
 /* Images définitives (manifeste lib/fonds.ts) : chaque moitié prend sa propre image. */
 .seuil--definitif .seuil__matiere .seuil__cadre { right: 44%; }
 .seuil--definitif .seuil__interface .seuil__cadre { left: 44%; }
-.seuil--definitif .seuil__traces { display: none; }
 
 .seuil__halo { /* lumière de musée qui respire (bleu à gauche, rose à droite) */
   position: absolute; inset: 0; opacity: 0.55; pointer-events: none;
@@ -65,65 +65,11 @@ html[data-seuil="visible"] .roman-rail { opacity: 0; visibility: hidden; transit
   background: radial-gradient(55% 50% at 100% 100%, rgba(234, 233, 238, 0.78), rgba(234, 233, 238, 0) 72%);
 }
 .seuil__voile { /* s'épaissit jusqu'au gris perle plein au départ vers le produit (raccord du passage) */
-  position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background:
     linear-gradient(180deg, rgba(227, 237, 248, 0.9), rgba(234, 233, 238, 0) 45%),
     var(--cream);
 }
-.seuil__grille {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    linear-gradient(90deg, rgba(27, 79, 138, 0.09) 1px, transparent 1px),
-    linear-gradient(rgba(27, 79, 138, 0.09) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: calc(50% + 0.5px) 0;
-  -webkit-mask-image: radial-gradient(120% 90% at 70% 40%, #0D0D1A 30%, transparent 85%);
-  mask-image: radial-gradient(120% 90% at 70% 40%, #0D0D1A 30%, transparent 85%);
-}
-.seuil__balayage {
-  position: absolute; left: 0; right: 0; top: 0; height: 10%; pointer-events: none;
-  transform: translateY(-100%);
-  background: linear-gradient(180deg, rgba(43, 108, 196, 0), rgba(43, 108, 196, 0.07) 85%, rgba(43, 108, 196, 0.35) 100%);
-  will-change: transform;
-}
-
-/* Tracés : même cadrage que l'image (slice = cover). */
-.seuil__traces {
-  position: absolute; left: 0; width: 100%; top: var(--cadre-haut); height: 100%;
-  overflow: visible; pointer-events: none;
-}
-.seuil__trace { fill: none; stroke: var(--klein); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.55; }
-.seuil__trace--anneau { opacity: 0.4; }
-.seuil__trace--contour { stroke-dasharray: 4 6; opacity: 0.5; }
-.seuil__trace--graduation { opacity: 0.5; }
-.seuil__visee .seuil__trace { opacity: 0.85; }
-.seuil__cote { font-family: var(--sans); font-size: 22px; font-weight: 600; letter-spacing: 0.08em; fill: var(--klein); opacity: 0.8; }
-
-/* Fragments de l'outil : boîte au cadrage de l'image, cartes placées en % de l'image. */
-.seuil__cartes {
-  position: absolute; left: 50%; top: calc(50% + var(--cadre-haut));
-  width: max(100cqw, 177.41cqh); aspect-ratio: 1916 / 1080;
-  translate: -50% -50%; pointer-events: none;
-}
-.seuil__carte {
-  position: absolute; font-family: var(--sans); color: var(--ink);
-  background: rgba(234, 233, 238, 0.86);
-  border: 1px solid rgba(27, 79, 138, 0.16); border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(26, 26, 46, 0.06), 0 14px 36px rgba(13, 43, 80, 0.12);
-}
-.seuil__carte--chiffre { left: 56%; top: 9%; width: 132px; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 2px; }
-.seuil__carte-libelle { white-space: nowrap; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
-.seuil__carte-valeur { display: flex; align-items: baseline; gap: 6px; font-size: 26px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--klein-deep); }
-.seuil__carte-valeur small { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
-.seuil__courbe { display: block; width: 100%; height: 22px; margin-top: 2px; }
-.seuil__courbe path { fill: none; stroke: var(--klein-bright); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.seuil__carte--puce {
-  left: 53%; top: 63%; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 600;
-}
-.seuil__carte--puce i { width: 7px; height: 7px; border-radius: 50%; background: var(--klein-bright); box-shadow: 0 0 0 3px rgba(43, 108, 196, 0.18); }
-.seuil__carte-ref { font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-
 /* La coupe : un trait de lumière, bleu vers rose, à la frontière des deux mondes. */
 .seuil__coupe { position: absolute; inset: 0; pointer-events: none; transform: translate3d(var(--coupe), 0, 0); }
 .seuil__coupe-trait {
@@ -192,17 +138,13 @@ html[data-univers="produit"] .seuil__porte--produit .seuil__dernier { display: i
     content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; pointer-events: none;
     background: linear-gradient(180deg, rgba(13, 13, 26, 0), rgba(13, 13, 26, 0.72));
   }
+  /* L'ombre ne vaut que pour la matière : le produit, clair, passe au-dessus d'elle. */
+  .seuil__interface { z-index: 1; }
+  .seuil__coupe { z-index: 2; }
   .seuil__tete { bottom: auto; top: calc(max(47svh, 330px) - 18px); translate: 0 -100%; }
   .seuil__portes { flex: 1 0 auto; }
   .seuil__porte { flex: 1 0 auto; justify-content: center; gap: 6px; padding: 18px 20px 20px; }
   .seuil__phrase { margin-bottom: 4px; }
-  .seuil__carte--chiffre { left: 55%; top: 15%; width: auto; min-width: 104px; padding: 8px 10px 6px; }
-  .seuil__carte-libelle { font-size: 9px; letter-spacing: 0.12em; }
-  .seuil__carte-valeur { font-size: 21px; }
-  .seuil__carte-valeur small { display: none; }
-  .seuil__carte--puce { left: 51.5%; top: 70%; font-size: 10px; padding: 6px 10px; }
-  .seuil__carte-ref { display: none; }
-  .seuil__trace--contour, .seuil__cote { display: none; }
 }
 
 /* ---------- tablette et ordinateur : une scène, deux moitiés, les portes posées dessus ---------- */
@@ -227,11 +169,6 @@ html[data-univers="produit"] .seuil__porte--produit .seuil__dernier { display: i
   html[data-univers="produit"] .seuil__porte--produit { order: 0; }
   .seuil__nom { font-size: clamp(40px, 4.6vw, 68px); }
   .seuil__phrase { font-size: 16px; }
-}
-@media (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
-  /* tablette en hauteur : la statue remplit la largeur, les fragments se rapprochent du visage */
-  .seuil__carte--chiffre { left: 57%; top: 7%; }
-  .seuil__carte--puce { left: 52%; top: 66%; }
 }
 
 /* Bandeau des cookies ouvert (hauteur publiée par components/CookieBanner.tsx) : les deux portes et
