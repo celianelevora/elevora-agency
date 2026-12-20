@@ -10,10 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
-import { COMPOSER, OFFERS, QUIZ, TABLE, fill } from '@/lib/elevora-crm/copy';
+import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
-import { formatEuros } from '@/lib/elevora-crm/format';
-import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
+import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
 import {
   answersCode as toCode,
@@ -233,8 +232,8 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
                 {OFFERS.promotions}
               </p>
               <p>
-                <strong>{OFFERS.bulleLabel} : </strong>
-                {fill(OFFERS.bulle, { questions: String(GRILLE_V3.bulle.questionsParMois), prix: formatEuros(GRILLE_V3.bulle.mensuelHtCents) })}
+                <strong>{OFFERS.bulleLabel}. </strong>
+                {texteAbonnementBulle()}
               </p>
               <p>
                 {OFFERS.moreBefore}

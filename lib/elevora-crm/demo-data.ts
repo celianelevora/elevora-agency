@@ -60,16 +60,18 @@ const MODULES: CatalogModule[] = (
     ['IA1', 'Devis par IA', 'IA', 'large', 'Une description, éventuellement un budget : le devis est prêt à relire.', ['F1']],
     ['IA2', 'Rédaction, correction et synthèse', 'IA', 'medium', 'Reformuler un texte, corriger un devis, résumer un besoin.', []],
     ['IA3', 'Saisie vocale', 'IA', 'small', 'Parler au lieu de taper : le texte arrive dans le champ, prêt à relire.', []],
+    ['IA5', 'Bulle, l’assistant IA', 'IA', 'large', 'Une seule offre, Lire et agir : vous posez une question au CRM/ERP comme à un collègue, Bulle répond et prépare la suite.', []],
   ] as const
 ).map(([code, name, family, size, description, requires]) => ({
   code,
   name,
   family,
-  size,
+  // Famille IA : ni taille ni prix de module (le `size` du tableau ci-dessus n'est qu'une donnée de format).
+  size: family === 'IA' ? null : size,
   description,
   requires: [...requires],
   monthly_ht_cents: family === 'IA' ? null : GRID.sizes[size],
-  pricing_mode: family === 'IA' ? (code === 'IA3' ? 'free' : 'usage') : 'monthly',
+  pricing_mode: family === 'IA' ? (code === 'IA3' ? 'free' : code === 'IA5' ? 'subscription' : 'usage') : 'monthly',
 }));
 
 function ttc(ht: number): number {
@@ -220,7 +222,7 @@ export function demoQuote(p: QuoteParams): Quote {
     priced.forEach((m, i) => {
       const bp = [...DISCOUNTS].reverse().find((d) => i + 1 >= d.from)!.bp;
       const net = m.monthly_ht_cents! - Math.floor((m.monthly_ht_cents! * bp + 5000) / 10000);
-      lines.push({ code: m.code, name: m.name, size: m.size, base_monthly_cents: m.monthly_ht_cents!, discount_basis_points: bp, monthly_cents: net });
+      lines.push({ code: m.code, name: m.name, size: m.size ?? undefined, base_monthly_cents: m.monthly_ht_cents!, discount_basis_points: bp, monthly_cents: net });
       ht += net;
     });
     if (extraSeats > 0) lines.push({ code: 'seats', quantity: extraSeats, monthly_cents: extraSeats * ENTERPRISE.extraSeat });

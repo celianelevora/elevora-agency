@@ -39,7 +39,7 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Voit seulement ce que la personne a le droit de voir',
       'Répond à vos questions : « Qui n’a pas payé ? »',
       'Crée tâches, rendez-vous et brouillons après votre accord, sans jamais envoyer ni supprimer',
-      '200 questions par mois',
+      '200 questions par mois, en abonnement à part (détail sur la page Tarifs)',
     ],
   },
   F3: {

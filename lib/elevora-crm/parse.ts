@@ -10,6 +10,14 @@ const isIntOrNull = (v: unknown) => v === null || isInt(v);
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/**
+ * Bulle (IA5) est un abonnement à part, sans taille ni prix de module, quoi que dise une réponse plus ancienne du serveur
+ * (le devis rend encore `IA5: "usage"` dans sa carte `usage`, 20/12/2026).
+ */
+const CODE_BULLE = 'IA5';
+const bulleEnAbonnement = (m: Catalog['modules'][number]): Catalog['modules'][number] =>
+  m.code === CODE_BULLE ? { ...m, size: null, monthly_ht_cents: null, pricing_mode: 'subscription' } : m;
+
 /** Contrôle de forme du catalogue (les champs utilisés par la page). */
 export function parseCatalog(raw: unknown): Catalog | null {
   if (!isObj(raw)) return null;
@@ -38,8 +46,8 @@ export function parseCatalog(raw: unknown): Catalog | null {
     ? modules.filter(
         (m): m is Catalog['modules'][number] =>
           isObj(m) && isStr(m.code) && isStr(m.name) && isStr(m.description) && isIntOrNull(m.monthly_ht_cents) &&
-          Array.isArray(m.requires) && ['monthly', 'usage', 'free'].includes(m.pricing_mode as string),
-      )
+          Array.isArray(m.requires) && ['monthly', 'usage', 'free', 'subscription'].includes(m.pricing_mode as string),
+      ).map(bulleEnAbonnement)
     : [];
   return {
     ...(raw as unknown as Catalog),
@@ -54,5 +62,7 @@ export function parseQuote(raw: unknown): Quote | null {
   if (!isInt(raw.ht_cents) || !isInt(raw.vat_cents) || !isInt(raw.ttc_cents) || !isStr(raw.recommended_offer)) return null;
   if (!raw.lines.every((l) => isObj(l) && isStr(l.code) && isInt(l.monthly_cents))) return null;
   if (raw.receipt !== undefined && (!isStr(raw.receipt) || !/^[A-Za-z0-9_.-]{1,3072}$/.test(raw.receipt))) return null;
-  return { ...(raw as unknown as Quote), usage: isObj(raw.usage) ? (raw.usage as Record<string, string>) : {} };
+  const usage = isObj(raw.usage) ? { ...(raw.usage as Record<string, string>) } : {};
+  if (CODE_BULLE in usage) usage[CODE_BULLE] = 'subscription';
+  return { ...(raw as unknown as Quote), usage };
 }

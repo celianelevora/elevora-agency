@@ -9,6 +9,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { COMPOSER, QUIZ, fill } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE, requestQuote } from '@/lib/elevora-crm/api';
 import { formatEuros, formatPercent } from '@/lib/elevora-crm/format';
+import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
+import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import type { CatalogModule } from '@/lib/elevora-crm/types';
 import EcrmTrialLink from './EcrmTrialLink';
@@ -54,7 +56,9 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
               ? `${formatEuros(m.monthly_ht_cents)} ${COMPOSER.perMonth}`
               : m.pricing_mode === 'free'
                 ? COMPOSER.free
-                : COMPOSER.usage;
+                : m.pricing_mode === 'subscription'
+                  ? `${COMPOSER.subscription} : ${formatEuros(GRILLE_V3.bulle.mensuelHtCents)} ${COMPOSER.perMonth}`
+                  : COMPOSER.usage;
           return (
             <div key={m.code} className="ecrm-mod">
               <input type="checkbox" id={id} checked={picked.includes(m.code)} onChange={() => toggle(m.code)} aria-describedby={`${id}-d`} />
@@ -97,7 +101,8 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
                 <ul>
                   {Object.entries(q.usage).map(([code, mode]) => (
                     <li key={code}>
-                      {names.get(code) ?? code} : {mode === 'free' ? COMPOSER.free : COMPOSER.usage}
+                      {names.get(code) ?? code}
+                      {mode === 'subscription' ? `. ${texteAbonnementBulle()}` : ` : ${mode === 'free' ? COMPOSER.free : COMPOSER.usage}`}
                     </li>
                   ))}
                 </ul>

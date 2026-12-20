@@ -3,6 +3,7 @@
  * Ne pas modifier à la main : relancer le script quand le catalogue du SaaS change.
  * Source (lecture seule) : CRM SAAS/elevora-crm-front/config/modules.json.
  * 98 modules, 14 familles, 15 en vente (« available_to_sell »), 83 pas encore.
+ * 20/12/2026 : seul IA5 (Bulle) est passé à « en vente » à la main (le SaaS la vend depuis le 20/12) ; le reste de l'instantané n'a pas été relancé.
  * Aucun prix ici : les prix viennent du serveur (/public/site/catalog).
  */
 
@@ -636,7 +637,7 @@ export const MODULES: ModuleProduit[] = [
       "Lire. Répond : « Qui n'a pas payé ? »",
       "Lire et agir. Crée tâches, rendez-vous et brouillons après votre accord, sans jamais envoyer ni supprimer"
     ],
-    "enVente": false,
+    "enVente": true,
     "requiert": []
   },
   {

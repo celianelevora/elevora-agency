@@ -17,7 +17,7 @@ import {
 } from '../../lib/elevora-crm/state.ts';
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
-import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
+import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -322,6 +322,13 @@ ok(() => {
     assert.ok(!/>Sur devis</.test(read(f)) && read(f).includes('>Démarrer un projet</span></Link>'), f);
   }
   assert.ok(read('app/(agence)/tarifs/page.tsx').includes('amount: "Démarrer un projet",'), 'Tarifs : Démarrer un projet');
+  // 20/12/2026 : la carte « CRM/ERP sur mesure » et la FAQ du produit parlent d'un projet de l'agence : plus de « sur devis ».
+  //   Seule la carte du configurateur au-delà du volume maximum (quoteCard) garde « Sur devis » (vrai devis du SaaS).
+  const copyCode = copy.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.deepEqual(copyCode.match(/sur devis/gi), ['Sur devis'], '« Sur devis » seulement sur la carte du volume maximum');
+  assert.ok(/quoteCard: \{\s*title: 'Sur devis'/.test(copyCode), 'la carte du volume maximum garde « Sur devis »');
+  const sur = copyCode.slice(copyCode.indexOf('custom: {'), copyCode.indexOf('tradesTitle'));
+  assert.ok(sur.includes("button: 'Démarrer un projet'"), 'carte CRM/ERP sur mesure : Démarrer un projet');
   // Descriptions pour les moteurs de recherche des projets de l'agence (20/12/2026) : plus de « sur devis ».
   for (const f of ['app/(agence)/tarifs/page.tsx', 'app/(agence)/services/application-web-mobile/page.tsx', 'app/(agence)/services/crm-outil-de-gestion/page.tsx']) {
     const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -377,19 +384,37 @@ ok(() => {
   // c. Libellés des offres.
   const labels = lire('config/labels.php');
   for (const o of [...GRILLE_V3.offres.map((x) => [x.code, x.libelle]), ['entreprise', 'Entreprise']]) assert.ok(labels.includes(`'billing.offer.${o[0]}' => '${o[1]}'`), `libellé ${o[0]}`);
-  // d. Bulle, offre unique « Lire et agir » : ligne act_base, jamais changée ensuite.
+  // d. Bulle, offre unique « Lire et agir » : ligne act_base et paliers act_q*, jamais changés ensuite.
   const bulle = sql('202612171845_bulle_two_offers.sql').match(/\('act_base','act',(\d+),(\d+),/);
   assert.ok(bulle, 'tarif act_base lisible');
   assert.deepEqual([GRILLE_V3.bulle.questionsParMois, GRILLE_V3.bulle.mensuelHtCents], [+bulle[1], +bulle[2]], 'Bulle Lire et agir');
+  const paliersSaaS = [...sql('202612171845_bulle_two_offers.sql').matchAll(/\('act_q\d+','act',(\d+),(\d+),/g)].map(([, q, c]) => ({ questions: +q, mensuelHtCents: +c }));
+  assert.equal(paliersSaaS.length, 4, 'quatre paliers de Bulle lus dans le SaaS');
+  assert.deepEqual(GRILLE_V3.bulle.paliers.map((p) => ({ ...p })), paliersSaaS, 'paliers de Bulle');
   assert.deepEqual(migrations.filter((f) => /update app\.assistant_tariffs[^;]*monthly_ht_cents/i.test(sql(f))), [], 'prix de Bulle jamais réécrit');
-  // e. Taille de prix des modules vendus : config/modules.json.
+  // e. Taille de prix des modules vendus : config/modules.json, HORS famille IA. La famille IA n'a ni taille ni prix de module
+  //    (SitePricing::catalog rend size: null) : IA3 « Inclus », IA5 (Bulle) abonnement à part, les autres « À l'usage ». Elle est contrôlée à part.
   const mods = JSON.parse(lire('config/modules.json'));
-  const vendus = Object.fromEntries(Object.entries(mods).filter(([, m]) => m.available_to_sell).map(([c, m]) => [c, m.price_size]));
-  assert.deepEqual({ ...TAILLES_V3 }, vendus, 'tailles des modules vendus');
+  const vendusTous = Object.entries(mods).filter(([, m]) => m.available_to_sell);
+  const vendus = Object.fromEntries(vendusTous.filter(([, m]) => m.family !== 'IA').map(([c, m]) => [c, m.price_size]));
+  const vendusIA = vendusTous.filter(([, m]) => m.family === 'IA').map(([c]) => c);
+  const comparerTailles = (tailles) => assert.deepEqual({ ...tailles }, vendus, 'tailles des modules vendus');
+  comparerTailles(TAILLES_V3);
+  // Contre-épreuve : un module IA compté dans une taille (le défaut d'origine : IA5 « large ») fait échouer la comparaison.
+  assert.ok(vendusIA.includes('IA5'), 'le SaaS vend Bulle (IA5)');
+  for (const c of vendusIA) assert.throws(() => comparerTailles({ ...TAILLES_V3, [c]: 'large' }), assert.AssertionError, `${c} compté en « large » doit échouer`);
+  assert.throws(() => comparerTailles({ ...TAILLES_V3, F1: 'small' }), assert.AssertionError, 'une mauvaise taille hors IA doit échouer');
+  assert.ok(!Object.keys(TAILLES_V3).some((c) => /^IA/.test(c)), 'aucune taille pour la famille IA');
+  // Règle du serveur pour la famille IA, relue dans son code.
+  const sitePricing = lire('src/Signup/SitePricing.php');
+  assert.ok(sitePricing.includes("'size' => $module->family === 'IA' ? null : $size"), 'serveur : aucune taille pour la famille IA');
+  assert.ok(sitePricing.includes("'pricing_mode' => $module->family === 'IA' ? ($code === 'IA3' ? 'free' : ($code === 'IA5' ? 'subscription' : 'usage')) : 'monthly'"), 'serveur : mode de paiement de la famille IA');
+  for (const c of vendusIA) assert.equal(modeModuleIa(c), c === 'IA3' ? 'free' : c === 'IA5' ? 'subscription' : 'usage', `mode de ${c}`);
   // f. Le catalogue de repli a la forme et les montants du serveur : mêmes offres, étapes et curseur que le jeu d'exemple (qui imite le serveur, groupes 3 à 6).
   const instantane = JSON.parse(readFileSync(join(ROOT, 'lib/modules-produit.ts'), 'utf8').split('export const MODULES: ModuleProduit[] = ')[1].replace(/;\s*$/, ''));
   const enVente = instantane.filter((m) => m.enVente);
-  for (const m of enVente) assert.ok(TAILLES_V3[m.code], `taille connue pour ${m.code}`);
+  for (const m of enVente.filter((x) => x.famille !== 'IA')) assert.ok(TAILLES_V3[m.code], `taille connue pour ${m.code}`);
+  assert.deepEqual(enVente.filter((x) => x.famille === 'IA').map((x) => x.code).sort(), [...vendusIA].sort(), 'modules IA en vente : ceux du SaaS');
   const R = catalogueGrilleV3(enVente);
   assert.ok(parseCatalog(R), 'le repli passe le contrôle de forme');
   assert.deepEqual(R.offers, C.offers, 'offres');
@@ -402,7 +427,28 @@ ok(() => {
   assert.equal(ttcCents(1900), 2280);
   for (const m of R.modules) {
     assert.equal(m.monthly_ht_cents, m.family === 'IA' ? null : v3.module_monthly_cents[vendus[m.code]], `prix de ${m.code}`);
+    if (m.family === 'IA') assert.deepEqual([m.size, m.pricing_mode], [null, modeModuleIa(m.code)], `${m.code} : ni taille ni prix de module`);
   }
+  const bulleRepli = R.modules.find((m) => m.code === 'IA5');
+  assert.ok(bulleRepli, 'Bulle est dans la grille du site');
+  assert.deepEqual([bulleRepli.size, bulleRepli.monthly_ht_cents, bulleRepli.pricing_mode], [null, null, 'subscription'], 'Bulle : abonnement à part, ni taille ni prix de module');
+  assert.ok(R.modules.every((m) => m.size === null || m.family !== 'IA'), 'aucun module IA avec une taille');
+  // Le serveur rend IA5 : taille nulle, mode « subscription » ; son devis dit encore `IA5: "usage"` : le site lit un abonnement de toute façon.
+  const bulleServeur = { code: 'IA5', name: 'Bulle', family: 'IA', size: null, description: 'x', monthly_ht_cents: null, requires: [], pricing_mode: 'subscription' };
+  const cat = parseCatalog({ ...C, modules: [bulleServeur, { ...bulleServeur, code: 'IA1', pricing_mode: 'usage' }] });
+  assert.ok(cat, 'catalogue avec IA5 en abonnement accepté');
+  assert.deepEqual(cat.modules.map((m) => [m.code, m.size, m.monthly_ht_cents, m.pricing_mode]), [['IA5', null, null, 'subscription'], ['IA1', null, null, 'usage']]);
+  assert.equal(parseCatalog({ ...C, modules: [{ ...bulleServeur, pricing_mode: 'usage' }] }).modules[0].pricing_mode, 'subscription', 'IA5 « usage » lu comme abonnement');
+  assert.equal(parseQuote({ ...demoQuote({ selectedOffer: 'composition', modules: ['F1'] }), usage: { IA5: 'usage', IA1: 'usage' } }).usage.IA5, 'subscription', 'devis : IA5 lu comme abonnement');
+  assert.equal(parseQuote({ ...demoQuote({ selectedOffer: 'composition', modules: ['F1'] }), usage: { IA5: 'usage', IA1: 'usage' } }).usage.IA1, 'usage');
+  // Texte affiché pour Bulle : exactement la consigne du 20/12 (gabarit de copy.ts rempli avec la grille).
+  const gabarit = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8').match(/ {2}bulle: '([^']*)',/)[1];
+  const b = GRILLE_V3.bulle;
+  const palier = (p) => `${p.questions >= 1000 ? '1\u202F000' : p.questions} questions ${formatEuros(p.mensuelHtCents)}`;
+  const texte = gabarit.replace('{prix}', formatEuros(b.mensuelHtCents)).replace('{questions}', String(b.questionsParMois)).replace('{offre}', b.offre).replace('{paliers}', b.paliers.map(palier).join(', '));
+  assert.equal(texte.replace(/[\u00A0\u202F]/g, ' '), 'Abonnement à part : 19 € HT par mois, 200 questions (offre « Lire et agir »). Paliers en option : 400 questions 25 €, 500 questions 28 €, 750 questions 34 €, 1 000 questions 40 € HT par mois. Ne s’ajoute pas au prix de la composition.');
+  assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmExplorer.tsx'), 'utf8').includes('{texteAbonnementBulle()}'), 'la page Tarifs affiche le texte de Bulle');
+  assert.ok(/subscription/.test(readFileSync(join(ROOT, 'components/elevora-crm/EcrmComposer.tsx'), 'utf8')), 'la composition distingue l’abonnement de Bulle');
   assert.deepEqual(R.composition.discounts.map((d) => d.rate_percent), ['0', '10', '15', '25', '30']);
   // g. Branchement : sans réponse du serveur, la page montre la grille (plus jamais « Réessayer » seul) ; la réponse du serveur la remplace.
   const explorer = readFileSync(join(ROOT, 'components/elevora-crm/EcrmExplorer.tsx'), 'utf8');

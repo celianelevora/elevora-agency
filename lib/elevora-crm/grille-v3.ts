@@ -7,7 +7,8 @@
  * - offres, document supplémentaire, curseur, TVA, mois payés en annuel : `migrations/202611251802_fill_volume_pricing.sql` ;
  * - socle, modules, remises par tranche, Entreprise, licences : `config/module-pricing-v3.json` ;
  * - taille de prix de chaque module vendu : `config/modules.json` (`price_size`) ;
- * - Bulle, offre unique « Lire et agir » : `migrations/202612171845_bulle_two_offers.sql` (ligne `act_base`).
+ * - Bulle, offre unique « Lire et agir » et ses paliers de questions : `migrations/202612171845_bulle_two_offers.sql` (lignes `act_*`) ;
+ * - famille IA : jamais de taille ni de prix de module (`src/Signup/SitePricing.php`) ; Bulle (IA5) se paie par son abonnement à part.
  * Le contrôle `tests/elevora-crm/elevora-crm.check.mjs` (groupe 15) relit ces fichiers et échoue au moindre écart.
  *
  * Le catalogue construit ici suit la forme et les règles de `GET /public/site/catalog`
@@ -42,10 +43,24 @@ export const GRILLE_V3 = {
     surMesureAuDela: 25,
   },
   entreprise: { mensuelHtCents: 9900, licencesIncluses: 2, licenceSupplementaireHtCents: 2000, licencesMin: 2, licencesMax: 50, documentsParLicence: 100 },
-  bulle: { offre: 'Lire et agir', questionsParMois: 200, mensuelHtCents: 1900 },
+  // Abonnement à part : il ne s'ajoute jamais au prix d'une composition. Les paliers sont en option (choix du 20/12/2026, à confirmer).
+  bulle: {
+    offre: 'Lire et agir',
+    questionsParMois: 200,
+    mensuelHtCents: 1900,
+    paliers: [
+      { questions: 400, mensuelHtCents: 2500 },
+      { questions: 500, mensuelHtCents: 2800 },
+      { questions: 750, mensuelHtCents: 3400 },
+      { questions: 1000, mensuelHtCents: 4000 },
+    ],
+  },
 } as const;
 
-/** Taille de prix des modules vendus par le SaaS (`config/modules.json`, `price_size`). */
+/**
+ * Taille de prix des modules vendus par le SaaS HORS famille IA (`config/modules.json`, `price_size`).
+ * La famille IA n'a ni taille ni prix de module : voir `modeModuleIa`.
+ */
 export const TAILLES_V3: Readonly<Record<string, 'small' | 'medium' | 'large'>> = {
   V1: 'medium',
   V2: 'small',
@@ -59,10 +74,13 @@ export const TAILLES_V3: Readonly<Record<string, 'small' | 'medium' | 'large'>> 
   P2: 'medium',
   P3: 'small',
   O8: 'small',
-  IA1: 'large',
-  IA3: 'small',
   I1: 'small',
 };
+
+/** Mode de paiement d'un module de la famille IA, comme le serveur (SitePricing::catalog) : IA3 inclus, IA5 (Bulle) abonnement à part, les autres à l'usage. */
+export function modeModuleIa(code: string): 'free' | 'usage' | 'subscription' {
+  return code === 'IA3' ? 'free' : code === 'IA5' ? 'subscription' : 'usage';
+}
 
 /** Module tel que le site le connaît (instantané `lib/modules-site.ts`), avant prix. */
 export interface ModuleRepli {
@@ -149,7 +167,7 @@ function tauxEnPourcent(pointsDeBase: number): string {
 
 /**
  * Catalogue de repli, de même forme que la réponse du serveur. `modules` : les modules que le site présente à la vente ;
- * un module sans taille connue de la grille n'est pas proposé (jamais de prix inventé).
+ * un module hors IA sans taille connue de la grille n'est pas proposé (jamais de prix inventé) ; un module IA n'a ni taille ni prix.
  */
 export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
   const e = GRILLE_V3.entreprise;
@@ -157,16 +175,16 @@ export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
   const totals: Record<string, { ht_cents: number; ttc_cents: number }> = {};
   for (let s = 1; s <= e.licencesMax; s++) totals[String(s)] = { ht_cents: entrepriseHtCents(s), ttc_cents: ttcCents(entrepriseHtCents(s)) };
   const catalogModules: CatalogModule[] = modules
-    .filter((m) => TAILLES_V3[m.code] !== undefined)
+    .filter((m) => m.famille === 'IA' || TAILLES_V3[m.code] !== undefined)
     .map((m) => ({
       code: m.code,
       name: m.nom,
       family: m.famille,
-      size: TAILLES_V3[m.code],
+      size: m.famille === 'IA' ? null : TAILLES_V3[m.code],
       description: m.phrase,
       monthly_ht_cents: m.famille === 'IA' ? null : g.parTaille[TAILLES_V3[m.code]],
       requires: [...m.requiert],
-      pricing_mode: m.famille === 'IA' ? (m.code === 'IA3' ? 'free' : 'usage') : 'monthly',
+      pricing_mode: m.famille === 'IA' ? modeModuleIa(m.code) : 'monthly',
     }));
   return {
     offers: [

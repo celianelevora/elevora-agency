@@ -135,9 +135,9 @@ export const OFFERS = {
   opening: 'Ouverture de l\'essai…', // À RELIRE : état du bouton pendant la demande du devis
   // S6 (20/12/2026) : serveur injoignable, la grille v3 écrite dans le site s'affiche (lib/elevora-crm/grille-v3.ts).
   fallbackNote: 'Grille tarifaire en vigueur. Le montant détaillé d’une sélection s’affiche dès que le service en ligne répond.',
-  // Bulle (décision du 20/12/2026) : une seule offre ; le serveur ne publie pas son prix, il vient de la grille v3 du site.
+  // Bulle (décisions des 17 et 20/12/2026) : abonnement à part, une seule offre ; le serveur ne publie pas son prix (monthly_ht_cents nul), il vient de la grille v3 du site (lib/elevora-crm/bulle.ts).
   bulleLabel: 'Bulle, l’assistant IA',
-  bulle: 'offre unique Lire et agir, {questions} questions par mois, {prix} HT par mois. Bientôt disponible.',
+  bulle: 'Abonnement à part : {prix} HT par mois, {questions} questions (offre « {offre} »). Paliers en option : {paliers} HT par mois. Ne s’ajoute pas au prix de la composition.',
 };
 
 export interface IndependentCardCopy {
@@ -218,8 +218,9 @@ export const ENTERPRISE = {
   note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
   custom: {
     title: 'CRM/ERP sur mesure',
-    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure, sur devis.`,
-    button: 'Demander un devis',
+    // 20/12/2026 : un projet de l'agence ne se vend plus « sur devis » ; il commence par « Démarrer un projet ». (« Sur devis » reste pour la carte du configurateur au-delà du volume maximum : vrai devis du SaaS.)
+    text: `Votre besoin dépasse ${NOM_PRODUIT} ? Elevora conçoit un CRM/ERP sur mesure : démarrez un projet avec l’agence.`,
+    button: 'Démarrer un projet',
   },
   tradesTitle: 'Les neuf métiers de l\'offre Entreprise',
   trades: [
@@ -319,6 +320,7 @@ export const COMPOSER = {
   legend: 'Modules', // À RELIRE : nom accessible de la liste de cases à cocher
   perMonth: 'HT par mois', // À RELIRE
   usage: 'Facturé à l\'usage', // À RELIRE
+  subscription: 'Abonnement à part', // Bulle (IA5) : jamais ajouté au prix de la composition
   free: 'Gratuit', // À RELIRE
   core: 'Socle', // À RELIRE : ligne du socle dans le devis
   extraSeats: 'Licences supplémentaires', // À RELIRE
@@ -447,7 +449,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Quelle différence avec un CRM/ERP sur mesure ?',
-        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin, sur devis.`,
+        a: `${NOM_PRODUIT} est un abonnement : il est loué et ses fonctions sont les mêmes pour tous les clients. Un CRM/ERP sur mesure est conçu pour votre besoin : vous démarrez un projet avec l’agence.`,
       },
     ],
   },

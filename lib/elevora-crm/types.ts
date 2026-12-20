@@ -57,12 +57,14 @@ export interface CatalogModule {
   code: string;
   name: string;
   family: string;
-  size: string;
+  /** Null pour la famille IA : aucune taille de prix. */
+  size: string | null;
   description: string;
-  /** Null pour les modules d'IA (facturés à l'usage ou gratuits). */
+  /** Null pour les modules d'IA (gratuit, à l'usage ou abonnement à part). */
   monthly_ht_cents: number | null;
   requires: string[];
-  pricing_mode: 'monthly' | 'usage' | 'free';
+  /** `subscription` : Bulle (IA5), abonnement à part qui ne s'ajoute pas au prix de la composition. */
+  pricing_mode: 'monthly' | 'usage' | 'free' | 'subscription';
 }
 
 export interface Catalog {
