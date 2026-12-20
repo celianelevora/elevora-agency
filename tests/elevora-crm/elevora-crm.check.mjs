@@ -17,6 +17,7 @@ import {
 } from '../../lib/elevora-crm/state.ts';
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
+import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -154,7 +155,8 @@ ok(() => {
   files.push(join(ROOT, 'components/CrmTarifCard.tsx'), join(ROOT, 'components/CrmCrossLink.tsx'));
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
-    const demo = f.endsWith('demo-data.ts');
+    // grille-v3.ts : la grille v3 écrite dans le site (repli S6), relue contre le SaaS au groupe 15.
+    const demo = f.endsWith('demo-data.ts') || f.endsWith('grille-v3.ts');
     // Les commentaires citent l'ancien texte du livret : on ne contrôle que le code et les chaînes.
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     for (const bad of ['15 € HT', '29 € HT', '49 € HT', '490 € HT', '300 documents', '20 documents par mois', 'pendant 14 jours', 'avec carte bancaire', 'sans débit', 'Carte bancaire à l’inscription', '[si en service]', '[si branchée]', '[tant que non branchée]']) {
@@ -323,6 +325,88 @@ ok(() => {
   const demo = read('lib/elevora-crm/demo-data.ts');
   assert.ok(demo.includes('{ from: 6, bp: 1000 },\n  { from: 11, bp: 1500 },\n  { from: 21, bp: 2500 },\n  { from: 31, bp: 3000 },'), 'remises de la grille v3');
 }, 'décisions des 17 et 20/12');
+
+// 15. S6 (20/12/2026) : la grille v3 écrite dans le site (repli quand le serveur ne répond pas) est IDENTIQUE à celle du SaaS.
+//     Source relue à chaque lancement : la copie du SaaS (`ELEVORA_CRM_DIR`, par défaut elevora-crm-visuel-finition, lecture seule).
+//     Sans cette copie, le contrôle échoue : il ne se saute jamais.
+ok(() => {
+  const crm = process.env.ELEVORA_CRM_DIR || join(ROOT, '..', '..', 'CRM Elevora', 'CRM SAAS', 'elevora-crm-visuel-finition');
+  const lire = (p) => {
+    try {
+      return readFileSync(join(crm, p), 'utf8');
+    } catch {
+      throw new Error(`Grille du SaaS introuvable : ${join(crm, p)} (indiquer la copie du SaaS dans ELEVORA_CRM_DIR)`);
+    }
+  };
+  // a. Modules, remises, Entreprise : config/module-pricing-v3.json.
+  const v3 = JSON.parse(lire('config/module-pricing-v3.json'));
+  const g = GRILLE_V3.modules;
+  assert.equal(g.statut, v3.classification_status);
+  assert.equal(g.socleMensuelHtCents, v3.core_monthly_cents, 'socle');
+  assert.deepEqual({ ...g.parTaille }, v3.module_monthly_cents, 'prix par taille');
+  assert.deepEqual(g.remises.map((r) => ({ from: r.aPartirDe, basis_points: r.pointsDeBase })), v3.discounts, 'remises par tranche');
+  assert.equal(g.surMesureAuDela, v3.custom_after_modules);
+  assert.equal(GRILLE_V3.entreprise.mensuelHtCents, v3.enterprise_monthly_cents, 'Entreprise');
+  assert.equal(GRILLE_V3.entreprise.licencesIncluses, v3.included_seats, 'licences incluses');
+  assert.equal(GRILLE_V3.entreprise.licenceSupplementaireHtCents, v3.extra_seat_monthly_cents, 'licence en plus');
+  // b. Offres, document supplémentaire, curseur, TVA : migration des prix par volume (seule valeur écrite en dur dans le SaaS).
+  const migrations = readdirSync(join(crm, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
+  const sql = (f) => lire(join('migrations', f));
+  const vol = sql('202611251802_fill_volume_pricing.sql');
+  const row = vol.match(/values \((\d+), true, (\d+), (\d+), (\d+), (\d+), (\d+), '\{([\d,]+)\}'::integer\[\], (\d+)\)/);
+  assert.ok(row, 'configuration du curseur lisible');
+  const [, , extraM, extraY, mois, min, max, positions, tva] = row;
+  assert.deepEqual(
+    [GRILLE_V3.documentSupplementaire.mensuelHtCents, GRILLE_V3.documentSupplementaire.annuelHtCents, GRILLE_V3.moisPayesEnAnnuel, GRILLE_V3.curseur.min, GRILLE_V3.curseur.max, GRILLE_V3.tvaPointsDeBase],
+    [extraM, extraY, mois, min, max, tva].map(Number),
+    'document supplémentaire, mois payés, bornes, TVA',
+  );
+  assert.deepEqual([...GRILLE_V3.curseur.positions], positions.split(',').map(Number), 'positions du curseur');
+  const offresSaaS = [...vol.matchAll(/set base_ai_volume = (\d+), base_monthly_price_cents = (\d+), base_yearly_price_cents = (\d+),[^;]*where code = '(\w+)'/g)]
+    .map(([, v, m, y, code]) => ({ code, volumeDepart: +v, mensuelHtCents: +m, annuelHtCents: +y }));
+  assert.deepEqual(GRILLE_V3.offres.map(({ code, volumeDepart, mensuelHtCents, annuelHtCents }) => ({ code, volumeDepart, mensuelHtCents, annuelHtCents })), offresSaaS, 'offres du curseur');
+  for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * GRILLE_V3.moisPayesEnAnnuel, `annuel = 10 mois (${o.code})`);
+  // Aucune autre migration n'écrit des prix en dur (une nouvelle version passe par la publication du back-office).
+  const autres = migrations.filter((f) => f !== '202611251802_fill_volume_pricing.sql' && /insert into app\.pricing_config[^;]*values\s*\(\s*\d|update app\.plan_prices\s+set\s+base_|update app\.plans\s+set\s+base_/i.test(sql(f)));
+  assert.deepEqual(autres, [], 'aucun autre prix d’offre écrit par une migration');
+  // c. Libellés des offres.
+  const labels = lire('config/labels.php');
+  for (const o of [...GRILLE_V3.offres.map((x) => [x.code, x.libelle]), ['entreprise', 'Entreprise']]) assert.ok(labels.includes(`'billing.offer.${o[0]}' => '${o[1]}'`), `libellé ${o[0]}`);
+  // d. Bulle, offre unique « Lire et agir » : ligne act_base, jamais changée ensuite.
+  const bulle = sql('202612171845_bulle_two_offers.sql').match(/\('act_base','act',(\d+),(\d+),/);
+  assert.ok(bulle, 'tarif act_base lisible');
+  assert.deepEqual([GRILLE_V3.bulle.questionsParMois, GRILLE_V3.bulle.mensuelHtCents], [+bulle[1], +bulle[2]], 'Bulle Lire et agir');
+  assert.deepEqual(migrations.filter((f) => /update app\.assistant_tariffs[^;]*monthly_ht_cents/i.test(sql(f))), [], 'prix de Bulle jamais réécrit');
+  // e. Taille de prix des modules vendus : config/modules.json.
+  const mods = JSON.parse(lire('config/modules.json'));
+  const vendus = Object.fromEntries(Object.entries(mods).filter(([, m]) => m.available_to_sell).map(([c, m]) => [c, m.price_size]));
+  assert.deepEqual({ ...TAILLES_V3 }, vendus, 'tailles des modules vendus');
+  // f. Le catalogue de repli a la forme et les montants du serveur : mêmes offres, étapes et curseur que le jeu d'exemple (qui imite le serveur, groupes 3 à 6).
+  const instantane = JSON.parse(readFileSync(join(ROOT, 'lib/modules-produit.ts'), 'utf8').split('export const MODULES: ModuleProduit[] = ')[1].replace(/;\s*$/, ''));
+  const enVente = instantane.filter((m) => m.enVente);
+  for (const m of enVente) assert.ok(TAILLES_V3[m.code], `taille connue pour ${m.code}`);
+  const R = catalogueGrilleV3(enVente);
+  assert.ok(parseCatalog(R), 'le repli passe le contrôle de forme');
+  assert.deepEqual(R.offers, C.offers, 'offres');
+  assert.deepEqual(R.steps, C.steps, 'étapes du curseur');
+  assert.deepEqual(R.slider, C.slider);
+  assert.equal(R.vat_rate_basis_points, C.vat_rate_basis_points);
+  assert.deepEqual(entryPrice(R), { ht: 1250, ttc: 1500 });
+  assert.deepEqual(enterpriseTotal(enterpriseOffer(R), 2), { ht: 9900, ttc: 11880 });
+  assert.equal(entrepriseHtCents(5), 15900);
+  assert.equal(ttcCents(1900), 2280);
+  for (const m of R.modules) {
+    assert.equal(m.monthly_ht_cents, m.family === 'IA' ? null : v3.module_monthly_cents[vendus[m.code]], `prix de ${m.code}`);
+  }
+  assert.deepEqual(R.composition.discounts.map((d) => d.rate_percent), ['0', '10', '15', '25', '30']);
+  // g. Branchement : sans réponse du serveur, la page montre la grille (plus jamais « Réessayer » seul) ; la réponse du serveur la remplace.
+  const explorer = readFileSync(join(ROOT, 'components/elevora-crm/EcrmExplorer.tsx'), 'utf8');
+  assert.equal((explorer.match(/\{ status: 'ready', catalog: CATALOGUE_REPLI, fallback: true \}/g) || []).length, 2, 'repli au premier rendu et après un échec');
+  assert.ok(explorer.includes(".then((catalog) => setLoad({ status: 'ready', catalog }))"), 'le serveur remplace le repli');
+  assert.ok(!explorer.includes(": { status: 'error' }"), 'plus d’état « Réessayer » après un échec');
+  const api = readFileSync(join(ROOT, 'lib/elevora-crm/api.ts'), 'utf8');
+  assert.ok(api.includes('export const CATALOGUE_REPLI: Catalog = pourLeSite(catalogueGrilleV3(MODULES_SITE.filter((m) => m.enVente)));'), 'repli limité aux modules vendus par le site');
+}, 'grille v3 du site = grille du SaaS');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

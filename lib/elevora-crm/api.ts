@@ -13,7 +13,8 @@ import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
 import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
 import { parseCatalog, parseQuote } from './parse';
 import type { Catalog, Quote, QuoteParams } from './types';
-import { horsVenteSurLeSite, TEXTES_SITE } from '../modules-site';
+import { horsVenteSurLeSite, MODULES as MODULES_SITE, TEXTES_SITE } from '../modules-site';
+import { catalogueGrilleV3 } from './grille-v3';
 
 /** Décisions du 17/12/2026 (lib/modules-site.ts) : un module non promis ou « Bientôt disponible » n'est jamais proposé à l'achat sur le site.
  *  Décision du 20/12/2026 : Bulle n'a qu'une offre ; le nom et la phrase d'un module dont le site a son propre texte remplacent ceux du serveur. */
@@ -27,6 +28,12 @@ function pourLeSite(catalog: Catalog): Catalog {
 }
 
 export { parseCatalog, parseQuote };
+
+/**
+ * S6 (20/12/2026) : grille v3 écrite dans le site (`grille-v3.ts`), affichée quand le serveur ne répond pas.
+ * Seulement les modules que le site présente à la vente. Le serveur, dès qu'il répond, la remplace.
+ */
+export const CATALOGUE_REPLI: Catalog = pourLeSite(catalogueGrilleV3(MODULES_SITE.filter((m) => m.enVente)));
 
 export const CRM_API_BASE = normalizeApiBase(process.env.NEXT_PUBLIC_CRM_API_BASE);
 export const CRM_API_DEMO = process.env.NEXT_PUBLIC_CRM_API_DEMO === '1';

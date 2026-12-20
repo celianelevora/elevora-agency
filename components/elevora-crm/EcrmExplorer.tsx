@@ -10,8 +10,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
-import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
-import { CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
+import { COMPOSER, OFFERS, QUIZ, TABLE, fill } from '@/lib/elevora-crm/copy';
+import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
+import { formatEuros } from '@/lib/elevora-crm/format';
+import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
 import {
   answersCode as toCode,
@@ -31,7 +33,7 @@ import EcrmQuestionnaire, { type QuoteState } from './EcrmQuestionnaire';
 import EcrmSlider from './EcrmSlider';
 import EcrmTable from './EcrmTable';
 
-type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; catalog: Catalog };
+type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; catalog: Catalog; fallback?: boolean };
 type Tab = 'independent' | 'enterprise';
 
 function Segmented<T extends string>({
@@ -66,9 +68,13 @@ function Segmented<T extends string>({
  * `initialCatalog` : catalogue lu par le serveur Next (relu au plus une fois par heure), pour que
  * les cartes s'affichent dès le premier rendu, même sans JavaScript. Le navigateur relit ensuite
  * le catalogue à jour ; s'il n'y parvient pas, le catalogue initial reste affiché.
+ * S6 (20/12/2026) : sans catalogue du serveur, la grille v3 écrite dans le site (`CATALOGUE_REPLI`)
+ * s'affiche à la place de « Réessayer » ; dès que le serveur répond, ses prix la remplacent.
  */
 export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog?: Catalog | null }) {
-  const [load, setLoad] = useState<Load>(initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'loading' });
+  const [load, setLoad] = useState<Load>(
+    initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'ready', catalog: CATALOGUE_REPLI, fallback: true },
+  );
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('independent');
   const [period, setPeriod] = useState<Period>('monthly');
@@ -79,17 +85,18 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
 
   useEffect(() => {
     const ctrl = new AbortController();
-    if (!initialCatalog || attempt > 0) setLoad({ status: 'loading' });
+    if (attempt > 0) setLoad({ status: 'loading' });
     loadCatalog(ctrl.signal)
       .then((catalog) => setLoad({ status: 'ready', catalog }))
       .catch((e) => {
         if ((e as Error)?.name === 'AbortError') return;
-        setLoad((prev) => (prev.status === 'ready' ? prev : { status: 'error' }));
+        setLoad((prev) => (prev.status === 'ready' ? prev : { status: 'ready', catalog: CATALOGUE_REPLI, fallback: true }));
       });
     return () => ctrl.abort();
   }, [attempt, initialCatalog]);
 
   const catalog = load.status === 'ready' ? load.catalog : null;
+  const fallback = load.status === 'ready' && load.fallback === true;
   const positions = catalog?.slider.positions ?? [];
   const volume = positions[index] ?? 0;
   const step = catalog ? stepFor(catalog, volume) : null;
@@ -184,6 +191,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
           </div>
 
           {CRM_API_DEMO && <p className="ecrm-demo">{OFFERS.demoBanner}</p>}
+          {fallback && !CRM_API_DEMO && <p className="ecrm-demo" role="note">{OFFERS.fallbackNote}</p>}
 
           {load.status === 'loading' && (
             <div className="ecrm-state" role="status" aria-live="polite">
@@ -223,6 +231,10 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>
                 {OFFERS.promotions}
+              </p>
+              <p>
+                <strong>{OFFERS.bulleLabel} : </strong>
+                {fill(OFFERS.bulle, { questions: String(GRILLE_V3.bulle.questionsParMois), prix: formatEuros(GRILLE_V3.bulle.mensuelHtCents) })}
               </p>
               <p>
                 {OFFERS.moreBefore}

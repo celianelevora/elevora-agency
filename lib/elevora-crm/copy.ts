@@ -124,6 +124,11 @@ export const OFFERS = {
   retry: 'Réessayer', // À RELIRE
   demoBanner: 'Données d\'exemple : ces prix ne viennent pas du serveur.', // À RELIRE (mode démonstration seulement)
   opening: 'Ouverture de l\'essai…', // À RELIRE : état du bouton pendant la demande du devis
+  // S6 (20/12/2026) : serveur injoignable, la grille v3 écrite dans le site s'affiche (lib/elevora-crm/grille-v3.ts).
+  fallbackNote: 'Grille tarifaire en vigueur. Le montant détaillé d’une sélection s’affiche dès que le service en ligne répond.',
+  // Bulle (décision du 20/12/2026) : une seule offre ; le serveur ne publie pas son prix, il vient de la grille v3 du site.
+  bulleLabel: 'Bulle, l’assistant IA',
+  bulle: 'offre unique Lire et agir, {questions} questions par mois, {prix} HT par mois. Bientôt disponible.',
 };
 
 export interface IndependentCardCopy {
