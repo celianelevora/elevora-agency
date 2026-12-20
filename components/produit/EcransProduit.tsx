@@ -9,7 +9,8 @@
  *
  * Accessibilité : onglets (role tablist / tab / tabpanel), flèches haut et bas au clavier.
  * Sans JavaScript : les quatre légendes restent lisibles, le premier écran est affiché.
- * Les vraies captures du produit (à fournir) se posent avec `images` : même ordre que les légendes.
+ * Les vraies captures du produit se posent avec `images` : même ordre que les légendes. Une image nommée
+ * `…-1440.webp` a sa version `…-720.webp` (téléphone et tablette, choisie par le navigateur).
  */
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 
@@ -17,9 +18,16 @@ interface Props {
   legendes: readonly string[];
   vide: string;
   images?: readonly (string | null)[];
+  /** Petite ligne sous l'écran (par exemple : « données fictives »). */
+  note?: string;
 }
 
-export default function EcransProduit({ legendes, vide, images }: Props) {
+/** `…-1440.webp` : jeu d'images 720 et 1440 px. */
+function jeu(src: string): string | undefined {
+  return /-1440\.webp$/.test(src) ? `${src.replace(/-1440\.webp$/, '-720.webp')} 720w, ${src} 1440w` : undefined;
+}
+
+export default function EcransProduit({ legendes, vide, images, note }: Props) {
   const [actif, setActif] = useState(0);
   const id = useId();
   const boutons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -68,7 +76,17 @@ export default function EcransProduit({ legendes, vide, images }: Props) {
           <div className="pdt-ecrans__ecran" id={`${id}-ecran`} role="tabpanel" aria-labelledby={`${id}-onglet-${actif}`} key={actif}>
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} alt={legendes[actif]} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img
+                src={image}
+                srcSet={jeu(image)}
+                sizes="(max-width: 900px) 100vw, 56vw"
+                width={1440}
+                height={900}
+                alt={note ? `${legendes[actif]}. ${note}` : legendes[actif]}
+                loading="lazy"
+                decoding="async"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top left' }}
+              />
             ) : (
               <>
                 <span className="pdt-ecrans__fantome" aria-hidden="true">{num(actif)}</span>
@@ -78,6 +96,7 @@ export default function EcransProduit({ legendes, vide, images }: Props) {
             )}
           </div>
         </figure>
+        {note && images?.some(Boolean) && <p className="pdt-ecrans__note">{note}</p>}
       </div>
     </div>
   );

@@ -80,6 +80,15 @@ export const TRUST = {
     'Le suivi de vos prospects, de la demande à la signature',
   ],
   capturePlaceholder: 'Capture d\'écran à ajouter',
+  // S4 (20/12/2026) : vraies captures du CRM local, compte de démonstration, données 100 % fictives (public/produit/ecrans/).
+  // Mêmes positions que les images ; « planning » : l'écran Calendrier, qui montre la semaine (le planning des ressources est vide en démonstration).
+  ecrans: [
+    { legende: 'La vue d\'ensemble : ce qui a été facturé, encaissé, et ce qui reste à faire', image: '/produit/ecrans/vue-ensemble-1440.webp' },
+    { legende: 'Le suivi de vos prospects, de la demande à la signature', image: '/produit/ecrans/pipeline-1440.webp' },
+    { legende: 'Votre planning : rendez-vous et tâches de la semaine, jour par jour', image: '/produit/ecrans/planning-1440.webp' },
+    { legende: 'Vos factures, avec les mentions obligatoires, prêtes à envoyer', image: '/produit/ecrans/facture-1440.webp' },
+  ],
+  ecransNote: 'Captures du produit, avec des données fictives.',
 };
 
 export const OFFERS = {

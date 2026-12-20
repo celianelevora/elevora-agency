@@ -91,7 +91,7 @@ export default async function ElevoraCrmPage() {
         </Revele>
       </section>
 
-      {/* 2. Le produit, écran par écran (légendes du livret 1.3 ; captures réelles à fournir) */}
+      {/* 2. Le produit, écran par écran (légendes du livret 1.3 ; captures réelles du 20/12/2026, données fictives) */}
       <section className="pdt-sec" aria-labelledby="pdt-captures-titre">
         <Revele className="container">
           <div className="pdt-tete">
@@ -100,7 +100,12 @@ export default async function ElevoraCrmPage() {
             <p className="pdt-texte" data-revele="monte">{ACCUEIL.capturesTexte}</p>
           </div>
           {/* Passe visuelle du 16/12/2026 : une liste numérotée et un grand écran (avant : quatre petites fenêtres). */}
-          <EcransProduit legendes={TRUST.captures} vide={TRUST.capturePlaceholder} />
+          <EcransProduit
+            legendes={TRUST.ecrans.map((e) => e.legende)}
+            images={TRUST.ecrans.map((e) => e.image)}
+            vide={TRUST.capturePlaceholder}
+            note={TRUST.ecransNote}
+          />
         </Revele>
       </section>
 

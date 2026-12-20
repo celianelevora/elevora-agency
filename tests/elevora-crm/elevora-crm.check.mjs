@@ -413,5 +413,43 @@ ok(() => {
   assert.ok(api.includes('export const CATALOGUE_REPLI: Catalog = pourLeSite(catalogueGrilleV3(MODULES_SITE.filter((m) => m.enVente)));'), 'repli limité aux modules vendus par le site');
 }, 'grille v3 du site = grille du SaaS');
 
+// 16. S4, S9, S10 (20/12/2026) : vraies captures du CRM sur l'accueil du produit (WebP 1440 et 720 px, légendes et images dans le même ordre),
+//     aucun texte affiché ne cite Jarvis, aucun prix du SaaS écrit en dur hors de la grille v3 et du jeu d'exemple.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const copy = read('lib/elevora-crm/copy.ts');
+  const ecrans = [...copy.slice(copy.indexOf('  ecrans: ['), copy.indexOf('  ecransNote:')).matchAll(/image: '(\/produit\/ecrans\/([a-z-]+)-1440\.webp)'/g)];
+  assert.deepEqual(ecrans.map((e) => e[2]), ['vue-ensemble', 'pipeline', 'planning', 'facture'], 'quatre captures, dans l’ordre');
+  for (const [, , nom] of ecrans) {
+    for (const [w, h] of [[1440, 900], [720, 450]]) {
+      const buf = readFileSync(join(ROOT, 'public/produit/ecrans', `${nom}-${w}.webp`));
+      assert.equal(buf.toString('ascii', 0, 4) + buf.toString('ascii', 8, 12), 'RIFFWEBP', `${nom}-${w} : WebP`);
+      // En-tête VP8 (avec perte) : largeur et hauteur sur 14 bits aux octets 26 à 29.
+      assert.equal(buf.toString('ascii', 12, 16), 'VP8 ', `${nom}-${w} : WebP avec perte`);
+      assert.deepEqual([buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff], [w, h], `${nom}-${w} : dimensions`);
+      assert.ok(buf.length < 120 * 1024, `${nom}-${w} : poids web`);
+    }
+  }
+  const page = read('app/elevora-crm/page.tsx');
+  assert.ok(page.includes('images={TRUST.ecrans.map((e) => e.image)}') && page.includes('legendes={TRUST.ecrans.map((e) => e.legende)}'), 'captures branchées');
+  assert.ok(copy.includes("ecransNote: 'Captures du produit, avec des données fictives.'"), 'données fictives annoncées');
+  assert.ok(read('components/produit/EcransProduit.tsx').includes("sizes=\"(max-width: 900px) 100vw, 56vw\""), 'image adaptée à la largeur');
+  // S10 : Jarvis dans aucun texte du site (commentaires et instantané du SaaS exclus ; IA6 est retiré à l'affichage, groupe 14).
+  const files = [];
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(tsx?|mjs|md|json)$/.test(f)) files.push(p); } };
+  for (const d of ['app', 'components', 'lib']) walk(join(ROOT, d));
+  for (const f of files.filter((x) => !x.endsWith('modules-produit.ts'))) {
+    const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.ok(!/jarvis|copilote/i.test(code), `${f} : Jarvis cité`);
+  }
+  // S9 : dans l'espace produit, un montant en euros écrit en dur n'existe que dans la grille v3 (relue au groupe 15) et le jeu d'exemple.
+  const produit = files.filter((f) => /[\\/](elevora-crm|produit)[\\/]|produit[^\\/]*\.ts$|modules-site\.ts$|metiers-produit\.ts$|Crm(TarifCard|CrossLink)\.tsx$/.test(f) && !/demo-data\.ts$|grille-v3\.ts$/.test(f));
+  assert.ok(produit.length > 20, 'fichiers de l’espace produit trouvés');
+  for (const f of produit) {
+    const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*')).join('\n');
+    assert.ok(!/\d[\d\s  ]*(,\d+)?\s?(€|euros?\b)/.test(code), `${f} : montant en euros écrit en dur`);
+  }
+}, 'captures, Jarvis, prix');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');
