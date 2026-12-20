@@ -34,7 +34,7 @@ export function entreeUniversSaas(racine: HTMLElement, k = 1): gsap.core.Timelin
   const toutes = [...p.fenetres, ...p.bulle, ...p.parole, ...p.prix];
   const tl = gsap.timeline({
     defaults: { ease: COURBE.entree },
-    onComplete: () => { gsap.set(toutes, { clearProps: 'opacity,visibility,transform' }); },
+    onComplete: () => { gsap.set(toutes, { clearProps: 'opacity,visibility,transform,transformOrigin' }); },
   });
   if (reduit()) {
     if (p.visuel) tl.fromTo(p.visuel, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUREE.reduit, ease: 'none', clearProps: 'opacity,visibility' });
