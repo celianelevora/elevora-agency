@@ -93,7 +93,7 @@ export default function AppClient() {
         lead="Web, mobile, outil métier : on conçoit et on code l’application sur mesure qui fait gagner du temps à votre équipe — dont le code source vous est cédé après paiement intégral."
         primary={{ label: 'Décrire mon projet', href: '/contact' }}
         secondary={{ label: 'Voir la méthode', href: '/methode' }}
-        tags={['iOS & Android', 'Web app / PWA', 'Sur devis']}
+        tags={['iOS & Android', 'Web app / PWA', 'Démarrer un projet']}
       />
 
       {/* 2 — POUR QUI (img-2 sombre) — rangées numérotées */}
