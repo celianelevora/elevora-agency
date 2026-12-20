@@ -17,8 +17,8 @@ import './univers-saas.css';
  * sur la fenêtre du navigateur.
  *
  * MOITIÉ OU PLEIN ÉCRAN, sans rien réécrire ni rien déplacer :
- * - le VISUEL (fenêtres, Bulle, prix) vit toujours dans la moitié DROITE du composant ;
- * - le TEXTE (titre, accroche, modules, lien) vit dans les 38 % de GAUCHE.
+ * - le VISUEL (fenêtres, Bulle, prix) vit toujours à DROITE, après 57 % de la largeur ;
+ * - le TEXTE (titre, accroche, modules, lien) vit à GAUCHE, dans les 45 premiers pour cent.
  * En `etendue="moitie"` le parent ne montre que la moitié droite (le seuil la découpe avec `clip-path`)
  * et le texte est caché (`visibility: hidden` : ni lu, ni atteint au clavier). En `etendue="plein"`, le
  * texte apparaît en fondu et le fantôme de la statue s'efface. Passer de l'un à l'autre = ouvrir la

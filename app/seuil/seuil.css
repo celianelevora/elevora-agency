@@ -141,6 +141,8 @@ html[data-univers="produit"] .seuil__porte--produit .seuil__dernier { display: i
   /* L'ombre ne vaut que pour la matière : le produit, clair, passe au-dessus d'elle. */
   .seuil__interface { z-index: 1; }
   .seuil__coupe { z-index: 2; }
+  /* Le titre, clair, tient dans la moitié sombre : il ne déborde plus sur le produit. */
+  .seuil__titre { max-width: 42vw; text-wrap: balance; }
   .seuil__tete { bottom: auto; top: calc(max(47svh, 330px) - 18px); translate: 0 -100%; }
   .seuil__portes { flex: 1 0 auto; }
   .seuil__porte { flex: 1 0 auto; justify-content: center; gap: 6px; padding: 18px 20px 20px; }

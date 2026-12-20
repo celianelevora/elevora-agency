@@ -309,7 +309,8 @@ export const SECURITE = {
    --------------------------------------------------------------------------------------------- */
 export const UNIVERS_SAAS = {
   surtitre: `${NOM_PRODUIT}, fait à Nantes`,
-  titreDebut: 'Devis, factures, planning : tout au même ',
+  // « \u00A0 » : espace insécable avant les deux-points (jamais de « : » en début de ligne).
+  titreDebut: 'Devis, factures, planning\u00A0: tout au même ',
   titreFin: 'endroit',
   /** {prix} : montant mensuel HT de l'offre la moins chère ; {jours} : durée de l'essai. */
   accroche: 'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Essai gratuit de {jours} jours, sans carte bancaire.',
