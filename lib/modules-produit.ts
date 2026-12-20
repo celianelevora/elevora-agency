@@ -1,9 +1,8 @@
 /**
- * Catalogue des modules de l'espace produit : INSTANTANÉ du 2026-12-16, écrit par scripts/extraire-modules.mjs.
+ * Catalogue des modules de l'espace produit : INSTANTANÉ du 2026-12-20, écrit par scripts/extraire-modules.mjs.
  * Ne pas modifier à la main : relancer le script quand le catalogue du SaaS change.
- * Source (lecture seule) : CRM SAAS/elevora-crm-front/config/modules.json.
- * 98 modules, 14 familles, 15 en vente (« available_to_sell »), 83 pas encore.
- * 20/12/2026 : seul IA5 (Bulle) est passé à « en vente » à la main (le SaaS la vend depuis le 20/12) ; le reste de l'instantané n'a pas été relancé.
+ * Source (lecture seule) : CRM SAAS/elevora-crm-visuel-finition/config/modules.json.
+ * 98 modules, 14 familles, 16 en vente (« available_to_sell »), 82 pas encore.
  * Aucun prix ici : les prix viennent du serveur (/public/site/catalog).
  */
 
@@ -24,7 +23,7 @@ export interface ModuleProduit {
   requiert: string[];
 }
 
-export const DATE_CATALOGUE = '2026-12-16';
+export const DATE_CATALOGUE = '2026-12-20';
 
 export const FAMILLES: FamilleModules[] = [
   {
@@ -136,7 +135,8 @@ export const MODULES: ModuleProduit[] = [
     "nom": "Contrats et signature électronique",
     "phrase": "Devis et contrats signés en ligne, avec une preuve opposable.",
     "puces": [
-      "Contrats préparés à partir de vos modèles",
+      "Devis préparés à partir de vos modèles",
+      "Contrats préparés à partir de vos modèles (à venir)",
       "Suivi de l'ouverture du devis par le client",
       "Signature électronique, document figé",
       "Preuve de signature téléchargeable",
@@ -180,8 +180,7 @@ export const MODULES: ModuleProduit[] = [
     "puces": [
       "Accès sécurisé par lien personnel",
       "Documents à signer, factures à télécharger",
-      "Messages et documents partagés",
-      "Paiement en ligne avec le module « Paiement en ligne »"
+      "Messages et documents partagés"
     ],
     "enVente": false,
     "requiert": []
@@ -299,7 +298,7 @@ export const MODULES: ModuleProduit[] = [
       "Factures, avoirs, encaissements et dépenses d'une période",
       "TVA par taux",
       "Justificatifs référencés",
-      "Export au format demandé par votre comptable"
+      "Export comptable au format CSV standard"
     ],
     "enVente": false,
     "requiert": [
@@ -359,7 +358,7 @@ export const MODULES: ModuleProduit[] = [
     "phrase": "Un rapport chiffré, mois par mois, adapté à votre métier.",
     "puces": [
       "Rapports mensuels et annuels",
-      "Indicateurs propres au métier",
+      "Rapport « Activité métier » mois par mois, selon vos modules",
       "Export PDF et tableur"
     ],
     "enVente": true,
@@ -605,8 +604,8 @@ export const MODULES: ModuleProduit[] = [
     "phrase": "Parler au lieu de taper : le texte arrive dans le champ, prêt à relire.",
     "puces": [
       "Micro sur les devis, les notes et les comptes rendus",
-      "Transcription par un service situé en Europe",
-      "Enregistrement effacé dès que le texte est prêt"
+      "Dictée par le moteur de votre navigateur",
+      "Elevora ne reçoit ni ne conserve le son"
     ],
     "enVente": true,
     "requiert": []
@@ -615,9 +614,9 @@ export const MODULES: ModuleProduit[] = [
     "code": "IA4",
     "famille": "IA",
     "nom": "Transcriptions et comptes rendus",
-    "phrase": "Une réunion ou un appel devient un compte rendu et des tâches.",
+    "phrase": "Une réunion (Google Meet ou visio intégrée) devient un compte rendu et des tâches.",
     "puces": [
-      "Transcription d'une réunion ou d'un appel",
+      "Transcription d'une réunion (Google Meet ou visio intégrée)",
       "Compte rendu rangé sur la fiche",
       "Tâches proposées et attribuées"
     ],
@@ -629,13 +628,14 @@ export const MODULES: ModuleProduit[] = [
   {
     "code": "IA5",
     "famille": "IA",
-    "nom": "Assistant IA",
-    "phrase": "Une fenêtre de discussion : on pose une question au CRM/ERP comme à un collègue.",
+    "nom": "Bulle",
+    "phrase": "Interrogez les données de votre CRM avec Bulle Lire et agir.",
     "puces": [
       "À l'écrit ou à la voix, à partir de vos données",
       "Voit seulement ce que la personne a le droit de voir",
-      "Lire. Répond : « Qui n'a pas payé ? »",
-      "Lire et agir. Crée tâches, rendez-vous et brouillons après votre accord, sans jamais envoyer ni supprimer"
+      "Un forfait par mois, sans supplément pour activer le module",
+      "Répond : « Qui n'a pas payé ? »",
+      "Crée tâches, rendez-vous et brouillons après votre accord, sans jamais envoyer ni supprimer"
     ],
     "enVente": true,
     "requiert": []
@@ -737,7 +737,7 @@ export const MODULES: ModuleProduit[] = [
     "phrase": "Votre visibilité en ligne reliée au CRM/ERP.",
     "puces": [
       "Site relié au formulaire de contact",
-      "Suivi de la fiche Google de l'entreprise"
+      "Suivi de la fiche Google par saisie manuelle"
     ],
     "enVente": false,
     "requiert": []
@@ -748,7 +748,7 @@ export const MODULES: ModuleProduit[] = [
     "nom": "Connexion à vos autres outils",
     "phrase": "Le CRM/ERP échange avec les outils que vous gardez.",
     "puces": [
-      "Google Workspace : agenda, Meet, Drive",
+      "Google Workspace : agenda et Meet",
       "Envoi depuis votre nom de domaine",
       "Autre outil, sur étude"
     ],
@@ -1456,11 +1456,11 @@ export const MODULES: ModuleProduit[] = [
   {
     "code": "CO4",
     "famille": "CO",
-    "nom": "Commande par messagerie",
-    "phrase": "Le client commande par message ; la commande est préparée pour vous.",
+    "nom": "Commande par formulaire et e-mail",
+    "phrase": "Retrouvez et validez les commandes préparées à partir des demandes de vos clients.",
     "puces": [
-      "Commande préparée par l'IA, validée par vous",
-      "Au-delà d'un montant, une personne reprend la main"
+      "Demande de commande par formulaire ou e-mail",
+      "Commande préparée automatiquement, validée par vous"
     ],
     "enVente": false,
     "requiert": [

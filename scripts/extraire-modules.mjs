@@ -2,7 +2,8 @@
 //
 // Lancement, depuis la racine du site :
 //   node scripts/extraire-modules.mjs ["<chemin de config/modules.json du SaaS>"]
-// Par défaut : CRM Elevora/CRM SAAS/elevora-crm-front/config/modules.json (LECTURE SEULE, jamais modifié).
+// Par défaut : CRM Elevora/CRM SAAS/elevora-crm-visuel-finition/config/modules.json (LECTURE SEULE, jamais modifié).
+// L'étiquette de la source écrite en tête de lib/modules-produit.ts suit le chemin réellement lu.
 //
 // Le site est construit sans accès aux dossiers du SaaS (hébergement Infomaniak) : on garde donc un
 // instantané daté dans lib/modules-produit.ts (familles, noms, phrases, puces, « en vente » ou non).
@@ -15,8 +16,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAUT = resolve(RACINE, '..', '..', 'CRM Elevora', 'CRM SAAS', 'elevora-crm-front', 'config', 'modules.json');
+const DEFAUT = resolve(RACINE, '..', '..', 'CRM Elevora', 'CRM SAAS', 'elevora-crm-visuel-finition', 'config', 'modules.json');
 const source = process.argv[2] ? resolve(process.argv[2]) : DEFAUT;
+// Étiquette lisible de la source : « CRM SAAS/<copie>/config/modules.json ».
+const etiquetteSource = (() => {
+  const morceaux = source.split(/[\\/]/);
+  const i = morceaux.lastIndexOf('CRM SAAS');
+  return (i >= 0 ? morceaux.slice(i) : morceaux.slice(-3)).join('/');
+})();
 
 // Noms des familles : ceux de l'écran « Vos modules » du SaaS
 // (elevora-crm-front/public/assets/js/37-saas-abonnement.js, table `familles`, lue le 16/12/2026), même ordre.
@@ -67,7 +74,7 @@ const enVente = modules.filter((m) => m.enVente).length;
 const ts = `/**
  * Catalogue des modules de l'espace produit : INSTANTANÉ du ${date}, écrit par scripts/extraire-modules.mjs.
  * Ne pas modifier à la main : relancer le script quand le catalogue du SaaS change.
- * Source (lecture seule) : CRM SAAS/elevora-crm-front/config/modules.json.
+ * Source (lecture seule) : ${etiquetteSource}.
  * ${modules.length} modules, ${FAMILLES.length} familles, ${enVente} en vente (« available_to_sell »), ${modules.length - enVente} pas encore.
  * Aucun prix ici : les prix viennent du serveur (/public/site/catalog).
  */
