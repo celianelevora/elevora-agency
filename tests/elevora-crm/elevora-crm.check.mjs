@@ -293,5 +293,36 @@ ok(() => {
   assert.ok(entete.includes('PAGES_PRODUIT.metiers') && entete.includes('PAGES_PRODUIT.securite'), 'menu');
 }, 'sécurité, devis, plan du site');
 
+// 14. Décisions de Célian des 17 et 20/12/2026 (S1 bis, S9, S10) : Jarvis (IA6) ni affiché ni achetable, Bulle (IA5) à une seule offre
+//     « Lire et agir », facture électronique présentée avec SUPER PDP et jamais vendue avant son raccordement, « Démarrer un projet »
+//     à la place de « Sur devis », remises de l'exemple identiques à la grille v3 du SaaS.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const site = read('lib/modules-site.ts');
+  assert.match(site, /MODULES_NON_PROMIS: readonly string\[\] = \[[^\]]*'IA6'[^\]]*\]/, 'IA6 non promis');
+  const textes = site.slice(site.indexOf('export const TEXTES_SITE'), site.indexOf('export const MODULES:'));
+  const ia5 = textes.slice(textes.indexOf('IA5:'), textes.indexOf('F3:'));
+  assert.ok(ia5.includes('Une seule offre, Lire et agir'), 'Bulle : une seule offre');
+  assert.ok(!/['"]Lire\.|Lire ou|Bulle Lire[^ ]| 9 ?€/.test(ia5.replace(/Lire et agir/g, '')), 'aucune offre « Lire » seule');
+  assert.ok(!/\d[\d\s  ]*(,\d+)?\s?(€|euros?\b)/.test(textes), 'aucun prix en dur dans les textes des modules');
+  assert.ok(site.includes("puces: (TEXTES_SITE[m.code]?.puces ?? m.puces)"), 'les puces du site remplacent celles de l’instantané');
+  assert.ok(/\.\.\.\(TEXTES_SITE\[m\.code\] \?\? \{\}\)/.test(site), 'nom et phrase du site');
+  const api = read('lib/elevora-crm/api.ts');
+  assert.ok(api.includes('TEXTES_SITE[m.code] ? { ...m, name: TEXTES_SITE[m.code].nom, description: TEXTES_SITE[m.code].phrase } : m'), 'texte du site aussi dans le configurateur');
+  const f3 = textes.slice(textes.indexOf('F3:'));
+  assert.ok(f3.includes('SUPER PDP') && f3.includes('représentant légal') && f3.includes('si vous n’avez pas déjà de plateforme'), 'F3 selon SUPER PDP');
+  assert.ok(site.includes('export const F3_EN_SERVICE = false;') && site.includes("MODULES_BIENTOT: readonly string[] = F3_EN_SERVICE ? [] : ['F3']"), 'F3 non vendu avant raccordement');
+  const copy = read('lib/elevora-crm/copy.ts');
+  const faq = copy.slice(copy.indexOf("q: 'Et la facture électronique ?'"), copy.indexOf('remplace-t-il mon comptable'));
+  assert.ok((faq.match(/SUPER PDP/g) || []).length >= 4 && faq.includes('Le module n\'est pas vendu tant que ce raccordement n\'est pas en service.'), 'FAQ selon SUPER PDP');
+  assert.ok(!faq.includes('votre plateforme de réception ne change pas.'), 'la réception chez SUPER PDP est proposée');
+  for (const f of ['app/(agence)/services/application-web-mobile/AppClient.tsx', 'app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx']) {
+    assert.ok(!/>Sur devis</.test(read(f)) && read(f).includes('>Démarrer un projet</span></Link>'), f);
+  }
+  assert.ok(read('app/(agence)/tarifs/page.tsx').includes('amount: "Démarrer un projet",'), 'Tarifs : Démarrer un projet');
+  const demo = read('lib/elevora-crm/demo-data.ts');
+  assert.ok(demo.includes('{ from: 6, bp: 1000 },\n  { from: 11, bp: 1500 },\n  { from: 21, bp: 2500 },\n  { from: 31, bp: 3000 },'), 'remises de la grille v3');
+}, 'décisions des 17 et 20/12');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

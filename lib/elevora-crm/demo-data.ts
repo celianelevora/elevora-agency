@@ -27,12 +27,13 @@ const OFFERS = [
 ] as const;
 const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100 };
 const GRID = { core: 900, sizes: { small: 300, medium: 600, large: 1000 } as Record<string, number> };
+// Remises par tranche de la grille v3 validée (config/module-pricing-v3.json du SaaS, lue le 20/12/2026) : S9, mêmes prix partout.
 const DISCOUNTS = [
   { from: 1, bp: 0 },
-  { from: 6, bp: 1500 },
-  { from: 11, bp: 2500 },
-  { from: 21, bp: 3500 },
-  { from: 31, bp: 4500 },
+  { from: 6, bp: 1000 },
+  { from: 11, bp: 1500 },
+  { from: 21, bp: 2500 },
+  { from: 31, bp: 3000 },
 ];
 
 const QUESTIONS = [

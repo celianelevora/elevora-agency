@@ -411,9 +411,11 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Et la facture électronique ?',
+        // Décision du 17/12/2026 et consigne SUPER PDP du 16/12/2026 : le fonctionnement réel de la plateforme partenaire
+        // (activation par l'abonné lui-même chez SUPER PDP, réception proposée et non imposée, données dans l'Union européenne).
         a: E_INVOICING_CONNECTED
-          ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques, et l'émission devient obligatoire pour les micro-entreprises et les PME le 1er septembre 2027. ${NOM_PRODUIT} émet vos factures par une plateforme agréée partenaire : vous créez votre facture et vous cliquez sur envoyer. À l'activation, vous désignez cette plateforme pour l'émission de vos factures ; votre plateforme de réception ne change pas.`
-          : `Bientôt disponible. ${NOM_PRODUIT} prépare vos factures pour la facturation électronique, avec les mentions obligatoires et un format structuré ; l'envoi par une plateforme agréée ouvrira dès que la plateforme partenaire sera en service.`,
+          ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare et envoie les vôtres par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne. Vous l'activez une fois, en une dizaine de minutes : le représentant légal de l'entreprise crée son compte chez SUPER PDP et vérifie son identité, puis revient dans ${NOM_PRODUIT}. Si vous avez déjà une plateforme pour recevoir les factures de vos fournisseurs, elle ne change pas ; sinon, vous pouvez les recevoir chez SUPER PDP. Ensuite, l'état de chaque facture s'affiche en clair : envoyée, reçue, refusée avec le motif, encaissée.`
+          : `Bientôt disponible. Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare déjà vos factures avec les mentions obligatoires et un format structuré. L'envoi passera par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne : le représentant légal de l'entreprise l'activera en une dizaine de minutes, et la réception de vos factures fournisseurs chez SUPER PDP vous sera proposée si vous n'avez pas déjà de plateforme. Le module n'est pas vendu tant que ce raccordement n'est pas en service.`,
       },
       {
         q: `${NOM_PRODUIT} remplace-t-il mon comptable ?`,

@@ -13,11 +13,17 @@ import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
 import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
 import { parseCatalog, parseQuote } from './parse';
 import type { Catalog, Quote, QuoteParams } from './types';
-import { horsVenteSurLeSite } from '../modules-site';
+import { horsVenteSurLeSite, TEXTES_SITE } from '../modules-site';
 
-/** Décisions du 17/12/2026 (lib/modules-site.ts) : un module non promis ou « Bientôt disponible » n'est jamais proposé à l'achat sur le site. */
+/** Décisions du 17/12/2026 (lib/modules-site.ts) : un module non promis ou « Bientôt disponible » n'est jamais proposé à l'achat sur le site.
+ *  Décision du 20/12/2026 : Bulle n'a qu'une offre ; le nom et la phrase d'un module dont le site a son propre texte remplacent ceux du serveur. */
 function pourLeSite(catalog: Catalog): Catalog {
-  return { ...catalog, modules: catalog.modules.filter((m) => !horsVenteSurLeSite(m.code)) };
+  return {
+    ...catalog,
+    modules: catalog.modules
+      .filter((m) => !horsVenteSurLeSite(m.code))
+      .map((m) => (TEXTES_SITE[m.code] ? { ...m, name: TEXTES_SITE[m.code].nom, description: TEXTES_SITE[m.code].phrase } : m)),
+  };
 }
 
 export { parseCatalog, parseQuote };

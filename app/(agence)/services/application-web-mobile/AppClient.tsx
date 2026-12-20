@@ -159,7 +159,8 @@ export default function AppClient() {
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>Budget</div>
               <div style={{ marginTop: 8 }}>
-                <Link href="/demarrer-un-projet" style={{ textDecoration: 'none' }}><span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(54px,8vw,104px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 0.9 }}>Sur devis</span></Link>
+                {/* Décision du 17/12/2026 : « Sur devis » est remplacé par « Démarrer un projet » (plus long : corps réduit, sur deux lignes au plus). */}
+                <Link href="/demarrer-un-projet" style={{ textDecoration: 'none' }}><span style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(38px,5vw,64px)', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--klein)', lineHeight: 1.05 }}>Démarrer un projet</span></Link>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 22 }}>
                 <span style={{ width: 34, height: 1, background: 'var(--line-strong)' }} aria-hidden />

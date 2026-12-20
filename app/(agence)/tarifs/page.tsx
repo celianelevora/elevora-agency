@@ -60,8 +60,8 @@ const POINTS = [
     name: "Application web & mobile",
     desc: "Un produit sur mesure : dashboards, espaces clients, outils métier.",
     from: null,
-    amount: "Sur devis",
-    // Décision du 17/12/2026 : « Sur devis » mène à « Démarrer un projet ».
+    amount: "Démarrer un projet",
+    // Décision du 17/12/2026 : « Sur devis » est remplacé par « Démarrer un projet », qui y mène.
     href: "/demarrer-un-projet",
   },
 ];

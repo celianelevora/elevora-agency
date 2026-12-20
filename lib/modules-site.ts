@@ -9,6 +9,14 @@
  * - La facture électronique (F3) s'affiche « Bientôt disponible » tant que la plateforme partenaire
  *   (SUPER PDP) n'est pas en service, même si le serveur la met en vente : passer `F3_EN_SERVICE` à vrai
  *   le jour de son ouverture.
+ *
+ * Décisions de Célian du 17 et du 20/12/2026 :
+ * - Jarvis (IA6, « Bulle, votre copilote ») n'est plus promis : retiré des listes, du configurateur et des textes.
+ * - Bulle (IA5) n'a plus qu'une offre, « Lire et agir » (200 questions par mois) : l'offre « Lire » disparaît.
+ *   Le prix n'est pas écrit ici : il vient du serveur, comme tous les prix du site.
+ * - La facture électronique est présentée comme le permet SUPER PDP (consigne du 16/12/2026) : chaque
+ *   abonné active lui-même le service chez SUPER PDP, et la réception chez eux est proposée, jamais imposée.
+ * Ces textes remplacent ceux de l'instantané (`TEXTES_SITE`) ; l'instantané lui-même n'est pas modifié.
  */
 import { DATE_CATALOGUE, FAMILLES, MODULES as CATALOGUE } from './modules-produit';
 import type { FamilleModules, ModuleProduit } from './modules-produit';
@@ -16,15 +24,43 @@ import type { FamilleModules, ModuleProduit } from './modules-produit';
 export { DATE_CATALOGUE, FAMILLES };
 export type { FamilleModules, ModuleProduit };
 
-export const MODULES_NON_PROMIS: readonly string[] = ['V9', 'I2', 'O7', 'F7'];
+export const MODULES_NON_PROMIS: readonly string[] = ['V9', 'I2', 'O7', 'F7', 'IA6'];
 export const F3_EN_SERVICE = false;
 export const MODULES_BIENTOT: readonly string[] = F3_EN_SERVICE ? [] : ['F3'];
 const PUCES_NON_PROMISES = [/paiement en ligne/i];
 
+/** Nom, phrase et puces affichés par le site à la place de ceux de l'instantané (décisions ci-dessus). */
+export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'phrase' | 'puces'>>> = {
+  IA5: {
+    nom: 'Bulle, l’assistant IA',
+    phrase: 'Une seule offre, Lire et agir : vous posez une question au CRM/ERP comme à un collègue, Bulle répond et prépare la suite.',
+    puces: [
+      'À l’écrit ou à la voix, à partir de vos données',
+      'Voit seulement ce que la personne a le droit de voir',
+      'Répond à vos questions : « Qui n’a pas payé ? »',
+      'Crée tâches, rendez-vous et brouillons après votre accord, sans jamais envoyer ni supprimer',
+      '200 questions par mois',
+    ],
+  },
+  F3: {
+    nom: 'Facture électronique',
+    phrase: F3_EN_SERVICE
+      ? 'Vos factures partent par SUPER PDP, plateforme agréée, en un clic.'
+      : 'Bientôt disponible : vos factures envoyées par SUPER PDP, plateforme agréée.',
+    puces: [
+      'Factures au format structuré, avec les mentions obligatoires vérifiées',
+      'Activation guidée, en une dizaine de minutes, par le représentant légal de l’entreprise',
+      'Réception de vos factures fournisseurs chez SUPER PDP, si vous n’avez pas déjà de plateforme',
+      'État de chaque facture en clair : envoyée, reçue, refusée avec le motif, encaissée',
+    ],
+  },
+};
+
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
   ...m,
+  ...(TEXTES_SITE[m.code] ?? {}),
   enVente: m.enVente && !MODULES_BIENTOT.includes(m.code),
-  puces: m.puces.filter((p) => !PUCES_NON_PROMISES.some((r) => r.test(p))),
+  puces: (TEXTES_SITE[m.code]?.puces ?? m.puces).filter((p) => !PUCES_NON_PROMISES.some((r) => r.test(p))),
   requiert: m.requiert.filter((c) => !MODULES_NON_PROMIS.includes(c)),
 }));
 
