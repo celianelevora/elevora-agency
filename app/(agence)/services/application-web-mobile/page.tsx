@@ -4,7 +4,7 @@ import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
 import AppClient from './AppClient';
 
 const description =
-  "Applications web et mobile sur mesure : dashboards, espaces clients, outils métier. Stack moderne, code source cédé après paiement, hébergement Infomaniak. Sur devis. Elevora, Nantes.";
+  "Applications web et mobile sur mesure : dashboards, espaces clients, outils métier. Stack moderne, code source cédé après paiement, hébergement Infomaniak. Démarrez votre projet avec Elevora, à Nantes.";
 
 export const metadata: Metadata = {
   title: { absolute: 'Développement application web & mobile | Elevora' },

@@ -322,6 +322,11 @@ ok(() => {
     assert.ok(!/>Sur devis</.test(read(f)) && read(f).includes('>Démarrer un projet</span></Link>'), f);
   }
   assert.ok(read('app/(agence)/tarifs/page.tsx').includes('amount: "Démarrer un projet",'), 'Tarifs : Démarrer un projet');
+  // Descriptions pour les moteurs de recherche des projets de l'agence (20/12/2026) : plus de « sur devis ».
+  for (const f of ['app/(agence)/tarifs/page.tsx', 'app/(agence)/services/application-web-mobile/page.tsx', 'app/(agence)/services/crm-outil-de-gestion/page.tsx']) {
+    const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.ok(!/sur devis/i.test(code), `${f} : « sur devis » dans les métadonnées`);
+  }
   const demo = read('lib/elevora-crm/demo-data.ts');
   assert.ok(demo.includes('{ from: 6, bp: 1000 },\n  { from: 11, bp: 1500 },\n  { from: 21, bp: 2500 },\n  { from: 31, bp: 3000 },'), 'remises de la grille v3');
 }, 'décisions des 17 et 20/12');

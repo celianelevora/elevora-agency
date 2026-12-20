@@ -11,12 +11,12 @@ import Revele from "@/components/mouvement/Revele";
 export const metadata: Metadata = {
   title: { absolute: "Tarifs CRM/ERP sur mesure et création de site web — Elevora" },
   description:
-    "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications sur devis.",
+    "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications chiffrées après étude du besoin.",
   alternates: { canonical: "/tarifs" },
   openGraph: {
     title: "Tarifs CRM/ERP sur mesure et création de site web — Elevora",
     description:
-      "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications sur devis.",
+      "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications chiffrées après étude du besoin.",
     url: "https://elevora-agency.com/tarifs",
     type: "website",
   },

@@ -4,7 +4,7 @@ import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
 import CrmClient from './CrmClient';
 
 const description =
-  "CRM/ERP sur mesure pour PME : clients, facturation, RH, extranet, outil métier. Audit du besoin, code source remis. Sur devis. Elevora, Nantes.";
+  "CRM/ERP sur mesure pour PME : clients, facturation, RH, extranet, outil métier. Audit du besoin, code source remis. Démarrez votre projet avec Elevora, à Nantes.";
 
 export const metadata: Metadata = {
   title: { absolute: 'CRM/ERP sur mesure : outil de gestion | Elevora' },
