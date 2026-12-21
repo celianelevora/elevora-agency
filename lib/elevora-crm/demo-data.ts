@@ -26,7 +26,8 @@ const OFFERS = [
   { code: 'croissance', label: 'Croissance', start: 25, monthly: 3250, yearly: 32500 },
   { code: 'pilotage', label: 'Pilotage', start: 50, monthly: 5750, yearly: 57500 },
 ] as const;
-const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100 };
+// 21/12/2026 : `monthsPaid` = mois payés en annuel (10, comme les trois autres offres : 2 mois offerts).
+const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100, monthsPaid: 10 };
 const GRID = { core: 900, sizes: { small: 300, medium: 600, large: 1000 } as Record<string, number> };
 // Remises par tranche de la grille v3 validée (config/module-pricing-v3.json du SaaS, lue le 20/12/2026) : S9, mêmes prix partout.
 const DISCOUNTS = [
@@ -128,7 +129,11 @@ function enterpriseHt(seats: number): number {
 }
 
 const TOTALS: Record<string, { ht_cents: number; ttc_cents: number }> = {};
-for (let s = 1; s <= ENTERPRISE.max; s++) TOTALS[String(s)] = { ht_cents: enterpriseHt(s), ttc_cents: ttc(enterpriseHt(s)) };
+const YEARLY_TOTALS: Record<string, { ht_cents: number; ttc_cents: number }> = {};
+for (let s = 1; s <= ENTERPRISE.max; s++) {
+  TOTALS[String(s)] = { ht_cents: enterpriseHt(s), ttc_cents: ttc(enterpriseHt(s)) };
+  YEARLY_TOTALS[String(s)] = { ht_cents: enterpriseHt(s) * ENTERPRISE.monthsPaid, ttc_cents: ttc(enterpriseHt(s) * ENTERPRISE.monthsPaid) };
+}
 
 export const DEMO_CATALOG: Catalog = {
   offers: [
@@ -155,9 +160,9 @@ export const DEMO_CATALOG: Catalog = {
       ai_volume: null,
       monthly_price_ht_cents: TOTALS[String(ENTERPRISE.min)].ht_cents,
       monthly_price_ttc_cents: TOTALS[String(ENTERPRISE.min)].ttc_cents,
-      yearly_price_ht_cents: null,
-      yearly_price_ttc_cents: null,
-      enterprise_bundle: { included_seats: ENTERPRISE.included, extra_seat_monthly_ht_cents: ENTERPRISE.extraSeat, totals: TOTALS },
+      yearly_price_ht_cents: YEARLY_TOTALS[String(ENTERPRISE.min)].ht_cents,
+      yearly_price_ttc_cents: YEARLY_TOTALS[String(ENTERPRISE.min)].ttc_cents,
+      enterprise_bundle: { included_seats: ENTERPRISE.included, extra_seat_monthly_ht_cents: ENTERPRISE.extraSeat, totals: TOTALS, yearly_totals: YEARLY_TOTALS },
     },
   ],
   vat_rate_basis_points: VAT_BP,

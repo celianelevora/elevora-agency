@@ -12,6 +12,8 @@ export interface EnterpriseBundle {
   extra_seat_monthly_ht_cents: number;
   /** Clés : nombre de licences (1 à 50), en chaîne dans le JSON. */
   totals: Record<string, { ht_cents: number; ttc_cents: number }>;
+  /** Même forme, prix annuel pour n licences, quand le serveur le publie (sinon le site applique la règle des mois payés en annuel). */
+  yearly_totals?: Record<string, { ht_cents: number; ttc_cents: number }>;
 }
 
 export interface CatalogOffer {

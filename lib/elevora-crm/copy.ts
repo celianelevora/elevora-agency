@@ -211,11 +211,15 @@ export const ENTERPRISE = {
   // À RELIRE (D8, règle 15) : le livret dit « 49 € HT par licence et par mois, ou 490 € HT par licence et par an ».
   // Prix du forfait publié par le serveur (décision du 09/12 : 2 licences comprises, puis un prix par licence).
   forSeats: 'par mois pour {n} licences',
+  // 21/12/2026 (décision de Célian) : l'offre Entreprise se paie aussi à l'année, avec les mêmes mois offerts que les trois autres offres. À RELIRE.
+  forSeatsYearly: 'par an pour {n} licences',
   extraSeat: 'puis {price} HT par licence supplémentaire au-delà de {included}', // À RELIRE
+  extraSeatYearly: 'puis {price} HT par licence supplémentaire et par an, au-delà de {included}',
   perSeatMonthly: 'par licence et par mois',
   perSeatYearly: 'par licence et par an',
-  // 21/12/2026 (lot 30) : texte à la place du marqueur « À ÉCRIRE » visible sur le site ; le serveur ne publie pas de prix annuel Entreprise. À RELIRE.
-  yearlyMissing: 'L\'offre Entreprise se paie au mois : le prix affiché est le prix mensuel.',
+  // 21/12/2026 (lot 35) : le prix annuel Entreprise est affiché (publié par le serveur, ou calculé par le site comme les autres offres).
+  //   Ce texte ne sert plus que si le catalogue ne donne aucun total pour le nombre de licences choisi. À RELIRE.
+  yearlyMissing: 'Le prix annuel de ce nombre de licences n\'est pas disponible pour le moment : le prix mensuel est affiché dans l\'onglet « Mensuel ».',
   minimum: 'Minimum : 2 licences',
   seatsLabel: 'Nombre de licences', // À RELIRE (D5)
   points: [
@@ -373,7 +377,7 @@ export const FAQ: FaqGroup[] = [
       },
       { q: 'Y a-t-il des frais de mise en service ?', a: `Non. ${NOM_PRODUIT} n'a pas de frais de mise en service.` },
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.
-      { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 10 mois au lieu de 12, quel que soit le volume choisi.' },
+      { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 10 mois au lieu de 12, quel que soit le volume choisi. Il en va de même pour l\'offre Entreprise, quel que soit le nombre de licences.' },
       {
         q: 'Quelles promotions existent ?',
         a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel. Vous pouvez aussi parrainer un confrère : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',

@@ -12,12 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { formatEuros, formatPercent } from '../../lib/elevora-crm/format.ts';
 import { normalizeApiBase, quoteApiUrl, quoteRequestUrl, signupFallback, signupWithReceipt } from '../../lib/elevora-crm/links.ts';
 import {
-  answersCode, cardPrice, clampSeats, enterpriseOffer, enterpriseTotal, entryPrice, featuresOffer, includedVolume,
+  answersCode, cardPrice, clampSeats, enterpriseExtraSeat, enterpriseOffer, enterpriseTotal, entryPrice, featuresOffer, includedVolume,
   individualOffers, positionAtLeast, stepFor, volumeForCard,
 } from '../../lib/elevora-crm/state.ts';
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
-import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
+import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseAnnuelHtCents, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI } from '../../lib/produit.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -126,6 +126,9 @@ ok(() => {
   const ent = enterpriseOffer(C);
   assert.deepEqual(enterpriseTotal(ent, 2), { ht: 9900, ttc: 11880 });
   assert.deepEqual(enterpriseTotal(ent, 5), { ht: 15900, ttc: 19080 });
+  // 21/12/2026 : le prix annuel existe aussi (10 mois payés, comme les trois autres offres).
+  assert.deepEqual(enterpriseTotal(ent, 2, 'yearly'), { ht: 99000, ttc: 118800 }, 'total annuel publié par le jeu d’exemple');
+  assert.deepEqual(enterpriseTotal(ent, 5, 'yearly'), { ht: 159000, ttc: 190800 });
   assert.equal(ent.ai_documents_per_license, 100);
   for (const [raw, want] of [['1', 2], ['51', 50], ['', 2], ['abc', 2], ['2.7', 2], [' 7 ', 7], [3, 3]]) assert.equal(clampSeats(raw, 2, 50), want, `licences ${raw}`);
 }, 'Entreprise');
@@ -624,6 +627,54 @@ ok(() => {
     assert.ok(!/jarvis|copilote/i.test(t), `${f} : Jarvis cité`);
   }
 }, 'lot 30 : volumes, corrections, offres');
+
+// 20. Lot 35 (21/12/2026, décision de Célian) : l'offre Entreprise a, comme les trois autres, des mois offerts en paiement annuel.
+//     Même règle que les trois autres : prix annuel = prix mensuel x mois payés en annuel (10), TVA arrondie de la même façon ;
+//     le bouton Mensuel / Annuel change le prix Entreprise ; aucun texte ne dit plus qu'Entreprise n'existe qu'au mois.
+ok(() => {
+  const e = GRILLE_V3.entreprise;
+  assert.equal(e.moisPayesEnAnnuel, GRILLE_V3.moisPayesEnAnnuel, 'Entreprise : mêmes mois payés en annuel que les trois autres offres');
+  // Règle : le prix annuel Entreprise se déduit comme celui des trois autres (annuel = mensuel x mois payés).
+  for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * e.moisPayesEnAnnuel, `même règle que ${o.code}`);
+  assert.equal(entrepriseAnnuelHtCents(2), 99000, '2 licences : 990 € HT par an');
+  assert.equal(entrepriseAnnuelHtCents(5), 159000, '5 licences : 1 590 € HT par an');
+  assert.equal(ttcCents(entrepriseAnnuelHtCents(2)), 118800, '2 licences : 1 188 € TTC par an');
+  // Les trois catalogues (grille du site, jeu d'exemple, réponse du serveur sans prix annuel) donnent les mêmes montants annuels.
+  const repli = catalogueGrilleV3([]);
+  const sansAnnuel = (cat) => {
+    const ent = enterpriseOffer(cat);
+    return { ...cat, offers: cat.offers.map((o) => (o === ent ? { ...o, yearly_price_ht_cents: null, yearly_price_ttc_cents: null, enterprise_bundle: { ...o.enterprise_bundle, yearly_totals: undefined } } : o)) };
+  };
+  for (const [nom, cat] of [['repli', repli], ['exemple', C], ['serveur sans prix annuel', sansAnnuel(repli)]]) {
+    const ent = enterpriseOffer(cat);
+    const regle = { monthsPaid: GRILLE_V3.entreprise.moisPayesEnAnnuel, vatBasisPoints: cat.vat_rate_basis_points };
+    for (const seats of [2, 3, 5, 10, 50]) {
+      const mensuel = enterpriseTotal(ent, seats);
+      const annuel = enterpriseTotal(ent, seats, 'yearly', regle);
+      assert.equal(mensuel.ht, entrepriseHtCents(seats), `${nom} : mensuel ${seats} licences`);
+      assert.deepEqual(annuel, { ht: entrepriseAnnuelHtCents(seats), ttc: ttcCents(entrepriseAnnuelHtCents(seats)) }, `${nom} : annuel ${seats} licences`);
+      assert.equal(annuel.ht, mensuel.ht * GRILLE_V3.moisPayesEnAnnuel, `${nom} : annuel = mensuel x ${GRILLE_V3.moisPayesEnAnnuel}`);
+    }
+    assert.equal(enterpriseTotal(ent, 99, 'yearly', regle), null, `${nom} : nombre de licences hors catalogue`);
+  }
+  assert.equal(enterpriseTotal(sansAnnuel(repli).offers.at(-1), 2, 'yearly'), null, 'sans règle ni total annuel publié : rien d’inventé');
+  // Licence en plus : 20 € HT par mois, 200 € HT par an.
+  assert.equal(enterpriseExtraSeat(enterpriseOffer(repli).enterprise_bundle), 2000);
+  assert.equal(enterpriseExtraSeat(enterpriseOffer(repli).enterprise_bundle, 'yearly'), 20000);
+  assert.equal(enterpriseExtraSeat(sansAnnuel(repli).offers.at(-1).enterprise_bundle, 'yearly', GRILLE_V3.entreprise.moisPayesEnAnnuel), 20000, 'sans total annuel publié : x les mois payés');
+  // Le serveur peut publier ses propres totaux annuels : ils priment sur la règle du site.
+  const publie = { ...enterpriseOffer(repli), enterprise_bundle: { ...enterpriseOffer(repli).enterprise_bundle, yearly_totals: { 2: { ht_cents: 1, ttc_cents: 2 } } } };
+  assert.deepEqual(enterpriseTotal(publie, 2, 'yearly'), { ht: 1, ttc: 2 });
+  assert.ok(parseCatalog(JSON.parse(JSON.stringify(repli))), 'le catalogue avec totaux annuels passe le contrôle de forme');
+  // Textes : le bouton Annuel n'est plus un cul-de-sac pour Entreprise, aucune phrase ne dit « au mois seulement ».
+  const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
+  assert.ok(copie.includes("forSeatsYearly: 'par an pour {n} licences'") && copie.includes('extraSeatYearly:'), 'libellés annuels Entreprise');
+  assert.ok(!/se paie au mois/.test(copie), 'plus de « se paie au mois »');
+  assert.ok(copie.includes("yearly: 'Annuel (2 mois offerts)'"), 'même libellé du bouton Annuel pour toutes les offres');
+  assert.ok(/10 mois au lieu de 12[\s\S]{0,120}offre Entreprise/.test(copie), 'FAQ « avantage du paiement annuel » : Entreprise comprise');
+  const comp = readFileSync(join(ROOT, 'components/elevora-crm/EcrmEnterprise.tsx'), 'utf8');
+  assert.ok(/enterpriseTotal\(offer, seats, period, rule\)/.test(comp), 'la carte Entreprise lit le prix de la période choisie');
+}, 'lot 35 : Entreprise payée à l’année');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

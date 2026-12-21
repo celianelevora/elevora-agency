@@ -222,7 +222,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
             </div>
           )}
 
-          {catalog && tab === 'enterprise' && enterprise && <EcrmEnterprise offer={enterprise} period={period} />}
+          {catalog && tab === 'enterprise' && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
 
           {catalog && (
             <div className="ecrm-under">

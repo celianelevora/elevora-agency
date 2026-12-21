@@ -10,8 +10,9 @@ import Link from 'next/link';
 import { ENTERPRISE, fill } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { formatEuros } from '@/lib/elevora-crm/format';
+import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
-import { clampSeats, enterpriseTotal, type Period } from '@/lib/elevora-crm/state';
+import { clampSeats, enterpriseExtraSeat, enterpriseTotal, type Period } from '@/lib/elevora-crm/state';
 import type { CatalogOffer } from '@/lib/elevora-crm/types';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
@@ -19,12 +20,16 @@ import EcrmTrialLink from './EcrmTrialLink';
 interface Props {
   offer: CatalogOffer;
   period: Period;
+  /** Taux de TVA du catalogue (points de base), pour le TTC du prix annuel calculé par le site. */
+  vatBasisPoints?: number;
 }
 
-export default function EcrmEnterprise({ offer, period }: Props) {
+export default function EcrmEnterprise({ offer, period, vatBasisPoints }: Props) {
   const [seats, setSeats] = useState(offer.min_seats);
   const [draft, setDraft] = useState(String(offer.min_seats));
   const bundle = offer.enterprise_bundle;
+  // Règle du prix annuel quand le serveur ne le publie pas : mêmes mois payés que les trois autres offres, TVA du catalogue.
+  const rule = { monthsPaid: GRILLE_V3.entreprise.moisPayesEnAnnuel, vatBasisPoints: vatBasisPoints ?? GRILLE_V3.tvaPointsDeBase };
 
   const commit = (raw: string) => {
     const n = clampSeats(raw, offer.min_seats, offer.max_seats);
@@ -32,13 +37,13 @@ export default function EcrmEnterprise({ offer, period }: Props) {
     setDraft(String(n));
   };
 
-  // Prix : forfait publié (total pour n licences, mensuel) ; sinon prix par licence publié.
+  // Prix : forfait publié (total pour n licences, mensuel ou annuel, 21/12/2026) ; sinon prix par licence publié.
   let price: { ttc: number; ht: number; unit: string } | null = null;
   let yearlyMissing = false;
   if (bundle) {
-    const total = enterpriseTotal(offer, seats);
-    if (period === 'yearly') yearlyMissing = true;
-    if (total) price = { ...total, unit: fill(ENTERPRISE.forSeats, { n: seats }) };
+    const total = enterpriseTotal(offer, seats, period, rule);
+    if (total) price = { ...total, unit: fill(period === 'yearly' ? ENTERPRISE.forSeatsYearly : ENTERPRISE.forSeats, { n: seats }) };
+    else if (period === 'yearly') yearlyMissing = true;
   } else if (period === 'monthly') {
     price = { ttc: offer.monthly_price_ttc_cents, ht: offer.monthly_price_ht_cents, unit: ENTERPRISE.perSeatMonthly };
   } else if (offer.yearly_price_ht_cents !== null && offer.yearly_price_ttc_cents !== null) {
@@ -60,7 +65,10 @@ export default function EcrmEnterprise({ offer, period }: Props) {
           {price && <EcrmPrice ttc={price.ttc} ht={price.ht} unit={price.unit} />}
           {bundle && (
             <p className="ecrm-card__threshold">
-              {fill(ENTERPRISE.extraSeat, { price: formatEuros(bundle.extra_seat_monthly_ht_cents), included: bundle.included_seats })}
+              {fill(period === 'yearly' ? ENTERPRISE.extraSeatYearly : ENTERPRISE.extraSeat, {
+                price: formatEuros(enterpriseExtraSeat(bundle, period, rule.monthsPaid)),
+                included: bundle.included_seats,
+              })}
             </p>
           )}
           {yearlyMissing && <p className="ecrm-card__threshold">{ENTERPRISE.yearlyMissing}</p>}

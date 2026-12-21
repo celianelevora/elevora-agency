@@ -45,7 +45,10 @@ export const GRILLE_V3 = {
     ],
     surMesureAuDela: 25,
   },
-  entreprise: { mensuelHtCents: 9900, licencesIncluses: 2, licenceSupplementaireHtCents: 2000, licencesMin: 2, licencesMax: 50, documentsParLicence: 100 },
+  // 21/12/2026 (décision de Célian) : l'offre Entreprise a, comme les trois autres, des mois offerts en paiement annuel. Même règle que les
+  // trois autres offres : le prix annuel = le prix mensuel x `moisPayesEnAnnuel` mois (10 : 2 mois offerts), TVA arrondie de la même façon.
+  // La consigne parlait d'« 1 mois offert » (x 11) ; le site et le SaaS appliquent 10 mois partout : voir le compte rendu du lot 35.
+  entreprise: { mensuelHtCents: 9900, moisPayesEnAnnuel: 10, licencesIncluses: 2, licenceSupplementaireHtCents: 2000, licencesMin: 2, licencesMax: 50, documentsParLicence: 100 },
   // Abonnement à part : il ne s'ajoute jamais au prix d'une composition. Les paliers sont en option (choix du 20/12/2026, à confirmer).
   bulle: {
     offre: 'Lire et agir',
@@ -164,6 +167,11 @@ export function entrepriseHtCents(licences: number): number {
   return e.mensuelHtCents + Math.max(0, licences - e.licencesIncluses) * e.licenceSupplementaireHtCents;
 }
 
+/** Prix Entreprise annuel pour n licences : le prix mensuel x les mois payés en annuel (même règle que les trois autres offres). */
+export function entrepriseAnnuelHtCents(licences: number): number {
+  return entrepriseHtCents(licences) * GRILLE_V3.entreprise.moisPayesEnAnnuel;
+}
+
 function tauxEnPourcent(pointsDeBase: number): string {
   return String(pointsDeBase / 100).replace('.', ',');
 }
@@ -176,7 +184,11 @@ export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
   const e = GRILLE_V3.entreprise;
   const g = GRILLE_V3.modules;
   const totals: Record<string, { ht_cents: number; ttc_cents: number }> = {};
-  for (let s = 1; s <= e.licencesMax; s++) totals[String(s)] = { ht_cents: entrepriseHtCents(s), ttc_cents: ttcCents(entrepriseHtCents(s)) };
+  const yearlyTotals: Record<string, { ht_cents: number; ttc_cents: number }> = {};
+  for (let s = 1; s <= e.licencesMax; s++) {
+    totals[String(s)] = { ht_cents: entrepriseHtCents(s), ttc_cents: ttcCents(entrepriseHtCents(s)) };
+    yearlyTotals[String(s)] = { ht_cents: entrepriseAnnuelHtCents(s), ttc_cents: ttcCents(entrepriseAnnuelHtCents(s)) };
+  }
   const catalogModules: CatalogModule[] = modules
     .filter((m) => m.famille === 'IA' || TAILLES_V3[m.code] !== undefined)
     .map((m) => ({
@@ -214,9 +226,9 @@ export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
         ai_volume: null,
         monthly_price_ht_cents: totals[String(e.licencesMin)].ht_cents,
         monthly_price_ttc_cents: totals[String(e.licencesMin)].ttc_cents,
-        yearly_price_ht_cents: null,
-        yearly_price_ttc_cents: null,
-        enterprise_bundle: { included_seats: e.licencesIncluses, extra_seat_monthly_ht_cents: e.licenceSupplementaireHtCents, totals },
+        yearly_price_ht_cents: yearlyTotals[String(e.licencesMin)].ht_cents,
+        yearly_price_ttc_cents: yearlyTotals[String(e.licencesMin)].ttc_cents,
+        enterprise_bundle: { included_seats: e.licencesIncluses, extra_seat_monthly_ht_cents: e.licenceSupplementaireHtCents, totals, yearly_totals: yearlyTotals },
       },
     ],
     vat_rate_basis_points: GRILLE_V3.tvaPointsDeBase,
