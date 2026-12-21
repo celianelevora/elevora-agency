@@ -21,16 +21,17 @@ import type { Catalog, CatalogModule, CatalogStep } from './types';
 /** Montants en centimes HT. */
 export const GRILLE_V3 = {
   tvaPointsDeBase: 2000,
-  moisPayesEnAnnuel: 10,
-  documentSupplementaire: { mensuelHtCents: 50, annuelHtCents: 500 },
+  // 21/12/2026 (décision de Célian) : 1 mois offert en paiement annuel pour TOUTES les offres (11 mois payés ; avant : 10).
+  moisPayesEnAnnuel: 11,
+  documentSupplementaire: { mensuelHtCents: 50, annuelHtCents: 550 },
   // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois (avant : 10, 50 et 100), prix inchangés.
   // La position 25 est ajoutée au curseur pour que le volume de départ de Croissance soit une position réelle. À reporter dans la
   // migration des prix par volume du SaaS : le groupe 15 du contrôle le signale tant que ce n'est pas fait.
   curseur: { min: 10, max: 200, positions: [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200] },
   offres: [
-    { code: 'essentiel', libelle: 'Essentiel', volumeDepart: 10, mensuelHtCents: 1250, annuelHtCents: 12500 },
-    { code: 'croissance', libelle: 'Croissance', volumeDepart: 25, mensuelHtCents: 3250, annuelHtCents: 32500 },
-    { code: 'pilotage', libelle: 'Pilotage', volumeDepart: 50, mensuelHtCents: 5750, annuelHtCents: 57500 },
+    { code: 'essentiel', libelle: 'Essentiel', volumeDepart: 10, mensuelHtCents: 1250, annuelHtCents: 13750 },
+    { code: 'croissance', libelle: 'Croissance', volumeDepart: 25, mensuelHtCents: 3250, annuelHtCents: 35750 },
+    { code: 'pilotage', libelle: 'Pilotage', volumeDepart: 50, mensuelHtCents: 5750, annuelHtCents: 63250 },
   ],
   modules: {
     statut: 'validated',
@@ -45,10 +46,9 @@ export const GRILLE_V3 = {
     ],
     surMesureAuDela: 25,
   },
-  // 21/12/2026 (décision de Célian) : l'offre Entreprise a, comme les trois autres, des mois offerts en paiement annuel. Même règle que les
-  // trois autres offres : le prix annuel = le prix mensuel x `moisPayesEnAnnuel` mois (10 : 2 mois offerts), TVA arrondie de la même façon.
-  // La consigne parlait d'« 1 mois offert » (x 11) ; le site et le SaaS appliquent 10 mois partout : voir le compte rendu du lot 35.
-  entreprise: { mensuelHtCents: 9900, moisPayesEnAnnuel: 10, licencesIncluses: 2, licenceSupplementaireHtCents: 2000, licencesMin: 2, licencesMax: 50, documentsParLicence: 100 },
+  // 21/12/2026 (décision de Célian) : l'offre Entreprise a, comme les trois autres, 1 mois offert en paiement annuel. Même règle que les
+  // trois autres offres : le prix annuel = le prix mensuel x `moisPayesEnAnnuel` mois (11 : 1 mois offert), TVA arrondie de la même façon.
+  entreprise: { mensuelHtCents: 9900, moisPayesEnAnnuel: 11, licencesIncluses: 2, licenceSupplementaireHtCents: 2000, licencesMin: 2, licencesMax: 50, documentsParLicence: 100 },
   // Abonnement à part : il ne s'ajoute jamais au prix d'une composition. Les paliers sont en option (choix du 20/12/2026, à confirmer).
   bulle: {
     offre: 'Lire et agir',

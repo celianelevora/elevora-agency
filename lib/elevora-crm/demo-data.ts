@@ -20,14 +20,14 @@ const VAT_BP = 2000;
 const POSITIONS = [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200];
 const MIN = 10;
 const MAX = 200;
-const EXTRA = { monthly: 50, yearly: 500 };
+const EXTRA = { monthly: 50, yearly: 550 };
 const OFFERS = [
-  { code: 'essentiel', label: 'Essentiel', start: 10, monthly: 1250, yearly: 12500 },
-  { code: 'croissance', label: 'Croissance', start: 25, monthly: 3250, yearly: 32500 },
-  { code: 'pilotage', label: 'Pilotage', start: 50, monthly: 5750, yearly: 57500 },
+  { code: 'essentiel', label: 'Essentiel', start: 10, monthly: 1250, yearly: 13750 },
+  { code: 'croissance', label: 'Croissance', start: 25, monthly: 3250, yearly: 35750 },
+  { code: 'pilotage', label: 'Pilotage', start: 50, monthly: 5750, yearly: 63250 },
 ] as const;
-// 21/12/2026 : `monthsPaid` = mois payés en annuel (10, comme les trois autres offres : 2 mois offerts).
-const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100, monthsPaid: 10 };
+// 21/12/2026 : `monthsPaid` = mois payés en annuel (11, comme les trois autres offres : 1 mois offert).
+const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100, monthsPaid: 11 };
 const GRID = { core: 900, sizes: { small: 300, medium: 600, large: 1000 } as Record<string, number> };
 // Remises par tranche de la grille v3 validée (config/module-pricing-v3.json du SaaS, lue le 20/12/2026) : S9, mêmes prix partout.
 const DISCOUNTS = [

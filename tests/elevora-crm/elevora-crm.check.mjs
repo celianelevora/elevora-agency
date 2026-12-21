@@ -64,9 +64,9 @@ ok(() => {
     [100, 'pilotage', 8250, 9900], [150, 'pilotage', 10750, 12900], [200, 'pilotage', 13250, 15900]];
   for (const [v, o, ht, ttc] of expect) {
     assert.deepEqual(cardPrice(at(v, o), 'monthly'), { ht, ttc }, `${o} à ${v}`);
-    assert.equal(at(v, o).yearly_price_ht_cents, ht * 10, `annuel = 10 mois (${o} à ${v})`);
+    assert.equal(at(v, o).yearly_price_ht_cents, ht * 11, `annuel = 11 mois (${o} à ${v})`);
   }
-  assert.deepEqual(cardPrice(at(20, 'essentiel'), 'yearly'), { ht: 17500, ttc: 21000 });
+  assert.deepEqual(cardPrice(at(20, 'essentiel'), 'yearly'), { ht: 19250, ttc: 23100 });
   assert.deepEqual(entryPrice(C), { ht: 1250, ttc: 1500 });
 }, 'prix des cartes');
 
@@ -126,9 +126,9 @@ ok(() => {
   const ent = enterpriseOffer(C);
   assert.deepEqual(enterpriseTotal(ent, 2), { ht: 9900, ttc: 11880 });
   assert.deepEqual(enterpriseTotal(ent, 5), { ht: 15900, ttc: 19080 });
-  // 21/12/2026 : le prix annuel existe aussi (10 mois payés, comme les trois autres offres).
-  assert.deepEqual(enterpriseTotal(ent, 2, 'yearly'), { ht: 99000, ttc: 118800 }, 'total annuel publié par le jeu d’exemple');
-  assert.deepEqual(enterpriseTotal(ent, 5, 'yearly'), { ht: 159000, ttc: 190800 });
+  // 21/12/2026 : le prix annuel existe aussi (11 mois payés, comme les trois autres offres).
+  assert.deepEqual(enterpriseTotal(ent, 2, 'yearly'), { ht: 108900, ttc: 130680 }, 'total annuel publié par le jeu d’exemple');
+  assert.deepEqual(enterpriseTotal(ent, 5, 'yearly'), { ht: 174900, ttc: 209880 });
   assert.equal(ent.ai_documents_per_license, 100);
   for (const [raw, want] of [['1', 2], ['51', 50], ['', 2], ['abc', 2], ['2.7', 2], [' 7 ', 7], [3, 3]]) assert.equal(clampSeats(raw, 2, 50), want, `licences ${raw}`);
 }, 'Entreprise');
@@ -178,7 +178,7 @@ ok(() => {
       assert.ok(!code.includes(bad), `${f} contient « ${bad} »`);
     }
     if (!demo) {
-      assert.ok(!/\b(1250|3250|5750|8250|9900|12500|32500|57500)\b/.test(code), `${f} : montant en dur`);
+      assert.ok(!/\b(1250|3250|5750|8250|9900|12500|32500|57500|13750|35750|63250|108900)\b/.test(code), `${f} : montant en dur`);
       assert.ok(!/extra_?document|EXTRA\./i.test(code), `${f} : prix du document supplémentaire`);
     }
   }
@@ -383,7 +383,10 @@ ok(() => {
   assert.ok(/sans carte/i.test(abo), 'le serveur dit : essai sans carte');
   const sansCarte = lire(join('migrations', '202612091402_open_cardless_trials.sql'));
   assert.ok(/drop function app\.trial_account_bind_card/.test(sansCarte), 'migration : plus de carte liée à l’essai');
-  assert.ok(!/\bmois offert\b/i.test(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8')), 'aucun « mois offert » : l’essai dure ' + DUREE_ESSAI_JOURS + ' jours');
+  // « 1 mois offert » n'est permis que pour le paiement annuel (décision du 21/12/2026), jamais pour l'essai.
+  const sansAnnuelOffert = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8')
+    .replace('annuel avec 1 mois offert.', '').replace('Annuel (1 mois offert)', '').replace('à l\'année, avec 1 mois offert, comme', '');
+  assert.ok(!/\bmois offert\b/i.test(sansAnnuelOffert), 'aucun autre « mois offert » : l’essai dure ' + DUREE_ESSAI_JOURS + ' jours');
   // a ter. Lot 25 (21/12/2026, décision de Célian) : après la fin de l'essai, le compte passe en lecture seule puis est effacé
   //        `trial_end_delete_after_days` jours après la fin de l'essai (e-mail de rappel avant). La FAQ le dit, avec ce nombre-là.
   const effacementServeur = [...abo.matchAll(/'trial_end_delete_after_days'\s*=>\s*(\d+)/g)].map((m) => +m[1]);
@@ -403,10 +406,17 @@ ok(() => {
   assert.ok(row, 'configuration du curseur lisible');
   const [, , extraM, extraY, mois, min, max, positions, tva] = row;
   assert.deepEqual(
-    [GRILLE_V3.documentSupplementaire.mensuelHtCents, GRILLE_V3.documentSupplementaire.annuelHtCents, GRILLE_V3.moisPayesEnAnnuel, GRILLE_V3.curseur.min, GRILLE_V3.curseur.max, GRILLE_V3.tvaPointsDeBase],
-    [extraM, extraY, mois, min, max, tva].map(Number),
-    'document supplémentaire, mois payés, bornes, TVA',
+    [GRILLE_V3.documentSupplementaire.mensuelHtCents, GRILLE_V3.curseur.min, GRILLE_V3.curseur.max, GRILLE_V3.tvaPointsDeBase],
+    [extraM, min, max, tva].map(Number),
+    'document supplémentaire, bornes, TVA',
   );
+  // 21/12/2026 (décision de Célian) : 11 mois payés en annuel (1 mois offert) pour toutes les offres. Le site doit porter la décision ;
+  //   le SaaS est accepté soit à 11, soit exactement à l'ancienne valeur (10), alors affichée en « écart connu ». Toute autre valeur échoue.
+  assert.equal(GRILLE_V3.moisPayesEnAnnuel, 11, '11 mois payés en annuel, décidés le 21/12');
+  assert.equal(GRILLE_V3.documentSupplementaire.annuelHtCents, GRILLE_V3.documentSupplementaire.mensuelHtCents * 11, 'document en plus : 11 mois');
+  assert.ok([10, 11].includes(+mois), 'mois payés du SaaS : ni la décision (11) ni l’ancienne valeur (10)');
+  assert.equal(+extraY, +extraM * +mois, 'SaaS : document en plus annuel = mensuel x mois payés');
+  if (+mois !== 11) console.log('  ! écart connu avec le SaaS, à reporter côté serveur : 10 mois payés en annuel (décidé : 11, soit 1 mois offert)');
   // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois, position 25 ajoutée au curseur.
   //   Le site doit porter la décision. La migration du SaaS (écrite côté serveur) ne l'a pas encore : tant qu'elle dit exactement
   //   les anciennes valeurs (10, 50, 100 ; sans la position 25), le contrôle l'affiche en « écart connu » ; toute autre différence échoue.
@@ -430,8 +440,9 @@ ok(() => {
   const offresSaaS = [...vol.matchAll(/set base_ai_volume = (\d+), base_monthly_price_cents = (\d+), base_yearly_price_cents = (\d+),[^;]*where code = '(\w+)'/g)]
     .map(([, v, m, y, code]) => ({ code, volumeDepart: +v, mensuelHtCents: +m, annuelHtCents: +y }));
   // Codes et prix : strictement ceux du SaaS (les volumes de départ sont contrôlés ci-dessus).
-  assert.deepEqual(GRILLE_V3.offres.map(({ code, mensuelHtCents, annuelHtCents }) => ({ code, mensuelHtCents, annuelHtCents })), offresSaaS.map(({ code, mensuelHtCents, annuelHtCents }) => ({ code, mensuelHtCents, annuelHtCents })), 'offres du curseur : codes et prix');
-  for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * GRILLE_V3.moisPayesEnAnnuel, `annuel = 10 mois (${o.code})`);
+  assert.deepEqual(GRILLE_V3.offres.map(({ code, mensuelHtCents }) => ({ code, mensuelHtCents })), offresSaaS.map(({ code, mensuelHtCents }) => ({ code, mensuelHtCents })), 'offres du curseur : codes et prix mensuels');
+  for (const o of offresSaaS) assert.equal(o.annuelHtCents, o.mensuelHtCents * +mois, `SaaS : annuel = mensuel x mois payés (${o.code})`);
+  for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * GRILLE_V3.moisPayesEnAnnuel, `annuel = 11 mois (${o.code})`);
   // Aucune autre migration n'écrit des prix en dur (une nouvelle version passe par la publication du back-office).
   const autres = migrations.filter((f) => f !== '202611251802_fill_volume_pricing.sql' && /insert into app\.pricing_config[^;]*values\s*\(\s*\d|update app\.plan_prices\s+set\s+base_|update app\.plans\s+set\s+base_/i.test(sql(f)));
   assert.deepEqual(autres, [], 'aucun autre prix d’offre écrit par une migration');
@@ -606,7 +617,7 @@ ok(() => {
 ok(() => {
   const offres = individualOffers(C);
   assert.deepEqual(offres.map((o) => [o.offer, o.ai_volume, o.monthly_price_ht_cents, o.yearly_price_ht_cents]),
-    [['essentiel', 10, 1250, 12500], ['croissance', 25, 3250, 32500], ['pilotage', 50, 5750, 57500]], 'jeu d’exemple : volumes 10/25/50, prix 12,50 / 32,50 / 57,50 € HT');
+    [['essentiel', 10, 1250, 13750], ['croissance', 25, 3250, 35750], ['pilotage', 50, 5750, 63250]], 'jeu d’exemple : volumes 10/25/50, prix 12,50 / 32,50 / 57,50 € HT');
   const repli = catalogueGrilleV3([]);
   assert.deepEqual(individualOffers(repli).map((o) => [o.offer, o.ai_volume, o.monthly_price_ht_cents]), [['essentiel', 10, 1250], ['croissance', 25, 3250], ['pilotage', 50, 5750]], 'grille du site');
   assert.deepEqual([enterpriseOffer(repli).monthly_price_ht_cents, enterpriseOffer(repli).ai_documents_per_license], [9900, 100], 'Entreprise : 99 € HT, 100 documents par licence');
@@ -628,17 +639,17 @@ ok(() => {
   }
 }, 'lot 30 : volumes, corrections, offres');
 
-// 20. Lot 35 (21/12/2026, décision de Célian) : l'offre Entreprise a, comme les trois autres, des mois offerts en paiement annuel.
-//     Même règle que les trois autres : prix annuel = prix mensuel x mois payés en annuel (10), TVA arrondie de la même façon ;
+// 20. Lot 35 (21/12/2026, décision de Célian) : l'offre Entreprise a, comme les trois autres, 1 mois offert en paiement annuel.
+//     Même règle que les trois autres : prix annuel = prix mensuel x mois payés en annuel (11), TVA arrondie de la même façon ;
 //     le bouton Mensuel / Annuel change le prix Entreprise ; aucun texte ne dit plus qu'Entreprise n'existe qu'au mois.
 ok(() => {
   const e = GRILLE_V3.entreprise;
   assert.equal(e.moisPayesEnAnnuel, GRILLE_V3.moisPayesEnAnnuel, 'Entreprise : mêmes mois payés en annuel que les trois autres offres');
   // Règle : le prix annuel Entreprise se déduit comme celui des trois autres (annuel = mensuel x mois payés).
   for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * e.moisPayesEnAnnuel, `même règle que ${o.code}`);
-  assert.equal(entrepriseAnnuelHtCents(2), 99000, '2 licences : 990 € HT par an');
-  assert.equal(entrepriseAnnuelHtCents(5), 159000, '5 licences : 1 590 € HT par an');
-  assert.equal(ttcCents(entrepriseAnnuelHtCents(2)), 118800, '2 licences : 1 188 € TTC par an');
+  assert.equal(entrepriseAnnuelHtCents(2), 108900, '2 licences : 1 089 € HT par an');
+  assert.equal(entrepriseAnnuelHtCents(5), 174900, '5 licences : 1 749 € HT par an');
+  assert.equal(ttcCents(entrepriseAnnuelHtCents(2)), 130680, '2 licences : 1 306,80 € TTC par an');
   // Les trois catalogues (grille du site, jeu d'exemple, réponse du serveur sans prix annuel) donnent les mêmes montants annuels.
   const repli = catalogueGrilleV3([]);
   const sansAnnuel = (cat) => {
@@ -658,10 +669,10 @@ ok(() => {
     assert.equal(enterpriseTotal(ent, 99, 'yearly', regle), null, `${nom} : nombre de licences hors catalogue`);
   }
   assert.equal(enterpriseTotal(sansAnnuel(repli).offers.at(-1), 2, 'yearly'), null, 'sans règle ni total annuel publié : rien d’inventé');
-  // Licence en plus : 20 € HT par mois, 200 € HT par an.
+  // Licence en plus : 20 € HT par mois, 220 € HT par an.
   assert.equal(enterpriseExtraSeat(enterpriseOffer(repli).enterprise_bundle), 2000);
-  assert.equal(enterpriseExtraSeat(enterpriseOffer(repli).enterprise_bundle, 'yearly'), 20000);
-  assert.equal(enterpriseExtraSeat(sansAnnuel(repli).offers.at(-1).enterprise_bundle, 'yearly', GRILLE_V3.entreprise.moisPayesEnAnnuel), 20000, 'sans total annuel publié : x les mois payés');
+  assert.equal(enterpriseExtraSeat(enterpriseOffer(repli).enterprise_bundle, 'yearly'), 22000);
+  assert.equal(enterpriseExtraSeat(sansAnnuel(repli).offers.at(-1).enterprise_bundle, 'yearly', GRILLE_V3.entreprise.moisPayesEnAnnuel), 22000, 'sans total annuel publié : x les mois payés');
   // Le serveur peut publier ses propres totaux annuels : ils priment sur la règle du site.
   const publie = { ...enterpriseOffer(repli), enterprise_bundle: { ...enterpriseOffer(repli).enterprise_bundle, yearly_totals: { 2: { ht_cents: 1, ttc_cents: 2 } } } };
   assert.deepEqual(enterpriseTotal(publie, 2, 'yearly'), { ht: 1, ttc: 2 });
@@ -670,8 +681,8 @@ ok(() => {
   const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
   assert.ok(copie.includes("forSeatsYearly: 'par an pour {n} licences'") && copie.includes('extraSeatYearly:'), 'libellés annuels Entreprise');
   assert.ok(!/se paie au mois/.test(copie), 'plus de « se paie au mois »');
-  assert.ok(copie.includes("yearly: 'Annuel (2 mois offerts)'"), 'même libellé du bouton Annuel pour toutes les offres');
-  assert.ok(/10 mois au lieu de 12[\s\S]{0,120}offre Entreprise/.test(copie), 'FAQ « avantage du paiement annuel » : Entreprise comprise');
+  assert.ok(copie.includes("yearly: 'Annuel (1 mois offert)'"), 'même libellé du bouton Annuel pour toutes les offres');
+  assert.ok(/11 mois au lieu de 12[\s\S]{0,120}offre Entreprise/.test(copie), 'FAQ « avantage du paiement annuel » : Entreprise comprise');
   const comp = readFileSync(join(ROOT, 'components/elevora-crm/EcrmEnterprise.tsx'), 'utf8');
   assert.ok(/enterpriseTotal\(offer, seats, period, rule\)/.test(comp), 'la carte Entreprise lit le prix de la période choisie');
 }, 'lot 35 : Entreprise payée à l’année');

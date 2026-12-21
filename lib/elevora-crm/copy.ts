@@ -97,13 +97,13 @@ export const OFFERS = {
   eyebrow: 'Les offres', // À RELIRE : petit intitulé de section
   title: 'Choisissez votre offre',
   // À RELIRE (D8) : le livret dit « Prix en euros, hors taxes. … ».
-  subtitle: 'Prix en euros, TTC, avec l\'équivalent hors taxes. Paiement mensuel sans engagement, ou annuel avec 2 mois offerts.',
+  subtitle: 'Prix en euros, TTC, avec l\'équivalent hors taxes. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
   tabsLabel: 'Type d\'offre', // À RELIRE : nom accessible du choix d'onglet
   tabIndependent: 'Indépendant',
   tabEnterprise: 'Entreprise',
   periodLabel: 'Périodicité de paiement', // À RELIRE : nom accessible de la bascule
   monthly: 'Mensuel',
-  yearly: 'Annuel (2 mois offerts)',
+  yearly: 'Annuel (1 mois offert)',
   perMonth: 'par mois',
   perYear: 'par an',
   ttc: 'TTC',
@@ -211,7 +211,7 @@ export const ENTERPRISE = {
   // À RELIRE (D8, règle 15) : le livret dit « 49 € HT par licence et par mois, ou 490 € HT par licence et par an ».
   // Prix du forfait publié par le serveur (décision du 09/12 : 2 licences comprises, puis un prix par licence).
   forSeats: 'par mois pour {n} licences',
-  // 21/12/2026 (décision de Célian) : l'offre Entreprise se paie aussi à l'année, avec les mêmes mois offerts que les trois autres offres. À RELIRE.
+  // 21/12/2026 (décision de Célian) : l'offre Entreprise se paie aussi à l'année, avec 1 mois offert, comme les trois autres offres. À RELIRE.
   forSeatsYearly: 'par an pour {n} licences',
   extraSeat: 'puis {price} HT par licence supplémentaire au-delà de {included}', // À RELIRE
   extraSeatYearly: 'puis {price} HT par licence supplémentaire et par an, au-delà de {included}',
@@ -377,7 +377,7 @@ export const FAQ: FaqGroup[] = [
       },
       { q: 'Y a-t-il des frais de mise en service ?', a: `Non. ${NOM_PRODUIT} n'a pas de frais de mise en service.` },
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.
-      { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 10 mois au lieu de 12, quel que soit le volume choisi. Il en va de même pour l\'offre Entreprise, quel que soit le nombre de licences.' },
+      { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 11 mois au lieu de 12, quel que soit le volume choisi. Il en va de même pour l\'offre Entreprise, quel que soit le nombre de licences.' },
       {
         q: 'Quelles promotions existent ?',
         a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel. Vous pouvez aussi parrainer un confrère : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',
