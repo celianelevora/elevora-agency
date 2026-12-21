@@ -36,9 +36,8 @@
 
 /* ---------- le visuel (toujours dans la moitié droite) ---------- */
 .usaas__visuel {
-  /* Largeur de la fenêtre de devant : tout le visuel en découle. La hauteur du bandeau des cookies
-     (publiée par CookieBanner) est retirée pour que la porte du produit, remontée, reste dégagée. */
-  --u-l: min(38cqw, calc(52cqh - var(--cookie-h, 0px) * 0.9));
+  /* Largeur de la fenêtre de devant : tout le visuel en découle. (Le bandeau des cookies, retiré au lot 25, n'en retranche plus rien.) */
+  --u-l: min(38cqw, 52cqh);
   --u-barre: 26px;
   --u-bulle: clamp(56px, calc(var(--u-l) * 0.19), 116px);
   position: absolute; inset: 0; pointer-events: none; transform-origin: 74% 42%;
