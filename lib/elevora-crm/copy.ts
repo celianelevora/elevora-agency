@@ -190,6 +190,14 @@ export const CARDS: IndependentCardCopy[] = [
       // « Connexion bancaire et rapprochement avec vos factures [si en service] »
       ...(IN_SERVICE.bank ? ['Connexion bancaire et rapprochement avec vos factures'] : []),
       'Statuts et étapes personnalisés, journal des connexions',
+      // 21/12/2026 (décision de Célian) : six points ajoutés à Pilotage, sans changer son prix. À RELIRE (phrases courtes, tirées du livret des modules).
+      'Automatisations : « quand ceci arrive, fais cela »',
+      'Rapports d\'activité chiffrés, mois par mois',
+      'Objectifs commerciaux par personne',
+      'Relances commerciales et réactivation des anciens clients',
+      'Sécurité renforcée : connexions et appareils',
+      // I1 : l'import Excel ou CSV est « à venir » ; la reprise se fait sur étude (formulation honnête, à ne pas promettre davantage).
+      'Reprise de vos données offerte, sur étude',
       '{volumeLine}',
     ],
     volumeLine: 'Devis par IA : {n} documents par mois',
@@ -270,6 +278,13 @@ export const TABLE = {
     ...(IN_SERVICE.bank ? [['Connexion bancaire et rapprochement avec les factures', 'Non', 'Non', 'Oui']] : []),
     ...(IN_SERVICE.googleMeet ? [['Réunion Meet transformée en tâches, rapports d\'activité chiffrés', 'Non', 'Non', 'Oui']] : []),
     ['Journal des connexions, limite d\'appareils', 'Non', 'Non', 'Oui'],
+    // 21/12/2026 (décision de Célian) : lignes des six points ajoutés à Pilotage (À RELIRE).
+    ['Automatisations (déclencheur, condition, action, journal)', 'Non', 'Non', 'Oui'],
+    ['Rapports d\'activité chiffrés, mensuels et annuels', 'Non', 'Non', 'Oui'],
+    ['Objectifs commerciaux par personne, réalisé et écart', 'Non', 'Non', 'Oui'],
+    ['Relances commerciales et réactivation des anciens clients', 'Non', 'Non', 'Oui'],
+    ['Sécurité renforcée : consulter les connexions, limiter les sessions par membre', 'Non', 'Non', 'Oui'],
+    ['Reprise de vos données offerte, sur étude (import Excel ou CSV : à venir)', 'Non', 'Non', 'Oui'],
   ] as Cell[][],
   notes: [
     'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',
