@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PhoneInput from './PhoneInput';
 
 const PROJECT_TYPES = [
@@ -49,6 +49,22 @@ export default function StartProjectForm() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Vérification Astra (20/12/2026) : le formulaire était calé en haut de la fenêtre, sous le menu fixe, qui cachait la première ligne
+  // de l'alerte. L'alerte elle-même est amenée sous le menu (scroll-margin-top de .form-error) puis reçoit le focus ; le compteur relance
+  // ce geste quand le même message revient (deuxième envoi à vide).
+  const alerte = useRef<HTMLDivElement>(null);
+  const [signalements, setSignalements] = useState(0);
+  function signaler(texte: string) {
+    setError(texte);
+    setSignalements((n) => n + 1);
+  }
+  useEffect(() => {
+    const el = alerte.current;
+    if (!error || !el) return;
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
+    el.focus({ preventScroll: true });
+  }, [error, signalements]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,9 +75,8 @@ export default function StartProjectForm() {
 
     // Consentement RGPD obligatoire (le form est en noValidate, donc on valide ici).
     if (!formData.get('rgpd')) {
-      setError('Merci de cocher la case d’acceptation de la politique de confidentialité pour envoyer votre demande.');
+      signaler('Merci de cocher la case d’acceptation de la politique de confidentialité pour envoyer votre demande.');
       setSubmitting(false);
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
 
@@ -75,12 +90,10 @@ export default function StartProjectForm() {
         form.reset();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        setError('Une erreur est survenue lors de l’envoi. Merci de réessayer dans un instant.');
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        signaler('Une erreur est survenue lors de l’envoi. Merci de réessayer dans un instant.');
       }
     } catch {
-      setError('Connexion impossible. Vérifiez votre réseau puis réessayez.');
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      signaler('Connexion impossible. Vérifiez votre réseau puis réessayez.');
     } finally {
       setSubmitting(false);
     }
@@ -117,7 +130,9 @@ export default function StartProjectForm() {
 
       {error && (
         <div
+          ref={alerte}
           role="alert"
+          tabIndex={-1}
           className="form-error"
           style={{
             background: 'var(--pink-soft)',
