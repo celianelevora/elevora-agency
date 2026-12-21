@@ -52,7 +52,8 @@ export default function ProduitFooter() {
             <p className="pdt-pied__titre">Documents du site</p>
             <ul>
               <li><Link href="/mentions-legales">Mentions légales</Link></li>
-              <li><Link href="/cgv">Conditions générales de vente</Link></li>
+              <li><a href={`${CRM_API_BASE}/legal/cgv`}>Conditions générales de vente</a></li>
+              <li><a href={`${CRM_API_BASE}/legal/cgu`}>Conditions générales d’utilisation</a></li>
               <li><Link href="/confidentialite">Politique de confidentialité</Link></li>
               <li><Link href="/cookies">Cookies</Link></li>
             </ul>
@@ -60,7 +61,7 @@ export default function ProduitFooter() {
           <div>
             <p className="pdt-pied__titre">Documents du service</p>
             <ul>
-              {DOCUMENTS_SERVICE.map(([chemin, libelle]) => (
+              {DOCUMENTS_SERVICE.filter(([chemin]) => chemin !== 'cgv' && chemin !== 'cgu').map(([chemin, libelle]) => (
                 <li key={chemin}><a href={`${CRM_API_BASE}/legal/${chemin}`}>{libelle}</a></li>
               ))}
             </ul>

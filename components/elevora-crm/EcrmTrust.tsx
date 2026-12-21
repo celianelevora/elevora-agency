@@ -4,6 +4,7 @@
  */
 import Link from 'next/link';
 import { TRUST } from '@/lib/elevora-crm/copy';
+import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { NOM_PRODUIT } from '@/lib/produit';
 import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
@@ -28,7 +29,15 @@ export default function EcrmTrust({ captures = true }: { captures?: boolean } = 
             </p>
             <ul className="ecrm-trust__links" data-revele="monte">
               {TRUST.links.map((l) => (
-                <li key={l.label}>{l.href ? <Link href={l.href}>{l.label}</Link> : <span>{l.label}</span>}</li>
+                <li key={l.label}>
+                  {'legal' in l && l.legal ? (
+                    <a href={`${CRM_API_BASE}/legal/${l.legal}`}>{l.label}</a>
+                  ) : l.href ? (
+                    <Link href={l.href}>{l.label}</Link>
+                  ) : (
+                    <span>{l.label}</span>
+                  )}
+                </li>
               ))}
             </ul>
           </Revele>

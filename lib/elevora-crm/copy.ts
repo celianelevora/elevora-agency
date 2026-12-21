@@ -14,7 +14,7 @@
  * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
  */
 import type { IndividualOfferCode } from './types';
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT, PAGES_PRODUIT } from '../produit';
+import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI, NOM_PRODUIT, PAGES_PRODUIT } from '../produit';
 
 /** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
 export const IN_SERVICE = { bank: false, googleAgenda: false, googleMeet: false } as const;
@@ -69,7 +69,9 @@ export const TRUST = {
   contactAfter: '.',
   links: [
     { label: 'Mentions légales', href: '/mentions-legales' },
-    { label: 'Conditions générales de vente', href: '/cgv' },
+    // 21/12/2026 : les CGV du service sont celles de l'application (`/legal/cgv`, adresse complétée par EcrmTrust), pas celles de l'agence (`/cgv`).
+    { label: 'Conditions générales de vente', href: null, legal: 'cgv' },
+    { label: 'Conditions générales d’utilisation', href: null, legal: 'cgu' },
     { label: 'Politique de confidentialité', href: '/confidentialite' },
     { label: 'Sécurité', href: SECURITY_PAGE_URL },
   ],
@@ -372,7 +374,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
-        a: 'Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans abonnement, votre compte passe en lecture seule à la fin de l’essai. Vous pouvez toujours consulter et exporter vos données. La fin de l’essai ne déclenche ni prélèvement ni suppression automatique.',
+        a: `Si vous avez confirmé une offre, votre abonnement démarre à la fin de l’essai avec le premier paiement. Sans abonnement, votre compte passe en lecture seule à la fin de l’essai : vous pouvez toujours consulter et exporter vos données. Il est ensuite effacé ${JOURS_EFFACEMENT_APRES_ESSAI} jours après la fin de l’essai, et un e-mail de rappel vous prévient avant. La fin de l’essai ne déclenche aucun prélèvement.`,
       },
       {
         q: 'Y a-t-il un engagement ?',

@@ -18,7 +18,7 @@ import {
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
 import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
-import { DUREE_ESSAI_JOURS } from '../../lib/produit.ts';
+import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI } from '../../lib/produit.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -370,6 +370,17 @@ ok(() => {
   const sansCarte = lire(join('migrations', '202612091402_open_cardless_trials.sql'));
   assert.ok(/drop function app\.trial_account_bind_card/.test(sansCarte), 'migration : plus de carte liée à l’essai');
   assert.ok(!/\bmois offert\b/i.test(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8')), 'aucun « mois offert » : l’essai dure ' + DUREE_ESSAI_JOURS + ' jours');
+  // a ter. Lot 25 (21/12/2026, décision de Célian) : après la fin de l'essai, le compte passe en lecture seule puis est effacé
+  //        `trial_end_delete_after_days` jours après la fin de l'essai (e-mail de rappel avant). La FAQ le dit, avec ce nombre-là.
+  const effacementServeur = [...abo.matchAll(/'trial_end_delete_after_days'\s*=>\s*(\d+)/g)].map((m) => +m[1]);
+  assert.deepEqual(effacementServeur, [JOURS_EFFACEMENT_APRES_ESSAI], 'effacement après l’essai = trial_end_delete_after_days du serveur');
+  const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
+  const faqEssai = copie.match(/Que se passe-t-il à la fin de l\\'essai[\s\S]{0,1400}?a: `([^`]*)`/);
+  assert.ok(faqEssai, 'FAQ « fin de l’essai » trouvée');
+  const jours = [...faqEssai[1].replace(/\$\{JOURS_EFFACEMENT_APRES_ESSAI\}/g, String(JOURS_EFFACEMENT_APRES_ESSAI)).matchAll(/(\d+) jours après la fin de l’essai/g)].map((m) => +m[1]);
+  assert.deepEqual(jours, [effacementServeur[0]], 'la FAQ dit « ' + effacementServeur[0] + ' jours après la fin de l’essai » (= trial_end_delete_after_days)');
+  assert.ok(/e-mail de rappel/.test(faqEssai[1]) && /lecture seule/.test(faqEssai[1]), 'FAQ : lecture seule et e-mail de rappel');
+  assert.ok(!/ni suppression automatique/.test(copie), 'FAQ : plus de « ni suppression automatique »');
   // b. Offres, document supplémentaire, curseur, TVA : migration des prix par volume (seule valeur écrite en dur dans le SaaS).
   const migrations = readdirSync(join(crm, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
   const sql = (f) => lire(join('migrations', f));
@@ -516,7 +527,8 @@ ok(() => {
 }, 'méthode : épinglage sans position fixed');
 
 // 18. S7 (21/12/2026) : page Cookies relue contre le code. Le site ne dépose aucun cookie ni outil de mesure ; les clés de stockage
-//     décrites sont exactement celles du code ; le bandeau ne parle plus de « cookies strictement nécessaires » déposés.
+//     décrites sont exactement celles du code. Lot 25 (21/12/2026, décision de Célian) : le bandeau est retiré (aucun cookie, rien à
+//     accepter), la clé de son choix n'est plus écrite ; la page renvoie vers la politique de cookies de l'application.
 ok(() => {
   const files = [];
   const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(tsx?|js|mjs|css)$/.test(f)) files.push(p); } };
@@ -528,14 +540,22 @@ ok(() => {
   }
   const keys = new Set();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]+|'[^']+')/g)) keys.add(m[1]);
-  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'STORAGE_KEY', 'VU', "'elevora-univers'"].sort(), 'clés de stockage utilisées');
+  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'VU', "'elevora-univers'"].sort(), 'clés de stockage utilisées (deux clés : plus de clé du bandeau)');
   const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
   for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-seuil-vu']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
-  assert.ok(readFileSync(join(ROOT, 'components/CookieBanner.tsx'), 'utf8').includes("const STORAGE_KEY = 'elevora-cookie-consent'"));
   assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
   assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
-  const banniere = readFileSync(join(ROOT, 'components/CookieBanner.tsx'), 'utf8');
-  assert.ok(banniere.includes('ne dépose aucun cookie') && !/utilise uniquement des cookies/.test(banniere), 'bandeau : aucun cookie déposé');
+  // Bandeau retiré : plus de composant, plus de rendu, plus aucune écriture de l'ancienne clé ; la page Cookies le dit en une phrase.
+  assert.ok(!files.some((f) => /CookieBanner/.test(f)), 'plus de composant CookieBanner');
+  assert.ok(!files.filter((f) => /\.tsx?$/.test(f)).some((f) => /CookieBanner|data-cookie-banner|setItem\(\s*['"]elevora-cookie-consent/.test(sans(readFileSync(f, 'utf8')))), 'plus de rendu du bandeau ni d’écriture de la clé de son choix');
+  assert.ok(page.includes('Aucun bandeau n\'est affiché sur ce site, parce qu\'aucun cookie n\'y est déposé'), 'page Cookies : la phrase « aucun bandeau, aucun cookie »');
+  assert.ok(page.includes('{`${CRM_API_BASE}/legal/cookies`}'), 'page Cookies : renvoi vers la politique de cookies de l’application (adresse lue dans la configuration du site)');
+  assert.ok(!/Cookie de session|Cookie d'appareil mémorisé|Cookie de reconnaissance/.test(page), 'page Cookies : plus la description des cookies du CRM interne');
+  assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
+  const piedProduit = readFileSync(join(ROOT, 'components/produit/ProduitFooter.tsx'), 'utf8');
+  assert.ok(piedProduit.includes('${CRM_API_BASE}/legal/cgv') && piedProduit.includes('${CRM_API_BASE}/legal/cgu') && !piedProduit.includes('href="/cgv"'), 'pied de page produit : CGV et CGU = documents de l’application');
+  const piedPartage = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
+  assert.ok(/univers === 'produit'[\s\S]{0,400}legal\/cgv[\s\S]{0,200}legal\/cgu/.test(piedPartage), 'pied de page partagé, espace produit : CGV et CGU de l’application');
   assert.ok(!/utilise actuellement que des/.test(readFileSync(join(ROOT, 'app/(agence)/mentions-legales/page.tsx'), 'utf8')), 'mentions légales : plus de « cookies déposés »');
   assert.ok(/connect-src 'self' \$\{crmApiOrigin\}/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')) && /img-src 'self' data: blob:/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')), 'CSP : aucun tiers hors l’application');
 }, 'page Cookies = ce que le site dépose');

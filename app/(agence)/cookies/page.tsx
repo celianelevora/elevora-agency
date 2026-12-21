@@ -11,9 +11,13 @@
    vraiment (aucun cookie, trois clés de stockage, une requête GET sans cookie
    vers l'application) ; bandeau d'information et durées alignés. Anciens textes
    dans docs/textes-retires-2026-12-21.md.
+   Mise à jour du 21/12/2026 (version 2.4, décisions de Célian) : bandeau retiré (aucun cookie, donc rien à
+   accepter ni refuser), la clé du choix n'est plus écrite ; la section « espaces connectés » renvoie vers
+   la politique de cookies de l'application au lieu de décrire les cookies du CRM interne.
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
+import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 
 export const metadata: Metadata = {
   title: { absolute: 'Politique de cookies — Elevora' },
@@ -33,8 +37,8 @@ export const metadata: Metadata = {
 const TOC = [
   { id: 'definition', label: 'Définition' },
   { id: 'cookies-utilises', label: 'Cookies utilisés sur le site' },
-  { id: 'consentement', label: 'Consentement et bandeau' },
-  { id: 'espaces', label: 'Espaces connectés' },
+  { id: 'consentement', label: 'Consentement' },
+  { id: 'espaces', label: 'Application Elevora CRM' },
   { id: 'duree', label: 'Durée de conservation' },
   { id: 'navigateur', label: 'Paramétrage du navigateur' },
   { id: 'evolution', label: 'Évolution de la politique' },
@@ -46,7 +50,7 @@ export default function CookiesPage() {
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
       lastUpdate="21 décembre 2026"
-      version="2.3"
+      version="2.4"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -63,15 +67,14 @@ export default function CookiesPage() {
         <p>À la date de la dernière mise à jour de la présente politique, <strong>le site elevora-agency.com ne dépose aucun cookie sur votre appareil</strong>. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
 
         <h3>2.1 Information enregistrée sur votre appareil</h3>
-        <p>Le site enregistre sur votre appareil <strong>votre choix dans le bandeau d'information</strong> (« Accepter » ou « Refuser »), afin de ne pas vous le redemander à chaque page. Cette information est conservée dans le stockage local de votre navigateur (<em>localStorage</em>), sans date d'expiration, jusqu'à ce que vous effaciez les données du site. Elle n'est jamais envoyée à nos serveurs.</p>
-        <p>Le site garde aussi dans votre navigateur (clé « elevora-univers ») le dernier monde choisi, agence ou produit : une préférence technique, sans traceur. Une troisième clé, de session, sert à l'animation d'entrée de l'accueil (tableau ci-dessous).</p>
+        <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur deux informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), et un repère de session qui sert à rejouer en plus court l'animation d'entrée de l'accueil (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet).</p>
+        <p>Avant le 21 décembre 2026, le site affichait un bandeau et enregistrait votre choix (clé « elevora-cookie-consent »). Le bandeau est retiré : le site n'écrit plus cette clé et ne la lit plus. Si elle subsiste sur votre appareil, vous pouvez l'effacer avec les données du site.</p>
         <p>Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur). Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
         <table>
           <thead>
             <tr><th>Information</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
           </thead>
           <tbody>
-            <tr><td>Clé « elevora-cookie-consent » (stockage local)</td><td>Mémoriser votre choix dans le bandeau</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-univers » (stockage local)</td><td>Proposer en premier le dernier monde choisi</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-seuil-vu » (stockage de session)</td><td>Rejouer en plus court l'animation d'entrée de l'accueil déjà vue</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
           </tbody>
@@ -91,33 +94,20 @@ export default function CookiesPage() {
       <section id="consentement" className="legal-section">
         <span className="legal-section-num">03</span>
         <h2>Consentement</h2>
-        <p>Un <strong>bandeau d'information</strong> s'affiche lors de votre première visite : il indique que le site ne dépose aucun cookie et se limite aux informations de stockage local décrites ci-dessus, et il vous propose d'« Accepter » ou de « Refuser ». Votre choix est mémorisé et le bandeau ne s'affiche plus ensuite. <strong>Ce choix ne change rien au fonctionnement du site</strong>, puisqu'aucun cookie soumis à consentement n'est déposé.</p>
+        <p>Aucun bandeau n'est affiché : le site ne dépose aucun cookie, il n'y a donc rien à accepter ni à refuser. Les deux informations de stockage décrites au point 2.1 sont des préférences techniques, jamais envoyées à nos serveurs.</p>
         <p>Si nous venions à déposer des cookies non exemptés (mesure d'audience non-exemptée, publicité, réseaux sociaux), nous mettrions en place un mécanisme de consentement conforme aux lignes directrices de la CNIL : information préalable claire, choix granulaire, refus aussi simple que l'acceptation, conservation de la preuve du consentement.</p>
       </section>
 
       <section id="espaces" className="legal-section">
         <span className="legal-section-num">04</span>
-        <h2>Espaces connectés (CRM, espace client, espace partenaire)</h2>
-        <p>Lorsque vous vous connectez à l'un de nos espaces (outil de gestion de l'équipe, espace client, espace partenaire), des traceurs <strong>strictement nécessaires</strong> sont utilisés, exemptés de consentement :</p>
-        <table>
-          <thead>
-            <tr><th>Traceur</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Cookie de session</td><td>Maintenir votre connexion et protéger vos requêtes (jeton CSRF)</td><td>Session de navigation (8 heures d'inactivité au plus côté serveur)</td><td>L'adresse de l'espace consulté</td></tr>
-            <tr><td>Cookie d'appareil mémorisé</td><td>Ne pas redemander le code de vérification sur un appareil connu</td><td>30 jours</td><td>L'adresse de l'espace consulté</td></tr>
-            <tr><td>Cookie de reconnaissance de l'appareil</td><td>Reconnaître votre navigateur pour limiter le nombre d'appareils d'un compte et vous alerter lorsqu'un nouvel appareil se connecte (jeton aléatoire : seule son empreinte est gardée)</td><td>90 jours, renouvelés à chaque connexion (réglage de l'installation)</td><td>L'adresse de l'espace consulté</td></tr>
-            <tr><td>Stockage local du navigateur</td><td>Préférences d'affichage : thème clair ou sombre, filtres, volets ouverts, préférences d'animation</td><td>Jusqu'à effacement par vous</td><td>L'adresse de l'espace consulté</td></tr>
-          </tbody>
-        </table>
-        <p>Chaque espace a ses propres traceurs, qui ne sont pas partagés avec les deux autres. Aucun cookie publicitaire ni de mesure d'audience n'y est utilisé.</p>
+        <h2>Application Elevora CRM (espace connecté)</h2>
+        <p>Lorsque vous vous connectez à l'application Elevora CRM (app.elevora-agency.com), l'application utilise ses propres traceurs, qu'elle décrit dans sa propre politique de cookies : <a href={`${CRM_API_BASE}/legal/cookies`}>consulter la politique de cookies de l'application</a>. Ces traceurs sont déposés par l'application et non par le présent site, qui n'en dépose aucun.</p>
       </section>
 
       <section id="duree" className="legal-section">
         <span className="legal-section-num">05</span>
         <h2>Durée de conservation des cookies</h2>
-        <p>Le site elevora-agency.com ne dépose aucun cookie. Les trois informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs.</p>
-        <p>Pour les cookies des espaces connectés (point 4), la durée de vie est <strong>limitée à 13 mois maximum</strong>, conformément aux recommandations de la CNIL : les durées réelles sont indiquées dans le tableau du point 4, et au-delà de la durée prévue le cookie expire automatiquement.</p>
+        <p>Le site elevora-agency.com ne dépose aucun cookie. Les deux informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs. Les durées des traceurs de l'application figurent dans sa politique de cookies (point 4).</p>
       </section>
 
       <section id="navigateur" className="legal-section">
@@ -133,7 +123,7 @@ export default function CookiesPage() {
         <div className="legal-note">
           <div>
             <strong>Conséquences du refus</strong>
-            Le site vitrine ne dépose aucun cookie : le refuser n'a pas de conséquence. Le refus des traceurs strictement nécessaires des espaces connectés empêche en revanche de s'y connecter ou de rester connecté.
+            Le site vitrine ne dépose aucun cookie : le refuser n'a pas de conséquence. Le refus des traceurs strictement nécessaires de l'application empêche en revanche de s'y connecter ou de rester connecté.
           </div>
         </div>
       </section>

@@ -119,7 +119,7 @@ export default function MentionsLegalesPage() {
       <section id="cookies" className="legal-section">
         <span className="legal-section-num">07</span>
         <h2>Cookies</h2>
-        <p>Le site ne dépose <strong>aucun cookie</strong>. Il enregistre seulement, dans votre navigateur, des informations <strong>strictement nécessaires à son fonctionnement</strong> (votre choix dans le bandeau, le dernier monde consulté), jamais envoyées à nos serveurs, dispensées du recueil du consentement préalable conformément à la délibération CNIL du 17 septembre 2020.</p>
+        <p>Le site ne dépose <strong>aucun cookie</strong>. Il enregistre seulement, dans votre navigateur, des informations <strong>strictement nécessaires à son fonctionnement</strong> (le dernier monde consulté, un repère de session pour l'animation d'entrée), jamais envoyées à nos serveurs, dispensées du recueil du consentement préalable conformément à la délibération CNIL du 17 septembre 2020.</p>
 <p>Les modalités de gestion des cookies sont précisées dans notre <a href="/cookies">Politique de gestion des cookies</a>.</p>
       </section>
 

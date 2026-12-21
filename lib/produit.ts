@@ -22,6 +22,13 @@ export const SIGNATURE_PRODUIT = 'par Elevora Agency';
  */
 export const DUREE_ESSAI_JOURS = 30;
 
+/**
+ * Décision de Célian du 21/12/2026 : sans abonnement, le compte passe en lecture seule à la fin de l'essai et est effacé ce nombre de
+ * jours après la fin de l'essai, avec un e-mail de rappel avant. Source : `trial_end_delete_after_days` de config/subscriptions.php
+ * du CRM (SaaS) ; le contrôle `tests/elevora-crm/elevora-crm.check.mjs` échoue au moindre écart, avec la FAQ.
+ */
+export const JOURS_EFFACEMENT_APRES_ESSAI = 90;
+
 /** Adresses de l'espace produit (aucune adresse existante ne change). */
 export const PAGES_PRODUIT = {
   accueil: '/elevora-crm',

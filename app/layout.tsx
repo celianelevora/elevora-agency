@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Noto_Serif_Display, Montserrat } from "next/font/google";
 import Preloader from "@/components/Preloader";
 import StructuredData from "@/components/StructuredData";
-import CookieBanner from "@/components/CookieBanner";
 import PassageUnivers from "@/components/mouvement/PassageUnivers";
 import { organizationSchema, websiteSchema, localBusinessSchema } from "@/lib/seo";
 
@@ -106,7 +105,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             (ex. /tarifs avec sa CTA "Discutons de votre projet" deplacee sous
             le footer). Voir composant <PostFooterPortal>. */}
         <div id="post-footer-slot" />
-        <CookieBanner />
         {/* Le passage d'un monde à l'autre (transition signature, 16/12/2026) : invisible au repos. */}
         <PassageUnivers />
       </body>

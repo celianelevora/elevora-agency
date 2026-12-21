@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
 import { CROSS_LINK } from '@/lib/elevora-crm/copy';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import { PIED_PRODUIT } from '@/lib/produit-textes';
+import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 
 const crmLink = { text: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' };
 
@@ -139,7 +140,15 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
           <div className="site-footer-legal">
             <Link href="/mentions-legales">Mentions légales</Link>
             <Link href="/confidentialite">Confidentialité</Link>
-            <Link href="/cgv">CGV</Link>
+            {univers === 'produit' ? (
+              <>
+                {/* Espace produit : les CGV et les CGU du service sont celles de l'application (21/12/2026), pas celles de l'agence. */}
+                <a href={`${CRM_API_BASE}/legal/cgv`}>CGV</a>
+                <a href={`${CRM_API_BASE}/legal/cgu`}>CGU</a>
+              </>
+            ) : (
+              <Link href="/cgv">CGV</Link>
+            )}
             <Link href="/cookies">Cookies</Link>
           </div>
         </div>

@@ -95,7 +95,7 @@ const CONCERNS = [
     icon: 'shield',
     label: 'Sécurité & RGPD',
     title: 'Vos données — et celles de vos clients.',
-    desc: "Sites chez un hébergeur certifié ISO 27001 (Infomaniak, Suisse), HTTPS systématique, mentions légales et bandeau cookies conformes, sauvegardes quotidiennes.",
+    desc: "Sites chez un hébergeur certifié ISO 27001 (Infomaniak, Suisse), HTTPS systématique, mentions légales et politique de cookies conformes, sauvegardes quotidiennes.",
     tags: ['Hébergeur ISO 27001', 'RGPD', 'SSL'],
   },
   {
