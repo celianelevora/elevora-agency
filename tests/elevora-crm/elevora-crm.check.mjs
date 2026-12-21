@@ -58,8 +58,10 @@ ok(() => {
 ok(() => {
   assert.ok(parseCatalog(C), 'le jeu d\'exemple passe le contrôle de forme');
   const at = (v, offer) => stepFor(C, v).offers.find((o) => o.offer === offer);
-  const expect = [[10, 'essentiel', 1250, 1500], [20, 'essentiel', 1750, 2100], [40, 'essentiel', 2750, 3300], [50, 'croissance', 3250, 3900],
-    [75, 'croissance', 4500, 5400], [90, 'croissance', 5250, 6300], [100, 'pilotage', 5750, 6900], [150, 'pilotage', 8250, 9900], [200, 'pilotage', 10750, 12900]];
+  // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 ; mêmes prix de base, même prix du document en plus (0,50 € HT).
+  const expect = [[10, 'essentiel', 1250, 1500], [20, 'essentiel', 1750, 2100], [40, 'essentiel', 2750, 3300], [25, 'croissance', 3250, 3900],
+    [50, 'croissance', 4500, 5400], [75, 'croissance', 5750, 6900], [90, 'croissance', 6500, 7800], [50, 'pilotage', 5750, 6900],
+    [100, 'pilotage', 8250, 9900], [150, 'pilotage', 10750, 12900], [200, 'pilotage', 13250, 15900]];
   for (const [v, o, ht, ttc] of expect) {
     assert.deepEqual(cardPrice(at(v, o), 'monthly'), { ht, ttc }, `${o} à ${v}`);
     assert.equal(at(v, o).yearly_price_ht_cents, ht * 10, `annuel = 10 mois (${o} à ${v})`);
@@ -75,15 +77,23 @@ ok(() => {
     const threshold = c.position === 'above' ? c.range_start : c.position === 'below' ? c.range_end : null;
     return [c.offer, c.position, includedVolume(v, start), threshold];
   });
-  assert.deepEqual(view(20), [['essentiel', 'proposed', 20, null], ['croissance', 'above', 50, 50], ['pilotage', 'above', 100, 100]]);
-  assert.deepEqual(view(75), [['essentiel', 'below', 75, 49], ['croissance', 'proposed', 75, null], ['pilotage', 'above', 100, 100]]);
-  assert.deepEqual(view(150), [['essentiel', 'below', 150, 49], ['croissance', 'below', 150, 99], ['pilotage', 'proposed', 150, null]]);
+  assert.deepEqual(view(20), [['essentiel', 'proposed', 20, null], ['croissance', 'above', 25, 25], ['pilotage', 'above', 50, 50]]);
+  assert.deepEqual(view(30), [['essentiel', 'below', 30, 24], ['croissance', 'proposed', 30, null], ['pilotage', 'above', 50, 50]]);
+  assert.deepEqual(view(75), [['essentiel', 'below', 75, 24], ['croissance', 'below', 75, 49], ['pilotage', 'proposed', 75, null]]);
+  assert.deepEqual(view(150), [['essentiel', 'below', 150, 24], ['croissance', 'below', 150, 49], ['pilotage', 'proposed', 150, null]]);
   for (const s of C.steps) {
     assert.equal(s.offers.filter((o) => o.position === 'proposed').length, 1, `une seule offre proposée à ${s.volume}`);
     assert.equal(s.quote_card, s.volume === C.slider.max);
-    // L'offre proposée n'est jamais plus chère qu'une autre au même volume.
-    const p = s.offers.find((o) => o.offer === s.proposed_offer).monthly_price_ht_cents;
-    for (const o of s.offers) assert.ok(p <= o.monthly_price_ht_cents, `offre proposée la moins chère à ${s.volume}`);
+    // 21/12/2026 : avec les volumes de départ 10, 25 et 50, l'offre proposée n'est plus toujours la moins chère à volume égal
+    // (Essentiel à 25 documents coûte moins que Croissance), mais une offre « en dessous » ne peut pas vendre ce volume : sa plage s'arrête avant.
+    // On contrôle donc que le volume est dans la plage de l'offre proposée, hors plage des autres, et que la proposée coûte moins
+    // que toute offre « au-dessus » (qui prend son propre volume de départ).
+    const proposee = s.offers.find((o) => o.offer === s.proposed_offer);
+    assert.ok(proposee.range_start <= s.volume && s.volume <= proposee.range_end, `volume dans la plage de l'offre proposée à ${s.volume}`);
+    for (const o of s.offers) {
+      if (o.position === 'above') assert.ok(s.volume < o.range_start && proposee.monthly_price_ht_cents <= o.monthly_price_ht_cents, `offre proposée moins chère que celles du dessus à ${s.volume}`);
+      if (o.position === 'below') assert.ok(s.volume > o.range_end, `offre du dessous hors plage à ${s.volume}`);
+    }
   }
 }, 'cartes');
 
@@ -99,12 +109,13 @@ ok(() => {
   };
   const F = false, T = true;
   assert.deepEqual(recommend([F, F, F], 20), ['essentiel', 20]);
-  assert.deepEqual(recommend([T, F, F], 20), ['croissance', 50]);
-  assert.deepEqual(recommend([F, T, F], 20), ['croissance', 50]);
-  assert.deepEqual(recommend([F, F, T], 20), ['pilotage', 100]);
+  assert.deepEqual(recommend([T, F, F], 20), ['croissance', 25]);
+  assert.deepEqual(recommend([F, T, F], 20), ['croissance', 25]);
+  assert.deepEqual(recommend([F, F, T], 20), ['pilotage', 50]);
   assert.deepEqual(recommend([F, F, F], 150), ['pilotage', 150]);
-  assert.deepEqual(recommend([T, F, F], 75), ['croissance', 75]);
-  assert.deepEqual(recommend([T, F, T], 10), ['pilotage', 100]);
+  assert.deepEqual(recommend([T, F, F], 30), ['croissance', 30]);
+  assert.deepEqual(recommend([T, F, F], 75), ['pilotage', 75]);
+  assert.deepEqual(recommend([T, F, T], 10), ['pilotage', 50]);
   assert.equal(answersCode([null, null, null]), '');
   assert.equal(answersCode([true, null, false]), '100');
   assert.equal(answersCode([true, true, false]), '110');
@@ -123,7 +134,7 @@ ok(() => {
 ok(() => {
   const q = demoQuote({ selectedOffer: '', volume: 20, answers: '110' });
   assert.equal(q.recommended_offer, 'croissance');
-  assert.deepEqual([q.choice.offer, q.choice.volume, q.ht_cents, q.vat_cents, q.ttc_cents], ['croissance', 50, 3250, 650, 3900]);
+  assert.deepEqual([q.choice.offer, q.choice.volume, q.ht_cents, q.vat_cents, q.ttc_cents], ['croissance', 25, 3250, 650, 3900]);
   const comp = demoQuote({ selectedOffer: 'composition', modules: ['F1'] });
   assert.deepEqual([comp.ht_cents, comp.vat_cents, comp.ttc_cents], [1900, 380, 2280]);
   const ent = demoQuote({ selectedOffer: 'entreprise', seats: 5 });
@@ -132,7 +143,7 @@ ok(() => {
   assert.throws(() => demoQuote({ selectedOffer: 'entreprise', seats: 1 }), DemoChooseOffer);
   // Volume envoyé pour une carte grisée : ramené dans la plage de l'offre (le serveur refuse au-delà).
   const below = stepFor(C, 150).offers.find((o) => o.offer === 'essentiel');
-  assert.equal(volumeForCard(below, 150), 49);
+  assert.equal(volumeForCard(below, 150), 24);
   assert.doesNotThrow(() => demoQuote({ selectedOffer: 'essentiel', volume: volumeForCard(below, 150) }));
 }, 'devis de démonstration');
 
@@ -393,10 +404,30 @@ ok(() => {
     [extraM, extraY, mois, min, max, tva].map(Number),
     'document supplémentaire, mois payés, bornes, TVA',
   );
-  assert.deepEqual([...GRILLE_V3.curseur.positions], positions.split(',').map(Number), 'positions du curseur');
+  // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois, position 25 ajoutée au curseur.
+  //   Le site doit porter la décision. La migration du SaaS (écrite côté serveur) ne l'a pas encore : tant qu'elle dit exactement
+  //   les anciennes valeurs (10, 50, 100 ; sans la position 25), le contrôle l'affiche en « écart connu » ; toute autre différence échoue.
+  const VOLUMES_DECIDES = { essentiel: 10, croissance: 25, pilotage: 50 };
+  const VOLUMES_ANCIENS = { essentiel: 10, croissance: 50, pilotage: 100 };
+  const POSITIONS_DECIDEES = [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200];
+  assert.deepEqual(Object.fromEntries(GRILLE_V3.offres.map((o) => [o.code, o.volumeDepart])), VOLUMES_DECIDES, 'volumes de départ décidés le 21/12');
+  assert.deepEqual([...GRILLE_V3.curseur.positions], POSITIONS_DECIDEES, 'positions du curseur décidées le 21/12');
+  const positionsSaaS = positions.split(',').map(Number);
+  const volumesSaaS = Object.fromEntries([...vol.matchAll(/set base_ai_volume = (\d+),[^;]*where code = '(\w+)'/g)].map(([, v, code]) => [code, +v]));
+  const ecartsVolumes = [];
+  if (JSON.stringify(volumesSaaS) !== JSON.stringify(VOLUMES_DECIDES)) {
+    assert.deepEqual(volumesSaaS, VOLUMES_ANCIENS, 'volumes de départ du SaaS : ni les décidés ni les anciens');
+    ecartsVolumes.push('volumes de départ 10/50/100 dans la migration du SaaS (décidé : 10/25/50)');
+  }
+  if (JSON.stringify(positionsSaaS) !== JSON.stringify(POSITIONS_DECIDEES)) {
+    assert.deepEqual(positionsSaaS, POSITIONS_DECIDEES.filter((p) => p !== 25), 'positions du curseur du SaaS : ni les décidées ni les anciennes');
+    ecartsVolumes.push('position 25 absente du curseur du SaaS');
+  }
+  if (ecartsVolumes.length) console.log('  ! écart connu avec le SaaS, à reporter côté serveur :', ecartsVolumes.join(' ; '));
   const offresSaaS = [...vol.matchAll(/set base_ai_volume = (\d+), base_monthly_price_cents = (\d+), base_yearly_price_cents = (\d+),[^;]*where code = '(\w+)'/g)]
     .map(([, v, m, y, code]) => ({ code, volumeDepart: +v, mensuelHtCents: +m, annuelHtCents: +y }));
-  assert.deepEqual(GRILLE_V3.offres.map(({ code, volumeDepart, mensuelHtCents, annuelHtCents }) => ({ code, volumeDepart, mensuelHtCents, annuelHtCents })), offresSaaS, 'offres du curseur');
+  // Codes et prix : strictement ceux du SaaS (les volumes de départ sont contrôlés ci-dessus).
+  assert.deepEqual(GRILLE_V3.offres.map(({ code, mensuelHtCents, annuelHtCents }) => ({ code, mensuelHtCents, annuelHtCents })), offresSaaS.map(({ code, mensuelHtCents, annuelHtCents }) => ({ code, mensuelHtCents, annuelHtCents })), 'offres du curseur : codes et prix');
   for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * GRILLE_V3.moisPayesEnAnnuel, `annuel = 10 mois (${o.code})`);
   // Aucune autre migration n'écrit des prix en dur (une nouvelle version passe par la publication du back-office).
   const autres = migrations.filter((f) => f !== '202611251802_fill_volume_pricing.sql' && /insert into app\.pricing_config[^;]*values\s*\(\s*\d|update app\.plan_prices\s+set\s+base_|update app\.plans\s+set\s+base_/i.test(sql(f)));
@@ -566,6 +597,33 @@ ok(() => {
   assert.ok(!/utilise actuellement que des/.test(readFileSync(join(ROOT, 'app/(agence)/mentions-legales/page.tsx'), 'utf8')), 'mentions légales : plus de « cookies déposés »');
   assert.ok(/connect-src 'self' \$\{crmApiOrigin\}/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')) && /img-src 'self' data: blob:/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')), 'CSP : aucun tiers hors l’application');
 }, 'page Cookies = ce que le site dépose');
+
+// 19. Lot 30 (21/12/2026, décisions de Célian) : volumes de devis par IA 10, 25 et 50 (Entreprise inchangée, 100 par licence), prix inchangés,
+//     corrections par l'IA (3 au plus, Croissance, Pilotage, Entreprise), Bulle à une seule offre « Lire et agir » à 19 € HT, aucune mention de Jarvis.
+ok(() => {
+  const offres = individualOffers(C);
+  assert.deepEqual(offres.map((o) => [o.offer, o.ai_volume, o.monthly_price_ht_cents, o.yearly_price_ht_cents]),
+    [['essentiel', 10, 1250, 12500], ['croissance', 25, 3250, 32500], ['pilotage', 50, 5750, 57500]], 'jeu d’exemple : volumes 10/25/50, prix 12,50 / 32,50 / 57,50 € HT');
+  const repli = catalogueGrilleV3([]);
+  assert.deepEqual(individualOffers(repli).map((o) => [o.offer, o.ai_volume, o.monthly_price_ht_cents]), [['essentiel', 10, 1250], ['croissance', 25, 3250], ['pilotage', 50, 5750]], 'grille du site');
+  assert.deepEqual([enterpriseOffer(repli).monthly_price_ht_cents, enterpriseOffer(repli).ai_documents_per_license], [9900, 100], 'Entreprise : 99 € HT, 100 documents par licence');
+  assert.ok(repli.slider.positions.includes(25) && repli.slider.positions.includes(50), 'le curseur a une position à 25 et à 50');
+  // Textes : aucun ancien volume écrit pour Croissance ou Pilotage, la règle des corrections dite en une phrase là où le devis par IA est décrit.
+  const copy = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
+  const code = copy.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  assert.ok(!/\b(50|100) documents/.test(code), 'aucun « 50 documents » ni « 100 documents » écrit en dur');
+  assert.equal((code.match(/3 fois au plus/g) || []).length, 2, 'la règle « 3 fois au plus » : note du tableau et FAQ');
+  assert.ok(code.includes('Seul le devis généré') && code.includes('sans limite'), 'seul le devis généré compte ; la main sans limite');
+  assert.ok(code.includes('(3 corrections au plus)') && code.includes('(3 au plus par devis)'), 'tableau et carte Croissance : 3 corrections au plus');
+  assert.ok(!/promet|garanti/i.test(code.match(/Seul le devis généré[^']*/g).join(' ')), 'aucune promesse en plus');
+  // Bulle : une seule offre, 19 € HT par mois, 200 questions ; aucune offre « Lire » à part ; Jarvis absent des pages et des textes.
+  assert.deepEqual([GRILLE_V3.bulle.offre, GRILLE_V3.bulle.mensuelHtCents, GRILLE_V3.bulle.questionsParMois], ['Lire et agir', 1900, 200]);
+  assert.ok(!/deux offres|2 offres|offre « ?Lire »? seule/i.test(copy), 'Bulle : pas de deuxième offre');
+  for (const f of ['lib/elevora-crm/copy.ts', 'lib/produit-textes.ts', 'lib/modules-site.ts']) {
+    const t = readFileSync(join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*')).join('\n');
+    assert.ok(!/jarvis|copilote/i.test(t), `${f} : Jarvis cité`);
+  }
+}, 'lot 30 : volumes, corrections, offres');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

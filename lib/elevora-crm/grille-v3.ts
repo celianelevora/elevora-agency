@@ -23,11 +23,14 @@ export const GRILLE_V3 = {
   tvaPointsDeBase: 2000,
   moisPayesEnAnnuel: 10,
   documentSupplementaire: { mensuelHtCents: 50, annuelHtCents: 500 },
-  curseur: { min: 10, max: 200, positions: [10, 20, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200] },
+  // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois (avant : 10, 50 et 100), prix inchangés.
+  // La position 25 est ajoutée au curseur pour que le volume de départ de Croissance soit une position réelle. À reporter dans la
+  // migration des prix par volume du SaaS : le groupe 15 du contrôle le signale tant que ce n'est pas fait.
+  curseur: { min: 10, max: 200, positions: [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200] },
   offres: [
     { code: 'essentiel', libelle: 'Essentiel', volumeDepart: 10, mensuelHtCents: 1250, annuelHtCents: 12500 },
-    { code: 'croissance', libelle: 'Croissance', volumeDepart: 50, mensuelHtCents: 3250, annuelHtCents: 32500 },
-    { code: 'pilotage', libelle: 'Pilotage', volumeDepart: 100, mensuelHtCents: 5750, annuelHtCents: 57500 },
+    { code: 'croissance', libelle: 'Croissance', volumeDepart: 25, mensuelHtCents: 3250, annuelHtCents: 32500 },
+    { code: 'pilotage', libelle: 'Pilotage', volumeDepart: 50, mensuelHtCents: 5750, annuelHtCents: 57500 },
   ],
   modules: {
     statut: 'validated',

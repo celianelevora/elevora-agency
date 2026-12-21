@@ -294,10 +294,10 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
           <div className="container">
             <Revele className="ecrm-head">
               <span className="eyebrow" data-revele="monte">{COMPOSER.eyebrow}</span>
-              <h2 className="ecrm-h2 ecrm-h2--md ecrm-todo-title" id="ecrm-compose-title">
+              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-compose-title">
                 {COMPOSER.title}
               </h2>
-              <p className="ecrm-sub ecrm-todo">{COMPOSER.intro}</p>
+              <p className="ecrm-sub" data-revele="monte">{COMPOSER.intro}</p>
             </Revele>
             <EcrmComposer modules={catalog.modules} />
           </div>

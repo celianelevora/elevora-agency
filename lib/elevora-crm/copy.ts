@@ -176,7 +176,8 @@ export const CARDS: IndependentCardCopy[] = [
       'Dépenses, factures récurrentes et filtres enregistrés',
       '{volumeLine}',
     ],
-    volumeLine: 'Devis par IA : {n} documents par mois, avec questions et corrections',
+    // 21/12/2026 : l'IA aide à corriger un devis 3 fois au plus (Croissance, Pilotage, Entreprise) ; sans promettre plus.
+    volumeLine: 'Devis par IA : {n} documents par mois, avec questions et corrections (3 au plus par devis)',
   },
   {
     code: 'pilotage',
@@ -213,7 +214,8 @@ export const ENTERPRISE = {
   extraSeat: 'puis {price} HT par licence supplémentaire au-delà de {included}', // À RELIRE
   perSeatMonthly: 'par licence et par mois',
   perSeatYearly: 'par licence et par an',
-  yearlyMissing: `${TODO} : prix annuel de l'offre Entreprise (le serveur ne le publie pas encore).`,
+  // 21/12/2026 (lot 30) : texte à la place du marqueur « À ÉCRIRE » visible sur le site ; le serveur ne publie pas de prix annuel Entreprise. À RELIRE.
+  yearlyMissing: 'L\'offre Entreprise se paie au mois : le prix affiché est le prix mensuel.',
   minimum: 'Minimum : 2 licences',
   seatsLabel: 'Nombre de licences', // À RELIRE (D5)
   points: [
@@ -266,7 +268,7 @@ export const TABLE = {
     ['Logo, couleurs, nom et modèles de documents à votre image', 'Oui', 'Oui', 'Oui'],
     ['Vue du chiffre d\'affaires', 'Facturé, encaissé, impayé', 'Et devisé, dépenses', 'Et prévisionnel, pilotage'],
     ['{aiRow}', '', '', ''],
-    ['Questions et corrections IA, synthèse de besoin', 'Non', 'Oui', 'Oui'],
+    ['Questions et corrections IA d\'un devis (3 corrections au plus), synthèse de besoin', 'Non', 'Oui', 'Oui'],
     ['Pipeline, origine du prospect, formulaire de contact, rendez-vous en ligne', 'Non', 'Oui', 'Oui'],
     ...(IN_SERVICE.googleAgenda ? [['Agenda Google', 'Non', 'Oui', 'Oui']] : []),
     ['Devis consulté et relance, signature électronique des devis', 'Non', 'Oui', 'Oui'],
@@ -288,6 +290,8 @@ export const TABLE = {
   ] as Cell[][],
   notes: [
     'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',
+    // 21/12/2026 (décision de Célian) : seul le devis généré compte dans le volume ; 3 corrections par l'IA au plus ; la main sans limite.
+    'Seul le devis généré par l\'IA compte dans le volume mensuel. Avec Croissance et Pilotage, l\'IA vous aide à corriger un devis 3 fois au plus ; vous pouvez toujours le modifier à la main, sans limite.',
     ...(IN_SERVICE.googleMeet ? ['La réunion Meet demande un compte Google Workspace de votre côté.'] : []),
     'Sur la facture électronique, voir la question qui lui est consacrée dans la FAQ.',
   ],
@@ -332,8 +336,9 @@ export const QUIZ = {
 export const COMPOSER = {
   // Aucun texte du livret pour la composition module par module : emplacements visibles.
   eyebrow: 'À la carte', // À RELIRE
-  title: `${TODO} : titre de la composition module par module`,
-  intro: `${TODO} : phrase d'introduction des modules à la carte (prix, remises par tranche, socle).`,
+  // 21/12/2026 (lot 30) : textes écrits à la place des marqueurs « À ÉCRIRE » visibles sur le site, sans aucun montant (les prix viennent du serveur). À RELIRE.
+  title: 'Composez votre CRM module par module',
+  intro: 'Vous ne prenez que les modules dont vous avez besoin : un socle, puis chaque module à son prix, avec une remise par tranche à mesure que vous en ajoutez. Le total s\'affiche aussitôt.',
   legend: 'Modules', // À RELIRE : nom accessible de la liste de cases à cocher
   perMonth: 'HT par mois', // À RELIRE
   usage: 'Facturé à l\'usage', // À RELIRE
@@ -376,7 +381,7 @@ export const FAQ: FaqGroup[] = [
       // À RELIRE (D8) : réponse sans les quotas d'avant le tarif par volume.
       {
         q: 'Les devis et les factures sont-ils limités ?',
-        a: 'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA a un volume mensuel, que vous choisissez avec le curseur à partir du volume de départ de l\'offre. Quand il est atteint, le CRM vous le dit et vous propose d\'augmenter le volume. Le volume repart le mois suivant.',
+        a: 'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA a un volume mensuel, que vous choisissez avec le curseur à partir du volume de départ de l\'offre. Seul le devis généré compte dans ce volume. Avec Croissance, Pilotage et Entreprise, l\'IA vous aide à corriger un devis 3 fois au plus ; vous pouvez toujours le modifier à la main, sans limite. Quand le volume est atteint, le CRM vous le dit et vous propose de l\'augmenter. Le volume repart le mois suivant.',
       },
     ],
   },

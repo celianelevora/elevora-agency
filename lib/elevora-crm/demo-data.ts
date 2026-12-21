@@ -16,14 +16,15 @@
 import type { Catalog, CatalogModule, CatalogStep, Quote, QuoteLine, QuoteParams } from './types';
 
 const VAT_BP = 2000;
-const POSITIONS = [10, 20, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200];
+// 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 (avant : 10, 50 et 100) ; position 25 ajoutée au curseur.
+const POSITIONS = [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200];
 const MIN = 10;
 const MAX = 200;
 const EXTRA = { monthly: 50, yearly: 500 };
 const OFFERS = [
   { code: 'essentiel', label: 'Essentiel', start: 10, monthly: 1250, yearly: 12500 },
-  { code: 'croissance', label: 'Croissance', start: 50, monthly: 3250, yearly: 32500 },
-  { code: 'pilotage', label: 'Pilotage', start: 100, monthly: 5750, yearly: 57500 },
+  { code: 'croissance', label: 'Croissance', start: 25, monthly: 3250, yearly: 32500 },
+  { code: 'pilotage', label: 'Pilotage', start: 50, monthly: 5750, yearly: 57500 },
 ] as const;
 const ENTERPRISE = { base: 9900, included: 2, extraSeat: 2000, min: 2, max: 50, docsPerSeat: 100 };
 const GRID = { core: 900, sizes: { small: 300, medium: 600, large: 1000 } as Record<string, number> };

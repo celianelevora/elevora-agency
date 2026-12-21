@@ -63,7 +63,7 @@ export default function EcrmEnterprise({ offer, period }: Props) {
               {fill(ENTERPRISE.extraSeat, { price: formatEuros(bundle.extra_seat_monthly_ht_cents), included: bundle.included_seats })}
             </p>
           )}
-          {yearlyMissing && <p className="ecrm-todo">{ENTERPRISE.yearlyMissing}</p>}
+          {yearlyMissing && <p className="ecrm-card__threshold">{ENTERPRISE.yearlyMissing}</p>}
           <p className="ecrm-card__min">{ENTERPRISE.minimum}</p>
           <div className="ecrm-field">
             <label htmlFor="ecrm-seats">{ENTERPRISE.seatsLabel}</label>
