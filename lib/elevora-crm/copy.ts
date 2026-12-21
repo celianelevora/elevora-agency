@@ -388,7 +388,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Puis-je me rétracter ?',
-        a: 'Oui. Vous disposez de 14 jours à partir de votre premier paiement pour vous rétracter, et nous vous remboursons ce paiement. Un mois offert n\'est pas un paiement : pendant ce mois, vous pouvez simplement résilier, sans frais. Écrivez-nous depuis votre espace compte.',
+        a: 'Oui. Vous disposez de 14 jours à partir de votre premier paiement pour vous rétracter, et nous vous remboursons ce paiement. L\'essai gratuit n\'est pas un paiement : pendant l\'essai, vous pouvez simplement résilier, sans frais. Écrivez-nous depuis votre espace compte.',
       },
     ],
   },
@@ -458,7 +458,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment résilier ?',
-        a: 'En un clic depuis votre espace compte. La résiliation prend effet à la fin de la période déjà payée : vous gardez l\'accès normal jusqu\'à cette date, sans remboursement de la période commencée, sauf si vous vous rétractez dans les 14 jours suivant votre premier paiement (un mois offert n\'est pas un paiement).',
+        a: 'En un clic depuis votre espace compte. La résiliation prend effet à la fin de la période déjà payée : vous gardez l\'accès normal jusqu\'à cette date, sans remboursement de la période commencée, sauf si vous vous rétractez dans les 14 jours suivant votre premier paiement (l\'essai gratuit n\'est pas un paiement).',
       },
       {
         q: 'Que deviennent mes données ?',

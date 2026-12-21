@@ -15,8 +15,10 @@ export const NOM_PRODUIT = 'Elevora CRM';
 export const SIGNATURE_PRODUIT = 'par Elevora Agency';
 
 /**
- * Durée de l'essai gratuit, en jours. Source : `CRM SAAS/elevora-crm-front/config/subscriptions.php`,
- * clé `trial_days` (lue le 16/12/2026 : 30). Si le SaaS change cette valeur, la changer ici.
+ * Durée de l'essai gratuit, en jours, SANS carte bancaire. Source qui fait foi : le serveur du SaaS,
+ * `config/subscriptions.php`, clé `trial_days` (lue le 21/12/2026 dans `elevora-crm-visuel-finition` : 30 ;
+ * migration 202612091402 « open_cardless_trials » : plus de carte à l'inscription). Le contrôle
+ * `tests/elevora-crm/elevora-crm.check.mjs` (groupe 15) relit ce fichier et échoue au moindre écart.
  */
 export const DUREE_ESSAI_JOURS = 30;
 

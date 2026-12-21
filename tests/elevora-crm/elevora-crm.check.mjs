@@ -18,6 +18,7 @@ import {
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
 import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
+import { DUREE_ESSAI_JOURS } from '../../lib/produit.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -361,6 +362,14 @@ ok(() => {
   assert.equal(GRILLE_V3.entreprise.mensuelHtCents, v3.enterprise_monthly_cents, 'Entreprise');
   assert.equal(GRILLE_V3.entreprise.licencesIncluses, v3.included_seats, 'licences incluses');
   assert.equal(GRILLE_V3.entreprise.licenceSupplementaireHtCents, v3.extra_seat_monthly_cents, 'licence en plus');
+  // a bis. S9 (21/12/2026) : durée de l'essai lue dans le serveur (une seule valeur, sans carte bancaire) ; le site n'en a pas d'autre.
+  const abo = lire('config/subscriptions.php');
+  const essaiServeur = [...abo.matchAll(/'trial_days'\s*=>\s*(\d+)/g)].map((m) => +m[1]);
+  assert.deepEqual(essaiServeur, [DUREE_ESSAI_JOURS], 'durée de l’essai = trial_days du serveur');
+  assert.ok(/sans carte/i.test(abo), 'le serveur dit : essai sans carte');
+  const sansCarte = lire(join('migrations', '202612091402_open_cardless_trials.sql'));
+  assert.ok(/drop function app\.trial_account_bind_card/.test(sansCarte), 'migration : plus de carte liée à l’essai');
+  assert.ok(!/\bmois offert\b/i.test(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8')), 'aucun « mois offert » : l’essai dure ' + DUREE_ESSAI_JOURS + ' jours');
   // b. Offres, document supplémentaire, curseur, TVA : migration des prix par volume (seule valeur écrite en dur dans le SaaS).
   const migrations = readdirSync(join(crm, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
   const sql = (f) => lire(join('migrations', f));
