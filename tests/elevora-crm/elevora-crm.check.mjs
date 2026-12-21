@@ -506,5 +506,14 @@ ok(() => {
   }
 }, 'captures, Jarvis, prix');
 
+// 17. S7 (21/12/2026) : page Méthode, CLS. L'épinglage des étapes ne passe plus par ScrollTrigger (position: fixed, compté ~1 de CLS à chaque
+//     début et fin d'épinglage) mais par position: sticky ; le conteneur doit rester en overflow-x: clip (hidden casserait le sticky).
+ok(() => {
+  const ss = readFileSync(join(ROOT, 'components/ui/story-scroll.tsx'), 'utf8');
+  assert.ok(!/pin:\s*true/.test(ss), 'aucun épinglage ScrollTrigger (position: fixed)');
+  assert.ok(ss.includes('section.style.position = "sticky"'), 'étapes épinglées en sticky');
+  assert.ok(ss.includes('overflow-x-clip') && !ss.includes('overflow-x-hidden'), 'conteneur en overflow-x: clip');
+}, 'méthode : épinglage sans position fixed');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

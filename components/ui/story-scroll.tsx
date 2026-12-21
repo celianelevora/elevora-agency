@@ -79,6 +79,7 @@ const FlowArt: React.FC<FlowArtProps> = ({
       if (sections.length === 0) return;
 
       const triggers: ScrollTrigger[] = [];
+      const sticky: Array<() => void> = [];
 
       sections.forEach((section, i) => {
         gsap.set(section, { zIndex: i + 1 });
@@ -102,15 +103,22 @@ const FlowArt: React.FC<FlowArtProps> = ({
         }
 
         if (i < sections.length - 1) {
-          triggers.push(
-            ScrollTrigger.create({
-              trigger: section,
-              start: "bottom bottom",
-              end: "bottom top",
-              pin: true,
-              pinSpacing: false,
-            }),
-          );
+          // Épinglage en CSS (position: sticky) et non par ScrollTrigger (position: fixed) : le passage
+          // en « fixed » en plein défilement est compté comme un décalage de mise en page par Chrome
+          // (CLS d'environ 1 à chaque début et fin d'épinglage). La section reste collée, bas aligné sur le bas
+          // de l'écran, pendant que la suivante la recouvre (même rendu qu'avant, sans calque fixe).
+          const mesurer = () => section.style.setProperty("--flow-h", `${section.offsetHeight}px`);
+          mesurer();
+          section.style.position = "sticky";
+          section.style.top = "min(0px, calc(100dvh - var(--flow-h)))";
+          const ro = new ResizeObserver(mesurer);
+          ro.observe(section);
+          sticky.push(() => {
+            ro.disconnect();
+            section.style.position = "";
+            section.style.top = "";
+            section.style.removeProperty("--flow-h");
+          });
         }
       });
 
@@ -118,6 +126,7 @@ const FlowArt: React.FC<FlowArtProps> = ({
 
       return () => {
         triggers.forEach((t) => t.kill());
+        sticky.forEach((f) => f());
       };
     },
     { scope: containerRef, dependencies: [childCount(children), reducedMotion] },
@@ -127,7 +136,7 @@ const FlowArt: React.FC<FlowArtProps> = ({
     <main
       ref={containerRef}
       aria-label={ariaLabel}
-      className={cx("w-full overflow-x-hidden", className)}
+      className={cx("w-full overflow-x-clip", className)}
     >
       {children}
     </main>
