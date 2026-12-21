@@ -515,5 +515,30 @@ ok(() => {
   assert.ok(ss.includes('overflow-x-clip') && !ss.includes('overflow-x-hidden'), 'conteneur en overflow-x: clip');
 }, 'méthode : épinglage sans position fixed');
 
+// 18. S7 (21/12/2026) : page Cookies relue contre le code. Le site ne dépose aucun cookie ni outil de mesure ; les clés de stockage
+//     décrites sont exactement celles du code ; le bandeau ne parle plus de « cookies strictement nécessaires » déposés.
+ok(() => {
+  const files = [];
+  const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(tsx?|js|mjs|css)$/.test(f)) files.push(p); } };
+  for (const d of ['app', 'components', 'lib']) walk(join(ROOT, d));
+  const sans = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  for (const f of files.filter((x) => !/cookies[\\/]page\.tsx$/.test(x))) {
+    const code = sans(readFileSync(f, 'utf8'));
+    assert.ok(!/document\.cookie|Set-Cookie|from 'next\/headers'|cookies\(\)|googletagmanager|google-analytics|gtag\(|plausible\.io|matomo\.|fbq\(|hotjar\.com|clarity\.ms/i.test(code), `${f} : cookie ou outil de mesure`);
+  }
+  const keys = new Set();
+  for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]+|'[^']+')/g)) keys.add(m[1]);
+  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'STORAGE_KEY', 'VU', "'elevora-univers'"].sort(), 'clés de stockage utilisées');
+  const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
+  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-seuil-vu']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  assert.ok(readFileSync(join(ROOT, 'components/CookieBanner.tsx'), 'utf8').includes("const STORAGE_KEY = 'elevora-cookie-consent'"));
+  assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
+  assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
+  const banniere = readFileSync(join(ROOT, 'components/CookieBanner.tsx'), 'utf8');
+  assert.ok(banniere.includes('ne dépose aucun cookie') && !/utilise uniquement des cookies/.test(banniere), 'bandeau : aucun cookie déposé');
+  assert.ok(!/utilise actuellement que des/.test(readFileSync(join(ROOT, 'app/(agence)/mentions-legales/page.tsx'), 'utf8')), 'mentions légales : plus de « cookies déposés »');
+  assert.ok(/connect-src 'self' \$\{crmApiOrigin\}/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')) && /img-src 'self' data: blob:/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')), 'CSP : aucun tiers hors l’application');
+}, 'page Cookies = ce que le site dépose');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

@@ -5,10 +5,11 @@ import { useState, useEffect, useRef } from 'react';
 /* ============================================================
    CookieBanner — conformité CNIL (minimal).
 
-   Le site n'utilise que des cookies strictement nécessaires (cf. mentions
-   légales), mais un bandeau de choix doit exister. Le choix est mémorisé
-   dans localStorage ; le bandeau ne s'affiche que tant qu'aucun choix n'a
-   été fait.
+   Le site ne dépose aucun cookie (vérifié le 21/12/2026 : aucun en-tête
+   Set-Cookie, document.cookie vide) ; il garde seulement des clés de stockage
+   local décrites dans app/(agence)/cookies/page.tsx. Un bandeau de choix est
+   maintenu. Le choix est mémorisé dans localStorage ; le bandeau ne s'affiche
+   que tant qu'aucun choix n'a été fait.
    ============================================================ */
 const STORAGE_KEY = 'elevora-cookie-consent';
 
@@ -78,8 +79,9 @@ export default function CookieBanner() {
       }}
     >
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, maxWidth: 620 }}>
-        Ce site utilise uniquement des cookies strictement nécessaires à son bon
-        fonctionnement. Vous pouvez accepter ou refuser leur dépôt.
+        Ce site ne dépose aucun cookie. Il garde seulement, dans votre navigateur,
+        votre choix ici et le dernier monde consulté. Votre réponse ne change rien
+        au fonctionnement du site.
       </p>
       <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
         <button

@@ -7,6 +7,10 @@
    livraison finale du CRM, la relecture du juriste et l'accord de Célian.
    Mise à jour du 08/11/2026 (version 2.1) : cookie qui reconnaît un appareil
    (journal des connexions, limite d'appareils, alerte de nouvel appareil).
+   Mise à jour du 21/12/2026 (version 2.3) : relue contre ce que le site dépose
+   vraiment (aucun cookie, trois clés de stockage, une requête GET sans cookie
+   vers l'application) ; bandeau d'information et durées alignés. Anciens textes
+   dans docs/textes-retires-2026-12-21.md.
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
@@ -41,8 +45,8 @@ export default function CookiesPage() {
     <LegalLayout
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="16 décembre 2026"
-      version="2.2"
+      lastUpdate="21 décembre 2026"
+      version="2.3"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -60,7 +64,8 @@ export default function CookiesPage() {
 
         <h3>2.1 Information enregistrée sur votre appareil</h3>
         <p>Le site enregistre sur votre appareil <strong>votre choix dans le bandeau d'information</strong> (« Accepter » ou « Refuser »), afin de ne pas vous le redemander à chaque page. Cette information est conservée dans le stockage local de votre navigateur (<em>localStorage</em>), sans date d'expiration, jusqu'à ce que vous effaciez les données du site. Elle n'est jamais envoyée à nos serveurs.</p>
-        <p>Le site garde aussi dans votre navigateur (clé « elevora-univers ») le dernier monde choisi, agence ou produit : une préférence technique, sans traceur.</p>
+        <p>Le site garde aussi dans votre navigateur (clé « elevora-univers ») le dernier monde choisi, agence ou produit : une préférence technique, sans traceur. Une troisième clé, de session, sert à l'animation d'entrée de l'accueil (tableau ci-dessous).</p>
+        <p>Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur). Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
         <table>
           <thead>
             <tr><th>Information</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
@@ -86,7 +91,7 @@ export default function CookiesPage() {
       <section id="consentement" className="legal-section">
         <span className="legal-section-num">03</span>
         <h2>Consentement</h2>
-        <p>Un <strong>bandeau d'information</strong> s'affiche lors de votre première visite : il indique que le site n'utilise que des cookies strictement nécessaires et vous propose d'« Accepter » ou de « Refuser ». Votre choix est mémorisé et le bandeau ne s'affiche plus ensuite. <strong>Ce choix ne change rien au fonctionnement du site</strong>, puisqu'aucun cookie soumis à consentement n'est déposé.</p>
+        <p>Un <strong>bandeau d'information</strong> s'affiche lors de votre première visite : il indique que le site ne dépose aucun cookie et se limite aux informations de stockage local décrites ci-dessus, et il vous propose d'« Accepter » ou de « Refuser ». Votre choix est mémorisé et le bandeau ne s'affiche plus ensuite. <strong>Ce choix ne change rien au fonctionnement du site</strong>, puisqu'aucun cookie soumis à consentement n'est déposé.</p>
         <p>Si nous venions à déposer des cookies non exemptés (mesure d'audience non-exemptée, publicité, réseaux sociaux), nous mettrions en place un mécanisme de consentement conforme aux lignes directrices de la CNIL : information préalable claire, choix granulaire, refus aussi simple que l'acceptation, conservation de la preuve du consentement.</p>
       </section>
 
@@ -111,7 +116,8 @@ export default function CookiesPage() {
       <section id="duree" className="legal-section">
         <span className="legal-section-num">05</span>
         <h2>Durée de conservation des cookies</h2>
-        <p>Conformément aux recommandations de la CNIL, la durée de vie des cookies est <strong>limitée à 13 mois maximum</strong>. Au-delà de cette durée, le cookie expire automatiquement et un nouveau consentement (si applicable) doit être recueilli.</p>
+        <p>Le site elevora-agency.com ne dépose aucun cookie. Les trois informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs.</p>
+        <p>Pour les cookies des espaces connectés (point 4), la durée de vie est <strong>limitée à 13 mois maximum</strong>, conformément aux recommandations de la CNIL : les durées réelles sont indiquées dans le tableau du point 4, et au-delà de la durée prévue le cookie expire automatiquement.</p>
       </section>
 
       <section id="navigateur" className="legal-section">
