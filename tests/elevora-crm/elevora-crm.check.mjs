@@ -550,7 +550,14 @@ ok(() => {
   assert.ok(!files.filter((f) => /\.tsx?$/.test(f)).some((f) => /CookieBanner|data-cookie-banner|setItem\(\s*['"]elevora-cookie-consent/.test(sans(readFileSync(f, 'utf8')))), 'plus de rendu du bandeau ni d’écriture de la clé de son choix');
   assert.ok(page.includes('Aucun bandeau n\'est affiché sur ce site, parce qu\'aucun cookie n\'y est déposé'), 'page Cookies : la phrase « aucun bandeau, aucun cookie »');
   assert.ok(page.includes('{`${CRM_API_BASE}/legal/cookies`}'), 'page Cookies : renvoi vers la politique de cookies de l’application (adresse lue dans la configuration du site)');
-  assert.ok(!/Cookie de session|Cookie d'appareil mémorisé|Cookie de reconnaissance/.test(page), 'page Cookies : plus la description des cookies du CRM interne');
+  // Lot 26 (21/12/2026, décision de Célian) : les espaces client et partenaire du CRM interne servent encore ; leurs cookies sont décrits de nouveau (point 4.2),
+  // à côté du renvoi vers l'application (point 4.1). Remplace l'assertion du lot 25 (« plus la description des cookies du CRM interne »), contraire à cette décision.
+  assert.ok(/Cookie de session[\s\S]{0,260}8 heures d'inactivité/.test(page), 'page Cookies : cookie de session des espaces client et partenaire');
+  assert.ok(/Cookie d'appareil mémorisé[\s\S]{0,260}<td>30 jours<\/td>/.test(page), 'page Cookies : appareil mémorisé 30 jours');
+  assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
+  assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
+  assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
+  assert.ok(page.includes('version="2.5"') && page.includes('lastUpdate="21 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   const piedProduit = readFileSync(join(ROOT, 'components/produit/ProduitFooter.tsx'), 'utf8');
   assert.ok(piedProduit.includes('${CRM_API_BASE}/legal/cgv') && piedProduit.includes('${CRM_API_BASE}/legal/cgu') && !piedProduit.includes('href="/cgv"'), 'pied de page produit : CGV et CGU = documents de l’application');

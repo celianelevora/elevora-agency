@@ -14,6 +14,9 @@
    Mise à jour du 21/12/2026 (version 2.4, décisions de Célian) : bandeau retiré (aucun cookie, donc rien à
    accepter ni refuser), la clé du choix n'est plus écrite ; la section « espaces connectés » renvoie vers
    la politique de cookies de l'application au lieu de décrire les cookies du CRM interne.
+   Mise à jour du 21/12/2026 (version 2.5, lot 26, décision de Célian) : les espaces client et partenaire (agents commerciaux)
+   du CRM interne servent encore ; la description de leurs cookies (session, appareil mémorisé 30 jours, reconnaissance
+   90 jours, stockage local) est remise au point 4, d'après docs/textes-retires-2026-12-21.md. Le renvoi vers l'application reste.
    ============================================================================ */
 import type { Metadata } from 'next';
 import LegalLayout from '@/components/LegalLayout';
@@ -38,7 +41,7 @@ const TOC = [
   { id: 'definition', label: 'Définition' },
   { id: 'cookies-utilises', label: 'Cookies utilisés sur le site' },
   { id: 'consentement', label: 'Consentement' },
-  { id: 'espaces', label: 'Application Elevora CRM' },
+  { id: 'espaces', label: 'Application et espaces connectés' },
   { id: 'duree', label: 'Durée de conservation' },
   { id: 'navigateur', label: 'Paramétrage du navigateur' },
   { id: 'evolution', label: 'Évolution de la politique' },
@@ -50,7 +53,7 @@ export default function CookiesPage() {
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
       lastUpdate="21 décembre 2026"
-      version="2.4"
+      version="2.5"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -100,14 +103,33 @@ export default function CookiesPage() {
 
       <section id="espaces" className="legal-section">
         <span className="legal-section-num">04</span>
-        <h2>Application Elevora CRM (espace connecté)</h2>
-        <p>Lorsque vous vous connectez à l'application Elevora CRM (app.elevora-agency.com), l'application utilise ses propres traceurs, qu'elle décrit dans sa propre politique de cookies : <a href={`${CRM_API_BASE}/legal/cookies`}>consulter la politique de cookies de l'application</a>. Ces traceurs sont déposés par l'application et non par le présent site, qui n'en dépose aucun.</p>
+        <h2>Application Elevora CRM et espaces connectés</h2>
+        <p>Le présent site ne dépose aucun cookie. En revanche, lorsque vous vous connectez à l'un des espaces décrits ci-dessous, cet espace utilise ses propres traceurs, déposés par lui, à son adresse, et non par le présent site.</p>
+
+        <h3>4.1 Application Elevora CRM</h3>
+        <p>L'application Elevora CRM (app.elevora-agency.com) décrit ses traceurs dans sa propre politique de cookies : <a href={`${CRM_API_BASE}/legal/cookies`}>consulter la politique de cookies de l'application</a>.</p>
+
+        <h3>4.2 Espaces client et partenaire (CRM interne)</h3>
+        <p>Lorsque vous vous connectez à l'un de nos espaces du CRM interne (outil de gestion de l'équipe, <strong>espace client</strong>, <strong>espace partenaire</strong> des agents commerciaux), des traceurs <strong>strictement nécessaires</strong> sont utilisés, exemptés de consentement :</p>
+        <table>
+          <thead>
+            <tr><th>Traceur</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Cookie de session</td><td>Maintenir votre connexion et protéger vos requêtes (jeton CSRF)</td><td>Session de navigation (8 heures d'inactivité au plus côté serveur)</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Cookie d'appareil mémorisé</td><td>Ne pas redemander le code de vérification sur un appareil connu</td><td>30 jours</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Cookie de reconnaissance de l'appareil</td><td>Reconnaître votre navigateur pour limiter le nombre d'appareils d'un compte et vous alerter lorsqu'un nouvel appareil se connecte (jeton aléatoire : seule son empreinte est gardée)</td><td>90 jours, renouvelés à chaque connexion (réglage de l'installation)</td><td>L'adresse de l'espace consulté</td></tr>
+            <tr><td>Stockage local du navigateur</td><td>Préférences d'affichage : thème clair ou sombre, filtres, volets ouverts, préférences d'animation</td><td>Jusqu'à effacement par vous</td><td>L'adresse de l'espace consulté</td></tr>
+          </tbody>
+        </table>
+        <p>Chaque espace a ses propres traceurs, qui ne sont pas partagés avec les deux autres. Aucun cookie publicitaire ni de mesure d'audience n'y est utilisé.</p>
       </section>
 
       <section id="duree" className="legal-section">
         <span className="legal-section-num">05</span>
         <h2>Durée de conservation des cookies</h2>
-        <p>Le site elevora-agency.com ne dépose aucun cookie. Les deux informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs. Les durées des traceurs de l'application figurent dans sa politique de cookies (point 4).</p>
+        <p>Le site elevora-agency.com ne dépose aucun cookie. Les deux informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs. Les durées des traceurs de l'application figurent dans sa politique de cookies (point 4.1).</p>
+        <p>Pour les cookies des espaces client et partenaire (point 4.2), la durée de vie est <strong>limitée à 13 mois maximum</strong>, conformément aux recommandations de la CNIL : les durées réelles sont indiquées dans le tableau du point 4.2, et au-delà de la durée prévue le cookie expire automatiquement.</p>
       </section>
 
       <section id="navigateur" className="legal-section">
@@ -123,7 +145,7 @@ export default function CookiesPage() {
         <div className="legal-note">
           <div>
             <strong>Conséquences du refus</strong>
-            Le site vitrine ne dépose aucun cookie : le refuser n'a pas de conséquence. Le refus des traceurs strictement nécessaires de l'application empêche en revanche de s'y connecter ou de rester connecté.
+            Le site vitrine ne dépose aucun cookie : le refuser n'a pas de conséquence. Le refus des traceurs strictement nécessaires de l'application et des espaces client et partenaire empêche en revanche de s'y connecter ou de rester connecté.
           </div>
         </div>
       </section>
