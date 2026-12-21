@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Le client Resend n'est créé qu'au moment d'envoyer : un `new Resend()` au chargement du fichier lève une erreur
+// quand la clé manque, ce qui faisait échouer `next build` (collecte des données de page) sans la variable.
+function getResend(): Resend | null {
+  const key = process.env.RESEND_API_KEY;
+  return key ? new Resend(key) : null;
+}
 
 // Boîte interne qui reçoit les demandes
 const TO = 'contact@elevora-agency.com';
@@ -391,9 +396,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email invalide.' }, { status: 400 });
     }
 
-    if (!process.env.RESEND_API_KEY) {
-      console.error('RESEND_API_KEY manquante.');
-      return NextResponse.json({ error: 'Service d\'envoi non configuré.' }, { status: 500 });
+    // Sans clé d'envoi, rien ne part : réponse propre (aucun détail de configuration côté visiteur), absence journalisée côté serveur.
+    const resend = getResend();
+    if (!resend) {
+      console.error('Contact : envoi impossible, la variable RESEND_API_KEY est absente ou vide.');
+      return NextResponse.json(
+        { error: 'L\'envoi des messages est momentanément indisponible. Merci de réessayer plus tard ou de nous écrire à contact@elevora-agency.com.' },
+        { status: 503 },
+      );
     }
 
     // Pièce jointe éventuelle (uniquement vers la boîte interne).
