@@ -357,7 +357,7 @@ export default function StartProjectForm() {
             id="sp-attachment"
             type="file"
             name="attachment"
-            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.zip"
+            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
           />
         </div>
       </div>
