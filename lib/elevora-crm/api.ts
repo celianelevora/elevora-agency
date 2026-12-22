@@ -8,6 +8,7 @@
  *   de dix lectures par minute (reprise après `Retry-After`), 503 si les prix ne sont pas
  *   lisibles, 422 `choose_offer` pour une sélection refusée.
  * - Chaque réponse est contrôlée avant usage : une forme inattendue = service indisponible.
+ * - Un serveur muet (8 s), une réponse énorme (1 Mo) ou une redirection = service indisponible.
  */
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
 import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
@@ -55,13 +56,48 @@ const wait = (ms: number, signal?: AbortSignal) =>
     });
   });
 
+const BROWSER_TIMEOUT_MS = 8000;
+const MAX_RESPONSE_BYTES = 1_000_000;
+
+/** Lit le JSON sans jamais garder plus de 1 Mo en mémoire. */
+async function readJson(res: Response): Promise<unknown> {
+  if (!res.body) return res.json();
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_RESPONSE_BYTES) {
+      void reader.cancel().catch(() => {});
+      throw new CrmApiError('unavailable');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return JSON.parse(text + decoder.decode());
+}
+
 async function getJson(url: string, signal?: AbortSignal, retried = false): Promise<unknown> {
+  // Délai propre à l'appel : sans lui, un serveur muet bloquait le bouton d'essai sans fin.
+  const own = new AbortController();
+  const stop = () => own.abort();
+  const timer = setTimeout(stop, BROWSER_TIMEOUT_MS);
+  signal?.addEventListener('abort', stop);
+  if (signal?.aborted) own.abort();
   let res: Response;
+  let body: unknown;
   try {
-    res = await fetch(url, { method: 'GET', credentials: 'omit', mode: 'cors', headers: { Accept: 'application/json' }, signal });
-  } catch (e) {
-    if ((e as Error)?.name === 'AbortError') throw e;
+    res = await fetch(url, { method: 'GET', credentials: 'omit', mode: 'cors', redirect: 'error', headers: { Accept: 'application/json' }, signal: own.signal });
+    if (res.ok) body = await readJson(res);
+  } catch {
+    // Abandon demandé par l'appelant : silencieux ; délai dépassé, réseau ou contenu illisible : indisponible.
+    if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     throw new CrmApiError('unavailable');
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
   }
   if (res.status === 429) {
     const after = Math.min(30, Math.max(1, Number.parseInt(res.headers.get('Retry-After') ?? '5', 10) || 5));
@@ -73,11 +109,7 @@ async function getJson(url: string, signal?: AbortSignal, retried = false): Prom
   }
   if (res.status === 422) throw new CrmApiError('choose_offer');
   if (!res.ok) throw new CrmApiError('unavailable');
-  try {
-    return await res.json();
-  } catch {
-    throw new CrmApiError('unavailable');
-  }
+  return body;
 }
 
 /** Catalogue public (navigateur). */
@@ -117,10 +149,11 @@ export async function serverCatalog(): Promise<Catalog | null> {
     const res = await fetch(catalogApiUrl(CRM_API_BASE), {
       headers: { Accept: 'application/json' },
       next: { revalidate: 3600 },
+      redirect: 'error', // le serveur du site ne suit pas une redirection vers ailleurs
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
-    const catalog = parseCatalog(await res.json());
+    const catalog = parseCatalog(await readJson(res));
     return catalog ? pourLeSite(catalog) : null;
   } catch {
     return null;

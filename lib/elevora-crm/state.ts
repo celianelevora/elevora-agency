@@ -115,7 +115,7 @@ export function enterpriseExtraSeat(bundle: EnterpriseBundle, period: Period = '
   if (period === 'monthly') return bundle.extra_seat_monthly_ht_cents;
   const next = bundle.yearly_totals?.[String(bundle.included_seats + 1)];
   const base = bundle.yearly_totals?.[String(bundle.included_seats)];
-  return next && base ? next.ht_cents - base.ht_cents : bundle.extra_seat_monthly_ht_cents * monthsPaid;
+  return next && base && next.ht_cents >= base.ht_cents ? next.ht_cents - base.ht_cents : bundle.extra_seat_monthly_ht_cents * monthsPaid;
 }
 
 /** Nombre de licences ramené dans les bornes de l'offre (texte, vide, décimal compris). */
