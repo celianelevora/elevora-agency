@@ -1,5 +1,27 @@
 # Audit de sécurité — Elevora (elevora-next-v55)
 
+## Revue du 22/12/2026 (lot S13) : à lire d'abord
+
+La suite de ce fichier date du 17/06/2026 et ne décrit plus le site (il est sur `next@16.5.0`). Elle est conservée
+telle quelle. État actuel :
+
+- **Contrôle automatique** : `npm run build`, puis `node tests/securite/securite.check.mjs` (en-têtes de chaque page,
+  fichiers interdits, attaques du formulaire, réponses piégées du SaaS). Aucun e-mail réel n'est envoyé.
+- **Formulaire** (`lib/contact-securite.ts`, `app/api/contact/route.ts`) : seuls les champs attendus, en texte ; corps
+  plafonné avant lecture ; une adresse e-mail simple ; pièce jointe contrôlée sur son contenu ; la confirmation
+  envoyée à l'adresse saisie ne reprend aucun lien.
+- **Plafonds** (en mémoire, remis à zéro au redémarrage) : 5 envois / 10 min par adresse ; 60 demandes / heure au
+  total ; 30 confirmations / heure et 3 / jour par destinataire.
+- **Derrière un proxy** : l'adresse du visiteur est lue à la FIN de `x-forwarded-for`. `TRUSTED_PROXY_HOPS`
+  (1 par défaut) est le nombre de proxys devant le site : à vérifier après la mise en ligne.
+- **`npm audit`** : aucune vulnérabilité dans les dépendances livrées (`npm audit --omit=dev`). Restent des alertes
+  sur l'outil de relecture du code (`glob`, `minimatch` via `eslint-config-next@14`), corrigeables seulement par une
+  version majeure : non fait, sans effet sur le site en ligne.
+- **Limites connues** : `'unsafe-inline'` reste dans la CSP (le supprimer demande des nonces et un rendu à chaque
+  visite) ; pas de CAPTCHA ; `docs/` est interne : le dépôt GitHub doit rester privé.
+
+---
+
 _Dernière revue : 2026-06-17 — `next@14.2.35` (dernière version de la branche 14.2.x)._
 
 ## Résumé `npm audit`
