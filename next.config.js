@@ -23,6 +23,10 @@ const crmApiOrigin = (() => {
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  // Aucun gestionnaire écrit dans le HTML (onclick=, onerror=…) : un HTML injecté ne pourrait rien lancer par là.
+  "script-src-attr 'none'",
+  // Le site n'intègre aucun cadre.
+  "frame-src 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -43,8 +47,12 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), browsing-topics=(), interest-cohort=()',
+    // Capacités que le site n'utilise pas. Les noms inconnus des navigateurs (browsing-topics, interest-cohort,
+    // retirés) ne protégeaient rien et ajoutaient un avertissement en console sur chaque page.
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), display-capture=()',
   },
+  // Une page ouverte depuis un autre site ne garde aucune prise sur la nôtre.
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
 ];
 
