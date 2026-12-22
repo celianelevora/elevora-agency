@@ -66,7 +66,7 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 
 ## Régler image par image
 
-Ajouter `?mouvement-debug` à l'adresse : GSAP est exposé dans la console. Exemple sur l'accueil :
+En développement seulement (`npm run dev`), ajouter `?mouvement-debug` à l'adresse : GSAP est exposé dans la console. Exemple sur l'accueil :
 `gsap.globalTimeline.pause(); __seuilEntree.time(1.2)` fige l'entrée du seuil à 1,2 s.
 
 ## Passe visuelle du 16/12/2026 (soir)

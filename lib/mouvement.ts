@@ -61,7 +61,8 @@ export function preparerGsap() {
   gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, useGSAP);
   // Outil de réglage image par image : ajouter ?mouvement-debug à l'adresse expose GSAP dans la console
   // (gsap.globalTimeline.pause(), puis .time(1.2) pour figer une image). Rien d'autre ne change.
-  if (/[?&]mouvement-debug\b/.test(window.location.search)) {
+  // En développement seulement : la version en ligne n'expose rien, quelle que soit l'adresse.
+  if (process.env.NODE_ENV !== 'production' && /[?&]mouvement-debug\b/.test(window.location.search)) {
     (window as unknown as { gsap: typeof gsap }).gsap = gsap;
   }
   enregistre = true;
