@@ -191,6 +191,19 @@ export const CircularTestimonials = ({
           ))}
         </div>
         <div className="testimonial-content">
+          <div className="quote-stack">
+          {/* Réserve la hauteur du plus long avis : sans elle, la page sautait à chaque changement (toutes les 5 s). */}
+          {testimonials.map((t) => (
+            <div key={t.name} className="quote-sizer" aria-hidden="true">
+              <p className="name" style={{ fontSize: fontSizeName }}>{t.name}</p>
+              <p className="designation" style={{ fontSize: fontSizeDesignation }}>{t.designation}</p>
+              <p className="quote" style={{ fontSize: fontSizeQuote }}>
+                {t.quote.split(" ").map((word, i) => (
+                  <span key={i} style={{ display: "inline-block" }}>{word}&nbsp;</span>
+                ))}
+              </p>
+            </div>
+          ))}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeIndex}
@@ -221,6 +234,7 @@ export const CircularTestimonials = ({
               </motion.p>
             </motion.div>
           </AnimatePresence>
+          </div>
           <div className="arrow-buttons">
             <button
               className="arrow-button prev-button"
@@ -273,6 +287,17 @@ export const CircularTestimonials = ({
           display: flex;
           flex-direction: column;
           justify-content: space-between;
+        }
+        .quote-stack {
+          display: grid;
+        }
+        .quote-stack > :global(*) {
+          grid-area: 1 / 1;
+          min-width: 0;
+        }
+        .quote-sizer {
+          visibility: hidden;
+          pointer-events: none;
         }
         .name {
           font-family: var(--serif), serif;

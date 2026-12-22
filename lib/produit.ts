@@ -12,6 +12,7 @@
 export const NOM_PRODUIT = 'Elevora CRM';
 
 /** « de Elevora CRM » est une faute : élision devant une voyelle, calculée pour que le nom puisse changer. */
+export const QUE_NOM_PRODUIT = /^[aeiouhàâäéèêëîïôöùûü]/i.test(NOM_PRODUIT) ? `qu’${NOM_PRODUIT}` : `que ${NOM_PRODUIT}`;
 export const DE_NOM_PRODUIT = /^[aeiouhàâäéèêëîïôöùûü]/i.test(NOM_PRODUIT) ? `d’${NOM_PRODUIT}` : `de ${NOM_PRODUIT}`;
 
 /** Signature partagée entre les deux univers (consigne § 3.2). */

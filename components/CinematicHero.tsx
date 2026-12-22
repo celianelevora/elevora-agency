@@ -154,6 +154,7 @@ export default function CinematicHero({
     heroVid.addEventListener("canplay", playHero);
 
     let topNow = 0;
+    let bottomNow = 0;
     const drive = (P: number) => {
       // ---- LIAISON hero -> canvas (fondu, les 2 montrent la même pose) ----
       // Sur mobile : xfade forcé à 0 -> la vidéo reste visible, le canvas (vide,
@@ -199,7 +200,9 @@ export default function CinematicHero({
       //      bascule clair (texte sombre) juste avant la partie 01. ----
       // Seuil sur l'accueil (16/12/2026) : tant que l'ouverture n'a pas atteint le haut de l'écran
       // (le seuil est au-dessus), l'en-tête garde son style normal.
-      setDark(P < 0.997 && topNow <= 60);
+      // Sur téléphone la section ne dépasse pas la hauteur de l'écran : P reste à 0. Le bas de la section dit alors
+      // que la statue est passée ; sans lui, l'en-tête restait blanc sur fond clair jusqu'en bas de la page.
+      setDark(P < 0.997 && topNow <= 60 && bottomNow > 60);
     };
 
     const tick = () => {
@@ -207,6 +210,7 @@ export default function CinematicHero({
       const total = section.offsetHeight - vh;
       const P = total > 0 ? clamp01(-rect.top / total) : 0;
       topNow = rect.top;
+      bottomNow = rect.bottom;
       drive(P);
       raf = requestAnimationFrame(tick);
     };

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from "@/lib/produit";
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, QUE_NOM_PRODUIT } from "@/lib/produit";
 
 const questions = [
   {
@@ -32,7 +32,7 @@ const questions = [
   },
   {
     id: "item-produit",
-    title: `Qu’est-ce que ${NOM_PRODUIT} ?`,
+    title: `Qu’est-ce ${QUE_NOM_PRODUIT} ?`,
     content:
       `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   },

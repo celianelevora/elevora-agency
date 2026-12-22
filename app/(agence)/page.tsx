@@ -12,7 +12,7 @@ import RomanRail from '@/components/RomanRail';
 import StructuredData from '@/components/StructuredData';
 import { faqSchema, videoSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT, SEUIL_SUR_ACCUEIL } from '@/lib/produit';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, QUE_NOM_PRODUIT, SEUIL_SUR_ACCUEIL } from '@/lib/produit';
 import Seuil from '@/components/seuil/Seuil';
 
 export const metadata: Metadata = metaPage({
@@ -43,7 +43,7 @@ export default function HomePage() {
               "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin.",
           },
           {
-            question: `Qu’est-ce que ${NOM_PRODUIT} ?`,
+            question: `Qu’est-ce ${QUE_NOM_PRODUIT} ?`,
             answer:
               `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
           },
