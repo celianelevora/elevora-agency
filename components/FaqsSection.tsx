@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -61,7 +62,36 @@ const questions = [
   },
 ];
 
+/**
+ * Réponse d'une question : toujours présente dans le HTML (moteurs de recherche et assistants la lisent), masquée
+ * quand la question est fermée. Elle n'est masquée qu'à la fin de l'animation de fermeture, comme avant.
+ */
+function Reponse({ ouverte, children }: { ouverte: boolean; children: ReactNode }) {
+  const [repliee, setRepliee] = useState(!ouverte);
+  if (ouverte && repliee) setRepliee(false);
+  // Filet : si l'animation de fermeture ne se joue pas, on masque quand même (sa durée est de 0,2 s).
+  useEffect(() => {
+    if (ouverte) return;
+    const minuteur = setTimeout(() => setRepliee(true), 400);
+    return () => clearTimeout(minuteur);
+  }, [ouverte]);
+  return (
+    <AccordionContent
+      className="faq-content"
+      forceMount
+      hidden={!ouverte && repliee}
+      style={ouverte ? undefined : { animationFillMode: "forwards" }}
+      onAnimationEnd={() => {
+        if (!ouverte) setRepliee(true);
+      }}
+    >
+      {children}
+    </AccordionContent>
+  );
+}
+
 export function FaqsSection() {
+  const [ouverte, setOuverte] = useState("item-1");
   return (
     <section className="section faq-section" id="faq">
       {/* Image de transition (chevauchement + statue qui depasse) en FOND de
@@ -91,16 +121,15 @@ export function FaqsSection() {
           type="single"
           collapsible
           className="faq-accordion"
-          defaultValue="item-1"
+          value={ouverte}
+          onValueChange={setOuverte}
         >
           {questions.map((item) => (
             <AccordionItem value={item.id} key={item.id} className="faq-item">
               <AccordionTrigger className="faq-trigger">
                 {item.title}
               </AccordionTrigger>
-              <AccordionContent className="faq-content">
-                {item.content}
-              </AccordionContent>
+              <Reponse ouverte={ouverte === item.id}>{item.content}</Reponse>
             </AccordionItem>
           ))}
         </Accordion>
