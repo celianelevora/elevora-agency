@@ -85,15 +85,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${playfair.variable} ${montserrat.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Dernier univers choisi (stockage local « elevora-univers », sans traceur) : lu AVANT l'affichage
-            pour que le seuil propose ce monde en premier, sans décalage. Valeurs contrôlées. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var v=localStorage.getItem('elevora-univers');if(v==='agence'||v==='produit')document.documentElement.setAttribute('data-univers',v)}catch(e){}" }} />
+            pour que le seuil propose ce monde en premier, sans décalage. Valeurs contrôlées.
+            « elevora-ouverture » : l'écran d'ouverture n'est montré qu'à la première visite. data-chargement : page
+            chargée directement (retiré au premier changement de page, voir components/Preloader.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: "var h=document.documentElement;h.setAttribute('data-chargement','direct');try{var v=localStorage.getItem('elevora-univers');if(v==='agence'||v==='produit')h.setAttribute('data-univers',v);if(localStorage.getItem('elevora-ouverture')==='1')h.setAttribute('data-ouverture','vue')}catch(e){}" }} />
       </head>
       {/* Plus aucun <link> de police externe : Noto Serif Display et Montserrat
           sont self-hostées par next/font (zéro requête Fontshare/Google au runtime). */}
       <body>
         <a href="#main-content" className="skip-link">Aller au contenu principal</a>
         <StructuredData data={[organizationSchema, websiteSchema, localBusinessSchema]} />
-        {/* Sans JavaScript, le préchargeur ne partirait jamais : on ne le montre pas du tout. */}
+        {/* Sans JavaScript, on ne sait pas si la visite est la première : on ne montre pas l'écran d'ouverture. */}
         <noscript dangerouslySetInnerHTML={{ __html: '<style>.elv-preloader{display:none!important}</style>' }} />
         <Preloader />
         {/* Deux univers (consigne du 15/12/2026, § 3) : l'en-tête, le contenu principal et le pied

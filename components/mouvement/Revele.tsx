@@ -26,7 +26,7 @@
  * Sans JavaScript : tout est visible. « Réduire les animations » : fondu de 150 ms, sans déplacement.
  */
 import { useLayoutEffect, useRef, type ElementType, type ReactNode } from 'react';
-import { COURBE, DECALAGE, DUREE, MONTEE, ScrollTrigger, apresPreloader, apresRideau, gsap, preparerGsap, reduit, suivreHauteur } from '@/lib/mouvement';
+import { COURBE, DECALAGE, DUREE, MONTEE, ScrollTrigger, apresPreloader, apresRideau, dansLEcran, dejaALEcran, gsap, preparerGsap, reduit, suivreHauteur } from '@/lib/mouvement';
 
 type Props = { children: ReactNode; as?: ElementType; className?: string; debut?: string };
 
@@ -41,7 +41,9 @@ export default function Revele({ children, as: Balise = 'div', className, debut 
   useLayoutEffect(() => {
     const racine = ref.current;
     if (!racine) return;
-    const cibles = Array.from(racine.querySelectorAll<HTMLElement>('[data-revele]'));
+    // Page déjà visible : ce qui est à l'écran y reste, seule la suite apparaît au défilement.
+    const dejaVu = dejaALEcran();
+    const cibles = Array.from(racine.querySelectorAll<HTMLElement>('[data-revele]')).filter((el) => !(dejaVu && dansLEcran(el)));
     if (!cibles.length) return;
     preparerGsap();
     suivreHauteur();

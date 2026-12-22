@@ -1,48 +1,60 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 /* ============================================================
-   Préloader Elevora — le nom « Elevora Agency » s'écrit à l'encre.
+   Écran d'ouverture Elevora — le nom « Elevora Agency » s'écrit à l'encre.
 
    « Elevora » est révélé de gauche à droite (clip-path) avec un trait
    d'encre dégradé Klein → framboise qui se dessine sous le mot, comme
    une plume ; « Agency » apparaît ensuite. Fond nuit + halos de charte.
-   Durée volontairement posée (~3 s) pour qu'on ait le temps de la voir.
+
+   Depuis le 22/12/2026 (accord de Célian) : première visite seulement,
+   environ 1 s. Tout est en CSS (app/globals.css), départ compris : un
+   script lent ne retient plus la page, déjà affichée dessous. Ce
+   composant retient que l'écran a été vu et prévient les entrées de scène.
    Aucune dépendance. Respecte prefers-reduced-motion.
    ============================================================ */
+
+/** Clé du stockage local (page Cookies, point 2.1), relue avant l'affichage par le script de app/layout.tsx. */
+const OUVERTURE = "elevora-ouverture";
+/** Début et durée du départ, en ms : mêmes valeurs que `elvSort` dans app/globals.css. */
+const SORTIE = { debut: 900, duree: 320 } as const;
 
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
 
+  // Premier changement de page : la suite n'est plus un chargement direct (voir dejaALEcran, lib/mouvement.ts).
+  const chemin = usePathname();
+  const depart = useRef(chemin);
+  useLayoutEffect(() => {
+    if (chemin !== depart.current) delete document.documentElement.dataset.chargement;
+  }, [chemin]);
+
   useEffect(() => {
+    const html = document.documentElement;
     const root = rootRef.current;
     if (!root) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // déclenche l'écriture
-    const startId = requestAnimationFrame(() => root.classList.add("elv-go"));
-
-    // durée d'affichage : posée pour les yeux, plus courte si mouvement réduit
-    const HOLD = reduce ? 1100 : 3000;
-    const OUT = 760;
-
-    let outTimer = 0;
-    const holdTimer = window.setTimeout(() => {
-      root.classList.add("elv-out");
-      // Signal pour les entrées de scène (lib/mouvement.ts, apresPreloader) : elles démarrent
-      // pendant que le préchargeur s'efface, jamais derrière lui.
-      document.documentElement.dataset.preloader = "sortie";
+    // Signal pour les entrées de scène (lib/mouvement.ts, apresPreloader) : elles démarrent
+    // pendant que l'écran s'efface, jamais derrière lui.
+    const prevenir = () => {
+      html.dataset.preloader = "sortie";
       window.dispatchEvent(new Event("elevora:preloader-sortie"));
-      outTimer = window.setTimeout(() => setDone(true), OUT);
-    }, HOLD);
+    };
+    try { localStorage.setItem(OUVERTURE, "1"); } catch { /* stockage refusé : l'écran reviendra */ }
+
+    // Temps déjà écoulé dans l'animation CSS, commencée avant ce script ; écran déjà vu : rien à attendre.
+    const sortie = root.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "elvSort");
+    const ecoule = html.dataset.ouverture === "vue" ? Infinity : Number(sortie?.currentTime ?? 0);
+    const debut = window.setTimeout(prevenir, Math.max(0, SORTIE.debut - ecoule));
+    const fin = window.setTimeout(() => setDone(true), Math.max(0, SORTIE.debut + SORTIE.duree - ecoule));
 
     return () => {
-      cancelAnimationFrame(startId);
-      window.clearTimeout(holdTimer);
-      window.clearTimeout(outTimer);
+      window.clearTimeout(debut);
+      window.clearTimeout(fin);
     };
   }, []);
 

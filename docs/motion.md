@@ -11,8 +11,9 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 - « Réduire les animations » : fondus de 150 ms, sans aucun déplacement, et rien n'est jamais caché.
 - Quand la préférence change ce qui est rendu, lire `useMouvementReduit()` (`lib/use-mouvement-reduit.ts`),
   jamais `useReducedMotion` de Framer Motion : le serveur ne connaît pas la préférence (erreur React #418).
-- Le premier affichage n'est jamais retardé ; une entrée de scène attend la fin de l'écran de chargement
-  (`apresPreloader()`), jamais plus.
+- Le premier affichage n'est jamais retardé ; une entrée de scène attend la fin de l'écran d'ouverture
+  (`apresPreloader()`), jamais plus. Cet écran (première visite, environ 1 s) est tout en CSS : quand la page est déjà
+  visible à l'arrivée du script (`dejaALEcran()`), une entrée ne recache rien de ce qui est à l'écran (`dansLEcran()`).
 - Pas de rebond, pas d'élastique, jamais de mouvement linéaire dans l'espace.
 
 ## Les réglages (`lib/mouvement.ts`, équivalents CSS dans `components/mouvement/mouvement.css`)

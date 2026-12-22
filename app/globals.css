@@ -5181,7 +5181,8 @@ body:has(.methode-banner) .site-footer {
     radial-gradient(120% 120% at 50% 40%, #20203A 0%, #1A1A2E 55%, #121225 100%);
   overflow:hidden;
   opacity:1;
-  transition:opacity .72s cubic-bezier(.16,1,.3,1), visibility .72s;
+  /* Départ en CSS (Preloader.tsx reprend ces deux durées) : il ne dépend pas de l'arrivée du script. */
+  animation:elvSort .32s cubic-bezier(.4,0,.2,1) .9s forwards;
   /* propre calque GPU (composite au-dessus des <video> du hero). NB : le vrai
      décalage « boîte 1240px » venait de la règle .cine-hero appliquée à <html>
      -> corrigé via html.cine-hero { max-width:none; will-change:auto } ailleurs. */
@@ -5190,7 +5191,12 @@ body:has(.methode-banner) .site-footer {
   will-change:transform, opacity;
   isolation:isolate;
 }
-.elv-preloader.elv-out{ opacity:0; visibility:hidden; pointer-events:none; }
+/* Déjà vu : posé sur <html> avant l'affichage (app/layout.tsx). */
+html[data-ouverture="vue"] .elv-preloader{ display:none; }
+@keyframes elvSort{
+  from{ opacity:1; visibility:visible; }
+  to{   opacity:0; visibility:hidden; }
+}
 .elv-glow{ position:absolute; width:54vw; height:54vw; border-radius:50%;
   filter:blur(90px); opacity:.5; pointer-events:none; }
 .elv-glow-klein{ background:radial-gradient(circle,#1B4F8A,transparent 65%);
@@ -5214,8 +5220,8 @@ body:has(.methode-banner) .site-footer {
   clip-path:inset(0 100% -0.25em 0);
   filter:drop-shadow(0 8px 36px rgba(43,108,196,.28));
 }
-.elv-go .elv-name{
-  animation:elvReveal 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
+.elv-name{
+  animation:elvReveal .6s cubic-bezier(.7,0,.2,1) .05s forwards;
 }
 /* trait d'encre sous le mot + plume lumineuse au bout */
 .elv-ink{
@@ -5231,11 +5237,11 @@ body:has(.methode-banner) .site-footer {
   box-shadow:0 0 10px 3px rgba(201,38,106,.85), 0 0 22px 6px rgba(27,79,138,.5);
   opacity:0;
 }
-.elv-go .elv-ink{
-  animation:elvInk 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
+.elv-ink{
+  animation:elvInk .6s cubic-bezier(.7,0,.2,1) .05s forwards;
 }
-.elv-go .elv-ink::after{
-  animation:elvNib 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
+.elv-ink::after{
+  animation:elvNib .6s cubic-bezier(.7,0,.2,1) .05s forwards;
 }
 
 /* --- « Agency » : apparaît une fois le mot tracé --- */
@@ -5246,8 +5252,8 @@ body:has(.methode-banner) .site-footer {
   color:#C9CAD6; padding-left:.62em;
   opacity:0; transform:translateY(12px);
 }
-.elv-go .elv-sub{
-  animation:elvSub 1s cubic-bezier(.16,1,.3,1) 1.45s forwards;
+.elv-sub{
+  animation:elvSub .4s cubic-bezier(.16,1,.3,1) .4s forwards;
 }
 
 @keyframes elvReveal{
@@ -5271,6 +5277,7 @@ body:has(.methode-banner) .site-footer {
 
 /* fallback mouvement réduit : tout s'affiche d'emblée, sans tracé */
 @media (prefers-reduced-motion: reduce){
+  .elv-preloader{ animation-duration:.15s; }
   .elv-name{ clip-path:none; animation:none; }
   .elv-ink{ transform:scaleX(1); animation:none; }
   .elv-ink::after{ opacity:0; animation:none; }

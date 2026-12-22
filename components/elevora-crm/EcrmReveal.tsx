@@ -5,7 +5,7 @@
  * Sans JavaScript, tout reste visible : le masquage initial est fait par GSAP.
  */
 import { useRef, type ReactNode } from 'react';
-import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, suivreHauteur } from '@/lib/mouvement';
+import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, dansLEcran, dejaALEcran, suivreHauteur } from '@/lib/mouvement';
 import { ScrollTrigger, gsap, registerGsap, useGSAP } from './motion';
 
 registerGsap();
@@ -17,7 +17,10 @@ export default function EcrmReveal({ children }: { children: ReactNode }) {
     () => {
       suivreHauteur();
       let vivant = true;
-      const targets = () => gsap.utils.toArray<HTMLElement>('[data-ecrm-reveal]', scope.current);
+      // Page déjà visible : ce qui est à l'écran y reste, seule la suite apparaît au défilement.
+      const blocs = gsap.utils.toArray<HTMLElement>('[data-ecrm-reveal]', scope.current);
+      const poses = new Set(dejaALEcran() ? blocs.filter(dansLEcran) : []);
+      const targets = () => blocs.filter((el) => !poses.has(el));
       // L'entrée attend la fin de l'écran de chargement et du rideau ; ensuite, plus aucun style en ligne.
       const apres = (jouer: () => void) => void Promise.all([apresPreloader(), apresRideau()]).then(() => vivant && jouer());
       const mm = gsap.matchMedia();

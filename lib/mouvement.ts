@@ -101,6 +101,25 @@ export function apresPreloader(): Promise<void> {
 }
 
 /**
+ * Vrai quand la page, chargée directement, est déjà visible au moment où le script arrive (écran d'ouverture absent
+ * ou en train de partir). Une entrée de scène ne doit alors rien cacher de ce que le visiteur a sous les yeux.
+ * Faux pour un changement de page interne : le contenu arrive avec son script, l'entrée se joue normalement.
+ */
+export function dejaALEcran(): boolean {
+  if (typeof document === 'undefined' || document.documentElement.dataset.chargement !== 'direct') return false;
+  const ecran = document.querySelector('.elv-preloader');
+  if (!ecran) return true;
+  const style = getComputedStyle(ecran);
+  return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.95;
+}
+
+/** L'élément touche-t-il la partie visible de la page ? */
+export function dansLEcran(el: Element): boolean {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < window.innerHeight;
+}
+
+/**
  * Attend que le rideau d'un passage entre mondes commence à découvrir la page (PassageUnivers pose
  * `data-passage` sur <html> tant qu'il est là), pour qu'une apparition ne se joue pas derrière lui.
  * Résout tout de suite hors passage ; limite de 5 s pour ne jamais rester figé.

@@ -4,7 +4,7 @@
  * Le mouvement du seuil (components/seuil/Seuil.tsx). Ne rend rien : il anime le seuil déjà présent
  * dans le HTML. Les états de départ sont posés ici, jamais dans le CSS : sans JavaScript tout est visible.
  *
- * 1. Entrée de scène (après le préchargeur) : la lumière monte sur la statue, la coupe se trace du haut
+ * 1. Entrée de scène (après l'écran d'ouverture ; jamais si la page est déjà visible) : la statue, toujours affichée, se pose, la coupe se trace du haut
  *    vers le bas, le produit s'ouvre depuis la coupe, ses fenêtres, son prix et Bulle se posent
  *    (components/accueil/univers-saas-mouvement.ts), puis les deux portes. Version courte si le seuil a déjà été vu pendant la visite.
  * 2. Respiration : le survol (souris) ou le focus clavier d'une porte fait gagner un peu de place à sa
@@ -15,7 +15,7 @@
  *    dès que le seuil sort de l'écran.
  */
 import { useLayoutEffect, useRef } from 'react';
-import { COURBE, DECALAGE, DUREE, apresPreloader, gsap, pointeurPrecis, preparerGsap, reduit } from '@/lib/mouvement';
+import { COURBE, DECALAGE, DUREE, apresPreloader, dejaALEcran, gsap, pointeurPrecis, preparerGsap, reduit } from '@/lib/mouvement';
 import { ambianceUniversSaas, entreeUniversSaas } from '@/components/accueil/univers-saas-mouvement';
 import { definirPrelude, lireUnivers, memoriserUnivers, type Univers } from '@/components/mouvement/passage-registre';
 
@@ -92,15 +92,16 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
 
       /* ---------- 1. entrée de scène ---------- */
       const dejaVu = (() => { try { return sessionStorage.getItem(VU) === '1'; } catch { return false; } })();
-      const visible = seuil.getBoundingClientRect().bottom > 0 && seuil.getBoundingClientRect().top < window.innerHeight;
+      const visible = !dejaALEcran() && seuil.getBoundingClientRect().bottom > 0 && seuil.getBoundingClientRect().top < window.innerHeight;
       const toutesPieces = [...tete, ...piecesDe('agence'), ...piecesDe('produit')];
 
       if (visible && doux) {
-        gsap.set([scene, ...toutesPieces], { autoAlpha: 0 });
-        const fondu = gsap.to([scene, ...toutesPieces], { autoAlpha: 1, duration: DUREE.reduit, ease: 'none', paused: true });
+        gsap.set(toutesPieces, { autoAlpha: 0 });
+        const fondu = gsap.to(toutesPieces, { autoAlpha: 1, duration: DUREE.reduit, ease: 'none', paused: true });
         apresPreloader().then(() => { if (vivant) fondu.play(); });
       } else if (visible) {
-        gsap.set(statueM, { autoAlpha: 0, scale: 1.08 });
+        // La statue n'est jamais cachée : c'est l'image principale de la page.
+        gsap.set(statueM, { scale: 1.08 });
         gsap.set(trait, { scaleY: 0 });
         coupeObj.v = coupeRepos;
         coupeObj.ouv = 0;
@@ -116,7 +117,6 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
         // Réglage image par image (?mouvement-debug, voir lib/mouvement.ts) : l'entrée est exposée.
         if ('gsap' in window) (window as unknown as Record<string, unknown>).__seuilEntree = tl;
         tl.addLabel('lumiere', 0)
-          .to(statueM, { autoAlpha: 1, duration: DUREE.scene * k, ease: 'power2.out' }, 'lumiere')
           .to(statueM, { scale: 1, duration: 2.4 * k }, 'lumiere')
           .to(trait, { scaleY: 1, duration: 1.1 * k, ease: COURBE.geste }, 0.35 * k)
           .addLabel('interface', 0.95 * k)
@@ -135,8 +135,8 @@ export default function SeuilMouvement({ accueil }: { accueil: boolean }) {
           try { sessionStorage.setItem(VU, '1'); } catch { /* rien */ }
           ambiance.play();
         });
-        // Le préchargeur s'efface en 0,76 s : la lumière monte quand il est à moitié parti.
-        const attente = document.querySelector('.elv-preloader') ? 0.3 : 0;
+        // L'écran d'ouverture s'efface en 0,32 s : la scène démarre quand il est à moitié parti.
+        const attente = document.querySelector('.elv-preloader') ? 0.12 : 0;
         apresPreloader().then(() => window.setTimeout(() => { if (vivant) tl.play(); }, attente * 1000));
       }
       io.observe(seuil);

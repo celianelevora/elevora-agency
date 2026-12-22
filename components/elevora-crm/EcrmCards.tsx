@@ -14,7 +14,7 @@ import { cardPrice, includedVolume, volumeForCard, type Period } from '@/lib/ele
 import type { Catalog, CatalogStep } from '@/lib/elevora-crm/types';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
-import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, suivreHauteur } from '@/lib/mouvement';
+import { COURBE, DECALAGE, DUREE, MONTEE, apresPreloader, apresRideau, dansLEcran, dejaALEcran, suivreHauteur } from '@/lib/mouvement';
 import { MOTION, ScrollTrigger, gsap, prefersReducedMotion, registerGsap } from './motion';
 
 registerGsap();
@@ -81,6 +81,7 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
     const grid = gridRef.current;
     const cards = grid?.querySelectorAll('.ecrm-card');
     if (!grid || !cards?.length) return;
+    if (dejaALEcran() && dansLEcran(grid)) return; // déjà sous les yeux du visiteur : rien à rejouer
     suivreHauteur();
     const doux = prefersReducedMotion();
     let vivant = true;

@@ -585,11 +585,16 @@ ok(() => {
   }
   const keys = new Set();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]+|'[^']+')/g)) keys.add(m[1]);
-  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'VU', "'elevora-univers'"].sort(), 'clés de stockage utilisées (deux clés : plus de clé du bandeau)');
+  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'OUVERTURE', 'VU', "'elevora-ouverture'", "'elevora-univers'"].sort(), 'clés de stockage utilisées (trois clés : plus de clé du bandeau)');
   const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
-  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-seuil-vu']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
   assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
   assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
+  assert.ok(readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('const OUVERTURE = "elevora-ouverture"'));
+  // Écran d'ouverture (22/12/2026, accord de Célian) : première visite seulement ; il part en CSS, aux mêmes durées que le script.
+  const styles = readFileSync(join(ROOT, 'app/globals.css'), 'utf8');
+  assert.ok(styles.includes('animation:elvSort .32s cubic-bezier(.4,0,.2,1) .9s forwards') && readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('debut: 900, duree: 320'), 'écran d’ouverture : durées du style et du script identiques');
+  assert.ok(styles.includes('html[data-ouverture="vue"] .elv-preloader{ display:none; }'), 'écran d’ouverture absent dès la deuxième visite');
   // Bandeau retiré : plus de composant, plus de rendu, plus aucune écriture de l'ancienne clé ; la page Cookies le dit en une phrase.
   assert.ok(!files.some((f) => /CookieBanner/.test(f)), 'plus de composant CookieBanner');
   assert.ok(!files.filter((f) => /\.tsx?$/.test(f)).some((f) => /CookieBanner|data-cookie-banner|setItem\(\s*['"]elevora-cookie-consent/.test(sans(readFileSync(f, 'utf8')))), 'plus de rendu du bandeau ni d’écriture de la clé de son choix');
@@ -602,7 +607,7 @@ ok(() => {
   assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
   assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
-  assert.ok(page.includes('version="2.5"') && page.includes('lastUpdate="21 décembre 2026"'), 'page Cookies : version et date de mise à jour');
+  assert.ok(page.includes('version="2.6"') && page.includes('lastUpdate="22 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   const piedProduit = readFileSync(join(ROOT, 'components/produit/ProduitFooter.tsx'), 'utf8');
   assert.ok(piedProduit.includes('${CRM_API_BASE}/legal/cgv') && piedProduit.includes('${CRM_API_BASE}/legal/cgu') && !piedProduit.includes('href="/cgv"'), 'pied de page produit : CGV et CGU = documents de l’application');
