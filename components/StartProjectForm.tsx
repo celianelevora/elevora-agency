@@ -114,7 +114,7 @@ export default function StartProjectForm() {
   }
 
   return (
-    <form className="form-card" onSubmit={handleSubmit} noValidate>
+    <form className="form-card" method="post" action="/api/contact" encType="multipart/form-data" onSubmit={handleSubmit} noValidate>
       <input type="hidden" name="form_type" value="start_project" />
       {/* Honeypot anti-spam : champ neutre « confirm_field » (cf. route serveur).
           Invisible et inaccessible aux humains. Si rempli, la requête est traitée
@@ -156,17 +156,17 @@ export default function StartProjectForm() {
         <div className="form-grid-2">
           <div className="form-field">
             <label className="form-label" htmlFor="sp-first_name">Prénom *</label>
-            <input className="form-input" id="sp-first_name" type="text" name="first_name" autoComplete="given-name" required />
+            <input className="form-input" id="sp-first_name" type="text" name="first_name" maxLength={100} autoComplete="given-name" required />
           </div>
           <div className="form-field">
             <label className="form-label" htmlFor="sp-last_name">Nom *</label>
-            <input className="form-input" id="sp-last_name" type="text" name="last_name" autoComplete="family-name" required />
+            <input className="form-input" id="sp-last_name" type="text" name="last_name" maxLength={100} autoComplete="family-name" required />
           </div>
         </div>
 
         <div className="form-field">
           <label className="form-label" htmlFor="sp-email">Adresse email *</label>
-          <input className="form-input" id="sp-email" type="email" name="email" autoComplete="email" required />
+          <input className="form-input" id="sp-email" type="email" name="email" maxLength={200} autoComplete="email" required />
         </div>
 
         <PhoneInput name="phone" required label="Numéro de téléphone *" />
@@ -183,14 +183,14 @@ export default function StartProjectForm() {
               Nom de l'entreprise
               <span className="form-optional"> (optionnel)</span>
             </label>
-            <input className="form-input" id="sp-company" type="text" name="company" autoComplete="organization" />
+            <input className="form-input" id="sp-company" type="text" name="company" maxLength={1000} autoComplete="organization" />
           </div>
           <div className="form-field">
             <label className="form-label" htmlFor="sp-sector">
               Secteur d'activité
               <span className="form-optional"> (optionnel)</span>
             </label>
-            <input className="form-input" id="sp-sector" type="text" name="sector" placeholder="Ex. : Restauration, e-commerce…" />
+            <input className="form-input" id="sp-sector" type="text" name="sector" maxLength={1000} placeholder="Ex. : Restauration, e-commerce…" />
           </div>
         </div>
       </div>
@@ -215,7 +215,7 @@ export default function StartProjectForm() {
           <textarea
             className="form-textarea"
             id="sp-description"
-            name="description"
+            name="description" maxLength={5000}
             required
             placeholder="Décrivez votre projet en quelques phrases : contexte, besoins, attentes principales…"
             rows={5}
@@ -238,14 +238,14 @@ export default function StartProjectForm() {
               Nombre de pages ou sections
               <span className="form-optional"> (optionnel)</span>
             </label>
-            <input className="form-input" id="sp-pages" type="text" name="pages" placeholder="Ex. : 5-10 pages" />
+            <input className="form-input" id="sp-pages" type="text" name="pages" maxLength={1000} placeholder="Ex. : 5-10 pages" />
           </div>
           <div className="form-field">
             <label className="form-label" htmlFor="sp-deadline">
               Date de lancement souhaitée
               <span className="form-optional"> (optionnel)</span>
             </label>
-            <input className="form-input" id="sp-deadline" type="text" name="deadline" placeholder="Ex. : Q1 2026, dès que possible…" />
+            <input className="form-input" id="sp-deadline" type="text" name="deadline" maxLength={1000} placeholder="Ex. : Q1 2026, dès que possible…" />
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export default function StartProjectForm() {
             className="form-input"
             id="sp-branding"
             type="text"
-            name="branding"
+            name="branding" maxLength={1000}
             placeholder="Logo, couleurs, typographies, charte graphique… Précisez ce qui est déjà défini."
           />
         </div>
@@ -293,7 +293,7 @@ export default function StartProjectForm() {
             className="form-input"
             id="sp-inspirations"
             type="text"
-            name="inspirations"
+            name="inspirations" maxLength={5000}
             placeholder="Liens vers des sites qui vous plaisent, références visuelles…"
           />
         </div>
@@ -307,7 +307,7 @@ export default function StartProjectForm() {
             className="form-input"
             id="sp-content"
             type="text"
-            name="content"
+            name="content" maxLength={5000}
             placeholder="Textes, photos, vidéos, catalogue produits, offres…"
           />
         </div>
@@ -341,7 +341,7 @@ export default function StartProjectForm() {
           <textarea
             className="form-textarea"
             id="sp-extra_message"
-            name="extra_message"
+            name="extra_message" maxLength={5000}
             placeholder="Une précision, une contrainte particulière, une question avant de démarrer…"
             rows={4}
           />

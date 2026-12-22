@@ -79,6 +79,7 @@ export default function PhoneInput({
           id={name}
           name={name}
           autoComplete="tel-national"
+          maxLength={30}
           className="phone-num-input"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}

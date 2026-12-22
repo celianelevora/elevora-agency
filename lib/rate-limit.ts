@@ -4,19 +4,29 @@
  * au redémarrage du process et n'est pas partagé entre instances — suffisant pour
  * protéger un endpoint de formulaire contre les abus/spam basiques.
  */
+import { isIP } from 'node:net';
 
 interface Bucket {
   count: number;
   resetAt: number;
 }
 
+/** Compteurs par visiteur ou par destinataire : nombre borné, les plus anciens partent les premiers. */
 const buckets = new Map<string, Bucket>();
+/** Compteurs d'ensemble (quelques clés fixes) : à part, pour qu'un afflux de visiteurs ne les chasse pas. */
+const fixedBuckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
 
-// Nettoyage paresseux : on purge les entrées expirées à chaque appel pour éviter
-// que la Map ne grossisse indéfiniment.
-function sweep(now: number): void {
+// Purge des entrées expirées puis, s'il le faut, des plus anciennes : la mémoire reste bornée.
+function makeRoom(now: number): void {
+  if (buckets.size < MAX_BUCKETS) return;
   for (const [key, b] of buckets) {
     if (b.resetAt <= now) buckets.delete(key);
+  }
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldest = buckets.keys().next().value;
+    if (oldest === undefined) break;
+    buckets.delete(oldest);
   }
 }
 
@@ -29,16 +39,16 @@ export interface RateLimitResult {
 
 export function rateLimit(
   key: string,
-  options: { limit: number; windowMs: number },
+  options: { limit: number; windowMs: number; fixed?: boolean },
 ): RateLimitResult {
-  const { limit, windowMs } = options;
+  const { limit, windowMs, fixed } = options;
   const now = Date.now();
+  const store = fixed ? fixedBuckets : buckets;
 
-  if (buckets.size > 5000) sweep(now);
-
-  const existing = buckets.get(key);
+  const existing = store.get(key);
   if (!existing || existing.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    if (!fixed) makeRoom(now);
+    store.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, remaining: limit - 1, retryAfter: 0 };
   }
 
@@ -50,14 +60,35 @@ export function rateLimit(
   return { allowed: true, remaining: Math.max(0, limit - existing.count), retryAfter };
 }
 
-/** Extrait l'IP cliente derrière le proxy (Infomaniak) à partir des en-têtes. */
-export function getClientIp(request: Request): string {
-  const xff = request.headers.get('x-forwarded-for');
-  if (xff) {
-    const first = xff.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  const real = request.headers.get('x-real-ip');
-  if (real) return real.trim();
-  return 'unknown';
+/** Adresse sous une seule forme ; en IPv6, le préfixe /64 (un abonné en a des milliards). */
+function normaliseIp(raw: string): string {
+  let ip = raw.toLowerCase();
+  if (ip.startsWith('[')) ip = ip.slice(1, ip.indexOf(']'));
+  else if (/^\d{1,3}(\.\d{1,3}){3}:\d+$/.test(ip)) ip = ip.slice(0, ip.indexOf(':'));
+  if (ip.startsWith('::ffff:') && isIP(ip.slice(7)) === 4) ip = ip.slice(7);
+  const version = isIP(ip);
+  if (version === 4) return ip;
+  if (version !== 6) return 'unknown';
+  if (ip.includes('.')) return ip;
+  const [head, tail = ''] = ip.split('%')[0].split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const zeros = ip.includes('::') ? Array<string>(Math.max(0, 8 - h.length - t.length)).fill('0') : [];
+  return [...h, ...zeros, ...t].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+/**
+ * Adresse du visiteur derrière le proxy (Infomaniak).
+ *
+ * Le début de `x-forwarded-for` est écrit par le visiteur lui-même : le croire permet de contourner
+ * tout plafond. On lit donc par la FIN, là où nos propres proxys ajoutent l'adresse qu'ils voient.
+ * `TRUSTED_PROXY_HOPS` : nombre de proxys devant le site (1 par défaut).
+ */
+export function getClientIp(request: Request, hops: number = Number(process.env.TRUSTED_PROXY_HOPS || 1)): string {
+  const list = (request.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const depth = Number.isInteger(hops) && hops >= 1 ? hops : 1;
+  return normaliseIp(list[Math.max(0, list.length - depth)] ?? '');
 }

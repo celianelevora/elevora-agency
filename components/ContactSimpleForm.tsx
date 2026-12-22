@@ -71,7 +71,7 @@ export default function ContactSimpleForm() {
   }
 
   return (
-    <form className="form-card" onSubmit={handleSubmit} noValidate>
+    <form className="form-card" method="post" action="/api/contact" encType="multipart/form-data" onSubmit={handleSubmit} noValidate>
       <input type="hidden" name="form_type" value="contact_simple" />
       {/* Honeypot anti-spam : champ neutre « confirm_field » (cf. route serveur).
           Invisible et inaccessible aux humains. Si rempli, la requête est traitée
@@ -114,17 +114,17 @@ export default function ContactSimpleForm() {
         <div className="form-grid-2">
           <div className="form-field">
             <label className="form-label" htmlFor="cf-first_name">Prénom *</label>
-            <input className="form-input" id="cf-first_name" type="text" name="first_name" autoComplete="given-name" required />
+            <input className="form-input" id="cf-first_name" type="text" name="first_name" maxLength={100} autoComplete="given-name" required />
           </div>
           <div className="form-field">
             <label className="form-label" htmlFor="cf-last_name">Nom *</label>
-            <input className="form-input" id="cf-last_name" type="text" name="last_name" autoComplete="family-name" required />
+            <input className="form-input" id="cf-last_name" type="text" name="last_name" maxLength={100} autoComplete="family-name" required />
           </div>
         </div>
 
         <div className="form-field">
           <label className="form-label" htmlFor="cf-email">Adresse email *</label>
-          <input className="form-input" id="cf-email" type="email" name="email" autoComplete="email" required />
+          <input className="form-input" id="cf-email" type="email" name="email" maxLength={200} autoComplete="email" required />
         </div>
 
         <PhoneInput
@@ -145,7 +145,7 @@ export default function ContactSimpleForm() {
             className="form-input"
             id="cf-subject"
             type="text"
-            name="subject"
+            name="subject" maxLength={200}
             required
             placeholder="Ex. : Question sur vos services, demande d'information…"
           />
@@ -156,7 +156,7 @@ export default function ContactSimpleForm() {
           <textarea
             className="form-textarea"
             id="cf-message"
-            name="message"
+            name="message" maxLength={5000}
             required
             placeholder="Décrivez votre demande en quelques mots…"
             rows={6}

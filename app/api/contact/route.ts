@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import {
+  MAX_ATTACHMENT_BYTES, MAX_MULTIPART_BODY_BYTES, MAX_TEXT_BODY_BYTES, cleanLine, contentKind, isAllowedOrigin, isValidEmail, mailtoHref,
+  nameForThirdParty, normalise, parseEntries, readBodyCapped, safeAttachmentName, textForThirdParty,
+} from '@/lib/contact-securite';
 
 // Le client Resend n'est créé qu'au moment d'envoyer : un `new Resend()` au chargement du fichier lève une erreur
 // quand la clé manque, ce qui faisait échouer `next build` (collecte des données de page) sans la variable.
@@ -16,72 +20,12 @@ const FROM_NOTIF = 'Elevora — Formulaire <contact@elevora-agency.com>';
 const FROM_CONTACT = 'Elevora <contact@elevora-agency.com>';
 
 // ---- Sécurité ----
-const ALLOWED_ORIGINS = [
-  'https://elevora-agency.com',
-  'https://www.elevora-agency.com',
-];
-const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024; // 5 Mo
-const ALLOWED_ATTACHMENT_TYPES = new Set([
-  'application/pdf',
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'image/gif',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'text/plain',
-]);
-// Plafonds de longueur par champ (anti-abus / e-mails géants).
-const FIELD_MAX: Record<string, number> = {
-  first_name: 100, last_name: 100, email: 200, subject: 200,
-  phone: 40, phone_full: 40,
-  message: 5000, description: 5000, inspirations: 5000, content: 5000, extra_message: 5000,
-};
-const FIELD_MAX_DEFAULT = 1000;
-
-function isAllowedOrigin(origin: string, host: string | null): boolean {
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
-  // Same-origin : si l'origine correspond à l'hôte qui sert l'app (ex.
-  // test.elevora-agency.com, www., apex…), la requête vient du site lui-même.
-  // Une requête same-origin n'est jamais du CSRF tiers : on l'autorise donc quel
-  // que soit le domaine de déploiement, sans avoir à maintenir une liste.
-  try {
-    if (host && new URL(origin).host === host) return true;
-  } catch {
-    /* origin non parsable : on retombe sur les règles ci-dessous */
-  }
-  // Environnements de preview / staging Infomaniak : l'URL publique est un
-  // sous-domaine *.hosting-ik.com (ex. 16hvmytb5jc.preview.hosting-ik.com).
-  // Derrière leur proxy, l'en-tête host ne correspond pas toujours à l'origine,
-  // ce qui fait échouer la comparaison same-origin ci-dessus. On autorise donc
-  // explicitement ces domaines pour que les formulaires marchent en preview
-  // (le domaine de prod elevora-agency.com reste couvert par ALLOWED_ORIGINS).
-  try {
-    if (new URL(origin).hostname.endsWith('.hosting-ik.com')) return true;
-  } catch {
-    /* origin non parsable */
-  }
-  // En développement uniquement, autoriser localhost, 127.0.0.1, 0.0.0.0 et les
-  // IP du réseau local (ex. 192.168.x.x pour tester depuis un téléphone), tout
-  // port confondu. En production, seuls ALLOWED_ORIGINS sont acceptés.
-  if (
-    process.env.NODE_ENV !== 'production' &&
-    /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/.test(origin)
-  ) {
-    return true;
-  }
-  return false;
-}
-
-/** Renvoie le nom du 1er champ qui dépasse sa longueur max, sinon null. */
-function checkFieldLengths(data: Record<string, unknown>): string | null {
-  for (const [key, value] of Object.entries(data)) {
-    if (typeof value !== 'string') continue;
-    const cap = FIELD_MAX[key] ?? FIELD_MAX_DEFAULT;
-    if (value.length > cap) return key;
-  }
-  return null;
-}
+// Les règles (origines, formats, longueurs, pièce jointe) sont dans lib/contact-securite.ts.
+// Plafonds d'envoi, tous visiteurs confondus : ils tiennent même si quelqu'un change d'adresse à chaque essai.
+const HOUR = 60 * 60_000;
+const MAX_NOTIFICATIONS_PER_HOUR = 60;
+const MAX_CONFIRMATIONS_PER_HOUR = 30;
+const MAX_CONFIRMATIONS_PER_RECIPIENT_PER_DAY = 3;
 
 // Neutralise le HTML dans les valeurs saisies
 function esc(v: unknown): string {
@@ -90,7 +34,8 @@ function esc(v: unknown): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // ---- Système de design e-mail (tables + inline styles, compatibles Outlook) ----
@@ -184,7 +129,8 @@ function internalEmail(formType: string, d: Record<string, any>): { subject: str
   const fullName = `${d.first_name} ${d.last_name}`.trim();
   const phone = d.phone_full || d.phone;
   const features = Array.isArray(d.features) ? d.features.join(', ') : d.features;
-  const mail = `<a href="mailto:${esc(d.email)}" style="color:${GOLD};text-decoration:none;font-weight:600;">${esc(d.email)}</a>`;
+  const reply = esc(mailtoHref(d.email));
+  const mail = `<a href="${reply}" style="color:${GOLD};text-decoration:none;font-weight:600;">${esc(d.email)}</a>`;
 
   let subject: string;
   let title: string;
@@ -227,6 +173,8 @@ function internalEmail(formType: string, d: Record<string, any>): { subject: str
       ['Message', esc(d.message), true],
     ]);
   }
+  // Un fichier écarté ne disparaît pas en silence : Elevora sait qu'il faut le redemander.
+  if (d.attachment_note) rows += field('Pièce jointe non transmise', esc(d.attachment_note));
 
   const body = `
   <tr><td style="padding:34px 46px 6px;">
@@ -236,7 +184,7 @@ function internalEmail(formType: string, d: Record<string, any>): { subject: str
   <tr><td style="height:20px;font-size:0;line-height:20px;">&nbsp;</td></tr>
   ${rows}
   <tr><td style="padding:30px 46px 4px;">
-    ${button(`mailto:${esc(d.email)}`, `Répondre à ${esc(d.first_name)}`)}
+    ${button(reply, `Répondre à ${esc(d.first_name)}`)}
   </td></tr>`;
 
   const html = shell(
@@ -249,7 +197,7 @@ function internalEmail(formType: string, d: Record<string, any>): { subject: str
       footerNote(
         'Répondez directement à cet e-mail pour recontacter le prospect — l\'adresse de réponse est déjà la sienne.',
       ),
-    `${title} — ${fullName}`,
+    `${title} — ${esc(fullName)}`, // l'aperçu est du HTML comme le reste : échappé
   );
 
   return { subject, html };
@@ -257,21 +205,22 @@ function internalEmail(formType: string, d: Record<string, any>): { subject: str
 
 // ---- Mail de CONFIRMATION (reçu par le prospect) ----
 function confirmEmail(formType: string, d: Record<string, any>): { subject: string; html: string } {
-  const prenom = esc(d.first_name);
+  const nom = nameForThirdParty(d.first_name);
+  const prenom = nom ? esc(nom) : '';
   const recapLabel = formType === 'start_project' ? 'Votre projet' : 'Votre demande';
-  const recapValue =
-    formType === 'start_project' ? esc(d.project_type) : esc(d.subject);
+  const recapBrut = textForThirdParty(formType === 'start_project' ? d.project_type : d.subject);
+  const recapValue = recapBrut ? esc(recapBrut) : '';
 
   const body = `
   <tr><td style="padding:44px 46px 0;">
-    <div style="font-family:${SERIF};font-size:34px;line-height:1.12;color:${INK};">Merci, ${prenom}.</div>
+    <div style="font-family:${SERIF};font-size:34px;line-height:1.12;color:${INK};">Merci${prenom ? `, ${prenom}` : ''}.</div>
     <p style="font-family:${SANS};font-size:15.5px;line-height:1.75;color:${INK2};margin:20px 0 0;">
       Votre demande nous est bien parvenue. Nous l'étudions attentivement et revenons vers vous
       <strong style="color:${INK};">sous 48&nbsp;heures ouvrées</strong> avec une première réponse — et, si c'est pertinent, les prochaines étapes.
     </p>
   </td></tr>
 
-  <tr><td style="padding:28px 46px 0;">
+  ${recapValue ? `<tr><td style="padding:28px 46px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${SOFT};border-radius:12px;">
       <tr>
         <td width="3" bgcolor="${GOLD}" style="background:${GOLD};border-radius:12px 0 0 12px;font-size:0;line-height:0;">&nbsp;</td>
@@ -281,7 +230,7 @@ function confirmEmail(formType: string, d: Record<string, any>): { subject: stri
         </td>
       </tr>
     </table>
-  </td></tr>
+  </td></tr>` : ''}
 
   <tr><td style="padding:30px 46px 0;">
     <div style="border-top:1px solid ${HAIR};padding-top:26px;font-family:${SERIF};font-style:italic;font-size:18px;line-height:1.5;color:${INK};">
@@ -304,11 +253,16 @@ function confirmEmail(formType: string, d: Record<string, any>): { subject: stri
       footerNote(
         'Cet e-mail confirme la réception de votre message. Si vous n\'êtes pas à l\'origine de cette demande, vous pouvez l\'ignorer.',
       ),
-    `Merci ${prenom}, votre demande est bien reçue — réponse sous 48h.`,
+    `Merci${prenom ? ` ${prenom}` : ''}, votre demande est bien reçue — réponse sous 48h.`,
   );
 
   return { subject: 'Nous avons bien reçu votre demande — Elevora', html };
 }
+
+const refuse = (error: string, status: number, headers?: Record<string, string>) =>
+  NextResponse.json({ error }, { status, headers });
+const tooMany = (retryAfter: number) =>
+  refuse('Trop de tentatives. Merci de réessayer dans quelques minutes.', 429, { 'Retry-After': String(retryAfter) });
 
 export async function POST(request: NextRequest) {
   try {
@@ -316,112 +270,78 @@ export async function POST(request: NextRequest) {
     // L'hôte réel est porté par x-forwarded-host derrière le proxy Infomaniak,
     // sinon par l'en-tête Host classique.
     const origin = request.headers.get('origin');
+    const fetchSite = request.headers.get('sec-fetch-site');
     const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-    if (origin && !isAllowedOrigin(origin, host)) {
-      return NextResponse.json({ error: 'Origine non autorisée.' }, { status: 403 });
+    if ((origin || fetchSite === 'cross-site') && !isAllowedOrigin(origin ?? '', host, fetchSite, process.env.NODE_ENV === 'production')) {
+      return refuse('Origine non autorisée.', 403);
     }
 
     // — Rate limiting par IP : 5 envois / 10 minutes —
-    const ip = getClientIp(request);
-    const rl = rateLimit(`contact:${ip}`, { limit: 5, windowMs: 10 * 60_000 });
-    if (!rl.allowed) {
-      return NextResponse.json(
-        { error: 'Trop de tentatives. Merci de réessayer dans quelques minutes.' },
-        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } },
-      );
-    }
+    const rl = rateLimit(`contact:${getClientIp(request)}`, { limit: 5, windowMs: 10 * 60_000 });
+    if (!rl.allowed) return tooMany(rl.retryAfter);
 
-    let data: Record<string, any> = {};
-    let attachmentFile: File | null = null;
+    // — Format et taille du corps, avant toute lecture en mémoire —
+    const contentType = request.headers.get('content-type');
+    const kind = contentKind(contentType);
+    if (!kind || !contentType) return refuse('Format de demande non pris en charge.', 415);
+    const bytes = await readBodyCapped(request, kind === 'multipart' ? MAX_MULTIPART_BODY_BYTES : MAX_TEXT_BODY_BYTES);
+    if (!bytes) return refuse(kind === 'multipart' ? 'La pièce jointe dépasse 5 Mo.' : 'Demande trop volumineuse.', 413);
+    const entries = await parseEntries(kind, contentType, bytes);
+    if (!entries) return refuse('Demande illisible.', 400);
 
-    const ct = request.headers.get('content-type') || '';
-    if (ct.includes('application/json')) {
-      data = await request.json();
-    } else {
-      const fd = await request.formData();
-      fd.forEach((value, key) => {
-        if (value && typeof (value as any).arrayBuffer === 'function') {
-          const f = value as File;
-          if (f.size > 0) attachmentFile = f;
-          return;
-        }
-        if (data[key] !== undefined) {
-          if (Array.isArray(data[key])) data[key].push(value);
-          else data[key] = [data[key], value];
-        } else {
-          data[key] = value;
-        }
-      });
-    }
+    // — Champs attendus seulement, en texte, nettoyés et bornés —
+    const form = normalise(entries);
+    if (!form.ok) return refuse(form.error === 'too_long' ? 'Un champ dépasse la longueur autorisée.' : 'Demande invalide.', 400);
 
     // — Honeypot anti-spam : champ « confirm_field » invisible. Rempli = bot.
     //   On répond 200 (leurre) sans envoyer d'e-mail. NB : nom volontairement
     //   neutre (pas « website »/« email »…) pour que l'autofill / les
     //   gestionnaires de mots de passe ne le remplissent PAS à la place d'un
     //   vrai visiteur, ce qui ferait perdre des demandes légitimes. —
-    if (typeof data.confirm_field === 'string' && data.confirm_field.trim() !== '') {
-      return NextResponse.json({ ok: true }, { status: 200 });
-    }
+    if (form.bot) return NextResponse.json({ ok: true }, { status: 200 });
 
-    // — Plafonds de longueur (anti-abus) —
-    const tooLong = checkFieldLengths(data);
-    if (tooLong) {
-      return NextResponse.json({ error: 'Un champ dépasse la longueur autorisée.' }, { status: 400 });
-    }
-
-    const formType = data.form_type || 'contact_simple';
+    const data: Record<string, any> = { ...form.data, features: form.features };
+    const formType = data.form_type === 'start_project' ? 'start_project' : 'contact_simple';
     const required =
       formType === 'start_project'
         ? ['first_name', 'last_name', 'email', 'project_type', 'description', 'objective']
         : ['first_name', 'last_name', 'email', 'subject', 'message'];
 
     for (const field of required) {
-      const v = data[field];
-      if (!v || (typeof v === 'string' && v.trim() === '')) {
-        return NextResponse.json({ error: `Le champ ${field} est requis.` }, { status: 400 });
-      }
+      if (!data[field] || data[field].trim() === '') return refuse(`Le champ ${field} est requis.`, 400);
     }
 
     // Consentement RGPD obligatoire (defense en profondeur : la case est aussi
     // validee cote client, mais un POST direct ne doit pas pouvoir l'eluder).
-    if (!data.rgpd) {
-      return NextResponse.json(
-        { error: 'Le consentement au traitement des données (RGPD) est requis.' },
-        { status: 400 },
-      );
+    if (!['on', 'true', '1'].includes(data.rgpd)) {
+      return refuse('Le consentement au traitement des données (RGPD) est requis.', 400);
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(String(data.email))) {
-      return NextResponse.json({ error: 'Email invalide.' }, { status: 400 });
-    }
+    if (!isValidEmail(data.email)) return refuse('Email invalide.', 400);
 
     // Sans clé d'envoi, rien ne part : réponse propre (aucun détail de configuration côté visiteur), absence journalisée côté serveur.
     const resend = getResend();
     if (!resend) {
       console.error('Contact : envoi impossible, la variable RESEND_API_KEY est absente ou vide.');
-      return NextResponse.json(
-        { error: 'L\'envoi des messages est momentanément indisponible. Merci de réessayer plus tard ou de nous écrire à contact@elevora-agency.com.' },
-        { status: 503 },
-      );
+      return refuse('L\'envoi des messages est momentanément indisponible. Merci de réessayer plus tard ou de nous écrire à contact@elevora-agency.com.', 503);
     }
 
     // Pièce jointe éventuelle (uniquement vers la boîte interne).
-    // Sécurité : refus si > 5 Mo ; types MIME restreints (sinon ignorée).
+    // Sécurité : refus si > 5 Mo ; type, extension et contenu contrôlés (sinon ignorée).
     const attachments: { filename: string; content: Buffer }[] = [];
-    if (attachmentFile) {
-      const f = attachmentFile as File;
-      if (f.size > MAX_ATTACHMENT_BYTES) {
-        return NextResponse.json(
-          { error: 'La pièce jointe dépasse 5 Mo.' },
-          { status: 400 },
-        );
-      }
-      if (ALLOWED_ATTACHMENT_TYPES.has(f.type)) {
-        const buf = Buffer.from(await f.arrayBuffer());
-        attachments.push({ filename: f.name || 'piece-jointe', content: buf });
-      }
-      // Type non autorisé : on n'attache rien mais on n'échoue pas la demande.
+    if (form.file) {
+      if (form.file.size > MAX_ATTACHMENT_BYTES) return refuse('La pièce jointe dépasse 5 Mo.', 400);
+      const buf = Buffer.from(await form.file.arrayBuffer());
+      const filename = safeAttachmentName(form.file.name, form.file.type.split(';')[0], buf);
+      // Fichier non accepté : on n'attache rien mais on n'échoue pas la demande.
+      if (filename) attachments.push({ filename, content: buf });
+      else data.attachment_note = `${cleanLine(form.file.name).slice(0, 100)} : format non accepté.`;
+    }
+
+    const global = rateLimit('contact:notifications', { limit: MAX_NOTIFICATIONS_PER_HOUR, windowMs: HOUR, fixed: true });
+    if (!global.allowed) {
+      console.error('Contact : plafond horaire des envois atteint.');
+      return tooMany(global.retryAfter);
     }
 
     // 1) Mail interne (PRIORITAIRE : c'est la demande qu'on ne veut pas perdre)
@@ -429,7 +349,7 @@ export async function POST(request: NextRequest) {
     const { error: notifErr } = await resend.emails.send({
       from: FROM_NOTIF,
       to: TO,
-      replyTo: String(data.email),
+      replyTo: data.email,
       subject: notif.subject,
       html: notif.html,
       ...(attachments.length ? { attachments } : {}),
@@ -437,27 +357,33 @@ export async function POST(request: NextRequest) {
 
     if (notifErr) {
       console.error('Erreur Resend (interne) :', notifErr);
-      return NextResponse.json({ error: 'Erreur lors de l\'envoi. Merci de réessayer.' }, { status: 502 });
+      return refuse('Erreur lors de l\'envoi. Merci de réessayer.', 502);
     }
 
-    // 2) Mail de confirmation au prospect (best effort : ne bloque pas la réponse)
-    try {
-      const conf = confirmEmail(formType, data);
-      const { error: confErr } = await resend.emails.send({
-        from: FROM_CONTACT,
-        to: String(data.email),
-        replyTo: TO,
-        subject: conf.subject,
-        html: conf.html,
-      });
-      if (confErr) console.error('Erreur Resend (confirmation) :', confErr);
-    } catch (e) {
-      console.error('Confirmation non envoyée :', e);
+    // 2) Mail de confirmation au prospect (best effort : ne bloque pas la réponse).
+    //    Plafonné par destinataire puis au total : l'adresse saisie peut être celle d'un tiers.
+    const sendConfirmation =
+      rateLimit(`confirmation:${data.email.toLowerCase()}`, { limit: MAX_CONFIRMATIONS_PER_RECIPIENT_PER_DAY, windowMs: 24 * HOUR }).allowed &&
+      rateLimit('contact:confirmations', { limit: MAX_CONFIRMATIONS_PER_HOUR, windowMs: HOUR, fixed: true }).allowed;
+    if (sendConfirmation) {
+      try {
+        const conf = confirmEmail(formType, data);
+        const { error: confErr } = await resend.emails.send({
+          from: FROM_CONTACT,
+          to: data.email,
+          replyTo: TO,
+          subject: conf.subject,
+          html: conf.html,
+        });
+        if (confErr) console.error('Erreur Resend (confirmation) :', confErr);
+      } catch (e) {
+        console.error('Confirmation non envoyée :', e);
+      }
     }
 
     return NextResponse.json({ ok: true }, { status: 200 });
   } catch (err) {
     console.error('Erreur API /api/contact :', err);
-    return NextResponse.json({ error: 'Erreur serveur. Merci de réessayer.' }, { status: 500 });
+    return refuse('Erreur serveur. Merci de réessayer.', 500);
   }
 }
