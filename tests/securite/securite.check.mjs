@@ -114,6 +114,17 @@ await ok(() => {
   assert.ok(!rateLimit('ensemble', { limit: 1, windowMs: 60_000, fixed: true }).allowed);
 }, 'adresse du visiteur et compteurs');
 
+// Lot 44, W4 : les plafonds vivent dans la mémoire d'un processus. Dans ce processus, deux consommateurs partagent la même enveloppe ;
+// la note du fichier dit où cela s'arrête.
+await ok(() => {
+  const plafond = { limit: 2, windowMs: 60_000, fixed: true };
+  const consommateurA = () => rateLimit('lot44:commun', plafond);
+  const consommateurB = () => rateLimit('lot44:commun', plafond);
+  assert.deepEqual([consommateurA().allowed, consommateurB().allowed, consommateurA().allowed, consommateurB().allowed], [true, true, false, false]);
+  const note = readFileSync(join(ROOT, 'lib/rate-limit.ts'), 'utf8').split('*/')[0];
+  for (const mot of [/plusieurs instances/, /redémarrage/, /24 heures/, /10 000/]) assert.match(note, mot);
+}, 'lot 44 : portée des plafonds du formulaire');
+
 // --- 2. Réponses du SaaS mal formées ou malveillantes ------------------------
 
 await ok(() => {

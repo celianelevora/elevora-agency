@@ -94,6 +94,13 @@ npm install resend
 
 ---
 
+## Plafonds du formulaire de contact
+
+Les plafonds anti-abus (`lib/rate-limit.ts`) sont comptés dans la mémoire d'un seul processus. Garder une seule instance du site ; s'il faut en
+lancer plusieurs, centraliser le comptage avant. Un redémarrage remet les compteurs à zéro.
+
+---
+
 ## ⚠️ À compléter
 
 - `app/mentions-legales/page.tsx` : SIRET, RCS, TVA (les `[À compléter]`)

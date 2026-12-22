@@ -3,6 +3,15 @@
  * Adapté à un serveur Node.js unique (Infomaniak). Le compteur est réinitialisé
  * au redémarrage du process et n'est pas partagé entre instances — suffisant pour
  * protéger un endpoint de formulaire contre les abus/spam basiques.
+ *
+ * Portée exacte (contrainte d'exploitation, relecture du 22/12/2026, W4) :
+ * - un seul processus : avec plusieurs instances (ou processus), chacune compte de son côté et les
+ *   plafonds se multiplient d'autant. Avant de répartir le site, centraliser le comptage ;
+ * - au redémarrage ou à chaque mise en ligne, tous les compteurs repartent de zéro, y compris le plafond
+ *   des confirmations par destinataire sur 24 heures ;
+ * - au-delà de 10 000 compteurs par visiteur ou destinataire, les plus anciens sont oubliés ; les plafonds
+ *   d'ensemble (par heure) sont gardés à part et restent le dernier rempart.
+ * Le nombre de processus lancés par l'hébergeur n'a pas été vérifié sur place.
  */
 import { isIP } from 'node:net';
 
