@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Mail, Phone, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
+import { Mail, Phone, Clock, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
 import { CROSS_LINK } from '@/lib/elevora-crm/copy';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import { PIED_PRODUIT } from '@/lib/produit-textes';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
+import { SITE } from '@/lib/seo';
 
 const crmLink = { text: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' };
 
@@ -130,6 +131,12 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
                     </a>
                   </li>
                 ))}
+                <li>
+                  <p className="site-footer-contact">
+                    <Clock className="ic" size={15} />
+                    <span>{SITE.hours.display}</span>
+                  </p>
+                </li>
               </ul>
             </div>
           </div>

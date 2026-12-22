@@ -193,6 +193,9 @@ try {
     const mentions = pages.get('/mentions-legales').colle;
     assert.ok(mentions.includes(coller(`${organisation.address.postalCode} ${organisation.address.addressLocality}`)), 'adresse balisée différente des mentions légales');
     assert.ok(!JSON.stringify(pages.get('/').ld).includes('aggregateRating'), 'aucune note inventée');
+    const horaires = pages.get('/').ld.find((b) => b['@type'] === 'ProfessionalService').openingHoursSpecification;
+    assert.deepEqual([horaires.dayOfWeek.length, horaires.opens, horaires.closes], [6, '08:00', '20:00'], 'horaires balisés');
+    assert.ok(pages.get('/contact').colle.includes(coller('Du lundi au samedi, 8 h à 20 h')), 'horaires balisés mais non affichés');
   }, 'données structurées');
 
   await ok(async () => {

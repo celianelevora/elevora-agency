@@ -26,6 +26,13 @@ export const SITE = {
     country: 'FR',
   },
   areaServed: ['Nantes', 'Loire-Atlantique', 'France'],
+  // Horaires donnés par Célian le 22/12/2026. Ils doivent rester identiques à ceux de la fiche Google.
+  hours: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '08:00',
+    closes: '20:00',
+    display: 'Du lundi au samedi, 8 h à 20 h',
+  },
   // Profils publics liés depuis le pied de page.
   sameAs: ['https://www.instagram.com/elevora_agency_/', 'https://www.linkedin.com/company/116063923/'],
 } as const;
@@ -111,6 +118,12 @@ export const localBusinessSchema: Record<string, unknown> = {
   telephone: SITE.phone,
   email: SITE.email,
   priceRange: SITE.priceRange,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [...SITE.hours.days],
+    opens: SITE.hours.opens,
+    closes: SITE.hours.closes,
+  },
   founder: { '@type': 'Person', name: SITE.founder },
   address: adressePostale,
   sameAs: [...SITE.sameAs],

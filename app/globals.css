@@ -1700,7 +1700,7 @@ body:has(.home-with-cinematic-footer) {
   margin-bottom: 20px;
 }
 .site-footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.site-footer-col a, .site-footer-col address {
+.site-footer-col a, .site-footer-col address, .site-footer-col p.site-footer-contact {
   font-family: var(--sans);
   /* +15% : 14 -> 16 */
   font-size: 16px;
@@ -1710,7 +1710,8 @@ body:has(.home-with-cinematic-footer) {
   transition: color 0.2s var(--ease);
 }
 .site-footer-col a:hover { color: #E8527E; }
-.site-footer-contact { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+/* Deux classes : la règle tactile du téléphone (liens en bloc) ne doit pas empiler l'icône et le texte. */
+.site-footer-col .site-footer-contact { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .site-footer-contact .ic { color: #2B6CC4; flex-shrink: 0; }
 
 .site-footer-bottom {
