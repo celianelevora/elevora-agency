@@ -703,5 +703,17 @@ ok(() => {
   }
 }, 'lot 44 : condition de la remise d’anniversaire');
 
+// Lot 44, W2 : « 2e1 » n'est pas « 2 ». Seule une suite de chiffres est un nombre de licences ; sinon la dernière valeur validée reste.
+ok(() => {
+  for (const [raw, want] of [['2', 2], ['20', 20], ['50', 50], ['2e1', 10], ['2.7', 10], ['2,5', 10], ['', 10], ['-3', 10], ['0x14', 10], ['99', 50], ['1', 2]]) {
+    assert.equal(clampSeats(raw, 2, 50, 10), want, `licences « ${raw} »`);
+  }
+  assert.equal(clampSeats('2e1', 2, 50), 2, 'sans valeur précédente : le minimum');
+  const comp = readFileSync(join(ROOT, 'components/elevora-crm/EcrmEnterprise.tsx'), 'utf8');
+  assert.ok(!/parseInt|parseFloat/.test(comp), 'la carte ne lit plus un préfixe du texte saisi');
+  assert.ok(/clampSeats\(raw, offer\.min_seats, offer\.max_seats, seats\)/.test(comp), 'à la sortie du champ, la dernière valeur validée reste');
+  assert.ok(/readSeats\(e\.target\.value\)/.test(comp), 'pendant la saisie, même lecture stricte');
+}, 'lot 44 : nombre de licences lu strictement');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

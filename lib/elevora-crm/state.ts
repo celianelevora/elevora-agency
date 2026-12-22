@@ -118,10 +118,16 @@ export function enterpriseExtraSeat(bundle: EnterpriseBundle, period: Period = '
   return next && base && next.ht_cents >= base.ht_cents ? next.ht_cents - base.ht_cents : bundle.extra_seat_monthly_ht_cents * monthsPaid;
 }
 
-/** Nombre de licences ramené dans les bornes de l'offre (texte, vide, décimal compris). */
-export function clampSeats(raw: string | number, min: number, max: number): number {
-  const n = typeof raw === 'number' ? raw : Number.parseInt(String(raw).trim(), 10);
-  if (!Number.isFinite(n)) return min;
+/** Un nombre de licences saisi : des chiffres, rien d'autre. « 2e1 », « 2,5 » ou « -3 » ne sont lus comme aucun nombre. */
+export function readSeats(raw: string): number | null {
+  const text = raw.trim();
+  return /^\d{1,6}$/.test(text) ? Number(text) : null;
+}
+
+/** Nombre de licences ramené dans les bornes de l'offre. Saisie illisible ou vide : `fallback` (la dernière valeur validée). */
+export function clampSeats(raw: string | number, min: number, max: number, fallback: number = min): number {
+  const n = typeof raw === 'number' ? raw : readSeats(raw);
+  if (n === null || !Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.trunc(n)));
 }
 

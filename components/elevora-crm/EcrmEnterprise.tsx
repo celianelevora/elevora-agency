@@ -12,7 +12,7 @@ import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
-import { clampSeats, enterpriseExtraSeat, enterpriseTotal, type Period } from '@/lib/elevora-crm/state';
+import { clampSeats, enterpriseExtraSeat, enterpriseTotal, readSeats, type Period } from '@/lib/elevora-crm/state';
 import type { CatalogOffer } from '@/lib/elevora-crm/types';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
@@ -32,7 +32,7 @@ export default function EcrmEnterprise({ offer, period, vatBasisPoints }: Props)
   const rule = { monthsPaid: GRILLE_V3.entreprise.moisPayesEnAnnuel, vatBasisPoints: vatBasisPoints ?? GRILLE_V3.tvaPointsDeBase };
 
   const commit = (raw: string) => {
-    const n = clampSeats(raw, offer.min_seats, offer.max_seats);
+    const n = clampSeats(raw, offer.min_seats, offer.max_seats, seats);
     setSeats(n);
     setDraft(String(n));
   };
@@ -85,8 +85,8 @@ export default function EcrmEnterprise({ offer, period, vatBasisPoints }: Props)
               value={draft}
               onChange={(e) => {
                 setDraft(e.target.value);
-                const n = Number.parseInt(e.target.value, 10);
-                if (Number.isInteger(n) && n >= offer.min_seats && n <= offer.max_seats) setSeats(n);
+                const n = readSeats(e.target.value);
+                if (n !== null && n >= offer.min_seats && n <= offer.max_seats) setSeats(n);
               }}
               onBlur={(e) => commit(e.target.value)}
             />
