@@ -38,6 +38,27 @@ export function signupFallback(base: string, offer?: string, seats?: number): st
   return `${base}/signup#offer=${encodeURIComponent(offer)}${seatsPart}`;
 }
 
+/**
+ * Ce que le lien de repli ne transporte pas de la sélection, en mots pour le visiteur. Le repli ne porte que l'offre et les licences :
+ * ni volume, ni modules, ni réponses. Ces paramètres non signés ne valent pas un devis. `baseVolume` : volume de départ de l'offre,
+ * que l'inscription reprend d'elle-même.
+ */
+export function lostSelection(
+  params: { selectedOffer: string; modules?: string[]; seats?: number; volume?: number | null; answers?: string },
+  fallbackHref: string,
+  baseVolume?: number,
+): string[] {
+  const fragment = new URLSearchParams(fallbackHref.split('#')[1] ?? '');
+  const lost: string[] = [];
+  const composed = (params.modules?.length ?? 0) > 0;
+  if (composed) lost.push('les modules choisis');
+  else if (params.selectedOffer && fragment.get('offer') !== params.selectedOffer) lost.push('l’offre choisie');
+  if (params.selectedOffer === 'entreprise' && params.seats !== undefined && fragment.get('seats') !== String(params.seats)) lost.push('le nombre de licences choisi');
+  if (params.volume !== undefined && params.volume !== null && params.volume !== baseVolume) lost.push('le volume de documents choisi');
+  if (params.answers?.includes('1')) lost.push('vos réponses au questionnaire');
+  return lost;
+}
+
 /** Demande de devis personnalisé (page publique de l'application). */
 export function quoteRequestUrl(base: string): string {
   return `${base}/quote-request`;

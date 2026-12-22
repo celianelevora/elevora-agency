@@ -152,6 +152,10 @@ export const ECRM_CSS = `
 .ecrm-check { margin-top: 2px; color: var(--klein); }
 .ecrm-card.is-muted .ecrm-check { color: var(--ink-soft); }
 .ecrm-card__cta { margin-top: auto; width: 100%; }
+.ecrm-lost { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); font-size: 13.5px; line-height: 1.55; color: var(--ink); text-align: left; }
+.ecrm-lost p { margin: 0; }
+.ecrm-lost__actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.ecrm-lost__actions :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--klein); text-decoration: underline; cursor: pointer; }
 .ecrm-card__note { margin: 16px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
 
 /* Prix : TTC en grand, HT en petit à côté */

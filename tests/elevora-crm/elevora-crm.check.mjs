@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatEuros, formatPercent } from '../../lib/elevora-crm/format.ts';
-import { normalizeApiBase, quoteApiUrl, quoteRequestUrl, signupFallback, signupWithReceipt } from '../../lib/elevora-crm/links.ts';
+import { lostSelection, normalizeApiBase, quoteApiUrl, quoteRequestUrl, signupFallback, signupWithReceipt } from '../../lib/elevora-crm/links.ts';
 import {
   answersCode, cardPrice, clampSeats, enterpriseExtraSeat, enterpriseOffer, enterpriseTotal, entryPrice, featuresOffer, includedVolume,
   individualOffers, positionAtLeast, stepFor, volumeForCard,
@@ -714,6 +714,22 @@ ok(() => {
   assert.ok(/clampSeats\(raw, offer\.min_seats, offer\.max_seats, seats\)/.test(comp), 'à la sortie du champ, la dernière valeur validée reste');
   assert.ok(/readSeats\(e\.target\.value\)/.test(comp), 'pendant la saisie, même lecture stricte');
 }, 'lot 44 : nombre de licences lu strictement');
+
+// Lot 44, W3 : devis indisponible, l'inscription de repli ne part plus en silence quand elle perd une partie de la sélection.
+ok(() => {
+  const perdu = (params, offre, seats, base) => lostSelection(params, signupFallback(BASE, offre, seats), base);
+  assert.deepEqual(perdu({ selectedOffer: 'croissance', volume: 80, answers: '' }, 'croissance', undefined, 25), ['le volume de documents choisi']);
+  assert.deepEqual(perdu({ selectedOffer: 'croissance', volume: 25, answers: '000' }, 'croissance', undefined, 25), [], 'volume de départ, aucune réponse « oui » : rien n’est perdu');
+  assert.deepEqual(perdu({ selectedOffer: 'croissance', volume: 80, answers: '010' }, 'croissance'), ['le volume de documents choisi', 'vos réponses au questionnaire']);
+  assert.deepEqual(perdu({ selectedOffer: 'composition', modules: ['a', 'b'], seats: 1 }), ['les modules choisis']);
+  assert.deepEqual(perdu({ selectedOffer: 'entreprise', seats: 7 }, 'entreprise', 7), [], 'offre et licences passent dans le lien');
+  assert.deepEqual(perdu({ selectedOffer: 'entreprise', seats: 7 }, 'entreprise'), ['le nombre de licences choisi']);
+  const lien = readFileSync(join(ROOT, 'components/elevora-crm/EcrmTrialLink.tsx'), 'utf8');
+  assert.ok(/const missing = lostSelection\(params, fallbackHref, baseVolume\);\s*if \(missing\.length\) \{/.test(lien), 'l’avertissement précède toute redirection de repli');
+  assert.ok(/role="alert"/.test(lien) && /OFFERS\.lostContinue/.test(lien) && /OFFERS\.retry/.test(lien), 'annoncé, reprise et suite possibles');
+  assert.ok(/fresh\(cached\) \? cached : await requestQuote\(params\)/.test(lien), 'un reçu encore valide reste utilisé');
+  assert.ok(/baseVolume=\{card\.range_start\}/.test(readFileSync(join(ROOT, 'components/elevora-crm/EcrmCards.tsx'), 'utf8')), 'les cartes disent leur volume de départ');
+}, 'lot 44 : repli d’inscription annoncé');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

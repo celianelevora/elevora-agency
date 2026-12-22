@@ -135,6 +135,9 @@ export const OFFERS = {
   retry: 'Réessayer', // À RELIRE
   demoBanner: 'Données d\'exemple : ces prix ne viennent pas du serveur.', // À RELIRE (mode démonstration seulement)
   opening: 'Ouverture de l\'essai…', // À RELIRE : état du bouton pendant la demande du devis
+  // Lot 44 (22/12/2026) : devis indisponible au clic et lien de repli incomplet. {perte} : ce que l'inscription ne reprendra pas.
+  lost: 'Votre sélection n’a pas pu être transmise. Si vous continuez, l’inscription s’ouvrira sans {perte}.', // À RELIRE
+  lostContinue: 'Continuer sans ma sélection', // À RELIRE
   // S6 (20/12/2026) : serveur injoignable, la grille v3 écrite dans le site s'affiche (lib/elevora-crm/grille-v3.ts).
   fallbackNote: 'Grille tarifaire en vigueur. Le montant détaillé d’une sélection s’affiche dès que le service en ligne répond.',
   // Bulle (décisions des 17 et 20/12/2026) : abonnement à part, une seule offre ; le serveur ne publie pas son prix (monthly_ht_cents nul), il vient de la grille v3 du site (lib/elevora-crm/bulle.ts).
