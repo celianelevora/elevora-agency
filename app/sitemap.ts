@@ -4,8 +4,6 @@ import { METIERS } from '@/lib/metiers-produit';
 const SITE_URL = 'https://elevora-agency.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
   const routes = [
     { url: '/', priority: 1.0, changeFrequency: 'weekly' as const },
     { url: '/services/site-vitrine', priority: 0.9, changeFrequency: 'monthly' as const },
@@ -34,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((r) => ({
     url: `${SITE_URL}${r.url}`,
-    lastModified: now,
+    // Pas de lastModified : la date du jour à chaque build mentirait ; Google ne la croit que si elle est exacte.
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));

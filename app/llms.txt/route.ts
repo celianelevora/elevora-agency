@@ -1,0 +1,50 @@
+/**
+ * /llms.txt — plan du site en texte pour les assistants d'IA (proposition « llms.txt », sans engagement connu des moteurs :
+ * Google dit ne pas s'en servir pour le classement). Coût presque nul : tout vient des constantes du site, rien n'est recopié.
+ * Aucun prix ici : ils vivent sur les pages Tarifs.
+ */
+import { METIERS } from '@/lib/metiers-produit';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { METIERS_TEXTES } from '@/lib/produit-textes';
+import { SITE } from '@/lib/seo';
+
+export const dynamic = 'force-static';
+
+const lien = (titre: string, chemin: string, texte: string) => `- [${titre}](${SITE.url}${chemin}) : ${texte}`;
+
+export function GET() {
+  const texte = [
+    `# ${SITE.name}`,
+    '',
+    `> ${SITE.description}`,
+    '',
+    `Elevora a deux activités distinctes : des prestations sur mesure réalisées par l'agence (CRM/ERP, sites web, applications), et ${NOM_PRODUIT}, un logiciel en abonnement avec essai gratuit de ${DUREE_ESSAI_JOURS} jours.`,
+    '',
+    '## Agence (prestations sur mesure)',
+    lien('Accueil', '/', 'présentation de l’agence et réponses aux questions fréquentes'),
+    lien('CRM/ERP sur mesure', '/services/crm-outil-de-gestion', 'outil de gestion construit pour une entreprise'),
+    lien('Site vitrine', '/services/site-vitrine', 'création de site vitrine'),
+    lien('Site e-commerce', '/services/site-ecommerce', 'création de boutique en ligne'),
+    lien('Landing page', '/services/landing-page', 'page de conversion pour une campagne'),
+    lien('Application web et mobile', '/services/application-web-mobile', 'application métier ou espace client'),
+    lien('Tarifs', '/tarifs', 'prix des prestations'),
+    lien('Méthode', '/methode', 'les quatre étapes d’un projet'),
+    lien('Portfolio', '/portfolio', 'projets réalisés'),
+    lien('Agence', '/agence', 'l’équipe et ses engagements'),
+    lien('Contact', '/contact', 'formulaire et coordonnées'),
+    '',
+    `## ${NOM_PRODUIT} (logiciel en abonnement)`,
+    lien(NOM_PRODUIT, PAGES_PRODUIT.accueil, 'présentation et questions fréquentes'),
+    lien('Offres et tarifs', PAGES_PRODUIT.tarifs, 'prix, essai gratuit et composition par module'),
+    lien('Modules', PAGES_PRODUIT.modules, 'chaque module, disponible ou à venir'),
+    lien('Métiers', PAGES_PRODUIT.metiers, 'les modules par métier'),
+    ...METIERS.map((m) => lien(METIERS_TEXTES[m.slug].nom, `${PAGES_PRODUIT.metiers}/${m.slug}`, `${METIERS_TEXTES[m.slug].accroche}`)),
+    lien('Sécurité et données', PAGES_PRODUIT.securite, 'hébergement, sous-traitants, IA et fin de contrat'),
+    '',
+    '## Informations légales',
+    lien('Mentions légales', '/mentions-legales', 'éditeur, hébergeur et contacts'),
+    lien('Confidentialité', '/confidentialite', 'traitement des données du site'),
+    '',
+  ].join('\n');
+  return new Response(texte, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

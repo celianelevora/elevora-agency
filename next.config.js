@@ -91,6 +91,10 @@ const nextConfig = {
     return [
       // 16/12/2026 : « Réalisations » est devenue « Portfolio » (redirection 301).
       { source: '/realisations', destination: '/portfolio', statusCode: 301 },
+      // Anciennes adresses de services : sur le site en ligne, elles répondaient 308 sans en-tête Location (renvoi par
+      // JavaScript seulement). Redirigées ici, avant les pages, avec une vraie 301.
+      { source: '/services/sites-web', destination: '/services/site-vitrine', statusCode: 301 },
+      { source: '/services/outils-de-gestion', destination: '/services/crm-outil-de-gestion', statusCode: 301 },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.elevora-agency.com' }],
