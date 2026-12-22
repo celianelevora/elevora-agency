@@ -64,7 +64,7 @@ export default async function CrmTarifCard() {
         </p>
         <p className="crm-tcard__text">{TARIF_CARD.text}</p>
       </div>
-      <Link href="/elevora-crm" className="crm-tcard__btn">
+      <Link href="/elevora-crm" className="crm-tcard__btn" prefetch={false}>
         {TARIF_CARD.button}
       </Link>
     </section>

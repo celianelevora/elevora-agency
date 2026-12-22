@@ -42,6 +42,7 @@ export default function CommutateurUnivers({
           <Link
             key={u.cle}
             href={u.href}
+            prefetch={false}
             className={`univers__lien${ici ? ' est-ici' : ''}`}
             aria-current={ici ? 'true' : undefined}
             data-passage={ici ? undefined : u.cle}

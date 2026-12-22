@@ -59,7 +59,7 @@ export default function Header() {
       <div className="bar-wrap">
         <div className={`bar ${menuOpen ? 'menu-open' : ''}`}>
           {/* Logo */}
-          <Link href="/" className="hdr-logo" onClick={closeMenu} aria-label="Elevora — Accueil">
+          <Link href="/" className="hdr-logo" onClick={closeMenu} aria-label="Elevora — Accueil" prefetch={false}>
             <Image src="/logo-elevora.png" alt="Logo Elevora, agence digitale à Nantes" width={300} height={42} priority />
             <span className="hdr-logo-tag">Agence digitale Nantes</span>
           </Link>
@@ -187,7 +187,7 @@ export default function Header() {
         <Link href="/portfolio" className="drawer-link" onClick={closeMenu}>Portfolio</Link>
         <Link href="/methode" className="drawer-link" onClick={closeMenu}>Méthode</Link>
         <Link href="/tarifs" className="drawer-link" onClick={closeMenu}>Tarifs</Link>
-        <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu}>{NOM_PRODUIT}</Link>
+        <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu} prefetch={false}>{NOM_PRODUIT}</Link>
         <Link href="/agence" className="drawer-link" onClick={closeMenu}>Agence</Link>
         <Link href="/contact" className="drawer-link" onClick={closeMenu}>Contact</Link>
         <Link href="/demarrer-un-projet" className="drawer-cta" onClick={closeMenu}>

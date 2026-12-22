@@ -66,7 +66,7 @@ export default function UniversSaas({ etendue = 'moitie', statue, titre = 'p' }:
         <ul className="usaas__modules" data-usaas="texte">
           {UNIVERS_SAAS.modules.map((m) => <li key={m}>{m}</li>)}
         </ul>
-        <Link href={PAGES_PRODUIT.modules} className="usaas__lien" data-usaas="texte" data-passage="produit">
+        <Link href={PAGES_PRODUIT.modules} className="usaas__lien" data-usaas="texte" data-passage="produit" prefetch={false}>
           <span>{UNIVERS_SAAS.lien}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12" />

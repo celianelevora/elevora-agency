@@ -37,7 +37,7 @@ export default function CrmCrossLink() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <Revele className="container crm-xlink__inner">
         <p className="crm-xlink__text" data-revele="monte">{CROSS_LINK.text}</p>
-        <Link href="/elevora-crm" className="crm-xlink__link" data-revele="monte">
+        <Link href="/elevora-crm" className="crm-xlink__link" data-revele="monte" prefetch={false}>
           {CROSS_LINK.link}
         </Link>
       </Revele>

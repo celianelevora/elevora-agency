@@ -141,7 +141,20 @@ export default function EngagementsGrid({ eyebrow = '04 — Pourquoi Elevora', t
     );
     obs.observe(v);
 
+    // La vidéo (≈ 6 Mo) se charge à un écran de la section, pas à l'ouverture de la page ; prête quand elle devient visible.
+    const approche = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        approche.disconnect();
+        v.preload = "auto";
+        if (v.paused && v.readyState === 0) v.load();
+      },
+      { rootMargin: "100% 0px" }
+    );
+    approche.observe(v);
+
     return () => {
+      approche.disconnect();
       obs.disconnect();
       if (timer) clearTimeout(timer);
     };
@@ -156,8 +169,8 @@ export default function EngagementsGrid({ eyebrow = '04 — Pourquoi Elevora', t
           className="eng-video"
           muted
           playsInline
-          preload="auto"
-          poster="/eng-fond.png"
+          preload="none"
+          poster="/eng-fond.webp"
         >
           <source src="/eng-video.mp4" type="video/mp4" />
         </video>

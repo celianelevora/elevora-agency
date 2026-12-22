@@ -43,7 +43,7 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
         <div className="site-footer-grid">
           {/* Colonne marque */}
           <div className="site-footer-brand">
-            <Link href="/" className="site-footer-logo">
+            <Link href="/" className="site-footer-logo" prefetch={false}>
               <Image
                 src="/logo-elevora-full.png"
                 alt="Logo Elevora, agence web et outils de gestion à Nantes"
@@ -64,9 +64,9 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
             </div>
             <p className="site-footer-univers">
               {univers === 'produit' ? (
-                <Link href={ACCUEIL_AGENCE}>{PIED_PRODUIT.versAgence}</Link>
+                <Link href={ACCUEIL_AGENCE} prefetch={false}>{PIED_PRODUIT.versAgence}</Link>
               ) : (
-                <Link href={ACCUEIL_PRODUIT}>{CROSS_LINK.link}</Link>
+                <Link href={ACCUEIL_PRODUIT} prefetch={false}>{CROSS_LINK.link}</Link>
               )}
             </p>
             <div className="site-footer-socials">

@@ -88,7 +88,7 @@ export default function Seuil({ contexte }: { contexte: 'accueil' | 'page' }) {
             </span>
             <Nom className="seuil__nom"><span className="seuil__ligne"><span>{SEUIL.produit.titre}</span></span></Nom>
             <p className="seuil__phrase">{SEUIL.produit.phrase}</p>
-            <Link href={ACCUEIL_PRODUIT} className="seuil__bouton seuil__bouton--framboise" data-passage="produit">
+            <Link href={ACCUEIL_PRODUIT} className="seuil__bouton seuil__bouton--framboise" data-passage="produit" prefetch={false}>
               <span>{CROSS_LINK.link}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />

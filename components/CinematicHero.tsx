@@ -84,7 +84,8 @@ export default function CinematicHero({
     const loaded: boolean[] = new Array(frameCount).fill(false);
     let lastDrawn = -1;
 
-    if (!isMobile) {
+    const chargerFrames = () => {
+      if (isMobile) return;
       for (let i = 0; i < frameCount; i++) {
         const img = new Image();
         img.decoding = "async";
@@ -103,7 +104,7 @@ export default function CinematicHero({
         img.src = `${framesDir}/f_${pad3(i + 1)}.webp`;
         frames[i] = img;
       }
-    }
+    };
 
     let vh = window.innerHeight;
     let dark = false;
@@ -213,11 +214,32 @@ export default function CinematicHero({
     const onResize = () => sizeCanvas();
     window.addEventListener("resize", onResize);
 
+    // La cinématique est sous le seuil : la vidéo (≈ 4 Mo) et les 122 images ne se chargent qu'à l'approche de la section
+    // ou une fois la page chargée, pour ne pas retarder le premier écran (mesure S14 : affichage principal à 8 s sur mobile).
+    let demarre = false;
+    const demarrer = () => {
+      if (demarre) return;
+      demarre = true;
+      approche.disconnect();
+      window.removeEventListener("load", demarrer);
+      chargerFrames();
+      playHero();
+    };
+    // Marge négative : une section qui commence juste au bord bas de l'écran ne compte pas encore.
+    const approche = new IntersectionObserver(
+      (entrees) => { if (entrees.some((e) => e.isIntersecting)) demarrer(); },
+      { rootMargin: "0px 0px -5% 0px" },
+    );
+
     sizeCanvas();
-    playHero();
+    approche.observe(section);
+    if (document.readyState === "complete") demarrer();
+    else window.addEventListener("load", demarrer);
     raf = requestAnimationFrame(tick);
 
     return () => {
+      approche.disconnect();
+      window.removeEventListener("load", demarrer);
       window.removeEventListener("resize", onResize);
       heroVid.removeEventListener("canplay", playHero);
       if (raf) cancelAnimationFrame(raf);
@@ -242,11 +264,10 @@ export default function CinematicHero({
           ref={heroVidRef}
           className="cine2-vid"
           poster={poster}
-          autoPlay
           loop
           muted
           playsInline
-          preload="auto"
+          preload="none"
           tabIndex={-1}
           disablePictureInPicture
         >
