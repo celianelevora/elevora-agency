@@ -3,21 +3,14 @@ import ContactSimpleForm from '@/components/ContactSimpleForm';
 import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, metaPage } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Contact Elevora — parlons de votre projet web' },
+export const metadata: Metadata = metaPage({
+  path: '/contact',
+  title: 'Contact Elevora — parlons de votre projet web',
   description:
-    "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.",
-  alternates: { canonical: '/contact' },
-  openGraph: {
-    title: 'Contact Elevora — parlons de votre projet web',
-    description:
-      "Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.",
-    url: 'https://elevora-agency.com/contact',
-    type: 'website',
-  },
-};
+    'Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.',
+});
 
 export default function ContactPage() {
   return (

@@ -1,4 +1,6 @@
 import { ReactNode } from 'react';
+import StructuredData from '@/components/StructuredData';
+import { breadcrumbSchema } from '@/lib/seo';
 
 interface LegalLayoutProps {
   title: string;        // peut contenir des span.italic
@@ -7,6 +9,7 @@ interface LegalLayoutProps {
   version?: string;
   toc?: { id: string; label: string }[];
   children: ReactNode;
+  fil: { name: string; path: string }; // fil d'Ariane (données structurées) : Accueil puis cette page
 }
 
 export default function LegalLayout({
@@ -16,9 +19,11 @@ export default function LegalLayout({
   version = '1.0',
   toc,
   children,
+  fil,
 }: LegalLayoutProps) {
   return (
     <article className="legal-page">
+      <StructuredData data={[breadcrumbSchema([{ name: 'Accueil', path: '/' }, fil])]} />
       {/* Hero */}
       <section className="legal-hero">
         <div className="container" style={{ maxWidth: 980 }}>

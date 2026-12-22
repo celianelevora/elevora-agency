@@ -10,24 +10,17 @@ import { FaqsSection } from '@/components/FaqsSection';
 import { CinematicFooter } from '@/components/CinematicFooter';
 import RomanRail from '@/components/RomanRail';
 import StructuredData from '@/components/StructuredData';
-import { faqSchema, videoSchema } from '@/lib/seo';
+import { faqSchema, videoSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { DUREE_ESSAI_JOURS, NOM_PRODUIT, SEUIL_SUR_ACCUEIL } from '@/lib/produit';
 import Seuil from '@/components/seuil/Seuil';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web' },
+export const metadata: Metadata = metaPage({
+  path: '/',
+  title: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web',
   description:
     'Elevora, agence digitale nantaise. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour indépendants et PME. Devis ferme.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: 'Agence digitale à Nantes — Elevora | CRM/ERP & sites web',
-    description:
-      'Elevora, agence digitale nantaise. CRM/ERP et outils de gestion sur mesure, complétés par des sites web, pour indépendants et PME. Devis ferme.',
-    url: 'https://elevora-agency.com/',
-    type: 'website',
-  },
-};
+});
 
 export default function HomePage() {
   return (
@@ -83,7 +76,7 @@ export default function HomePage() {
             "Séquence d'ouverture du site Elevora : la statue emblème de l'agence, entre marbre et lumière, introduit notre univers — outils de gestion sur mesure et sites web.",
           contentPath: '/hero-intro.mp4',
           thumbnailPath: '/scrub-frames/f_001.webp',
-          uploadDate: '2026-07-02',
+          uploadDate: '2026-07-02T00:00:00+02:00',
         }),
         videoSchema({
           name: 'Elevora — nos engagements',
@@ -91,7 +84,7 @@ export default function HomePage() {
             "Ambiance visuelle de la section « Pourquoi Elevora » : nos engagements d'agence — devis ferme, code propre, accompagnement de A à Z.",
           contentPath: '/eng-video.mp4',
           thumbnailPath: '/eng-fond.webp',
-          uploadDate: '2026-07-02',
+          uploadDate: '2026-07-02T00:00:00+02:00',
         }),
         ]}
       />

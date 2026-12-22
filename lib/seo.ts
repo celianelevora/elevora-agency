@@ -3,6 +3,7 @@
  * Utilisé pour injecter le JSON-LD site-wide (layout) et par page (services, FAQ, méthode…).
  * Aucune donnée sensible : uniquement des informations publiques d'entreprise.
  */
+import type { Metadata } from 'next';
 
 export const SITE = {
   url: 'https://elevora-agency.com',
@@ -15,15 +16,46 @@ export const SITE = {
   phoneDisplay: '+33 7 78 43 57 21',
   founder: 'Célian Soulet Lapetina',
   siren: '105274112',
+  tva: 'FR48105274112',
   priceRange: '€€',
+  // Siège social tel qu'il figure aux mentions légales (sans la rue : à confirmer avec Célian avant de l'ajouter).
   address: {
-    city: 'Nantes',
+    postalCode: '44840',
+    city: 'Les Sorinières',
     region: 'Pays de la Loire',
     country: 'FR',
   },
-  geo: { lat: 47.2184, lng: -1.5536 },
   areaServed: ['Nantes', 'Loire-Atlantique', 'France'],
+  // Profils publics liés depuis le pied de page.
+  sameAs: ['https://www.instagram.com/elevora_agency_/', 'https://www.linkedin.com/company/116063923/'],
 } as const;
+
+const adressePostale = {
+  '@type': 'PostalAddress',
+  postalCode: SITE.address.postalCode,
+  addressLocality: SITE.address.city,
+  addressRegion: SITE.address.region,
+  addressCountry: SITE.address.country,
+};
+
+/** Image de partage commune (1200 x 630, dans /public). */
+export const IMAGE_PARTAGE = { url: '/og-image.png', width: 1200, height: 630, alt: 'Elevora — Agence digitale à Nantes' };
+
+/**
+ * Métadonnées complètes d'une page de l'agence : titre exact, adresse canonique, Open Graph et Twitter propres à la page.
+ * Next fusionne les métadonnées en surface : une page qui déclare son propre `openGraph` efface tout celui du site
+ * (image comprise). Passer par ici évite de l'oublier. L'espace produit a son équivalent : `metaProduit`.
+ */
+export function metaPage({ path, title, description }: { path: string; title: string; description: string }): Metadata {
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: `${SITE.url}${path}`, type: 'website', siteName: SITE.name, locale: 'fr_FR', images: [IMAGE_PARTAGE] },
+    twitter: { card: 'summary_large_image', title, description, images: [IMAGE_PARTAGE.url] },
+    other: { designer: 'Elevora Agency — https://elevora-agency.com' },
+  };
+}
 
 const ORG_ID = `${SITE.url}/#organization`;
 const SITE_ID = `${SITE.url}/#website`;
@@ -43,13 +75,10 @@ export const organizationSchema: Record<string, unknown> = {
   telephone: SITE.phone,
   founder: { '@type': 'Person', name: SITE.founder },
   foundingDate: '2026-05-26',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: SITE.address.city,
-    addressRegion: SITE.address.region,
-    addressCountry: SITE.address.country,
-  },
+  address: adressePostale,
   identifier: { '@type': 'PropertyValue', propertyID: 'SIREN', value: SITE.siren },
+  vatID: SITE.tva,
+  sameAs: [...SITE.sameAs],
   areaServed: SITE.areaServed.map((name) => ({ '@type': 'Place', name })),
   contactPoint: {
     '@type': 'ContactPoint',
@@ -83,13 +112,8 @@ export const localBusinessSchema: Record<string, unknown> = {
   email: SITE.email,
   priceRange: SITE.priceRange,
   founder: { '@type': 'Person', name: SITE.founder },
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: SITE.address.city,
-    addressRegion: SITE.address.region,
-    addressCountry: SITE.address.country,
-  },
-  geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
+  address: adressePostale,
+  sameAs: [...SITE.sameAs],
   areaServed: SITE.areaServed.map((name) => ({ '@type': 'Place', name })),
   parentOrganization: { '@id': ORG_ID },
 };

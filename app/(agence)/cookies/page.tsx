@@ -19,21 +19,17 @@
    90 jours, stockage local) est remise au point 4, d'après docs/textes-retires-2026-12-21.md. Le renvoi vers l'application reste.
    ============================================================================ */
 import type { Metadata } from 'next';
+import { metaPage } from '@/lib/seo';
 import LegalLayout from '@/components/LegalLayout';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Politique de cookies — Elevora' },
-  description:
-    "Politique de cookies d'Elevora : cookies utilisés sur elevora-agency.com, consentement, durée de conservation et paramétrage de votre navigateur.",
-  alternates: { canonical: '/cookies' },
-  openGraph: {
+  ...metaPage({
+    path: '/cookies',
     title: 'Politique de cookies — Elevora',
     description:
       "Politique de cookies d'Elevora : cookies utilisés sur elevora-agency.com, consentement, durée de conservation et paramétrage de votre navigateur.",
-    url: 'https://elevora-agency.com/cookies',
-    type: 'website',
-  },
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -50,6 +46,7 @@ const TOC = [
 export default function CookiesPage() {
   return (
     <LegalLayout
+      fil={{ name: 'Cookies', path: '/cookies' }}
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
       lastUpdate="21 décembre 2026"

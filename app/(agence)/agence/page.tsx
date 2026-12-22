@@ -6,22 +6,15 @@ import CountUp from '@/components/ui/count-up';
 import ScrollRevealText from '@/components/ui/scroll-reveal-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, metaPage } from '@/lib/seo';
 import { NOM_PRODUIT } from '@/lib/produit';
 
-export const metadata: Metadata = {
-  title: { absolute: "L'agence Elevora — équipe web nantaise & artisanale" },
+export const metadata: Metadata = metaPage({
+  path: '/agence',
+  title: "L'agence Elevora — équipe web nantaise & artisanale",
   description:
-    "Découvrez Elevora : trois personnes, une conviction — le web artisanal existe encore. Une équipe nantaise, ses valeurs et sa façon de bâtir vos projets.",
-  alternates: { canonical: '/agence' },
-  openGraph: {
-    title: "L'agence Elevora — équipe web nantaise & artisanale",
-    description:
-      "Découvrez Elevora : trois personnes, une conviction — le web artisanal existe encore. Une équipe nantaise, ses valeurs et sa façon de bâtir vos projets.",
-    url: 'https://elevora-agency.com/agence',
-    type: 'website',
-  },
-};
+    'Découvrez Elevora : trois personnes, une conviction — le web artisanal existe encore. Une équipe nantaise, ses valeurs et sa façon de bâtir vos projets.',
+});
 
 const FOUNDERS = [
   {

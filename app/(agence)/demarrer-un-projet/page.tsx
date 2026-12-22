@@ -3,21 +3,14 @@ import StartProjectForm from '@/components/StartProjectForm';
 import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, metaPage } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Démarrer un projet avec Elevora — brief & devis ferme' },
+export const metadata: Metadata = metaPage({
+  path: '/demarrer-un-projet',
+  title: 'Démarrer un projet avec Elevora — brief & devis ferme',
   description:
-    "Démarrez votre projet web avec Elevora. Présentez votre besoin via un brief détaillé : on revient vers vous avec une réponse précise et un devis ferme.",
-  alternates: { canonical: '/demarrer-un-projet' },
-  openGraph: {
-    title: 'Démarrer un projet avec Elevora — brief & devis ferme',
-    description:
-      "Démarrez votre projet web avec Elevora. Présentez votre besoin via un brief détaillé : on revient vers vous avec une réponse précise et un devis ferme.",
-    url: 'https://elevora-agency.com/demarrer-un-projet',
-    type: 'website',
-  },
-};
+    'Démarrez votre projet web avec Elevora. Présentez votre besoin via un brief détaillé : on revient vers vous avec une réponse précise et un devis ferme.',
+});
 
 export default function StartProjectPage() {
   return (

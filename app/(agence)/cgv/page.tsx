@@ -12,20 +12,16 @@
    de procédure collective (art. L. 622-13 du Code de commerce).
    ============================================================================ */
 import type { Metadata } from 'next';
+import { metaPage } from '@/lib/seo';
 import LegalLayout from '@/components/LegalLayout';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Conditions générales de vente — Elevora' },
-  description:
-    "Conditions générales de vente d'Elevora : devis, prix, paiement, exécution des prestations numériques, obligations, responsabilité et droit applicable.",
-  alternates: { canonical: '/cgv' },
-  openGraph: {
+  ...metaPage({
+    path: '/cgv',
     title: 'Conditions générales de vente — Elevora',
     description:
       "Conditions générales de vente d'Elevora : devis, prix, paiement, exécution des prestations numériques, obligations, responsabilité et droit applicable.",
-    url: 'https://elevora-agency.com/cgv',
-    type: 'website',
-  },
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -47,6 +43,7 @@ const TOC = [
 export default function CGVPage() {
   return (
     <LegalLayout
+      fil={{ name: 'CGV', path: '/cgv' }}
       title={`Conditions <span class="italic">générales de vente</span>`}
       intro="Les présentes conditions générales de vente (CGV) régissent les relations contractuelles entre la société Elevora et tout client professionnel souhaitant bénéficier de ses prestations de services numériques."
       lastUpdate="29 octobre 2026"

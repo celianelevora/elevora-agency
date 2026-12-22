@@ -3,22 +3,15 @@ import FlowArt, { FlowSection } from '@/components/ui/story-scroll';
 import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
-import { howToSchema, breadcrumbSchema } from '@/lib/seo';
+import { howToSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Méthode Elevora en 4 étapes — CRM/ERP et création de site web' },
+export const metadata: Metadata = metaPage({
+  path: '/methode',
+  title: 'Méthode Elevora en 4 étapes : CRM/ERP et site web',
   description:
-    "Notre méthode en 4 étapes : audit et cadrage, conception, construction, mise en route. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
-  alternates: { canonical: '/methode' },
-  openGraph: {
-    title: 'Méthode Elevora en 4 étapes — CRM/ERP et création de site web',
-    description:
-      "Notre méthode en 4 étapes : audit et cadrage, conception, construction, mise en route. Transparente, jalonnée, sans zone d'ombre. Devis ferme et suivi 30 jours inclus.",
-    url: 'https://elevora-agency.com/methode',
-    type: 'website',
-  },
-};
+    'Audit et cadrage, conception, construction, mise en route : notre méthode en 4 étapes, avec devis ferme et suivi de 30 jours inclus.',
+});
 
 export default function MethodePage() {
   return (

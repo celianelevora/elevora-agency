@@ -5,7 +5,7 @@ import { ScrollTiltedGrid, type ScrollTiltedGridItem } from '@/components/ui/scr
 import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
 import StructuredData from '@/components/StructuredData';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, metaPage } from '@/lib/seo';
 import Revele from '@/components/mouvement/Revele';
 
 /** Generation de tuiles colorees pour la grille Inspirations (charte V2) */
@@ -41,19 +41,12 @@ const GRID_ITEMS: ScrollTiltedGridItem[] = [
   { src: gradientSVG('%23383838', '%237A7A7A', 'Gris foncé'), caption: "L'équilibre" },
 ];
 
-export const metadata: Metadata = {
-  title: { absolute: 'Portfolio Elevora — réalisations : sites & outils sur mesure' },
+export const metadata: Metadata = metaPage({
+  path: '/portfolio',
+  title: 'Portfolio Elevora — réalisations : sites & outils sur mesure',
   description:
-    "Découvrez les projets livrés par Elevora : sites vitrines, e-commerce, refontes premium et CRM sur mesure. Des preuves concrètes, documentées avec honnêteté.",
-  alternates: { canonical: '/portfolio' },
-  openGraph: {
-    title: 'Portfolio Elevora — réalisations : sites & outils sur mesure',
-    description:
-      "Découvrez les projets livrés par Elevora : sites vitrines, e-commerce, refontes premium et CRM sur mesure. Des preuves concrètes, documentées avec honnêteté.",
-    url: 'https://elevora-agency.com/portfolio',
-    type: 'website',
-  },
-};
+    'Découvrez les projets livrés par Elevora : sites vitrines, e-commerce, refontes premium et CRM sur mesure. Des preuves concrètes, documentées.',
+});
 
 type Project = {
   slug: string;

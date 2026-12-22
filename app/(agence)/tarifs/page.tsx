@@ -4,23 +4,16 @@ import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
 import StructuredData from "@/components/StructuredData";
 import CrmTarifCard from "@/components/CrmTarifCard";
-import { faqSchema, breadcrumbSchema } from "@/lib/seo";
+import { faqSchema, breadcrumbSchema, metaPage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Revele from "@/components/mouvement/Revele";
 
-export const metadata: Metadata = {
-  title: { absolute: "Tarifs CRM/ERP sur mesure et création de site web — Elevora" },
+export const metadata: Metadata = metaPage({
+  path: '/tarifs',
+  title: 'Tarifs CRM/ERP sur mesure et création de site web — Elevora',
   description:
-    "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications chiffrées après étude du besoin.",
-  alternates: { canonical: "/tarifs" },
-  openGraph: {
-    title: "Tarifs CRM/ERP sur mesure et création de site web — Elevora",
-    description:
-      "CRM/ERP sur mesure de 2 000 à 17 500 € HT. En complément : landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications chiffrées après étude du besoin.",
-    url: "https://elevora-agency.com/tarifs",
-    type: "website",
-  },
-};
+    'CRM/ERP sur mesure de 2 000 à 17 500 € HT. Landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications après étude.',
+});
 
 /* D2 (16/12/2026) : la page ouvre sur le CRM/ERP (fourchette seulement, jamais les paliers),
    puis le produit, puis les sites et applications « pour compléter ». */

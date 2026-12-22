@@ -1,22 +1,16 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import AppClient from './AppClient';
 
 const description =
-  "Applications web et mobile sur mesure : dashboards, espaces clients, outils métier. Stack moderne, code source cédé après paiement, hébergement Infomaniak. Démarrez votre projet avec Elevora, à Nantes.";
+  'Applications web et mobile sur mesure à Nantes : tableaux de bord, espaces clients, outils métier. Code source cédé après paiement.';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Développement application web & mobile | Elevora' },
+export const metadata: Metadata = metaPage({
+  path: '/services/application-web-mobile',
+  title: 'Application web et mobile sur mesure à Nantes | Elevora',
   description,
-  alternates: { canonical: '/services/application-web-mobile' },
-  openGraph: {
-    title: 'Développement application web & mobile | Elevora',
-    description,
-    url: 'https://elevora-agency.com/services/application-web-mobile',
-    type: 'website',
-  },
-};
+});
 
 export default function Page() {
   return (

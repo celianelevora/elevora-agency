@@ -1,22 +1,16 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import EcommerceClient from './EcommerceClient';
 
 const description =
-  "Boutique en ligne sur mesure : catalogue, paiement Stripe, gestion stocks, transporteurs. Vendez, fidélisez, scalez. À partir de 1 700 € HT. Elevora, Nantes.";
+  'Boutique en ligne sur mesure : catalogue, paiement Stripe, stocks, transporteurs. Vendez et fidélisez. À partir de 1 700 € HT. Elevora, Nantes.';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Création de site e-commerce sur mesure | Elevora' },
+export const metadata: Metadata = metaPage({
+  path: '/services/site-ecommerce',
+  title: 'Création de site e-commerce à Nantes | Elevora',
   description,
-  alternates: { canonical: '/services/site-ecommerce' },
-  openGraph: {
-    title: 'Création de site e-commerce sur mesure | Elevora',
-    description,
-    url: 'https://elevora-agency.com/services/site-ecommerce',
-    type: 'website',
-  },
-};
+});
 
 export default function Page() {
   return (

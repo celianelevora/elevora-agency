@@ -1,22 +1,16 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import VitrineClient from './VitrineClient';
 
 const description =
   "Site vitrine sur mesure pour indépendants et PME. Design unique, SEO natif, back-office simple. À partir de 625 € HT. Agence Elevora, Nantes.";
 
-export const metadata: Metadata = {
-  title: { absolute: 'Création de site vitrine sur mesure | Elevora' },
+export const metadata: Metadata = metaPage({
+  path: '/services/site-vitrine',
+  title: 'Création de site vitrine à Nantes, sur mesure | Elevora',
   description,
-  alternates: { canonical: '/services/site-vitrine' },
-  openGraph: {
-    title: 'Création de site vitrine sur mesure | Elevora',
-    description,
-    url: 'https://elevora-agency.com/services/site-vitrine',
-    type: 'website',
-  },
-};
+});
 
 export default function Page() {
   return (

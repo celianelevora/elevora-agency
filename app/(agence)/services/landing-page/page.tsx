@@ -1,22 +1,16 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import LandingClient from './LandingClient';
 
 const description =
-  "Landing page optimisée conversion : copywriting, tracking, A/B test, connexion CRM. Idéale pour campagnes et lancements. À partir de 500 € HT. Elevora, Nantes.";
+  'Landing page optimisée conversion : copywriting, tracking, A/B test, connexion CRM. Pour campagnes et lancements. Dès 500 € HT. Elevora, Nantes.';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Création de landing page qui convertit | Elevora' },
+export const metadata: Metadata = metaPage({
+  path: '/services/landing-page',
+  title: 'Création de landing page à Nantes | Elevora',
   description,
-  alternates: { canonical: '/services/landing-page' },
-  openGraph: {
-    title: 'Création de landing page qui convertit | Elevora',
-    description,
-    url: 'https://elevora-agency.com/services/landing-page',
-    type: 'website',
-  },
-};
+});
 
 export default function Page() {
   return (

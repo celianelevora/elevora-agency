@@ -1,22 +1,16 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import CrmClient from './CrmClient';
 
 const description =
-  "CRM/ERP sur mesure pour PME : clients, facturation, RH, extranet, outil métier. Audit du besoin, code source remis. Démarrez votre projet avec Elevora, à Nantes.";
+  'CRM/ERP sur mesure pour PME : clients, facturation, RH, extranet, outil métier. Audit du besoin, code source remis. Elevora, à Nantes.';
 
-export const metadata: Metadata = {
-  title: { absolute: 'CRM/ERP sur mesure : outil de gestion | Elevora' },
+export const metadata: Metadata = metaPage({
+  path: '/services/crm-outil-de-gestion',
+  title: 'CRM/ERP sur mesure à Nantes : outil de gestion | Elevora',
   description,
-  alternates: { canonical: '/services/crm-outil-de-gestion' },
-  openGraph: {
-    title: 'CRM/ERP sur mesure : outil de gestion | Elevora',
-    description,
-    url: 'https://elevora-agency.com/services/crm-outil-de-gestion',
-    type: 'website',
-  },
-};
+});
 
 export default function Page() {
   return (

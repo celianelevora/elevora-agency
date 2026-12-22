@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Elevora" }],
   creator: "Elevora",
   publisher: "Elevora",
-  alternates: { canonical: "/" },
+  // Pas de canonique ici : chaque page déclare la sienne (sinon la page introuvable héritait de celle de l'accueil).
   robots: {
     index: true,
     follow: true,
@@ -55,7 +55,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Elevora — Agence digitale à Nantes",
     description: "Outils de gestion sur mesure et sites web.",
-    url: "https://elevora-agency.com",
     siteName: "Elevora",
     locale: "fr_FR",
     type: "website",

@@ -22,20 +22,16 @@
    des prix vers app.elevora-agency.com (sans cookie ; l'adresse IP y arrive).
    ============================================================================ */
 import type { Metadata } from 'next';
+import { metaPage } from '@/lib/seo';
 import LegalLayout from '@/components/LegalLayout';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Politique de confidentialité — Elevora' },
-  description:
-    "Politique de confidentialité d'Elevora : données traitées, prestataires, transferts, intelligence artificielle, durées de conservation et vos droits.",
-  alternates: { canonical: '/confidentialite' },
-  openGraph: {
+  ...metaPage({
+    path: '/confidentialite',
     title: 'Politique de confidentialité — Elevora',
     description:
       "Politique de confidentialité d'Elevora : données traitées, prestataires, transferts, intelligence artificielle, durées de conservation et vos droits.",
-    url: 'https://elevora-agency.com/confidentialite',
-    type: 'website',
-  },
+  }),
   robots: { index: true, follow: true },
 };
 
@@ -57,6 +53,7 @@ const TOC = [
 export default function ConfidentialitePage() {
   return (
     <LegalLayout
+      fil={{ name: 'Confidentialité', path: '/confidentialite' }}
       title={`Politique de <span class="italic">confidentialité</span>`}
       intro="La société Elevora attache une importance particulière à la protection de votre vie privée et de vos données personnelles. La présente politique détaille la manière dont nous collectons, utilisons, partageons et protégeons vos données dans le respect du Règlement (UE) 2016/679 (RGPD) et de la loi Informatique et Libertés."
       lastUpdate="21 décembre 2026"
