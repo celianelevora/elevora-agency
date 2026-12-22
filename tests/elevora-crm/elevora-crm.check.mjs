@@ -692,5 +692,16 @@ ok(() => {
   assert.ok(/enterpriseTotal\(offer, seats, period, rule\)/.test(comp), 'la carte Entreprise lit le prix de la période choisie');
 }, 'lot 35 : Entreprise payée à l’année');
 
+// Lot 44, W1 : la remise d'anniversaire n'est pas posée quand un coupon est déjà en cours (PromotionEngine::anniversary) : les deux annonces le disent.
+ok(() => {
+  const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
+  const annonces = copie.split('\n').filter((l) => l.includes('25 % de remise'));
+  assert.equal(annonces.length, 2, 'la carte et la FAQ');
+  for (const a of annonces) {
+    assert.match(a, /paiement mensuel/);
+    assert.match(a, /sauf si une autre remise \(code ou parrainage\) est déjà en cours/);
+  }
+}, 'lot 44 : condition de la remise d’anniversaire');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');
