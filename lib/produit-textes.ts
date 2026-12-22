@@ -5,7 +5,7 @@
  * Aucun prix, aucun pourcentage de remise, aucun plafond ici : ils viennent du serveur.
  * Les nombres de modules sont COMPTÉS dans l'instantané du catalogue (lib/modules-produit.ts).
  */
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT } from './produit';
+import { DUREE_ESSAI_JOURS, NOM_PRODUIT, DE_NOM_PRODUIT } from './produit';
 
 /** Remplit `{clé}` dans un texte. */
 export function remplir(texte: string, valeurs: Record<string, string | number>): string {
@@ -33,8 +33,8 @@ export const ACCUEIL = {
 };
 
 export const TARIFS = {
-  seoTitre: `Tarifs ${NOM_PRODUIT} : offres, modules à la carte et essai gratuit`,
-  seoDescription: `Les offres de ${NOM_PRODUIT} pour indépendants et entreprises, la composition module par module et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  seoTitre: `Tarifs ${NOM_PRODUIT} : offres, modules et essai gratuit`,
+  seoDescription: `Les offres ${DE_NOM_PRODUIT} pour indépendants et entreprises, la composition module par module et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   intitule: 'Tarifs',
   titreDebut: 'Offres et ',
   titreFin: 'tarifs',
@@ -44,7 +44,7 @@ export const TARIFS = {
 };
 
 export const MODULES_PAGE = {
-  seoTitre: `Modules ${NOM_PRODUIT} : ventes, comptabilité, pilotage, IA et métiers`,
+  seoTitre: `Modules ${NOM_PRODUIT} : ventes, comptabilité, IA et métiers`,
   seoDescription: '{total} modules en {familles} familles, présentés un par un : ce que fait chaque module, ceux qui sont disponibles aujourd’hui et ceux qui arrivent.',
   intitule: 'Modules',
   titreDebut: 'Les modules, ',
@@ -92,8 +92,8 @@ export const PIED_PRODUIT = {
    du catalogue du SaaS (lib/modules-produit.ts), avec son état (disponible ou bientôt).
    --------------------------------------------------------------------------------------------- */
 export const METIERS_PAGE = {
-  seoTitre: `${NOM_PRODUIT} par métier : bâtiment, immobilier, camping, traiteur`,
-  seoDescription: `Les modules de ${NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce, avec leur disponibilité.`,
+  seoTitre: `${NOM_PRODUIT} par métier : bâtiment, immobilier, traiteur`,
+  seoDescription: `Les modules ${DE_NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce, avec leur disponibilité.`,
   intitule: 'Métiers',
   titreDebut: 'Votre métier, ',
   titreFin: 'module par module',
@@ -116,10 +116,11 @@ export const METIERS_PAGE = {
   pageMetier: 'Page du métier',
 };
 
-/** Clés : adresses de lib/metiers-produit.ts. */
-export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; titreFin: string; accroche: string; texte: string }> = {
+/** Clés : adresses de lib/metiers-produit.ts. `titreSeo` : titre de l'onglet et des résultats de recherche (suivi du nom du produit), jamais affiché dans la page. */
+export const METIERS_TEXTES: Record<string, { nom: string; titreSeo: string; titreDebut: string; titreFin: string; accroche: string; texte: string }> = {
   'batiment': {
     nom: 'Bâtiment',
+    titreSeo: 'Bâtiment : suivi de chantier et situations',
     titreDebut: 'Pour le ',
     titreFin: 'bâtiment',
     accroche: 'Des chantiers qui avancent lot par lot et se facturent par étapes.',
@@ -127,6 +128,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'entretien': {
     nom: 'Entretien',
+    titreSeo: 'Entretien : prestations de saison et passages',
     titreDebut: 'Pour ',
     titreFin: 'l’entretien',
     accroche: 'Des prestations qui reviennent au fil des saisons, chez les mêmes clients.',
@@ -134,6 +136,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'immobilier': {
     nom: 'Immobilier',
+    titreSeo: 'Immobilier : mandats, visites et acquéreurs',
     titreDebut: 'Pour ',
     titreFin: 'l’immobilier',
     accroche: 'Du mandat à l’acte, sans perdre une échéance de vue.',
@@ -141,6 +144,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'camping-hebergement': {
     nom: 'Camping et hébergement',
+    titreSeo: 'Camping : réservations et taxe de séjour',
     titreDebut: 'Pour le camping ',
     titreFin: 'et l’hébergement',
     accroche: 'Un parc qui se remplit sur un calendrier, saison après saison.',
@@ -148,6 +152,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'traiteur-reception': {
     nom: 'Traiteur et réception',
+    titreSeo: 'Traiteur : devis par menu et acomptes',
     titreDebut: 'Pour le traiteur ',
     titreFin: 'et la réception',
     accroche: 'Chaque événement a sa date, ses invités et ses contraintes.',
@@ -155,6 +160,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'dossiers-juridique': {
     nom: 'Dossiers et juridique',
+    titreSeo: 'Dossiers et juridique : échéances et temps',
     titreDebut: 'Pour les dossiers ',
     titreFin: 'et le juridique',
     accroche: 'Des pièces, des échéances, du temps à facturer.',
@@ -162,6 +168,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
   },
   'commerce': {
     nom: 'Commerce',
+    titreSeo: 'Commerce : commandes, retraits et stock',
     titreDebut: 'Pour le ',
     titreFin: 'commerce',
     accroche: 'Des commandes à prendre, à préparer et à remettre à l’heure.',
@@ -179,7 +186,7 @@ export const METIERS_TEXTES: Record<string, { nom: string; titreDebut: string; t
    --------------------------------------------------------------------------------------------- */
 export const SECURITE = {
   seoTitre: `${NOM_PRODUIT} : sécurité, données et conformité`,
-  seoDescription: `Où sont hébergées les données de ${NOM_PRODUIT}, quels sous-traitants les traitent, ce que reçoit l’IA et ce que deviennent vos données à la fin du contrat.`,
+  seoDescription: `Où sont hébergées les données ${DE_NOM_PRODUIT}, quels sous-traitants les traitent, ce que reçoit l’IA et ce que deviennent vos données à la fin du contrat.`,
   intitule: 'Sécurité',
   titreDebut: 'Sécurité, données ',
   titreFin: 'et conformité',

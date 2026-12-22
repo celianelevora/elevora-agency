@@ -12,7 +12,7 @@ import { HERO } from '@/lib/elevora-crm/copy';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
 import { MODULES } from '@/lib/modules-site';
-import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { DE_NOM_PRODUIT, NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, METIERS_TEXTES } from '@/lib/produit-textes';
 import Revele from '@/components/mouvement/Revele';
@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!textes) return {};
   return metaProduit(
     `${PAGES_PRODUIT.metiers}/${metier}`,
-    `${NOM_PRODUIT} ${textes.titreDebut.toLowerCase()}${textes.titreFin} : les modules du métier`,
-    `${textes.accroche} Les modules de ${NOM_PRODUIT} pour ce métier, avec leur disponibilité.`,
+    `${textes.titreSeo} | ${NOM_PRODUIT}`,
+    `${textes.accroche} Les modules ${DE_NOM_PRODUIT} pour ce métier, avec leur disponibilité.`,
   );
 }
 

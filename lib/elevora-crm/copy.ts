@@ -32,9 +32,9 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 export const SEO = {
   // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
-  titleWithPrice: `${NOM_PRODUIT} : CRM en abonnement dès {entryTtc} TTC par mois`,
+  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryTtc} TTC/mois`,
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
-  titleFallback: `${NOM_PRODUIT} : CRM en abonnement`,
+  titleFallback: `${NOM_PRODUIT} : devis, factures et suivi des clients`,
   description:
     `Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
 };

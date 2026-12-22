@@ -5,7 +5,7 @@ import EcrmExplorer from '@/components/elevora-crm/EcrmExplorer';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import { breadcrumbSchema } from '@/lib/seo';
-import { serverCatalog } from '@/lib/elevora-crm/api';
+import { CATALOGUE_REPLI, serverCatalog } from '@/lib/elevora-crm/api';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { TARIFS } from '@/lib/produit-textes';
@@ -13,7 +13,7 @@ import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
 
 // Catalogue relu auprès du SaaS au plus une fois par heure pour le premier rendu ; le navigateur le relit
-// ensuite à jour. Serveur indisponible : message clair, aucun prix affiché (EcrmExplorer).
+// ensuite à jour. Serveur indisponible : la grille v3 écrite dans le site, avec une mention (EcrmExplorer).
 export const revalidate = 3600;
 
 const PATH = PAGES_PRODUIT.tarifs;
@@ -37,7 +37,8 @@ export default async function TarifsProduitPage() {
             { name: NOM_PRODUIT, path: PAGES_PRODUIT.accueil },
             { name: TARIFS.intitule, path: PATH },
           ]),
-          softwareSchema(catalog, URL_ABS, TARIFS.seoDescription),
+          // Serveur muet : la page affiche la grille v3 du site, les données structurées la reprennent.
+          softwareSchema(catalog ?? CATALOGUE_REPLI, URL_ABS, TARIFS.seoDescription, catalog !== null),
         ]}
       />
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
