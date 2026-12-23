@@ -20,15 +20,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { NOM_PRODUIT } from '@/lib/produit';
 import { STATUE_SEUIL } from '@/lib/fonds';
-import { DUREE, gsap, preparerGsap, reduit } from '@/lib/mouvement';
+import { DUREE, gsap, preparerGsap, reduit, ScrollTrigger } from '@/lib/mouvement';
 import { couvert, definirBalayage, estAccueil, marquerArrivee, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
 import './mouvement.css';
 import './passage.css';
 
-/** Durées du balayage, en secondes : couvrir, laisser la page se poser, découvrir (total : 0,88 s). */
-const COUVRIR = 0.4;
-const POSER = 0.05;
-const DECOUVRIR = 0.43;
+/** Durées du balayage, en secondes : couvrir, laisser la page se poser, découvrir (total : 0,68 s, plus le temps de poser la page dessous). */
+const COUVRIR = 0.33;
+const POSER = 0;
+const DECOUVRIR = 0.35;
 const LIMITE_MS = 4000;
 
 type Phase = 'repos' | 'couverture' | 'attente' | 'revelation';
@@ -41,6 +41,7 @@ function allerA(y: number) {
 function defilement(mode: ScrollRestoration) {
   try {
     window.history.scrollRestoration = mode;
+    ScrollTrigger.clearScrollMemory(mode); // sinon ScrollTrigger remet l'ancien réglage à son prochain calcul
   } catch {
     /* navigateur sans ce réglage : le sien reste */
   }
@@ -105,7 +106,7 @@ export default function PassageUnivers() {
       return;
     }
     tl.fromTo(pans, { yPercent: 101 }, { yPercent: 0, duration: COUVRIR - 0.06, ease: 'power2.inOut', stagger: 0.06 })
-      .fromTo(titre, { yPercent: 130 }, { yPercent: 0, duration: COUVRIR, ease: 'power3.out' }, 0.1);
+      .fromTo(titre, { yPercent: 118 }, { yPercent: 0, duration: COUVRIR, ease: 'power3.out' }, 0.16);
   }), [preparer]);
 
   /** Le pan repart vers le haut et découvre la page, puis se range. */
@@ -122,7 +123,7 @@ export default function PassageUnivers() {
       return;
     }
     // le second pan mène : sa lisière claire suit et ferme la marche
-    tl.to(titre, { yPercent: -130, duration: DECOUVRIR * 0.7, ease: 'power2.in' }, 0)
+    tl.to(titre, { yPercent: -118, duration: DECOUVRIR * 0.7, ease: 'power2.in' }, 0)
       .to([...pans].reverse(), { yPercent: -101, duration: DECOUVRIR - 0.06, ease: 'power2.inOut', stagger: 0.06 }, 0);
   }, [pieces, repos]);
 
@@ -294,9 +295,9 @@ export default function PassageUnivers() {
     const nouvel = universDe(pathname);
     // Le dernier univers visité est celui qu'on propose en premier au retour (hors accueil, qui contient les deux).
     if (nouvel !== 'seuil' && (nouvel === 'produit' || pathname !== '/')) memoriserUnivers(nouvel);
-    if (e.phase === 'repos') return;
     // La nouvelle entrée d'historique reprend le défilement ordinaire du navigateur.
     defilement('auto');
+    if (e.phase === 'repos') return;
     if (pathname !== e.cible) {
       if (e.phase !== 'revelation') ouvrir(); // autre lien en plein passage : on lève le rideau proprement
       return;
@@ -317,13 +318,13 @@ export default function PassageUnivers() {
       <span className="passage__pan passage__pan--lisiere" />
       <span className="passage__pan passage__pan--fond">
         <span className="passage__statue" />
-      </span>
-      <p className="passage__masque">
-        <span className="passage__titre">
-          <span className="passage__nom passage__nom--produit">{NOM_PRODUIT}</span>
-          <span className="passage__nom passage__nom--agence">L’agence</span>
+        <span className="passage__masque">
+          <span className="passage__titre">
+            <span className="passage__nom passage__nom--produit">{NOM_PRODUIT}</span>
+            <span className="passage__nom passage__nom--agence">L’agence</span>
+          </span>
         </span>
-      </p>
+      </span>
     </div>
   );
 }

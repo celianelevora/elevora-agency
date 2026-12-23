@@ -14,7 +14,6 @@
   position: absolute; left: 0; right: 0;
   top: calc(var(--biais) * -1); height: calc(100% + var(--biais) * 2);
   clip-path: polygon(0 var(--biais), 100% 0, 100% calc(100% - var(--biais)), 0 100%);
-  transform: translateY(101%);
   will-change: transform;
 }
 /* la lisière : une lumière qui précède le pan à l'aller et le suit au départ */
@@ -29,7 +28,7 @@
 }
 /* vers l'agence : la nuit et la statue */
 .passage[data-vers="agence"] .passage__pan--fond { background: radial-gradient(90% 70% at 50% 44%, #16244c 0%, #0d0d1a 72%); }
-.passage__statue { position: absolute; inset: var(--biais) 0; background: var(--passage-statue, none) center / cover no-repeat; opacity: 0; }
+.passage__statue { position: absolute; inset: 0; background: var(--passage-statue, none) center / cover no-repeat; opacity: 0; }
 .passage[data-vers="agence"] .passage__statue { opacity: 0.5; }
 
 /* Le nom de l'univers où l'on entre : il monte avec le pan, derrière sa ligne. */
@@ -40,7 +39,7 @@
   font: 500 clamp(40px, 5.4vw, 92px)/1.24 var(--serif);
   letter-spacing: -0.02em; white-space: nowrap;
 }
-.passage__titre { display: block; transform: translateY(130%); will-change: transform; }
+.passage__titre { display: block; will-change: transform; }
 .passage__nom { display: none; }
 .passage[data-vers="produit"] .passage__nom--produit { display: inline; color: #12264f; }
 .passage[data-vers="agence"] .passage__nom--agence { display: inline; font-style: italic; color: #e9e6ed; }
