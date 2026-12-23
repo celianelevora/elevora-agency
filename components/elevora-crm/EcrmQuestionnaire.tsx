@@ -12,6 +12,7 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import type { Answer } from '@/lib/elevora-crm/state';
 import type { Quote } from '@/lib/elevora-crm/types';
 import { TARIFS_PAGE } from '@/lib/produit-demo';
+import Chiffres from './Chiffres';
 import EcrmTrialLink from './EcrmTrialLink';
 
 export type QuoteState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; quote: Quote };
@@ -68,7 +69,7 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
                 <dl className="tf-total">
                   <div><dt>{QUIZ.summaryHt}</dt><dd>{formatEuros(q.ht_cents)}</dd></div>
                   <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>
-                  <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd>{formatEuros(q.ttc_cents)}</dd></div>
+                  <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd><Chiffres cents={q.ttc_cents} /></dd></div>
                 </dl>
               )}
             </div>

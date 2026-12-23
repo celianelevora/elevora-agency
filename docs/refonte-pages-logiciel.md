@@ -28,7 +28,7 @@ Données fictives (Atelier Brindeval, Les Épis Dorés), les mêmes que dans la 
 | n | Section | Composition | Geste | Ce qui bouge |
 |---|---|---|---|---|
 | 1 | En-tête court | Titre et phrase sur le ciel, le configurateur commence sous les yeux | | Nuages |
-| 2 | La facture de votre abonnement | À gauche les réglages (profil, rythme, volume, offres en lignes avec leur prix) ; à droite la facture Elevora CRM qui reste visible avec le total ; au téléphone, barre de total fixe (aussi pour la composition à la carte) | Glisser le volume, choisir une offre, ajouter des personnes (Entreprise) | La ligne et le total changent en fondu, jamais de compteur qui défile |
+| 2 | La facture de votre abonnement | À gauche les réglages (profil, rythme, volume, offres en lignes avec leur prix) ; à droite la facture Elevora CRM qui reste visible avec le total ; au téléphone, barre de total fixe (aussi pour la composition à la carte) | Glisser le volume, choisir une offre, ajouter des personnes (Entreprise) | La ligne et le total changent en fondu, jamais de compteur qui défile (inversé par Célian le 23/12/2026 : trois cartes côte à côte et chiffres qui roulent, voir `components/elevora-crm/EcrmCards.tsx` et `Chiffres.tsx`) |
 | 3 | Comparatif | Tableau, en-tête collant, colonne de l'offre choisie éclairée | « Voir seulement les différences » | Fondu des lignes |
 | 4 | Quelle offre pour moi | Trois grandes questions à interrupteur, conseil à côté | Répondre ; le conseil règle aussi le configurateur | Fondu du conseil |
 | 5 | À la carte | Modules par famille en interrupteurs, bon de commande à droite | Cocher | Lignes du bon |

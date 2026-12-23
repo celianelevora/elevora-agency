@@ -14,6 +14,7 @@ import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import type { CatalogModule } from '@/lib/elevora-crm/types';
 import { TARIFS_PAGE } from '@/lib/produit-demo';
+import Chiffres from './Chiffres';
 import EcrmTrialLink from './EcrmTrialLink';
 import EcrmBarre from './EcrmBarre';
 import type { QuoteState } from './EcrmQuestionnaire';
@@ -131,7 +132,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
             <dl className="tf-total">
               <div><dt>{QUIZ.summaryHt}</dt><dd>{formatEuros(q.ht_cents)}</dd></div>
               <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>
-              <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd>{formatEuros(q.ttc_cents)}</dd></div>
+              <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd><Chiffres cents={q.ttc_cents} /></dd></div>
             </dl>
             <EcrmTrialLink
               className="cl-btn"

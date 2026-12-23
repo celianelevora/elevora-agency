@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Elevora CRM — l'état de la page : catalogue du serveur, onglet, périodicité, volume,
+ * Elevora CRM — l'état de la page : catalogue du serveur, périodicité, volume,
  * réponses du questionnaire. Assemble les offres, le tableau, le questionnaire et la
  * composition à la carte. Aucun prix n'est calculé ici : tout est lu dans le catalogue
  * (`GET /public/site/catalog`) ou dans un devis signé (`GET /public/site/quote`).
@@ -31,7 +31,6 @@ import EcrmSlider from './EcrmSlider';
 import EcrmTable from './EcrmTable';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; catalog: Catalog; fallback?: boolean };
-type Tab = 'independent' | 'enterprise';
 
 function Segmented<T extends string>({
   name,
@@ -73,12 +72,11 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
     initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'ready', catalog: CATALOGUE_REPLI, fallback: true },
   );
   const [attempt, setAttempt] = useState(0);
-  const [tab, setTab] = useState<Tab>('independent');
   const [period, setPeriod] = useState<Period>('monthly');
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([null, null, null]);
   const [movedTo, setMovedTo] = useState<number | null>(null);
-  // Offre cliquée par le visiteur ; sans clic (ou dès qu'un réglage change), la facture suit la recommandation.
+  // Colonne du tableau choisie par le visiteur ; sans clic (ou dès qu'un réglage change), elle suit la recommandation.
   const [choice, setChoice] = useState<string | null>(null);
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle' });
 
@@ -113,7 +111,6 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       const next = answers.map((a, j) => (j === i ? value : a));
       setAnswers(next);
       setChoice(null);
-      setTab('independent');
       const feat = featuresOffer(next, QUIZ.offerIfYes, ordered);
       const rec = stepFor(catalog, volume).recommended_by_features_offer[feat] ?? feat;
       const start = catalog.offers.find((o) => o.offer === rec)?.ai_volume ?? 0;
@@ -157,71 +154,52 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
     <>
       <section className="cl-sec tf-config" id="offres" aria-labelledby="ecrm-offers-title">
         <div className="container">
-          <div className="tf-grille">
-            <div className="tf-reglages">
-              <h2 className="cl-titre tf-config__titre" id="ecrm-offers-title">
-                Choisissez <em>votre offre</em>
-              </h2>
-              <p className="cl-petit">{OFFERS.subtitle}</p>
-              <div className="tf-bascules">
-                <Segmented
-                  name="ecrm-tab"
-                  label={OFFERS.tabsLabel}
-                  value={tab}
-                  onChange={setTab}
-                  options={[
-                    { value: 'independent', label: OFFERS.tabIndependent },
-                    { value: 'enterprise', label: OFFERS.tabEnterprise },
-                  ]}
-                />
-                <Segmented
-                  name="ecrm-period"
-                  label={OFFERS.periodLabel}
-                  value={period}
-                  onChange={setPeriod}
-                  options={[
-                    { value: 'monthly', label: OFFERS.monthly },
-                    { value: 'yearly', label: OFFERS.yearly },
-                  ]}
-                />
-              </div>
-
-              {load.status === 'loading' && (
-                <div className="tf-attente" role="status" aria-live="polite">
-                  <i /><i /><i />
-                  <p className="ecrm-sr">{OFFERS.loading}</p>
-                </div>
-              )}
-
-              {load.status === 'error' && (
-                <div className="tf-erreur" role="alert">
-                  <p>{OFFERS.unavailable}</p>
-                  <p>
-                    <Link href="/contact">{OFFERS.unavailableContact}</Link>
-                  </p>
-                  <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => setAttempt((n) => n + 1)}>
-                    {OFFERS.retry}
-                  </button>
-                </div>
-              )}
-
-              {catalog && step && tab === 'independent' && (
-                <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); setChoice(null); }} />
-              )}
-            </div>
-
-            {catalog && step && tab === 'independent' && (
-              <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} chosen={chosen} onChoose={setChoice} answers={code} />
+          <h2 className="ecrm-sr" id="ecrm-offers-title">{OFFERS.title}</h2>
+          <div className="tf-reglages">
+            {catalog && step && (
+              <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); setChoice(null); }} />
             )}
-
-            {catalog && tab === 'enterprise' && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
+            <div className="tf-rythme">
+              <Segmented
+                name="ecrm-period"
+                label={OFFERS.periodLabel}
+                value={period}
+                onChange={setPeriod}
+                options={[
+                  { value: 'monthly', label: OFFERS.monthly },
+                  { value: 'yearly', label: OFFERS.yearly },
+                ]}
+              />
+              <p>{OFFERS.subtitle}</p>
+            </div>
           </div>
+
+          {load.status === 'loading' && (
+            <div className="tf-attente" role="status" aria-live="polite">
+              <i /><i /><i />
+              <p className="ecrm-sr">{OFFERS.loading}</p>
+            </div>
+          )}
+
+          {load.status === 'error' && (
+            <div className="tf-erreur" role="alert">
+              <p>{OFFERS.unavailable}</p>
+              <p>
+                <Link href="/contact">{OFFERS.unavailableContact}</Link>
+              </p>
+              <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => setAttempt((n) => n + 1)}>
+                {OFFERS.retry}
+              </button>
+            </div>
+          )}
+
+          {catalog && step && <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />}
+          {catalog && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
 
           {catalog && (
             <div className="tf-sous">
               {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
               {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
-              <p>{OFFERS.belowCards}</p>
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>
                 {OFFERS.promotions}
@@ -239,7 +217,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </div>
       </section>
 
-      {catalog && tab === 'independent' && (
+      {catalog && (
         <section className="cl-sec tf-compare" aria-labelledby="ecrm-table-title">
           <div className="container">
             <h2 className="cl-titre cl-titre--moyen" id="ecrm-table-title">{TABLE.title}</h2>

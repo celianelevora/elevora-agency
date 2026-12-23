@@ -90,3 +90,7 @@ En développement seulement (`npm run dev`), ajouter `?mouvement-debug` à l'adr
 - **Écran par écran** (`components/produit/EcransProduit.tsx`) : changement d'écran en fondu (`m-fondu`).
 - **Bandeau des modules** (`components/produit/BandeauModules.tsx`) : défilement lent (70 s), pause au
   survol ; « réduire les animations » : immobile, les noms passent à la ligne.
+
+## Les montants qui roulent (23/12/2026)
+`components/elevora-crm/Chiffres.tsx` : chaque chiffre roule vers sa nouvelle valeur (0,9 s, plus 45 ms par rang, 1,13 s
+au plus). Colonnes à largeur fixe, vrai montant dans un texte masqué, aucun roulement en mouvement réduit.

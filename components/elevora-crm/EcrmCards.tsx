@@ -1,22 +1,28 @@
 'use client';
 
 /**
- * Onglet Indépendant (S15) : les offres en lignes à choisir, et à droite la facture de l'offre choisie
- * (total toujours en haut). Prix, plages et position de chaque offre : lus dans l'étape du catalogue du
- * serveur, rien n'est calculé ici (la TVA affichée est la différence TTC moins HT publiés).
- * Sans JavaScript, les trois factures s'affichent l'une sous l'autre, chacune avec son lien d'essai.
+ * Les trois offres côte à côte (retour du 23/12/2026) : prix, pour qui, ce qui s'ajoute à l'offre d'avant, essai. Tout
+ * se compare sans clic, et le curseur de volume change les trois cartes ensemble. La carte éclairée est l'offre que le
+ * serveur propose pour ce volume. Prix, plages et position : lus dans l'étape du catalogue, rien n'est calculé ici.
+ * Sur téléphone, une ligne « les trois prix » reste en haut pendant qu'on lit les cartes l'une sous l'autre.
  */
-import { CARDS, OFFERS, QUIZ, fill } from '@/lib/elevora-crm/copy';
+import Link from 'next/link';
+import { CARDS, OFFERS, fill } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { quoteRequestUrl, signupFallback } from '@/lib/elevora-crm/links';
 import { cardPrice, includedVolume, volumeForCard, type Period } from '@/lib/elevora-crm/state';
-import { formatEuros } from '@/lib/elevora-crm/format';
-import { NOM_PRODUIT } from '@/lib/produit';
-import { FACTURE } from '@/lib/produit-demo';
+import { CARTES } from '@/lib/produit-demo';
+import Icone from '@/components/produit/ciel/icones';
 import type { Catalog, CatalogStep } from '@/lib/elevora-crm/types';
+import Chiffres from './Chiffres';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
-import EcrmBarre from './EcrmBarre';
+
+/** « (3 au plus » et « cela » » ne se coupent pas en fin de ligne. */
+const insecable = (t: string) => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace('fais cela', 'fais\u00a0cela');
+
+/** Lignes montrées d'emblée ; le reste s'ouvre sur place et figure dans le tableau. */
+const LIGNES = 5;
 
 interface Props {
   catalog: Catalog;
@@ -24,87 +30,85 @@ interface Props {
   volume: number;
   period: Period;
   recommended: string;
-  chosen: string;
-  onChoose: (offer: string) => void;
   answers: string;
 }
 
-export default function EcrmCards({ catalog, step, volume, period, recommended, chosen, onChoose, answers }: Props) {
-  const startOf = (code: string) => catalog.offers.find((o) => o.offer === code)?.ai_volume ?? 0;
-  const labelOf = (code: string) => catalog.offers.find((o) => o.offer === code)?.label ?? code;
+export default function EcrmCards({ catalog, step, volume, period, recommended, answers }: Props) {
+  const offre = (code: string) => catalog.offers.find((o) => o.offer === code);
   const unit = period === 'monthly' ? OFFERS.perMonth : OFFERS.perYear;
-  const offers = step.offers.flatMap((card) => {
+  const cartes = step.offers.flatMap((card) => {
     const copy = CARDS.find((c) => c.code === card.offer);
-    return copy ? [{ card, copy, price: cardPrice(card, period), n: includedVolume(volume, startOf(card.offer)) }] : [];
+    return copy ? [{ card, copy, nom: offre(card.offer)?.label ?? card.offer, price: cardPrice(card, period), n: includedVolume(volume, offre(card.offer)?.ai_volume ?? 0) }] : [];
   });
-  const picked = offers.find((o) => o.card.offer === chosen) ?? offers[0];
 
   return (
-    <>
-      <fieldset className="tf-offres">
-        <legend className="ecrm-sr">{FACTURE.choisir}</legend>
-        {offers.map(({ card, copy, price }) => {
-          const isReco = card.offer === recommended;
-          const threshold = isReco
-            ? null
-            : card.position === 'above'
-              ? fill(OFFERS.thresholdAbove, { x: card.range_start })
-              : card.position === 'below'
-                ? fill(OFFERS.thresholdBelow, { x: card.range_end })
-                : null;
+    <div className="tf-choix">
+      <nav className="tf-trio" aria-label={CARTES.trio}>
+        {cartes.map(({ card, nom, price }) => (
+          <a key={card.offer} href={`#offre-${card.offer}`} className={card.offer === recommended ? 'est-reco' : ''}>
+            <span>{nom}</span>
+            <b><Chiffres cents={price.ttc} /></b>
+          </a>
+        ))}
+        <small>{`${OFFERS.ttc} ${unit}`}</small>
+      </nav>
+
+      <div className="tf-cartes">
+        {cartes.map(({ card, copy, nom, price, n }, rang) => {
+          const reco = card.offer === recommended;
+          const seuil = card.position === 'above'
+            ? fill(OFFERS.thresholdAbove, { x: card.range_start })
+            : card.position === 'below' ? fill(OFFERS.thresholdBelow, { x: card.range_end }) : '';
+          // « Tout l'Essentiel » devient le titre de la liste ; le volume a sa propre ligne.
+          const points = copy.points.slice(rang ? 1 : 0).filter((p) => p !== '{volumeLine}');
+          const note = copy.volumeLine.split(', ').slice(1).join(', ');
           return (
-            <label key={card.offer} className={`tf-offre${card.offer === picked?.card.offer ? ' est-choisie' : ''}${isReco ? ' est-reco' : ''}`}>
-              <input type="radio" name="tf-offre" value={card.offer} checked={card.offer === picked?.card.offer} onChange={() => onChoose(card.offer)} />
-              <span className="tf-offre__nom">
-                {labelOf(card.offer)}
-                {isReco && <span className="tf-offre__reco">{OFFERS.recommended}</span>}
-              </span>
-              <span className="tf-offre__accroche">{copy.hook}</span>
-              {threshold && <span className="tf-offre__seuil">{threshold}</span>}
-              <EcrmPrice ttc={price.ttc} ht={price.ht} unit={unit} size="md" />
-            </label>
+            <article key={card.offer} id={`offre-${card.offer}`} className={`tf-carte${reco ? ' est-reco' : ''}`} aria-labelledby={`offre-${card.offer}-nom`}>
+              {reco && <span className="tf-carte__reco">{fill(CARTES.recommande, { n: volume })}</span>}
+              <h3 id={`offre-${card.offer}-nom`}>{nom}</h3>
+              <p className="tf-carte__pour">{copy.hook}</p>
+              <EcrmPrice ttc={price.ttc} ht={price.ht} unit={unit} />
+              <div className="tf-carte__volume">
+                <p><b>{n}</b> {CARTES.documents}</p>
+                <p>{seuil || CARTES.adapte}</p>
+              </div>
+              <div className="tf-carte__essai">
+                <EcrmTrialLink
+                  className={`cl-btn${reco ? ' cl-btn--clair' : ''}`}
+                  params={{ selectedOffer: card.offer, volume: volumeForCard(card, volume), answers }}
+                  fallbackHref={signupFallback(CRM_API_BASE, card.offer)}
+                  baseVolume={card.range_start}
+                >
+                  {copy.button}
+                </EcrmTrialLink>
+              </div>
+              <div className="tf-carte__plus">
+                <h4>{rang ? fill(CARTES.plus, { base: copy.points[0] }) : CARTES.comprend}</h4>
+                <ul>
+                  {points.slice(0, LIGNES).map((p) => <li key={p}><Icone nom="ok" />{insecable(p)}</li>)}
+                  {note && <li><Icone nom="ok" />{`${CARTES.ia} ${note}`.replace('(3 au', '(3\u00a0au')}</li>}
+                </ul>
+                {points.length > LIGNES && (
+                  <details>
+                    <summary>{fill(CARTES.suite, { n: points.length - LIGNES })}</summary>
+                    <ul>{points.slice(LIGNES).map((p) => <li key={p}><Icone nom="ok" />{p}</li>)}</ul>
+                  </details>
+                )}
+              </div>
+            </article>
           );
         })}
-        {step.quote_card && (
-          <div className="tf-offre tf-offre--devis">
-            <span className="tf-offre__nom">{OFFERS.quoteCard.title}</span>
-            <span className="tf-offre__accroche">{fill(OFFERS.quoteCard.text, { max: catalog.slider.max })}</span>
-            <a className="cl-btn cl-btn--verre cl-btn--petit" href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.quoteCard.button}</a>
-          </div>
-        )}
-      </fieldset>
+      </div>
 
-      <aside className="tf-facture" id="facture" aria-label={FACTURE.titre}>
-        <noscript><style>{'.tf-facture__offre[hidden]{display:flex!important}.tf-facture{position:static!important;max-height:none!important}'}</style></noscript>
-        {offers.map(({ card, copy, price, n }) => (
-          <div key={card.offer} className="tf-facture__offre" hidden={card.offer !== picked?.card.offer}>
-            <div className="tf-facture__tete">
-              <b>{NOM_PRODUIT}</b>
-              <span><em>{labelOf(card.offer)}</em><small>{fill(OFFERS.sliderValue, { volume: n })}</small></span>
-            </div>
-            <dl className="tf-total" data-total="">
-              <div><dt>{FACTURE.ht}</dt><dd>{formatEuros(price.ht)}</dd></div>
-              <div><dt>{FACTURE.tva}</dt><dd>{formatEuros(price.ttc - price.ht)}</dd></div>
-              <div className="tf-total__ttc"><dt>{fill(FACTURE.ttc, { unite: unit })}</dt><dd key={price.ttc} className="cl-fondu">{formatEuros(price.ttc)}</dd></div>
-            </dl>
-            <EcrmTrialLink
-              className="cl-btn tf-facture__cta"
-              params={{ selectedOffer: card.offer, volume: volumeForCard(card, volume), answers }}
-              fallbackHref={signupFallback(CRM_API_BASE, card.offer)}
-              baseVolume={card.range_start}
-            >
-              {copy.button}
-            </EcrmTrialLink>
-            <p className="tf-facture__sous">{QUIZ.below}</p>
-            <ul className="tf-facture__lignes" tabIndex={0} aria-label={fill(FACTURE.inclus, { offre: labelOf(card.offer) })}>
-              {copy.points.map((p) => (
-                <li key={p}>{p === '{volumeLine}' ? fill(copy.volumeLine, { n }) : p}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </aside>
-      {picked && <EcrmBarre nom={labelOf(picked.card.offer)} prix={`${formatEuros(picked.price.ttc)} ${OFFERS.ttc}`} unite={unit} />}
-    </>
+      {step.quote_card && (
+        <p className="tf-devis" role="status">
+          <span><b>{OFFERS.quoteCard.title}.</b> {fill(OFFERS.quoteCard.text, { max: catalog.slider.max })}</span>
+          <a className="cl-btn cl-btn--verre cl-btn--petit" href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.quoteCard.button}</a>
+        </p>
+      )}
+      <p className="tf-souscartes">
+        {OFFERS.belowCards} <Link href="#ecrm-table-title">{CARTES.tableau}</Link>
+      </p>
+    </div>
   );
 }

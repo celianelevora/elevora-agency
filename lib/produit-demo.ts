@@ -307,15 +307,22 @@ export const BESOINS = {
 
 /** La facture de l'abonnement (tarifs). */
 export const FACTURE = {
-  titre: 'Votre abonnement',
-  choisir: 'Choisissez une offre',
-  inclus: 'Compris dans {offre}',
-  ht: 'Total HT',
-  tva: 'TVA',
-  ttc: 'Total TTC {unite}',
   voir: 'Voir le détail',
   licencesMoins: 'Une licence de moins',
   licencesPlus: 'Une licence de plus',
+};
+
+/** Les trois cartes d'offres côte à côte (retour du 23/12/2026). */
+export const CARTES = {
+  trio: 'Les trois offres et leur prix',
+  recommande: 'Recommandé pour {n} documents',
+  documents: 'documents par IA et par mois',
+  adapte: 'Adapté au volume choisi',
+  comprend: 'L’offre comprend',
+  plus: '{base}, et en plus',
+  ia: 'Devis par IA',
+  suite: 'Et {n} autres points',
+  tableau: 'Comparer ligne par ligne',
 };
 
 export const TARIFS_PAGE = {
