@@ -2,8 +2,8 @@
    monte et devient le pied de page. Volume WebGL (mer.js) posé sur une image fixe tirée de la même scène, qui suffit
    seule. --p : 0 dans la brume, 1 au-dessus. --n : 0 le jour, 1 la nuit (CielFinal.tsx). */
 .cl.fin { --p: 1; --n: 0.25; position: relative; padding: 0; color: #fff; background: #05070f; }
-/* la page au-dessus se perd dans la brume : aucune couture, quelle que soit sa couleur */
-.fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: min(34vh, 320px); pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
+/* la page au-dessus se perd dans la brume : aucune couture. Le voile reste dans la marge du bas de page : il ne couvre jamais un texte */
+.fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: 64px; pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
 .fin__cadre { position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px; background: #1d3f92; }
 /* l'image ne doit pas prendre une ligne de la grille : le texte descendrait d'autant */
 .fin__cadre picture { position: absolute; inset: 0; z-index: -1; }

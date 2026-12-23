@@ -3,9 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import StructuredData from '@/components/StructuredData';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
-import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import BlocSurMesure from '@/components/produit/BlocSurMesure';
 import CarteModule from '@/components/produit/CarteModule';
+import Nuages from '@/components/produit/ciel/Nuages';
+import { poppinsEcran } from '@/components/produit/ciel/police';
+import Annotations from '@/components/produit/metiers/Annotations';
+import EcranMetier from '@/components/produit/metiers/EcranMetier';
+import Papier from '@/components/produit/metiers/Papiers';
 import { breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
@@ -13,10 +17,13 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
 import { MODULES } from '@/lib/modules-site';
 import { DE_NOM_PRODUIT, NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { DONNEES_METIERS, PAGE_METIERS as T } from '@/lib/produit-metiers';
 import { metaProduit } from '@/lib/produit-seo';
-import { METIERS_PAGE, METIERS_TEXTES } from '@/lib/produit-textes';
+import { METIERS_PAGE, METIERS_TEXTES, MODULES_PAGE, remplir } from '@/lib/produit-textes';
 import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
+import '@/components/produit/ciel/ciel.css';
+import '@/components/produit/metiers/metiers.css';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -39,9 +46,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Page d'un métier (consigne § 6.5) : un texte sobre, les modules de la famille et ceux qu'ils
- * demandent. Disponibilité lue sur le serveur ; AUCUN total de prix (décision du 16/12/2026 :
- * les modules métier ne sont pas en vente, on ne chiffre pas ce qui ne s'achète pas).
+ * Page d'un métier (refonte du 23/12/2026) : le papier de tous les jours, annoté ; ce qui sert dès aujourd'hui ; puis tous
+ * les modules de la famille et ceux qu'ils demandent. Disponibilité lue sur le serveur ; AUCUN total de prix (décision du
+ * 16/12/2026 : on ne chiffre pas ce qui ne s'achète pas).
  */
 export default async function MetierPage({ params }: Props) {
   const { metier } = await params;
@@ -51,6 +58,8 @@ export default async function MetierPage({ params }: Props) {
   const catalog = await serverCatalog();
   const { propres, prerequis } = modulesDuMetier(entree.famille, MODULES);
   const aucun = !propres.some((m) => estDisponible(m, catalog));
+  const donnees = DONNEES_METIERS[entree.slug];
+  const deja = donnees.deja.map((d) => ({ texte: d.texte, m: MODULES.find((m) => m.code === d.code) })).filter((d): d is { texte: string; m: (typeof MODULES)[number] } => d.m !== undefined && estDisponible(d.m, catalog));
   const path = `${PAGES_PRODUIT.metiers}/${entree.slug}`;
   return (
     <>
@@ -64,80 +73,104 @@ export default async function MetierPage({ params }: Props) {
           ]),
         ]}
       />
-      <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
-
-      <section className={`pdt-entete pdt-entete--metier-${entree.slug}`} aria-labelledby="pdt-metier-titre">
-        <Revele className="container">
-          <Link href={PAGES_PRODUIT.metiers} className="pdt-retour" data-revele="monte">
-            <span aria-hidden="true">←</span> {METIERS_PAGE.retour}
-          </Link>
-          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" data-revele="lignes" id="pdt-metier-titre">
-            <Mots texte={textes.titreDebut} />
-            <em><Mots texte={textes.titreFin} /></em>
-          </h1>
-          <p className="pdt-lead" data-revele="monte">{textes.texte}</p>
-          {aucun && <p className="pdt-entete__note" data-revele="monte">{METIERS_PAGE.aucunDisponible}</p>}
-          <div className="pdt-entete__actions" data-revele="monte">
-            <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
-              {HERO.button}
-            </a>
-            <Link href={PAGES_PRODUIT.tarifs} className="pdt-btn pdt-btn--contour">
-              {METIERS_PAGE.tarifs}
-            </Link>
+      <div className={`cl cl-ciel me ${poppinsEcran.variable}`}>
+        {/* 1. Le papier du métier et ses repères */}
+        <section className="pm-sec" aria-labelledby="pdt-metier-titre">
+          <div className="container">
+            <Annotations>
+              <div className="pm__gauche">
+                <Revele className="pm__tete">
+                  <Link href={PAGES_PRODUIT.metiers} className="cl-lien pm__retour" data-revele="monte">{METIERS_PAGE.retour}</Link>
+                  <h1 className="cl-titre" data-revele="lignes" id="pdt-metier-titre">
+                    <Mots texte={textes.titreDebut} />
+                    <em><Mots texte={textes.titreFin} /></em>
+                  </h1>
+                  <p className="cl-chapo" data-revele="monte">{textes.texte}</p>
+                  <div className="me-actions" data-revele="monte">
+                    <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+                    <Link href={PAGES_PRODUIT.tarifs} className="cl-btn cl-btn--verre">{METIERS_PAGE.tarifs}</Link>
+                  </div>
+                  <p className="cl-petit" data-revele="monte">{HERO.belowButton}{aucun && ` ${METIERS_PAGE.essaiPortee}`}</p>
+                </Revele>
+                <ol className="pm__reperes">
+                  {donnees.reperes.map((r, i) => (
+                    <li key={r.titre} data-repere={i + 1}>
+                      <span className="pm__n" aria-hidden="true">{i + 1}</span>
+                      <div>
+                        <h2><span className="cl-sr">{remplir(T.repereSurPapier, { n: i + 1 })} : </span>{r.titre}</h2>
+                        <p>{r.texte}</p>
+                        <ul>
+                          {r.codes.map((c) => MODULES.find((m) => m.code === c)).filter((m) => m !== undefined).map((m) => (
+                            <li key={m.code}><a href={`#module-${m.code}`} className="cl-lien">{m.nom}</a><span className={`cl-puce ${estDisponible(m, catalog) ? 'cl-puce--vert' : 'cl-puce--gris'}`}>{estDisponible(m, catalog) ? MODULES_PAGE.disponible : MODULES_PAGE.bientot}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <figure className="pm__papier">
+                <Papier metier={entree.slug} />
+                <figcaption className="cl-petit">{donnees.papier}. {T.papierExemple}</figcaption>
+              </figure>
+            </Annotations>
           </div>
-          <p className="pdt-entete__sous" data-revele="monte">
-            {HERO.belowButton}
-            {aucun && ` ${METIERS_PAGE.essaiPortee}`}
-          </p>
-        </Revele>
-      </section>
+        </section>
 
-      <section className="pdt-sec pdt-texture" aria-labelledby="pdt-metier-modules-titre">
-        <Revele className="container">
-          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metier-modules-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.propresTitre} /></h2>
-          <ul className="pdt-modules">
-            {propres.map((m) => (
-              <li key={m.code} data-revele="monte">
-                <CarteModule module={m} disponible={estDisponible(m, catalog)} puces />
-              </li>
-            ))}
-          </ul>
-          {prerequis.length > 0 && (
-            <div className="pdt-prerequis">
-              <h2 className="pdt-h2" data-revele="lignes"><Mots texte={METIERS_PAGE.prerequisTitre} /></h2>
-              <p className="pdt-texte" data-revele="monte">{METIERS_PAGE.prerequisTexte}</p>
-              <ul className="pdt-modules">
-                {prerequis.map((m) => (
-                  <li key={m.code} data-revele="monte">
-                    <CarteModule module={m} disponible={estDisponible(m, catalog)} />
-                  </li>
+        {/* 2. Ce qui sert dès aujourd'hui */}
+        <section className="cl-sec" aria-labelledby="pm-deja-titre">
+          <Nuages liste={[{ forme: 'b', style: { right: '-14vw', top: '2%', width: 'min(620px, 82vw)' } }]} />
+          <Revele className="container">
+            <div className="me-tete">
+              <h2 className="cl-titre cl-titre--moyen" id="pm-deja-titre" data-revele="lignes"><Mots texte={T.aujourdhuiDebut} /><em><Mots texte={T.aujourdhuiFin} /></em></h2>
+              <p className="cl-chapo" data-revele="monte">{T.aujourdhuiTexte}</p>
+            </div>
+            <div className="pm-deja" data-revele="monte">
+              <EcranMetier ecran={donnees.ecran} />
+              <ul>
+                {deja.map(({ m, texte }) => (
+                  <li key={m.code}><Link href={`${PAGES_PRODUIT.modules}#module-${m.code}`}><b>{m.nom}</b><span>{texte}</span></Link></li>
                 ))}
               </ul>
             </div>
-          )}
-          <p className="pdt-suite">
-            <Link href={PAGES_PRODUIT.modules} className="pdt-lien">
-              {METIERS_PAGE.tousModules}
-            </Link>
-          </p>
-        </Revele>
-      </section>
+            <p className="cl-petit me-exemple">{T.exemple}</p>
+          </Revele>
+        </section>
 
-      <nav className="pdt-sec pdt-sec--filet" aria-labelledby="pdt-autres-metiers-titre">
-        <div className="container pdt-sommaire pdt-sommaire--plat">
-          <p className="pdt-sommaire__titre" id="pdt-autres-metiers-titre">{METIERS_PAGE.autres}</p>
-          <ul>
-            {METIERS.filter((m) => m.slug !== entree.slug).map((m) => (
-              <li key={m.slug}>
-                <Link href={`${PAGES_PRODUIT.metiers}/${m.slug}`}>{METIERS_TEXTES[m.slug].nom}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
+        {/* 3. Tous les modules du métier, puis ceux qu'ils demandent */}
+        <section className="cl-sec pm-modules" aria-labelledby="pdt-metier-modules-titre">
+          <Revele className="container pm-modules__grille">
+            <div className="pm-modules__tete">
+              <h2 className="cl-titre cl-titre--moyen" id="pdt-metier-modules-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.propresTitre} /></h2>
+              <p className="cl-chapo" data-revele="monte">{aucun ? METIERS_PAGE.aucunDisponible : T.modulesTexteDispo} {aucun && T.modulesTexte}</p>
+              <Link href={PAGES_PRODUIT.modules} className="cl-lien" data-revele="monte">{METIERS_PAGE.tousModules}</Link>
+            </div>
+            <div className="pm-modules__liste">
+              {propres.map((m) => <CarteModule key={m.code} module={m} disponible={estDisponible(m, catalog)} />)}
+              {prerequis.length > 0 && (
+                <div className="pm-avec">
+                  <h2>{METIERS_PAGE.prerequisTitre}</h2>
+                  <p>{METIERS_PAGE.prerequisTexte}</p>
+                  {prerequis.map((m) => <CarteModule key={m.code} module={m} disponible={estDisponible(m, catalog)} />)}
+                </div>
+              )}
+            </div>
+          </Revele>
+        </section>
 
-      <BlocSurMesure />
+        <nav className="pm-autres" aria-labelledby="pdt-autres-metiers-titre">
+          <div className="container">
+            <p id="pdt-autres-metiers-titre">{METIERS_PAGE.autres}</p>
+            <ul>
+              {METIERS.filter((m) => m.slug !== entree.slug).map((m) => (
+                <li key={m.slug}><Link href={`${PAGES_PRODUIT.metiers}/${m.slug}`}><span><Papier metier={m.slug} vignette /></span>{METIERS_TEXTES[m.slug].nom}</Link></li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+
+        <BlocSurMesure />
+      </div>
       <EcrmFinal />
     </>
   );

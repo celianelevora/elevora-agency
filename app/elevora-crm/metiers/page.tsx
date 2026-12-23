@@ -2,8 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
-import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import BlocSurMesure from '@/components/produit/BlocSurMesure';
+import Icone from '@/components/produit/ciel/icones';
+import Nuages from '@/components/produit/ciel/Nuages';
+import { poppinsEcran } from '@/components/produit/ciel/police';
+import MemeLogiciel from '@/components/produit/metiers/MemeLogiciel';
+import Papier from '@/components/produit/metiers/Papiers';
 import { SITE, breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
@@ -11,10 +15,13 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
 import { MODULES } from '@/lib/modules-site';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { DONNEES_METIERS, PAGE_METIERS as T } from '@/lib/produit-metiers';
 import { metaProduit } from '@/lib/produit-seo';
 import { METIERS_PAGE, METIERS_TEXTES, remplir } from '@/lib/produit-textes';
 import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
+import '@/components/produit/ciel/ciel.css';
+import '@/components/produit/metiers/metiers.css';
 
 // La disponibilité des modules est relue auprès du SaaS au plus une fois par heure.
 export const revalidate = 3600;
@@ -23,7 +30,10 @@ const PATH = PAGES_PRODUIT.metiers;
 
 export const metadata: Metadata = metaProduit(PATH, METIERS_PAGE.seoTitre, METIERS_PAGE.seoDescription);
 
-/** Pages par métier (consigne § 6.5) : la liste des familles métier du catalogue. */
+/**
+ * Métiers (refonte du 23/12/2026, direction : « le papier de votre journée »). Les sept papiers mènent aux sept pages ;
+ * l'état de chacun est lu sur le serveur. Puis ce qui sert déjà à tous les métiers. Aucun prix.
+ */
 export default async function MetiersPage() {
   const catalog = await serverCatalog();
   return (
@@ -47,53 +57,65 @@ export default async function MetiersPage() {
           },
         ]}
       />
-      <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
+      <noscript><style>{'.ml__choix{display:none!important}'}</style></noscript>
 
-      <section className="pdt-entete pdt-entete--metiers" aria-labelledby="pdt-metiers-page-titre">
-        <Revele className="container">
-          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" data-revele="lignes" id="pdt-metiers-page-titre">
-            <Mots texte={METIERS_PAGE.titreDebut} />
-            <em><Mots texte={METIERS_PAGE.titreFin} /></em>
-          </h1>
-          <p className="pdt-lead" data-revele="monte">{METIERS_PAGE.intro}</p>
-          <div className="pdt-entete__actions" data-revele="monte">
-            <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
-              {HERO.button}
-            </a>
-          </div>
-          <p className="pdt-entete__sous" data-revele="monte">{HERO.belowButton}</p>
-        </Revele>
-      </section>
-
-      <section className="pdt-sec pdt-texture" aria-labelledby="pdt-metiers-choix-titre">
-        <Revele className="container">
-          <h2 className="pdt-h2 pdt-h2--liste" id="pdt-metiers-choix-titre" data-revele="lignes"><Mots texte={METIERS_PAGE.listeTitre} /></h2>
-          <ul className="pdt-modules">
-            {METIERS.map((m) => {
-              const textes = METIERS_TEXTES[m.slug];
-              const n = modulesDuMetier(m.famille, MODULES).propres.filter((x) => estDisponible(x, catalog)).length;
-              return (
-                <li key={m.slug} data-revele="monte">
-                  <article className="pdt-module pdt-module--cliquable" aria-labelledby={`metier-${m.slug}`}>
-                    <span className={`pdt-statut ${n > 0 ? 'pdt-statut--dispo' : 'pdt-statut--bientot'}`}>
-                      {n === 0 ? METIERS_PAGE.compteBientot : n === 1 ? METIERS_PAGE.compteDisponible : remplir(METIERS_PAGE.compteDisponibles, { n })}
-                    </span>
-                    <h3 id={`metier-${m.slug}`}>{textes.nom}</h3>
-                    <p className="pdt-module__phrase">{textes.accroche}</p>
-                    <Link href={`${PATH}/${m.slug}`} className="pdt-module__lien">
-                      {METIERS_PAGE.voir}
-                      <span className="pdt-sr"> : {textes.nom}</span>
+      <div className={`cl cl-ciel me ${poppinsEcran.variable}`}>
+        {/* 1. La table de travail : sept papiers, un par métier */}
+        <section className="me-table" aria-labelledby="pdt-metiers-page-titre">
+          <div className="me-table__grille">
+            <Revele className="me-texte">
+              <h1 className="cl-titre" id="pdt-metiers-page-titre" data-revele="lignes">
+                <Mots texte={METIERS_PAGE.titreDebut} />
+                <em><Mots texte={METIERS_PAGE.titreFin} /></em>
+              </h1>
+              <p className="cl-chapo" data-revele="monte">{METIERS_PAGE.intro}</p>
+              <div className="me-actions" data-revele="monte">
+                <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+              </div>
+              <p className="cl-petit" data-revele="monte">{HERO.belowButton}</p>
+            </Revele>
+            <h2 className="cl-sr">{METIERS_PAGE.listeTitre}</h2>
+            <ul className="me-papiers" aria-label={T.papiersLabel}>
+              {METIERS.map((m, i) => {
+                const textes = METIERS_TEXTES[m.slug];
+                const n = modulesDuMetier(m.famille, MODULES).propres.filter((x) => estDisponible(x, catalog)).length;
+                return (
+                  <li key={m.slug} className={`me-p me-p--${m.slug}`} style={{ '--k': i } as React.CSSProperties}>
+                    <Link href={`${PATH}/${m.slug}`}>
+                      <span className="me-p__pose"><Papier metier={m.slug} vignette /></span>
+                      <span className="me-p__nom">{textes.nom}<Icone nom="fleche" /></span>
+                      <span className="me-p__texte">{textes.accroche}</span>
+                      <span className={`cl-puce ${n > 0 ? 'cl-puce--vert' : 'cl-puce--gris'}`}>
+                        {n === 0 ? METIERS_PAGE.compteBientot : n === 1 ? METIERS_PAGE.compteDisponible : remplir(METIERS_PAGE.compteDisponibles, { n })}
+                      </span>
                     </Link>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-        </Revele>
-      </section>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
 
-      <BlocSurMesure />
+        {/* 2. Ce qui sert déjà à tous : le même écran, le vocabulaire de chacun */}
+        <section className="cl-sec me-meme" aria-labelledby="me-meme-titre">
+          <Nuages liste={[{ forme: 'a', style: { right: '-14vw', top: '-4%', width: 'min(640px, 86vw)' } }, { forme: 'c', style: { left: '-14vw', top: '58%', width: 'min(620px, 80vw)' } }]} />
+          <Revele className="container">
+            <div className="me-tete">
+              <h2 className="cl-titre cl-titre--moyen" id="me-meme-titre" data-revele="lignes">
+                <Mots texte={T.memeDebut} />
+                <em><Mots texte={T.memeFin} /></em>
+              </h2>
+              <p className="cl-chapo" data-revele="monte">{T.memeTexte}</p>
+            </div>
+            <div data-revele="monte">
+              <MemeLogiciel metiers={METIERS.map((m) => ({ slug: m.slug, nom: METIERS_TEXTES[m.slug].nom, ecran: DONNEES_METIERS[m.slug].ecran }))} />
+            </div>
+            <p className="cl-petit me-exemple">{T.exemple}</p>
+          </Revele>
+        </section>
+
+        <BlocSurMesure />
+      </div>
       <EcrmFinal />
     </>
   );
