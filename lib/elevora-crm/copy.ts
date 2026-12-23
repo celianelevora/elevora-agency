@@ -164,7 +164,7 @@ export const CARDS: IndependentCardCopy[] = [
       'Devis, factures, avoirs et relances de paiement',
       '{volumeLine}',
       'Vue du jour et rappels du matin',
-      'Import de vos contacts et remplissage par SIREN',
+      'Fiches clients remplies à partir du SIREN',
     ],
     volumeLine: 'Devis par IA : {n} documents par mois',
   },

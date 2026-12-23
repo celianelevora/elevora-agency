@@ -299,7 +299,7 @@ export const BESOINS = {
     { famille: 'F', besoin: 'Faire mes devis et factures', icone: 'facture', promesse: 'Du devis au paiement, sans ressaisie', texte: 'Le devis accepté devient une facture, avec ses mentions obligatoires. Les relances partent seules.' },
     { famille: 'P', besoin: 'Voir mes chiffres', icone: 'courbe', promesse: 'Vous savez où vous en êtes', texte: 'Facturé, encaissé, en retard, attendu : la réponse est à l’écran, sans tableur.' },
     { famille: 'IA', besoin: 'Gagner du temps avec l’IA', icone: 'etincelle', promesse: 'L’IA prépare, vous validez', texte: 'Décrivez un besoin ou parlez au micro : le texte est prêt à relire. Rien ne part sans vous.' },
-    { famille: 'I', besoin: 'Reprendre mes données', icone: 'entree', promesse: 'Vous ne repartez pas de zéro', texte: 'Vos clients et votre historique arrivent depuis vos fichiers actuels.' },
+    { famille: 'I', besoin: 'Reprendre mes données', icone: 'entree', promesse: 'Vous ne repartez pas de zéro', texte: 'Demandez au support une étude de reprise de vos fiches clients.' },
     { famille: 'O', besoin: 'Organiser mes journées', icone: 'agenda', promesse: 'Chacun sait où il doit être', texte: 'Interventions, tournées, documents : ces modules arrivent. La sécurité renforcée est déjà là.' },
     { famille: 'RH', besoin: 'Gérer mon équipe', icone: 'equipe', promesse: 'L’équipe, sans classeur', texte: 'Cette famille est en préparation. Voici ce qu’elle contiendra.' },
   ],

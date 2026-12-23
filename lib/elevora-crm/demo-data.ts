@@ -54,7 +54,7 @@ const MODULES: CatalogModule[] = (
     ['F1', 'Devis et factures', 'F', 'large', 'Des devis et des factures conformes, en quelques clics.', []],
     ['F2', 'Factures récurrentes et abonnements', 'F', 'medium', 'Les factures qui reviennent chaque mois partent toutes seules.', ['F1']],
     ['F4', 'Dépenses et justificatifs', 'F', 'small', 'Toutes les dépenses au même endroit, avec leur justificatif.', []],
-    ['F5', 'Banque et trésorerie', 'F', 'medium', 'Importez vos relevés, validez vos rapprochements et préparez votre trésorerie.', ['F1']],
+    ['F5', 'Banque et trésorerie', 'F', 'medium', 'Préparez votre trésorerie et vérifiez les opérations déjà enregistrées.', ['F1']],
     ['F6', 'Pré-comptabilité, TVA et export comptable', 'F', 'medium', 'Un dossier propre à remettre au comptable chaque mois.', ['F1', 'F4']],
     ['P1', 'Tableau de bord', 'P', 'small', 'Les chiffres qui comptent pour vous, sans tableur.', ['F1']],
     ['P2', 'Prévisionnel et trésorerie', 'P', 'medium', 'Ce qui va probablement rentrer, et quand.', ['V1', 'F1']],
