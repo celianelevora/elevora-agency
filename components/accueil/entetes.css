@@ -205,8 +205,7 @@
     mask-image: linear-gradient(transparent, #000 160px);
   }
 }
-.pdt--suite,
-.pdt--pied { min-height: 0; }
+.pdt--suite { min-height: 0; }
 .acc-tete.clair .roman-rail { opacity: 0; pointer-events: none; }
 .acc-tete .roman-rail { transition: opacity 0.4s; }
 /* les titres de la scène n'ont pas besoin du filet d'air des titres du site (téléphone) */

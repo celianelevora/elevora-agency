@@ -3,7 +3,7 @@ import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { ECRM_CSS } from '@/components/elevora-crm/styles';
-import { DOCUMENTS_SERVICE } from '@/components/produit/ProduitFooter';
+import { DOCUMENTS_SERVICE } from '@/lib/documents-service';
 import { breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';

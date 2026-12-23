@@ -222,7 +222,7 @@ ok(() => {
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*') && !l.trim().startsWith('{/*')).join('\n');
   const nouveaux = [
     'app/(accueils)/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
-    'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/produit/ProduitFooter.tsx',
+    'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/Footer.tsx', 'components/elevora-crm/EcrmFinal.tsx',
     'components/produit/VideoModule.tsx', 'lib/produit-textes.ts', 'lib/produit-seo.ts',
     'app/elevora-crm/metiers/page.tsx', 'app/elevora-crm/metiers/[metier]/page.tsx', 'app/elevora-crm/securite/page.tsx',
     'components/produit/CarteModule.tsx', 'components/produit/BlocSurMesure.tsx', 'lib/metiers-produit.ts',
@@ -302,7 +302,7 @@ ok(() => {
   // Devis CRM sur mesure : le formulaire existant, aucune nouvelle route d'envoi.
   assert.ok(read('components/elevora-crm/EcrmEnterprise.tsx').includes('href="/demarrer-un-projet"'));
   assert.ok(read('components/produit/BlocSurMesure.tsx').includes('href="/demarrer-un-projet"'));
-  assert.ok(read('components/produit/ProduitFooter.tsx').includes('href="/demarrer-un-projet"'));
+  assert.ok(read('components/Footer.tsx').includes("'/demarrer-un-projet'"), 'pied de page unique : lien vers le formulaire de projet');
   assert.deepEqual(readdirSync(join(ROOT, 'app/api')), ['contact'], 'aucune nouvelle route');
   const plan = read('app/sitemap.ts');
   assert.ok(plan.includes("url: '/elevora-crm/metiers'") && plan.includes("url: '/elevora-crm/securite'") && plan.includes('METIERS.map'));
@@ -609,10 +609,13 @@ ok(() => {
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
   assert.ok(page.includes('version="2.6"') && page.includes('lastUpdate="22 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
-  const piedProduit = readFileSync(join(ROOT, 'components/produit/ProduitFooter.tsx'), 'utf8');
-  assert.ok(piedProduit.includes('${CRM_API_BASE}/legal/cgv') && piedProduit.includes('${CRM_API_BASE}/legal/cgu') && !piedProduit.includes('href="/cgv"'), 'pied de page produit : CGV et CGU = documents de l’application');
-  const piedPartage = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
-  assert.ok(/univers === 'produit'[\s\S]{0,400}legal\/cgv[\s\S]{0,200}legal\/cgu/.test(piedPartage), 'pied de page partagé, espace produit : CGV et CGU de l’application');
+  // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
+  const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
+  const documents = readFileSync(join(ROOT, 'lib/documents-service.ts'), 'utf8');
+  assert.deepEqual([...documents.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1]), ['cgv', 'cgu', 'privacy', 'cookies', 'legal-notice', 'dpa', 'subprocessors', 'ai-notice'], 'les huit documents de l’application');
+  assert.ok(/PIED_PAGE\.documentsService[\s\S]*DOCUMENTS_SERVICE\.map[\s\S]*\$\{CRM_API_BASE\}\/legal\/\$\{chemin\}/.test(pied), 'pied de page : documents de l’application, sous leur propre titre');
+  assert.ok(/documentsAgence = \[[\s\S]*'\/mentions-legales'[\s\S]*'\/confidentialite'[\s\S]*'\/cgv'[\s\S]*'\/cookies'/.test(pied), 'pied de page : documents de l’agence et du site');
+  assert.ok(!/univers/.test(pied.replace(/\/\*[\s\S]*?\*\//g, '')) && !existsSync(join(ROOT, 'components/produit/ProduitFooter.tsx')), 'un seul pied de page, sans variante');
   assert.ok(!/utilise actuellement que des/.test(readFileSync(join(ROOT, 'app/(agence)/mentions-legales/page.tsx'), 'utf8')), 'mentions légales : plus de « cookies déposés »');
   assert.ok(/connect-src 'self' \$\{crmApiOrigin\}/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')) && /img-src 'self' data: blob:/.test(readFileSync(join(ROOT, 'next.config.js'), 'utf8')), 'CSP : aucun tiers hors l’application');
 }, 'page Cookies = ce que le site dépose');

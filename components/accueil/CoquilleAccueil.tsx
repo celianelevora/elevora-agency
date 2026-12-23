@@ -58,13 +58,13 @@ function quandLibre(f: () => void): () => void {
 
 export default function CoquilleAccueil({
   children,
-  pieds,
+  pied,
   accroche,
   essai,
   police,
 }: {
   children: ReactNode;
-  pieds: Record<Monde, ReactNode>;
+  pied: ReactNode;
   accroche: string[];
   essai: string;
   police: string;
@@ -271,7 +271,7 @@ export default function CoquilleAccueil({
           {children}
         </div>
       </main>
-      {pieds[adresse]}
+      {pied}
     </>
   );
 }

@@ -80,10 +80,24 @@ export const SEUIL = {
   dernier: 'Votre dernier choix',
 };
 
-export const PIED_PRODUIT = {
-  versAgence: 'L’agence Elevora',
+/** Pied de page unique du site (components/Footer.tsx) : colonne du logiciel et lignes de documents. */
+export const PIED_PAGE = {
+  presentation: 'Présentation',
+  modules: 'Modules',
   metiers: 'Métiers',
+  tarifs: 'Tarifs du logiciel',
   securite: 'Sécurité et données',
+  questions: 'Questions fréquentes',
+  essai: 'Essai gratuit',
+  documentsAgence: 'L’agence et ce site',
+  documentsService: `Le logiciel ${NOM_PRODUIT}`,
+};
+
+/** La dernière scène des pages du logiciel : on sort de la brume, au-dessus de la mer de nuages. */
+export const SCENE_FINALE = {
+  titreDebut: 'Prenez de la ',
+  titreFin: 'hauteur',
+  phrase: `Vos clients, vos devis et vos factures au même endroit. ${NOM_PRODUIT} s’essaie ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
 };
 
 /* ---------------------------------------------------------------------------------------------

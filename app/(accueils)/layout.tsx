@@ -1,7 +1,6 @@
 import localFont from 'next/font/local';
 import Footer from '@/components/Footer';
 import CoquilleAccueil from '@/components/accueil/CoquilleAccueil';
-import ProduitFooter from '@/components/produit/ProduitFooter';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
@@ -36,15 +35,7 @@ export default function AccueilsLayout({ children }: { children: React.ReactNode
       police={poppins.variable}
       accroche={SCENE_LOGICIEL.accroche.map((l) => l.replace('{prix}', PRIX_ENTREE).replace('{jours}', String(DUREE_ESSAI_JOURS)))}
       essai={signupFallback(CRM_API_BASE)}
-      pieds={{
-        agence: <Footer />,
-        saas: (
-          <div className="pdt pdt--pied">
-            <ProduitFooter />
-            <Footer univers="produit" />
-          </div>
-        ),
-      }}
+      pied={<Footer />}
     >
       {children}
     </CoquilleAccueil>

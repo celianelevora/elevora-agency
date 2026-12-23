@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, Phone, Clock, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
-import { CROSS_LINK } from '@/lib/elevora-crm/copy';
-import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
-import { PIED_PRODUIT } from '@/lib/produit-textes';
+import { DOCUMENTS_SERVICE } from '@/lib/documents-service';
+import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { PIED_PAGE } from '@/lib/produit-textes';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
+import { signupFallback } from '@/lib/elevora-crm/links';
 import { SITE } from '@/lib/seo';
 
 const crmLink = { text: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' };
@@ -26,6 +27,23 @@ const agenceLinks = [
   { text: 'Démarrer un projet', href: '/demarrer-un-projet' },
 ];
 
+const produitLinks = [
+  { text: PIED_PAGE.presentation, href: PAGES_PRODUIT.accueil },
+  { text: PIED_PAGE.modules, href: PAGES_PRODUIT.modules },
+  { text: PIED_PAGE.metiers, href: PAGES_PRODUIT.metiers },
+  { text: PIED_PAGE.tarifs, href: PAGES_PRODUIT.tarifs },
+  { text: PIED_PAGE.securite, href: PAGES_PRODUIT.securite },
+  { text: PIED_PAGE.questions, href: PAGES_PRODUIT.questions },
+];
+
+/** Documents du site et de l'agence. Ceux du service en ligne ont leur propre ligne (DOCUMENTS_SERVICE). */
+const documentsAgence = [
+  { text: 'Mentions légales', href: '/mentions-legales' },
+  { text: 'Confidentialité', href: '/confidentialite' },
+  { text: 'Conditions de vente', href: '/cgv' },
+  { text: 'Cookies', href: '/cookies' },
+];
+
 const contactInfo = [
   { icon: Mail, text: 'contact@elevora-agency.com', href: 'mailto:contact@elevora-agency.com' },
   { icon: Phone, text: '07 78 43 57 21', href: 'tel:+33778435721' },
@@ -33,11 +51,12 @@ const contactInfo = [
 ];
 
 /**
- * Pied de page PRINCIPAL, partagé par les deux univers (consigne § 3.2), avec un bloc par univers :
- * un lien vers l'autre univers sous la description. Dans l'espace produit, la ligne d'hébergement
- * précise qu'il s'agit du SITE (les données du produit sont hébergées ailleurs : voir sa FAQ).
+ * LE pied de page, le même sur toutes les pages (retour de Célian du 23/12/2026 : « garder le noir, le même
+ * partout »). Il réunit les deux univers : une colonne pour le logiciel, puis les services et l'agence. Les
+ * documents de l'agence et ceux du service en ligne sont sur deux lignes nommées : les conditions de vente du
+ * service sont celles de l'application, jamais celles de l'agence (décision du 21/12/2026).
  */
-export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'produit' }) {
+export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
@@ -61,15 +80,8 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
             </p>
             <div className="site-footer-server">
               <Server className="ic" size={14} />
-              {univers === 'produit' ? 'Ce site est hébergé en Suisse par Infomaniak' : 'Hébergé en Suisse par Infomaniak'}
+              Site hébergé en Suisse par Infomaniak
             </div>
-            <p className="site-footer-univers">
-              {univers === 'produit' ? (
-                <Link href={ACCUEIL_AGENCE} prefetch={false}>{PIED_PRODUIT.versAgence}</Link>
-              ) : (
-                <Link href={ACCUEIL_PRODUIT} prefetch={false}>{CROSS_LINK.link}</Link>
-              )}
-            </p>
             <div className="site-footer-socials">
               <a
                 href="https://www.instagram.com/elevora_agency_/"
@@ -94,6 +106,16 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
 
           {/* Colonnes liens */}
           <div className="site-footer-cols">
+            <div className="site-footer-col">
+              <p className="site-footer-col-title">{NOM_PRODUIT}</p>
+              <ul>
+                {produitLinks.map(({ text, href }) => (
+                  <li key={text}><Link href={href} prefetch={false}>{text}</Link></li>
+                ))}
+                <li><a href={signupFallback(CRM_API_BASE)}>{PIED_PAGE.essai}</a></li>
+              </ul>
+            </div>
+
             <div className="site-footer-col">
               <p className="site-footer-col-title">Services</p>
               <ul>
@@ -142,22 +164,27 @@ export default function Footer({ univers = 'agence' }: { univers?: 'agence' | 'p
           </div>
         </div>
 
+        <div className="site-footer-docs">
+          <nav aria-label={PIED_PAGE.documentsAgence}>
+            <p className="site-footer-docs-title">{PIED_PAGE.documentsAgence}</p>
+            <ul>
+              {documentsAgence.map(({ text, href }) => (
+                <li key={href}><Link href={href} prefetch={false}>{text}</Link></li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label={PIED_PAGE.documentsService}>
+            <p className="site-footer-docs-title">{PIED_PAGE.documentsService}</p>
+            <ul>
+              {DOCUMENTS_SERVICE.map(([chemin, titre, court]) => (
+                <li key={chemin}><a href={`${CRM_API_BASE}/legal/${chemin}`} title={titre}>{court}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
         <div className="site-footer-bottom">
           <p>© 2026 Elevora · Agence digitale à Nantes</p>
-          <div className="site-footer-legal">
-            <Link href="/mentions-legales">Mentions légales</Link>
-            <Link href="/confidentialite">Confidentialité</Link>
-            {univers === 'produit' ? (
-              <>
-                {/* Espace produit : les CGV et les CGU du service sont celles de l'application (21/12/2026), pas celles de l'agence. */}
-                <a href={`${CRM_API_BASE}/legal/cgv`}>CGV</a>
-                <a href={`${CRM_API_BASE}/legal/cgu`}>CGU</a>
-              </>
-            ) : (
-              <Link href="/cgv">CGV</Link>
-            )}
-            <Link href="/cookies">Cookies</Link>
-          </div>
         </div>
       </div>
     </footer>

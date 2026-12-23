@@ -1,0 +1,45 @@
+/* LA DERNIÈRE SCÈNE des pages du logiciel : la mer de nuages à l'heure bleue. Ciel WebGL (mer.js) posé sur un
+   ciel CSS qui suffit seul. --p : 0 dans la brume, 1 au-dessus des nuages (CielFinal.tsx). */
+.cl.fin { --p: 1; position: relative; padding: 0; color: #fff; background: #e4e5f6; }
+/* la page au-dessus se perd dans la brume : aucune couture, quelle que soit sa couleur */
+.fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: min(34vh, 320px); pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
+.fin__cadre {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px;
+  background: linear-gradient(180deg, #14265f 0, #2c4d9f 26%, #6f93dd 48%, #b5cbf6 58%, #d9e4fb 72%, #8fa6de 100%);
+}
+.fin--vive { height: 215vh; }
+.fin--vive .fin__cadre { position: sticky; top: 0; }
+.fin--vive .fin__cadre::after { content: ''; position: absolute; inset: 0 0 auto; height: 62%; pointer-events: none; background: linear-gradient(180deg, #e4e5f6 6%, rgba(228, 229, 246, 0)); opacity: clamp(0, calc((0.46 - var(--p)) * 7), 1); }
+.fin__toile { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+.fin--toile .fin__toile { opacity: 1; }
+.fin--toile .cl-nuage { visibility: hidden; animation: none; }
+.fin .cl-nuage { opacity: 0.8; }
+.fin__dedans {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: clamp(18px, 2.6vh, 30px);
+  padding: clamp(104px, 17vh, 190px) 24px 0; text-align: center;
+}
+.cl .fin__titre { margin: 0; font: 500 clamp(56px, 10.4vw, 196px)/0.92 var(--serif); letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 60px rgba(9, 18, 58, 0.38); }
+.fin__titre span { display: block; }
+.fin__titre em { display: inline-block; font-style: italic; padding: 0 0.06em 0.08em; color: #fff; }
+.fin__phrase { margin: 0; max-width: 33em; font-size: clamp(17px, 1.35vw, 23px); line-height: 1.55; color: #fff; text-wrap: balance; text-shadow: 0 1px 22px rgba(9, 18, 58, 0.55); }
+.fin__btn.cl-btn { min-height: 66px; margin-top: 6px; padding: 20px 38px; font-size: 17px; }
+.cl .fin__btn:focus-visible { outline-color: #fff; outline-offset: 4px; }
+
+/* le texte sort de la brume avec le regard ; sans script, il est simplement là */
+.fin--vive .fin__titre span { opacity: clamp(0, calc((var(--p) - 0.42) * 4.4), 1); transform: translate3d(0, calc(clamp(0, (1 - var(--p)) * 1.72 - 0.1, 1) * 15vh), 0); }
+.fin--vive .fin__titre span + span { opacity: clamp(0, calc((var(--p) - 0.5) * 4.4), 1); transform: translate3d(0, calc(clamp(0, (1 - var(--p)) * 1.92 - 0.1, 1) * 19vh), 0); }
+.fin--vive :is(.fin__phrase, .fin__btn) { opacity: clamp(0, calc((var(--p) - 0.78) * 7), 1); }
+.fin--vive .fin__phrase { translate: 0 calc(clamp(0, (1 - var(--p)) * 2.6 - 0.12, 1) * 46px); }
+.fin--vive .fin__btn { translate: 0 calc(clamp(0, (1 - var(--p)) * 2.6 - 0.12, 1) * 70px); }
+.fin--vive:focus-within .fin__dedans > *, .fin--vive:focus-within .fin__titre span { opacity: 1; transform: none; translate: none; }
+
+@media (max-width: 760px) {
+  .fin--vive { height: 180vh; }
+  .cl .fin__titre { font-size: clamp(54px, 17.4vw, 104px); }
+  .fin__dedans { padding-top: 17svh; }
+  .fin__btn.cl-btn { width: 100%; max-width: 380px; padding: 18px 10px; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+}
+@media (max-height: 620px) and (min-width: 761px) {
+  .cl .fin__titre { font-size: clamp(48px, 17vh, 110px); }
+  .fin__dedans { padding-top: 88px; gap: 14px; }
+}
