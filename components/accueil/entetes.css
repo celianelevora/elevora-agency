@@ -123,6 +123,11 @@
   .acc-tete.sur-scene .hdr .bar { padding-right: 16px; }
   .acc-tete.sur-scene .hdr .hdr-cta { margin-left: 0; padding: 12px 15px; font-size: 14px; }
 }
+@media (min-width: 1025px) and (max-width: 1099px) {
+  .acc-tete { --g: 12px; }
+  .acc-tete.sur-scene .hdr .bar { padding-right: 8px; }
+  .acc-tete.sur-scene .hdr .hdr-link { padding-left: 6px; padding-right: 6px; }
+}
 
 /* ---------- la perle posée sur la scène ---------- */
 .acc-tete .passage-rang {

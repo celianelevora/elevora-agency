@@ -223,7 +223,7 @@ export default function CoquilleAccueil({
       image = 0;
       const p = piste.current;
       if (!p) return;
-      const seuil = moteur.current?.seuil() ?? p.offsetHeight - window.innerHeight * 0.9;
+      const seuil = moteur.current?.seuil() ?? p.offsetHeight - (p.querySelector('.scene')?.clientHeight ?? window.innerHeight);
       setSurScene(window.scrollY <= seuil + 24);
     };
     const demander = () => {

@@ -510,7 +510,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     vers: (y, duree) => (nav ? nav.vers(y, duree) : defiler(y)),
     bas: () => course(),
     /** La suite de la page commence ici : au-delà, les en-têtes reprennent leur fond. */
-    seuil: () => hauteur - cadre.h * (monde === 'agence' ? 0.42 : 0.16),
+    seuil: () => course(), // au-delà, la scène s'en va : l'en-tête reprend son fond
     surChoix(m) {
       nav?.stop();
       monde = m;
