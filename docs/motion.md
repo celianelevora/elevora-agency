@@ -23,7 +23,7 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 | `DUREE.reduit` | 0,15 s | fondu « réduire les animations », retour d'un survol |
 | `DUREE.court` | 0,35 s | survol, focus, petite pièce, sortie d'un texte |
 | `DUREE.standard` | 0,7 s | apparition d'un bloc, d'un titre, d'une carte |
-| `DUREE.ample` | 1 s | geste ample : coupe du seuil, passage d'un monde à l'autre |
+| `DUREE.ample` | 1 s | geste ample : coupe du seuil |
 | `DUREE.scene` | 1,6 s | lumière qui monte sur une image entière |
 | `COURBE.entree` | `expo.out` (`--m-entree`) | tout ce qui arrive |
 | `COURBE.geste` | `power4.inOut` (`--m-geste`) | ce qui traverse l'écran |
@@ -46,11 +46,11 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 - **Ouvertures et changements** (sans script, `mouvement.css`) : `animation: m-ouvre` (accordéon, onglet,
   carte qui arrive) ou `m-fondu` (texte remplacé) ; en mouvement réduit, fondu seul.
 - **Le passage** (`components/mouvement/PassageUnivers.tsx`, monté une fois dans `app/layout.tsx`) : tout lien
-  `a[data-passage="agence|produit"]` qui change de monde joue la transition signature. Vers le produit,
-  huit colonnes gris perle (une grille d'interface) montent puis repartent vers le haut ; vers l'agence, trois
-  dalles de nuit portant chacune un morceau de la statue descendent, la statue se recompose, puis elles
-  s'ouvrent vers le bas. Le retour du navigateur d'un monde à l'autre pose le rideau et l'ouvre. Limite de 4 s :
-  jamais d'écran bloqué. Pour un nouveau lien d'un monde vers l'autre, il suffit d'ajouter `data-passage`.
+  `a[data-passage="agence|produit"]` qui change de monde joue un balayage vers le haut, comme une page que l'on
+  recharge : un pan aux couleurs du monde d'arrivée couvre l'écran (0,33 s), la page change dessous, puis il
+  s'en va (0,35 s). Le défilement n'est jamais montré en train de remonter ; le retour du navigateur joue le même
+  balayage et retrouve sa hauteur. Mouvement réduit : court fondu. L'ancienne version (colonnes et dalles) est
+  dans `docs/archives/retours-2026-12-23/`. Pour un nouveau lien d'un monde vers l'autre, ajouter `data-passage`.
 - **Le seuil** (`components/seuil/Seuil.tsx` et `SeuilMouvement.tsx`) : la statue partagée, premier écran de
   l'accueil. Réglage unique pour le débrancher : `SEUIL_SUR_ACCUEIL` dans `lib/produit.ts`. Images : manifeste
   `lib/fonds.ts` (`SEUIL_IMAGES_DEFINITIVES`, `STATUE_SEUIL`).
@@ -59,7 +59,9 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 
 `/` et `/elevora-crm` partagent une scène d'ouverture (`app/(accueils)/layout.tsx`, `components/accueil/`) : la
 statue en 3D (three.js) et ses scènes côté agence, les écrans vivants côté logiciel (cartes à déplacer, modules
-à ajouter), un geste par scène, la bascule au nuage (perle, bord, glissement au doigt, flèches). L'adresse suit
+à ajouter), un geste par scène, la bascule au nuage (perle, bord, glissement au doigt, flèches). Sur `/`, l'écran arrive
+scindé en deux, en biais ; poser la souris dans une moitié l'ouvre, puis seul le bord opposé change d'univers. Réglages
+en haut de `components/accueil/moteur/bascule.js` : `BORDS` (7 % et 94 % de la largeur) et `MAINTIEN` (260 ms). L'adresse suit
 la bascule. La 3D se charge après le premier affichage ; images immobiles d'ici là et sans WebGL (`?sans3d`) ;
 « réduire les animations » : courts fondus. `SEUIL_SUR_ACCUEIL` est à `false` : le seuil ci-dessus ne s'affiche
 plus sur l'accueil (il reste sur `/seuil`). En essai, `?essai` expose `window.__essai`.

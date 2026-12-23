@@ -23,9 +23,7 @@ export const ACCUEIL = {
   capturesTexte: 'Les quatre écrans que vous ouvrirez le plus souvent.',
   modulesIntitule: 'Modules',
   modulesTitre: 'Commencez simple, ajoutez des modules',
-  modulesTexte: 'Ajoutez seulement ce dont votre activité a besoin, module par module. Ceux qui sont en préparation sont marqués comme tels.',
-  modulesChiffres: { enVente: 'modules disponibles', bientot: 'en préparation', familles: 'familles' },
-  modulesBouton: 'Voir les modules',
+  modulesBouton: 'Voir tous les modules',
   metiersIntitule: 'Métiers',
   metiersLien: 'Voir les modules par métier',
   prixAvant: 'Dès ', // suivi du prix d'entrée lu sur le serveur (texte du livret 2.1 : « dès … par mois »)

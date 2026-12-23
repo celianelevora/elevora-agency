@@ -2,13 +2,18 @@
 
 /**
  * « Écran par écran » (S15, 23/12/2026) : les quatre vraies captures du produit, à plat et en grand.
- * Légendes en onglets au-dessus ; un clic agrandit la capture, la souris (ou le doigt) la parcourt.
+ * Légendes en onglets au-dessus ; un clic ouvre la capture en grand (VisionneuseEcran), où l'on se déplace.
  *
  * Accessibilité : onglets (role tablist / tab / tabpanel), flèches au clavier ; l'agrandissement est un
  * bouton (Échap pour revenir). Sans JavaScript : les quatre légendes restent lisibles, le premier écran est
  * affiché. Une image nommée `…-1440.webp` a sa version `…-720.webp` (choisie par le navigateur).
  */
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useId, useRef, useState, type KeyboardEvent } from 'react';
+import dynamic from 'next/dynamic';
+import Icone from '@/components/produit/ciel/icones';
+import type { TextesVisionneuse } from './VisionneuseEcran';
+
+const VisionneuseEcran = dynamic(() => import('./VisionneuseEcran'), { ssr: false });
 
 interface Props {
   legendes: readonly string[];
@@ -16,7 +21,7 @@ interface Props {
   images?: readonly (string | null)[];
   /** Petite ligne sous l'écran (par exemple : « données fictives »). */
   note?: string;
-  textes: { agrandir: string; reduire: string };
+  textes: TextesVisionneuse & { agrandir: string };
 }
 
 /** `…-1440.webp` : jeu d'images 720 et 1440 px. */
@@ -26,18 +31,12 @@ function jeu(src: string): string | undefined {
 
 export default function EcransProduit({ legendes, vide, images, note, textes }: Props) {
   const [actif, setActif] = useState(0);
-  const [zoom, setZoom] = useState(false);
+  const [ouverte, setOuverte] = useState(false);
   const cadre = useRef<HTMLDivElement>(null);
-  const viser = (e: PointerEvent<HTMLElement>) => {
-    const r = cadre.current?.getBoundingClientRect();
-    if (!r) return;
-    cadre.current!.style.setProperty('--x', `${Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100))}%`);
-    cadre.current!.style.setProperty('--y', `${Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100))}%`);
-  };
-  const choisir = (i: number) => {
-    setZoom(false);
-    setActif(i);
-  };
+  const loupe = useRef<HTMLButtonElement>(null);
+  const origine = useCallback(() => cadre.current?.getBoundingClientRect() ?? null, []);
+  const vues = legendes.flatMap((legende, i) => (images?.[i] ? [{ i, src: images[i] as string, legende }] : []));
+  const choisir = setActif;
   const id = useId();
   const boutons = useRef<(HTMLButtonElement | null)[]>([]);
   const num = (i: number) => String(i + 1).padStart(2, '0');
@@ -70,7 +69,7 @@ export default function EcransProduit({ legendes, vide, images, note, textes }: 
               onKeyDown={(e) => clavier(e, i)}
             >
               <span className="pdt-ecrans__num" aria-hidden="true">{num(i)}</span>
-              <span className="pdt-ecrans__legende">{legende}</span>
+              <span className="pdt-ecrans__legende">{legende.replace(/ :/g, '\u00a0:')}</span>
             </button>
           </li>
         ))}
@@ -79,12 +78,10 @@ export default function EcransProduit({ legendes, vide, images, note, textes }: 
         <figure className="pdt-ecrans__cadre" style={{ margin: 0 }}>
           <div
             ref={cadre}
-            className={`pdt-ecrans__ecran${zoom ? ' est-agrandi' : ''}`}
+            className="pdt-ecrans__ecran"
             id={`${id}-ecran`}
             role="tabpanel"
             aria-labelledby={`${id}-onglet-${actif}`}
-            onPointerMove={(e) => zoom && viser(e)}
-            onPointerLeave={(e) => e.pointerType === 'mouse' && setZoom(false)}
           >
             {image ? (
               <>
@@ -101,8 +98,8 @@ export default function EcransProduit({ legendes, vide, images, note, textes }: 
                   decoding="async"
                   className="cl-fondu"
                 />
-                <button type="button" className="pdt-ecrans__loupe" aria-pressed={zoom} onClick={(e) => { viser(e as unknown as PointerEvent<HTMLElement>); setZoom((v) => !v); }} onKeyDown={(e) => e.key === 'Escape' && setZoom(false)}>
-                  <span>{zoom ? textes.reduire : textes.agrandir}</span>
+                <button ref={loupe} type="button" className="pdt-ecrans__loupe" aria-haspopup="dialog" onClick={() => setOuverte(true)}>
+                  <span><Icone nom="agrandir" />{textes.agrandir}</span>
                 </button>
               </>
             ) : (
@@ -112,6 +109,19 @@ export default function EcransProduit({ legendes, vide, images, note, textes }: 
         </figure>
         {note && images?.some(Boolean) && <p className="pdt-ecrans__note">{note}</p>}
       </div>
+      {ouverte && (
+        <VisionneuseEcran
+          images={vues}
+          actif={vues.findIndex((v) => v.i === actif)}
+          origine={origine}
+          onActif={(n) => setActif(vues[n].i)}
+          onFermee={() => {
+            setOuverte(false);
+            loupe.current?.focus({ preventScroll: true });
+          }}
+          textes={textes}
+        />
+      )}
     </div>
   );
 }

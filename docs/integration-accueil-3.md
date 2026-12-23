@@ -24,7 +24,7 @@ Référence : `Site web Elevora\Accueil - propositions (22-12-2026)\statue-3d\li
 - `donnees/logo.webp` ne sert plus (laissé en place).
 
 ## Choix pris
-- Une mise en page commune aux deux adresses ; l'adresse suit la bascule (`replace` au survol, `push` au clic ou au glissement).
+- Une mise en page commune aux deux adresses ; l'adresse suit la bascule (`replace` au survol, `push` au clic ou au glissement). Depuis le 23/12/2026, `/` arrive scindé en deux : voir `docs/motion.md`.
 - Le serveur ne rend que l'univers de la page ; l'autre est posé après l'hydratation. Un seul h1 : le titre de l'univers courant.
 - La 3D se charge après `load`, quand le navigateur est libre ; image immobile d'ici là. Sans carte graphique ou en économie de données : version lue à la suite.
 - Classes et variables d'état posées sur `.acc-tete` et `.acc-piste`, jamais sur `<html>`.

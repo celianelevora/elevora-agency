@@ -13,6 +13,12 @@ const P = {
   fleche: 'M5 12h14|m12 5 7 7-7 7',
   loupe: 'M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0|m21 21-4.3-4.3',
   croix: 'M18 6 6 18|M6 6l12 12',
+  agrandir: 'M15 3h6v6|M9 21H3v-6|M21 3l-7 7|M3 21l7-7',
+  cadenas: 'M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z|M8 11V7a4 4 0 0 1 8 0v4',
+  courbe: 'M3 3v18h18|m7 15 4-5 3 3 5-7',
+  equipe: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8|M4 21a8 8 0 0 1 16 0',
+  etincelle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z|M19 16v4|M17 18h4',
+  entree: 'M12 3v12|m7 10 5 5 5-5|M4 21h16',
 } as const;
 
 export type NomIcone = keyof typeof P;

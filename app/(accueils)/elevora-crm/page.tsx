@@ -11,19 +11,19 @@ import { formatEuros } from '@/lib/elevora-crm/format';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { entryPrice } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
-import { FAMILLES, MODULES } from '@/lib/modules-site';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
-import { ACCUEIL, MODULES_PAGE, remplir } from '@/lib/produit-textes';
+import { ACCUEIL } from '@/lib/produit-textes';
 import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
 import EcransProduit from '@/components/produit/EcransProduit';
 import Parcours from '@/components/produit/presentation/Parcours';
-import MenuModules from '@/components/produit/presentation/MenuModules';
+import Besoins from '@/components/produit/presentation/Besoins';
+import Essai from '@/components/produit/presentation/Essai';
 import Metiers from '@/components/produit/presentation/Metiers';
 import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
-import { CAPTURES, MENU_MODULES } from '@/lib/produit-demo';
+import { BESOINS, CAPTURES } from '@/lib/produit-demo';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/presentation/presentation.css';
 
@@ -42,12 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...metaProduit(PATH, titleFor(await serverCatalog()), SEO.description), alternates: { canonical: PATH } };
 }
 
-const enVente = MODULES.filter((m) => m.enVente).length;
-const chiffres = { enVente, bientot: MODULES.length - enVente, familles: FAMILLES.length };
-
 /**
  * Accueil du produit : sous la scène d'ouverture, le même ciel continue (S15, docs/refonte-pages-logiciel.md) :
- * la phrase qui pilote l'écran, les vraies captures, le menu des modules, les métiers, l'essai, les questions.
+ * la phrase qui pilote l'écran, les vraies captures, les modules par besoin, les métiers, l'essai, les questions.
  */
 export default async function ElevoraCrmPage() {
   const catalog = await serverCatalog();
@@ -120,35 +117,16 @@ export default async function ElevoraCrmPage() {
           </div>
         </section>
 
-        {/* 3. Les modules : le menu du CRM qui grandit (nombres comptés dans l'instantané du catalogue). */}
+        {/* 3. Les modules, par le besoin qu'ils règlent (tout le catalogue est sur la page Modules). */}
         <section className="cl-sec pr-modules" aria-labelledby="pdt-modules-titre" data-roman-section="" data-roman="04" data-roman-title="Les modules">
           <Nuages liste={[{ forme: 'c', style: { left: '-8vw', top: '4%', width: 'min(560px, 70vw)' } }]} />
           <div className="container">
-            <Revele className="pr-tete pr-tete--large">
-              <div>
-                <p className="pr-marque" data-revele="monte">{ACCUEIL.modulesIntitule}</p>
-                <h2 className="cl-titre" id="pdt-modules-titre" data-revele="lignes"><Mots texte={MENU_MODULES.catalogue} /></h2>
-              </div>
-              <div data-revele="monte">
-                <p className="cl-chapo">{remplir(ACCUEIL.modulesTexte, chiffres)}</p>
-                <ul className="pr-chiffres">
-                  <li><b>{chiffres.enVente}</b> {ACCUEIL.modulesChiffres.enVente}</li>
-                  <li><b>{chiffres.bientot}</b> {ACCUEIL.modulesChiffres.bientot}</li>
-                  <li><b>{chiffres.familles}</b> {ACCUEIL.modulesChiffres.familles}</li>
-                </ul>
-                <Link href={PAGES_PRODUIT.modules} className="cl-btn cl-btn--verre">{ACCUEIL.modulesBouton}</Link>
-              </div>
+            <Revele className="pr-tete pr-tete--centre">
+              <p className="pr-marque" data-revele="monte">{ACCUEIL.modulesIntitule}</p>
+              <h2 className="cl-titre" id="pdt-modules-titre" data-revele="lignes"><Mots texte={BESOINS.titreDebut} /><em><Mots texte={BESOINS.titreFin} /></em></h2>
+              <p className="cl-chapo" data-revele="monte">{BESOINS.texte}</p>
             </Revele>
-            <MenuModules familles={FAMILLES} modules={MODULES.map(({ code, nom, phrase, famille, enVente: v }) => ({ code, nom, phrase, famille, enVente: v }))} textes={MENU_MODULES}>
-              <dl className="mm-statique">
-                {FAMILLES.map((f) => (
-                  <div key={f.code}>
-                    <dt>{f.nom}</dt>
-                    <dd>{MODULES.filter((m) => m.famille === f.code).map((m) => (m.enVente ? m.nom : `${m.nom} (${MODULES_PAGE.bientot.toLowerCase()})`)).join(', ')}</dd>
-                  </div>
-                ))}
-              </dl>
-            </MenuModules>
+            <Besoins />
           </div>
         </section>
 
@@ -168,8 +146,9 @@ export default async function ElevoraCrmPage() {
           </div>
         </section>
 
-        {/* 5. Confiance et essai, 6. Questions */}
-        <div data-roman-section="" data-roman="06" data-roman-title="Confiance et questions">
+        {/* 5. L'essai, puis la confiance et les questions */}
+        <div data-roman-section="" data-roman="06" data-roman-title="Essai et questions">
+          <Essai />
           <EcrmTrust captures={false} />
           <EcrmFaq />
         </div>
