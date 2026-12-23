@@ -207,7 +207,7 @@ export const SECURITE = {
   lieux: {
     titre: 'Où sont vos données',
     // Source : DPA, annexe 1 (« Lieux ») ; ST, A1 et A2.
-    note: 'La base de données n’est pas en Suisse : elle est hébergée à Paris, dans l’Union européenne.',
+    note: 'La base de données n’est pas en Suisse : elle est hébergée à Paris, dans l’Union européenne.',
     elements: [
       { quoi: 'La base de données', ou: 'Paris, Union européenne', qui: 'Supabase' },
       { quoi: 'L’application et vos fichiers', ou: 'Suisse', qui: 'Infomaniak' },
@@ -237,7 +237,7 @@ export const SECURITE = {
       // Source : DPA, annexe 2, points 2 et 3.
       { nom: 'Connexion', texte: 'Les échanges sont protégés par TLS. La double authentification est disponible, le compte se verrouille après des échecs répétés et une vérification anti-robot protège l’inscription et la connexion.' },
       // Source : DPA, annexe 2, point 2 ; PC, 4.
-      { nom: 'Mots de passe', texte: 'Ils ne sont jamais enregistrés en clair : seule leur empreinte est conservée.' },
+      { nom: 'Mots de passe', texte: 'Ils ne sont jamais enregistrés en clair : seule leur empreinte est conservée.' },
       // Source : DPA, annexe 2, point 4.
       { nom: 'Rôles et droits', texte: 'Les droits se règlent par module et par action, et les refus sont appliqués par le serveur.' },
       // Source : DPA, annexe 2, point 5 ; PC, 4.
@@ -257,11 +257,11 @@ export const SECURITE = {
       // Source : IA, 2 ; DPA, annexe 2, point 7.
       'Avant l’envoi, les noms, adresses, e-mails et téléphones qui figurent dans vos fiches, ainsi que ce qui a la forme d’un e-mail ou d’un téléphone, sont remplacés par des repères. Si ce masquage échoue, rien n’est envoyé.',
       // Source : IA, 2 (« Ce qui n’est pas masqué »).
-      'Limite à connaître : un nom que vous écrivez vous-même et qui ne correspond à aucune fiche part tel quel. N’écrivez pas de données sensibles dans une zone de texte libre.',
+      'Limite à connaître : un nom que vous écrivez vous-même et qui ne correspond à aucune fiche part tel quel. N’écrivez pas de données sensibles dans une zone de texte libre.',
       // Source : IA, 1 et 3 ; ST, A3.
       'Vos données de clients ne servent pas à entraîner un modèle. Le contenu des demandes et des réponses est conservé 30 jours, puis supprimé.',
       // Source : IA, 1 et 4.
-      'L’IA propose, vous décidez : aucun envoi, signature, paiement ni suppression sans votre confirmation, et aucune décision automatique sur une personne.',
+      'L’IA propose, vous décidez : aucun envoi, signature, paiement ni suppression sans votre confirmation, et aucune décision automatique sur une personne.',
     ],
   },
 
@@ -272,16 +272,16 @@ export const SECURITE = {
     clientsTitre: 'Pour les données de vos clients',
     clients: [
       { nom: 'Infomaniak', role: 'Hébergement de l’application, fichiers et sauvegardes', lieu: 'Suisse' },
-      { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Paris ; société établie à Singapour' },
-      { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; lieu de traitement en cours de confirmation' },
+      { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Paris ; société établie à Singapour' },
+      { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; lieu de traitement en cours de confirmation' },
       { nom: 'Resend', role: 'Envoi des e-mails que vous décidez d’envoyer', lieu: 'États-Unis' },
-      { nom: 'Sentry', role: 'Détection des erreurs, données personnelles retirées avant l’envoi', lieu: 'Traitement en Allemagne ; société établie aux États-Unis' },
+      { nom: 'Sentry', role: 'Détection des erreurs, données personnelles retirées avant l’envoi', lieu: 'Traitement en Allemagne ; société établie aux États-Unis' },
       { nom: 'Better Stack', role: 'Supervision de la disponibilité et journaux techniques nettoyés', lieu: 'Pays en cours de confirmation' },
     ],
     // Source : ST, partie B.
     compteTitre: 'Pour votre compte et votre abonnement',
     compte: [
-      { nom: 'Stripe', role: 'Paiement de l’abonnement ; Elevora ne voit jamais le numéro de carte', lieu: 'Irlande et États-Unis' },
+      { nom: 'Stripe', role: 'Paiement de l’abonnement ; Elevora ne voit jamais le numéro de carte', lieu: 'Irlande et États-Unis' },
       { nom: 'Cloudflare', role: 'Vérification anti-robot à l’inscription et à la connexion', lieu: 'États-Unis' },
     ],
     // Source : ST, « Fonctions facultatives » ; DPA, 6.4.
@@ -298,9 +298,9 @@ export const SECURITE = {
       'Après la fin de la période payée, le compte reste en lecture seule pendant 30 jours, avec export complet.',
       'Les données sont supprimées au 90e jour suivant la fin de la période payée.',
       // Source : DPA, 10.2.
-      'Les sauvegardes expirent ensuite : 30 jours pour les copies quotidiennes, 3 mois pour les copies mensuelles.',
+      'Les sauvegardes expirent ensuite : 30 jours pour les copies quotidiennes, 3 mois pour les copies mensuelles.',
     ],
-    faqAvant: 'Impayé, essai, résiliation : voir les ',
+    faqAvant: 'Impayé, essai, résiliation : voir les ',
     faqLien: 'questions fréquentes',
     faqApres: '.',
   },
@@ -311,11 +311,11 @@ export const SECURITE = {
       // Source : DPA, en-tête (article 28 du RGPD ; « fait partie du contrat (CGV, article 3) »).
       'Un accord de sous-traitance des données (article 28 du RGPD) fait partie du contrat.',
       // Source : DPA, 8.1.
-      'Recherche, export, rectification et effacement d’une personne : vous avez les moyens de répondre aux demandes de vos clients.',
+      'Recherche, export, rectification et effacement d’une personne : vous avez les moyens de répondre aux demandes de vos clients.',
       // Source : PC, 8 ; politique de cookies, 1.
       'Aucun cookie de mesure d’audience, de publicité ou de suivi dans le service.',
       // Source : PC, 2 et 10.
-      'Aucun délégué à la protection des données n’est désigné : pour toute question, écrivez à contact@elevora-agency.com. Vous pouvez aussi saisir la CNIL.',
+      'Aucun délégué à la protection des données n’est désigné : pour toute question, écrivez à contact@elevora-agency.com. Vous pouvez aussi saisir la CNIL.',
     ],
     documentsTitre: 'Les documents du service',
   },

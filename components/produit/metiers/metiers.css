@@ -3,6 +3,8 @@
 .me { background: linear-gradient(180deg, #dfeafb 0, #eef4fd 16%, #f7f9fd 32%, #e4eefd 56%, #ece9f8 78%, #e4e5f6 100%); }
 .me section { padding-inline: 0; }
 .me-actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 14px; }
+/* posées dans l'ombre des fenêtres : plus foncées que les autres petites notes */
+.me-exemple, .pm__papier figcaption { color: #2f3750; }
 .me-exemple { margin-top: 22px; text-align: center; }
 
 /* ---------- les papiers : tout est en em, l'em suit la largeur du papier ---------- */
