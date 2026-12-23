@@ -3,6 +3,8 @@
 import type { RefObject } from 'react';
 import repli from './donnees/repli.webp';
 import repliJour from './donnees/repli-jour.webp';
+import repliCoupe from './donnees/repli-jour-coupe.webp';
+import repliCoupePortrait from './donnees/repli-jour-coupe-portrait.webp';
 import repliJourPortrait from './donnees/repli-jour-portrait.webp';
 import { EtapesAgence, OuvertureAgence } from './MondeAgence';
 import { EtapesLogiciel, OuvertureLogiciel } from './MondeLogiciel';
@@ -53,7 +55,14 @@ export default function SceneAccueil({
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcSet={repliJourPortrait.src} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="repli repli-jour" alt="" src={repliJour.src} width={repliJour.width} height={repliJour.height} fetchPriority={scinde || depart === 'saas' ? 'high' : 'low'} />
+          <img className="repli repli-jour" alt="" src={repliJour.src} width={repliJour.width} height={repliJour.height} fetchPriority={depart === 'saas' ? 'high' : 'low'} loading={scinde ? 'lazy' : undefined} />
+        </picture>
+      )}
+      {scinde && (
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcSet={repliCoupePortrait.src} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="repli repli-jour repli-coupe" alt="" src={repliCoupe.src} width={repliCoupe.width} height={repliCoupe.height} fetchPriority="high" />
         </picture>
       )}
       <div className="hote toile" ref={reperes.toile} aria-hidden="true" />

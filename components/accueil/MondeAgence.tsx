@@ -19,7 +19,7 @@ export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
         <div className="monde__bas">
         {/* l'écran scindé de l'arrivée : la promesse et une seule porte ; les deux boutons reviennent une fois l'univers ouvert */}
         <div className="entree">
-          <p>CRM/ERP, sites web et identité visuelle, sur mesure, à Nantes.</p>
+          <p>CRM/ERP et outils sur mesure, sites web et identité visuelle, conçus à&nbsp;Nantes.</p>
           <a className="porte" href="#suite-accueil" data-ouvre="agence">
             Découvrir l’agence
             <Fleche />

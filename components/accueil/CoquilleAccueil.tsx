@@ -127,7 +127,8 @@ export default function CoquilleAccueil({
             if (origine === 'survol') router.replace(ADRESSE[m], { scroll: false });
             else router.push(ADRESSE[m], { scroll: false });
           },
-          origine === 'survol' ? 260 : 60,
+          // sous le balayage : la suite, plus bas que l'écran, attend que l'autre univers soit découvert
+          couvert() ? 620 : origine === 'survol' ? 260 : 60,
         );
       },
     });

@@ -8,7 +8,7 @@ import { REPOS, SCENES } from './partitions';
 /** Ce que les plans d'un écran bougent sous la souris, en pixels par unité de profondeur : presque rien (retour du 23/12/2026). */
 const PROFONDEUR = { x: 0.034, y: 0.02 };
 /** Dans l'écran scindé, le logiciel tient dans sa moitié : où son centre se pose, place qu'il peut prendre (parts de l'écran). */
-const MOITIE = { paysage: { x: 0.762, y: 0.375, l: 0.42, h: 0.44 }, portrait: { x: 0.76, y: 0.625, l: 0.4, h: 0.2 } };
+const MOITIE = { paysage: { x: 0.77, y: 0.325, l: 0.41, h: 0.355 }, portrait: { x: 0.79, y: 0.618, l: 0.38, h: 0.22 } };
 
 const doux = (a, b, v) => {
   const x = Math.min(1, Math.max(0, (v - a) / (b - a)));

@@ -18,6 +18,8 @@ export const MAINTIEN = 260;
 
 /** L'écran scindé : vu au moins `vu` ms, puis un vrai mouvement (`course` px) et une courte pause (`maintien` ms) l'ouvrent. */
 const SCISSION = { vu: 1000, course: 36, maintien: 280, duree: 1.35 };
+/** Rayon (px) dans lequel la souris compte comme posée. */
+const POSE = 70;
 /** L'inclinaison de la lame, en part de l'écran, de part et d'autre de son milieu (même valeur dans fond.js). */
 const BIAIS = { paysage: 0.065, portrait: 0.03 };
 const INTERACTIF = 'a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], .roman-rail, .acc-perle';
@@ -103,13 +105,13 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     etats.classe('ouvre', true);
     inertes();
     moteur?.surChoix(m, true);
-    surChoix(m);
     const fini = () => {
       Object.assign(S, { bascule: m === 'saas' ? 1 : 0, lame: false, na: 0, ns: 0, np: 0 });
       for (const v of ['--na', '--ns', '--np']) etats.variable(v, '0');
       poser();
       etats.classe('ouvre', false);
       surOuverture();
+      surChoix(m); // la page se met à jour une fois l'image posée : aucun à-coup pendant l'ouverture
       surFin(monde, origine);
     };
     if (calme || vite) {
@@ -195,11 +197,14 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       window.setTimeout(voir, 2200);
     } else voir();
   }
-  const viser = (m, delai, agir) => {
-    if (m === visee) return;
+  let ancre = [0, 0];
+  /** Vise un univers : il s'ouvre si la souris s'y pose pendant `delai`. Un long trajet dans la zone remet le compte à zéro. */
+  const viser = (m, delai, agir, x = 0, y = 0) => {
+    if (m === visee && Math.hypot(x - ancre[0], y - ancre[1]) < POSE) return;
     window.clearTimeout(attente);
     attente = 0;
     visee = m;
+    ancre = [x, y];
     if (m)
       attente = window.setTimeout(() => {
         attente = 0;
@@ -208,6 +213,11 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       }, delai);
   };
   const lacher = () => viser(null);
+  /** La souris va vers les boutons de l'univers ouvert (ils touchent le bord gauche) : ce n'est pas un départ. */
+  const versBoutons = (x, y) => {
+    const b = scene.querySelector(`.monde[data-de='${monde}'] .ctas`)?.getBoundingClientRect();
+    return !!b && x > 14 && x > b.left - 90 && x < b.right + 90 && y > b.top - 150 && y < b.bottom + 90;
+  };
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -223,7 +233,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
           pret = visible && parcouru > SCISSION.course && enHaut();
         etats.data('vise', pret ? m : '');
         if (!pret || bouton) return lacher();
-        viser(m, Math.max(SCISSION.maintien, visible + SCISSION.vu - performance.now()), (v) => ouvrir(v, 'survol'));
+        viser(m, Math.max(SCISSION.maintien, visible + SCISSION.vu - performance.now()), (v) => ouvrir(v, 'survol'), e.clientX, e.clientY);
         return;
       }
       const u = e.clientX / document.documentElement.clientWidth,
@@ -234,10 +244,16 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
         etats.variable('--pres', Math.max(0, Math.min(1, pres)).toFixed(3));
       }
       const autre = monde === 'agence' ? (u >= BORDS.droite && u < 1 ? 'saas' : null) : u <= BORDS.gauche ? 'agence' : null;
-      const libre = haut && !saisie && !e.buttons && (!bouton || bouton.classList.contains('bord')) && scene.contains(e.target) && !enCours();
-      viser(autre && libre ? autre : null, MAINTIEN, (v) => {
-        if (enHaut() && !saisie) choisir(v, 'survol');
-      });
+      const libre = haut && !saisie && !e.buttons && (!bouton || bouton.classList.contains('bord')) && scene.contains(e.target) && !enCours() && !versBoutons(e.clientX, e.clientY);
+      viser(
+        autre && libre ? autre : null,
+        MAINTIEN,
+        (v) => {
+          if (enHaut() && !saisie) choisir(v, 'survol');
+        },
+        e.clientX,
+        e.clientY,
+      );
     },
     ecoute,
   );
@@ -276,15 +292,6 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       if (coupe && window.scrollY > window.innerHeight * 0.12) ouvrir(monde, 'geste', true);
     },
     { ...ecoute, passive: true },
-  );
-  // le clavier qui entre dans une barre de navigation ouvre son univers : rien ne prend le focus sans se voir
-  tete.addEventListener(
-    'focusin',
-    (e) => {
-      const de = e.target.closest?.('[data-de]')?.dataset.de;
-      if (coupe && de && e.target.matches(':focus-visible')) ouvrir(de);
-    },
-    ecoute,
   );
   window.addEventListener(
     'keydown',

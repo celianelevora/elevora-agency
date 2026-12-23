@@ -28,7 +28,7 @@ export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p
         </div>
         <div className="monde__bas">
         <div className="entree">
-          <p>{accroche.join(' ')}</p>
+          <p>{accroche.join(' ').replace('€ HT', '€\u00A0HT')}</p>
           <a className="porte" href={ACCUEIL_PRODUIT} data-ouvre="saas">
             Découvrir le logiciel
             <Fleche />

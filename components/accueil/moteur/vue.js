@@ -231,8 +231,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       R.set(-tan * D2, lac * D2, 0);
       centre.copy(piv).lerp(dA.set(0, 0, -0.52).applyEuler(R).add(c), k);
     }
-    const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 0.42 + 0.3 * k),
-      h2 = souris.cy * (ag ? 0.55 * pas : 0.16 + 0.1 * k);
+    const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 0.24 + 0.3 * k),
+      h2 = souris.cy * (ag ? 0.55 * pas : 0.1 + 0.1 * k);
     q1.setFromEuler(e1.set(-tan * D2, lac * D2, 0, 'YXZ'));
     q2.setFromEuler(e1.set(-(tan + h2) * D2, (lac + l2) * D2, 0, 'YXZ'));
     c.sub(centre).applyQuaternion(q1.invert()).applyQuaternion(q2).add(centre);

@@ -170,6 +170,9 @@
 /* la lame découvre la barre de l'univers choisi */
 .acc-tete.lame [data-de='agence'] > .hdr { clip-path: inset(0 calc(99.5% - var(--front)) -100vh 0); }
 .acc-tete.lame [data-de='saas'] > .pdt-hdr { clip-path: inset(0 0 -100vh calc(var(--front) + 5.5%)); }
+/* la navigation attend que la perle soit rentrée à sa place */
+.acc-tete.lame .bar > :not(.hdr-logo),
+.acc-tete.lame .pdt-hdr__barre > :not(.pdt-marque) { opacity: clamp(0, calc(1 - var(--np, 0) * 6), 1); }
 .acc-tete.lame .acc-perle .univers__lien { opacity: 1; font-weight: 600; }
 .acc-tete.lame .acc-perle .univers__lien:first-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 4.7, 1) * 100%), #fff); }
 .acc-tete.lame .acc-perle .univers__lien:last-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 3.3, 1) * 100%), #fff); }
@@ -178,6 +181,7 @@
 @media (scripting: none) {
   .acc-tete.lame [data-de='agence'] { visibility: visible; }
   .acc-tete.lame [data-de='agence'] > .hdr { clip-path: none; background: rgba(8, 9, 22, 0.9); padding-top: 8px; padding-bottom: 8px; }
+  .acc-tete.lame .bar > :not(.hdr-logo) { opacity: 1; }
   .acc-tete.lame .acc-perle { display: none; }
 }
 
@@ -205,7 +209,7 @@
   .acc-tete.sur-scene .pdt-tiroir:not([hidden]) { top: 74px; max-height: calc(100dvh - 74px); }
   .acc-tete .passage-rang { top: 14px; }
   .acc-tete .acc-perle { right: calc(14px + 9px + 44px + 6px); left: auto; }
-  .acc-tete:not(.lame) .acc-perle .univers__lien.est-ici { display: none; }
+  .acc-tete .acc-perle .univers__lien.est-ici { display: none; }
   .acc-tete .acc-perle .univers__lien { font-size: 14px; padding: 0 7px; }
 }
 
@@ -243,5 +247,7 @@
   .acc-tete.lame .acc-perle { transform: none; }
   .acc-tete.lame [data-de='agence'] > .hdr,
   .acc-tete.lame [data-de='saas'] > .pdt-hdr { clip-path: none; }
+  .acc-tete.lame [data-de='agence'] > .hdr { opacity: clamp(0, calc(9.2 - var(--b) * 13), 1); }
+  .acc-tete.lame [data-de='saas'] > .pdt-hdr { opacity: clamp(0, calc(var(--b) * 13 - 9.2), 1); }
   .acc-tete.lame .acc-perle .univers__lien:is(:first-of-type, :last-of-type) { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 5.4, 1) * 100%), #fff); }
 }
