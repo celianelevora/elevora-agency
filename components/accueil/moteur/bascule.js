@@ -1,11 +1,26 @@
 /**
  * La bascule entre les deux univers : une seule valeur (S.bascule, 0 agence, 1 logiciel) commande le ciel,
- * les textes, les en-têtes et la perle. Elle ne se joue qu'en haut de page ; d'ailleurs, on remonte d'abord.
- * Fonctionne aussi sans la 3D (avant son chargement, ou en repli).
+ * les textes, les en-têtes et la perle. Fonctionne aussi sans la 3D (avant son chargement, ou en repli).
+ *
+ * Deux temps (retours de Célian du 23/12/2026) :
+ * 1. À L'ARRIVÉE, l'écran est SCINDÉ (S.lame) : la nuit à gauche, le jour à droite, une lame en biais au milieu.
+ *    Poser la souris dans une moitié, la toucher ou choisir au clavier l'ouvre en entier.
+ * 2. UNE FOIS OUVERT, rien ne bascule au milieu : il faut atteindre le bord opposé (BORDS) et y rester (MAINTIEN).
+ *    La souris posée sur un bouton, un lien ou le sommaire ne fait jamais basculer.
  */
 import gsap from 'gsap';
 import { tracePerle } from '../../perle-trace';
-import { defiler } from './navigation';
+
+/** Où commencent les deux bords qui font changer d'univers, en part de la largeur de l'écran. */
+export const BORDS = { gauche: 0.07, droite: 0.94 };
+/** Combien de temps la souris doit y rester, en millisecondes. */
+export const MAINTIEN = 260;
+
+/** L'écran scindé : vu au moins `vu` ms, puis un vrai mouvement (`course` px) et une courte pause (`maintien` ms) l'ouvrent. */
+const SCISSION = { vu: 1000, course: 36, maintien: 280, duree: 1.35 };
+/** L'inclinaison de la lame, en part de l'écran, de part et d'autre de son milieu (même valeur dans fond.js). */
+const BIAIS = { paysage: 0.065, portrait: 0.03 };
+const INTERACTIF = 'a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], .roman-rail, .acc-perle';
 
 /**
  * @param {object} o
@@ -13,12 +28,15 @@ import { defiler } from './navigation';
  * @param {HTMLElement} o.scene
  * @param {ReturnType<import('./etats').creerEtats>} o.etats
  * @param {'agence'|'saas'} o.depart
+ * @param {boolean} o.scinde l'écran arrive coupé en deux
  * @param {boolean} o.calme mouvement réduit
  * @param {(m: 'agence'|'saas') => void} o.surChoix un univers vient d'être choisi
  * @param {(m: 'agence'|'saas', origine: string) => void} o.surFin la bascule est finie : l'adresse peut suivre
+ * @param {() => void} o.surOuverture l'écran n'est plus scindé
  */
-export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surFin }) {
-  const S = { bascule: depart === 'saas' ? 1 : 0 },
+export function creerBascule({ tete, scene, etats, depart, scinde, calme, surChoix, surFin, surOuverture }) {
+  // na, ns : place des textes de chaque univers (1 dans sa moitié, 0 à sa place d'écran plein) ; np : place de la perle
+  const S = { bascule: scinde ? 0.5 : depart === 'saas' ? 1 : 0, lame: scinde, na: scinde ? 1 : 0, ns: scinde ? 1 : 0, np: scinde ? 1 : 0 },
     souris = { x: 0, y: 0, cx: 0, cy: 0 },
     arret = new AbortController(),
     ecoute = { signal: arret.signal };
@@ -27,56 +45,118 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
     saisie = false,
     survol = 0,
     attente = 0,
-    retard = null,
-    origine = 'adresse';
+    visee = null,
+    origine = 'adresse',
+    coupe = scinde, // rien n'est encore choisi
+    ouverture = null;
 
   const p = () => moteur?.p() ?? 0;
   const enHaut = () => window.scrollY < window.innerHeight * 0.06 && p() < 0.02;
+  const portrait = () => scene.clientWidth / window.innerHeight < 0.8;
+  const enCours = () => !!ouverture?.isActive();
   const inertes = () => {
-    for (const racine of [tete, scene]) for (const e of racine.querySelectorAll('[data-de]')) e.inert = e.dataset.de !== monde;
+    for (const racine of [tete, scene])
+      for (const e of racine.querySelectorAll('[data-de]')) e.inert = e.dataset.de !== monde && !(coupe && e.classList.contains('monde'));
   };
-  const limite = tete.querySelector('.acc-perle .perle__limite');
-  const perle = () => limite?.setAttribute('d', tracePerle(S.bascule, survol * (monde === 'saas' ? 0.22 : -0.22)));
+  const limite = tete.querySelector('.acc-perle .perle__limite'),
+    boule = tete.querySelector('.acc-perle .perle');
+  const perle = () => limite?.setAttribute('d', tracePerle(S.bascule, S.lame ? 0 : survol * (monde === 'saas' ? 0.22 : -0.22)));
+
+  /** La lame passe par la perle : on mesure son chemin, de sa place dans la barre jusqu'à la lame. */
+  const mesurer = () => {
+    if (!S.lame || !boule) return;
+    const b = boule.getBoundingClientRect(),
+      t = new DOMMatrix(getComputedStyle(boule.parentElement).transform).m41,
+      w = document.documentElement.clientWidth,
+      y = (b.top + b.height / 2) / window.innerHeight,
+      chemin = portrait() ? 0 : w * (0.5 + (0.5 - y) * 2 * BIAIS.paysage) - (b.left + b.width / 2 - t);
+    etats.variable('--perle', chemin.toFixed(1) + 'px');
+  };
+
   const poser = () => {
     etats.variable('--b', S.bascule.toFixed(4));
-    etats.variable('--front', (155 - 210 * S.bascule).toFixed(1) + '%');
-    etats.classe('passe', S.bascule > 0 && S.bascule < 1 && !calme);
+    etats.variable('--front', (155 - 210 * S.bascule).toFixed(2) + '%');
+    etats.classe('passe', !S.lame && S.bascule > 0 && S.bascule < 1 && !calme);
+    etats.classe('lame', S.lame);
+    if (S.lame) {
+      etats.variable('--na', S.na.toFixed(4));
+      etats.variable('--ns', S.ns.toFixed(4));
+      etats.variable('--np', S.np.toFixed(4));
+    }
     perle();
-    etats.data('monde', S.bascule > 0.6 ? 'saas' : 'agence');
+    etats.data('monde', S.lame ? monde : S.bascule > 0.6 ? 'saas' : 'agence');
     if (moteur && calme) moteur.dessiner();
   };
 
-  /** Choisit un univers. `d'où` : survol, geste, lien ou adresse (retour du navigateur). `surPlace` : sans remonter. */
+  /** L'écran scindé s'ouvre : la lame balaie l'autre moitié et les textes prennent leur place. `vite` : sans la lame. */
+  function ouvrir(m, dou = 'geste', vite = false) {
+    if (!coupe) return;
+    coupe = false;
+    window.clearTimeout(attente);
+    attente = 0;
+    visee = null;
+    monde = m;
+    origine = dou;
+    etats.data('choix', m);
+    etats.data('vise', '');
+    etats.classe('scinde', false);
+    etats.classe('ouvre', true);
+    inertes();
+    moteur?.surChoix(m, true);
+    surChoix(m);
+    const fini = () => {
+      Object.assign(S, { bascule: m === 'saas' ? 1 : 0, lame: false, na: 0, ns: 0, np: 0 });
+      for (const v of ['--na', '--ns', '--np']) etats.variable(v, '0');
+      poser();
+      etats.classe('ouvre', false);
+      surOuverture();
+      surFin(monde, origine);
+    };
+    if (calme || vite) {
+      // sans déplacement : la scène s'efface un instant et revient ouverte
+      ouverture = gsap
+        .timeline()
+        .to(scene, { opacity: 0, duration: 0.12, ease: 'none' })
+        .call(fini)
+        .to(scene, { opacity: 1, duration: 0.15, ease: 'none', clearProps: 'opacity' });
+      return;
+    }
+    const d = SCISSION.duree;
+    ouverture = gsap
+      .timeline({ onUpdate: poser, onComplete: fini })
+      // au-delà de 0,79 (ou en deçà de 0,21), la lame est hors de l'écran
+      .to(S, { bascule: m === 'saas' ? 0.79 : 0.21, duration: d, ease: 'power3.inOut' }, 0)
+      .to(S, { [m === 'saas' ? 'ns' : 'na']: 0, duration: d, ease: 'power3.inOut' }, 0.04)
+      .to(S, { np: 0, duration: d, ease: 'power3.inOut' }, 0);
+  }
+
+  /** Choisit un univers. `d'où` : survol, geste, lien ou adresse (retour du navigateur). `surPlace` : d'un coup, sous le balayage. */
   function choisir(m, dou = 'geste', surPlace = false) {
-    if (m === monde) return;
+    if (coupe) return ouvrir(m, dou);
+    if (m === monde || enCours()) return;
     monde = m;
     origine = dou;
     etats.data('choix', m);
     etats.classe('compris', true);
     inertes();
-    if (!surPlace && window.scrollY > 2) defiler(0);
     moteur?.surChoix(m);
     surChoix(m);
+    if (surPlace) {
+      gsap.killTweensOf(S);
+      S.bascule = m === 'saas' ? 1 : 0;
+      poser();
+      surFin(monde, origine);
+      return;
+    }
     gsap.to(S, {
       bascule: m === 'saas' ? 1 : 0,
-      duration: calme ? 0.15 : surPlace ? 0.3 : 1.5,
+      duration: calme ? 0.15 : 1.5,
       ease: calme ? 'none' : 'power2.inOut',
       overwrite: 'auto',
       onUpdate: poser,
       onComplete: () => surFin(monde, origine),
     });
   }
-  /** D'où que l'on soit : on remonte d'abord, le passage se fait ensuite sous les yeux. */
-  const passer = (m, dou = 'lien') => {
-    if (m === monde) return;
-    retard?.kill();
-    if (enHaut() || !moteur || calme) return choisir(m, dou);
-    // de très loin (la suite de la page), le voyage serait trop long : on repart du bas de la scène
-    const y = Math.min(window.scrollY, moteur.bas());
-    if (y < window.scrollY) defiler(y);
-    moteur.vers(0, 0.9);
-    retard = gsap.delayedCall(0.92, () => choisir(m, dou));
-  };
 
   const passage = tete.querySelector('.acc-perle');
   const tourner = (v) => {
@@ -93,41 +173,116 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
   };
   passage?.addEventListener('pointerenter', () => tourner(1), ecoute);
   passage?.addEventListener('pointerleave', () => tourner(0), ecoute);
-  for (const b of scene.querySelectorAll('.bord')) b.addEventListener('click', () => passer(b.dataset.vers, 'geste'), ecoute);
+  for (const b of scene.querySelectorAll('.bord')) b.addEventListener('click', () => choisir(b.dataset.vers), ecoute);
 
-  // du côté du logiciel, le texte et son bouton sont à gauche : tant que la souris est dessus, rien ne bascule
-  const surTexte = (e) => {
-    if (monde !== 'saas') return false;
-    const b = scene.querySelector('.saas-texte')?.getBoundingClientRect();
-    return !!b && e.clientX < b.right + 40 && e.clientY > b.top - 30;
+  // ---------- la souris ----------
+  /** Dans quelle moitié de l'écran scindé tombe ce point ? */
+  const moitie = (x, y) => {
+    const u = x / document.documentElement.clientWidth,
+      v = y / window.innerHeight;
+    return (portrait() ? v > 0.5 + (0.5 - u) * 2 * BIAIS.portrait : u > 0.5 + (0.5 - v) * 2 * BIAIS.paysage) ? 'saas' : 'agence';
   };
+  let visible = 0, // moment où l'écran scindé est vraiment vu (l'écran d'ouverture du site s'est effacé)
+    parcouru = 0,
+    ici = null;
+  const voir = () => {
+    visible ||= performance.now();
+  };
+  if (scinde) {
+    const html = document.documentElement;
+    if (document.querySelector('.elv-preloader') && html.dataset.ouverture !== 'vue' && html.dataset.preloader !== 'sortie') {
+      window.addEventListener('elevora:preloader-sortie', () => window.setTimeout(voir, 260), { ...ecoute, once: true });
+      window.setTimeout(voir, 2200);
+    } else voir();
+  }
+  const viser = (m, delai, agir) => {
+    if (m === visee) return;
+    window.clearTimeout(attente);
+    attente = 0;
+    visee = m;
+    if (m)
+      attente = window.setTimeout(() => {
+        attente = 0;
+        visee = null;
+        agir(m);
+      }, delai);
+  };
+  const lacher = () => viser(null);
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType === 'touch') return;
       souris.x = (e.clientX / window.innerWidth) * 2 - 1;
       souris.y = (e.clientY / window.innerHeight) * 2 - 1;
-      const haut = enHaut();
-      if (haut) {
-        const pres = monde === 'agence' ? souris.x : -souris.x;
-        etats.variable('--pres', Math.max(0, Math.min(1, (pres + 0.5) / 0.66)).toFixed(3));
+      const bouton = e.target.closest?.(INTERACTIF);
+      if (coupe) {
+        // le navigateur annonce la souris au chargement sans qu'elle ait bougé : seul un vrai trajet compte
+        if (ici) parcouru += Math.hypot(e.clientX - ici[0], e.clientY - ici[1]);
+        ici = [e.clientX, e.clientY];
+        const m = moitie(e.clientX, e.clientY),
+          pret = visible && parcouru > SCISSION.course && enHaut();
+        etats.data('vise', pret ? m : '');
+        if (!pret || bouton) return lacher();
+        viser(m, Math.max(SCISSION.maintien, visible + SCISSION.vu - performance.now()), (v) => ouvrir(v, 'survol'));
+        return;
       }
-      const but =
-        !haut || saisie || !scene.contains(e.target) || surTexte(e)
-          ? null
-          : souris.x > 0.16
-            ? 'saas'
-            : souris.x < -0.16
-              ? 'agence'
-              : null;
-      if (!but || but === monde) {
-        window.clearTimeout(attente);
-        attente = 0;
-      } else if (!attente)
-        attente = window.setTimeout(() => {
-          attente = 0;
-          if (enHaut()) choisir(but, 'survol');
-        }, 140);
+      const u = e.clientX / document.documentElement.clientWidth,
+        haut = enHaut();
+      if (haut) {
+        // le bord opposé s'éveille à mesure qu'on s'en approche, bien avant de basculer
+        const pres = monde === 'agence' ? (u - 0.72) / (BORDS.droite - 0.72) : (0.28 - u) / (0.28 - BORDS.gauche);
+        etats.variable('--pres', Math.max(0, Math.min(1, pres)).toFixed(3));
+      }
+      const autre = monde === 'agence' ? (u >= BORDS.droite && u < 1 ? 'saas' : null) : u <= BORDS.gauche ? 'agence' : null;
+      const libre = haut && !saisie && !e.buttons && (!bouton || bouton.classList.contains('bord')) && scene.contains(e.target) && !enCours();
+      viser(autre && libre ? autre : null, MAINTIEN, (v) => {
+        if (enHaut() && !saisie) choisir(v, 'survol');
+      });
+    },
+    ecoute,
+  );
+  document.documentElement.addEventListener('pointerleave', lacher, ecoute);
+  window.addEventListener('blur', lacher, ecoute);
+
+  // ---------- écran scindé : clic, doigt, molette et clavier ----------
+  scene.addEventListener(
+    'click',
+    (e) => {
+      const b = e.target.closest('[data-ouvre]');
+      if (b) e.preventDefault();
+      if (!coupe || (!b && e.target.closest('a, button'))) return;
+      ouvrir(b?.dataset.ouvre ?? moitie(e.clientX, e.clientY));
+    },
+    ecoute,
+  );
+  // le premier geste de défilement ouvre la moitié où l'on se trouve ; le suivant descend
+  let geste = -1e9;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || (!coupe && !enCours() && performance.now() - geste > 160)) return;
+      if (!scene.contains(e.target)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      geste = performance.now();
+      if (coupe && visible && Math.abs(e.deltaY) > 3) ouvrir(moitie(e.clientX, e.clientY));
+    },
+    { ...ecoute, passive: false, capture: true },
+  );
+  // une page rendue plus bas par le navigateur, ou défilée à la barre : l'écran scindé n'a plus lieu d'être
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (coupe && window.scrollY > window.innerHeight * 0.12) ouvrir(monde, 'geste', true);
+    },
+    { ...ecoute, passive: true },
+  );
+  // le clavier qui entre dans une barre de navigation ouvre son univers : rien ne prend le focus sans se voir
+  tete.addEventListener(
+    'focusin',
+    (e) => {
+      const de = e.target.closest?.('[data-de]')?.dataset.de;
+      if (coupe && de && e.target.matches(':focus-visible')) ouvrir(de);
     },
     ecoute,
   );
@@ -138,8 +293,13 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
       if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
       if (e.key === 'ArrowRight') choisir('saas');
       if (e.key === 'ArrowLeft') choisir('agence');
+      if (coupe && ['ArrowDown', 'PageDown'].includes(e.key)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        ouvrir(monde);
+      }
     },
-    ecoute,
+    { ...ecoute, capture: true },
   );
   let doigt = null;
   scene.addEventListener(
@@ -155,26 +315,37 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
       if (!doigt || !enHaut()) return;
       const t = e.changedTouches[0],
         x = t.clientX - doigt[0],
-        y = t.clientY - doigt[1];
+        y = t.clientY - doigt[1],
+        d = doigt;
       doigt = null;
+      if (coupe) {
+        if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) ouvrir(x < 0 ? 'saas' : 'agence');
+        else if (Math.abs(y) > 24) ouvrir(moitie(...d));
+        return; // un simple toucher devient un clic, traité plus haut
+      }
       if (Math.abs(x) > 60 && Math.abs(y) < 45) choisir(x < 0 ? 'saas' : 'agence');
     },
     { ...ecoute, passive: true },
   );
+  if (scinde) window.addEventListener('resize', mesurer, ecoute);
 
   inertes();
+  mesurer();
   poser();
+  if (scinde) document.fonts?.ready.then(mesurer);
   return {
     S,
     souris,
     monde: () => monde,
+    scinde: () => coupe,
+    occupe: () => coupe || enCours(),
     saisie: () => saisie,
     tenir: (v) => {
       saisie = v;
     },
     enHaut,
     choisir,
-    passer,
+    ouvrir,
     poser,
     inertes,
     /** La 3D est prête (ou coupée : null) : la bascule s'appuie dessus. */
@@ -184,8 +355,9 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
     detruire() {
       arret.abort();
       window.clearTimeout(attente);
-      retard?.kill();
+      ouverture?.kill();
       gsap.killTweensOf(S);
+      gsap.set(scene, { clearProps: 'opacity' });
     },
   };
 }

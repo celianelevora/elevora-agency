@@ -1,6 +1,6 @@
 /** Écran 5 : les modules. On en ajoute un, le logiciel s'enrichit. */
 import gsap from 'gsap';
-import { $$, NUAGE_A, NUAGE_B, el, eur, ic, nuage, tete } from './dessin';
+import { $$, el, eur, ic, tete } from './dessin';
 export function creerModules({ calme, reglages, annoncer, vit, flip }) {
   const M = {
     signe: [
@@ -60,7 +60,7 @@ export function creerModules({ calme, reglages, annoncer, vit, flip }) {
     DEP = ['signe', 'recur'];
   const x = el(`<section class="ecran mod" aria-label="Aperçu des modules : ajoutez un module, le logiciel s’enrichit">
       <div class="fen couche" data-z="0"><aside class="barre"><img class="barre-logo" alt="" data-logo><p class="soc">Atelier Brindeval</p><p class="grp"><i style="background:#8fb0ea"></i>Mes modules</p><div class="liste">${BASE.map(([i, t]) => `<p class="lien">${ic(i)}${t}</p>`).join('')}</div><p class="compte"><b></b> modules actifs</p></aside><div class="corps">${tete('Pilotage', '#4b78c9', 'Mon espace')}<div class="cases"></div><p class="plus-tard">À ajouter quand vous en avez besoin</p></div></div>
-      <div class="rayon couche" data-z="44" role="group" aria-label="Modules à ajouter"></div>${nuage(NUAGE_A, 'left:-14%;bottom:-26%;width:58%')}${nuage(NUAGE_B, 'right:-16%;bottom:-24%;width:50%')}</section>`);
+      <div class="rayon couche" data-z="44" role="group" aria-label="Modules à ajouter"></div></section>`);
   const o = { el: x, cadre: [872, 560], main: -1e9 };
   const cases = x.querySelector('.cases'),
     liste = x.querySelector('.liste'),

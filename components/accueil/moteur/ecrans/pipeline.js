@@ -1,6 +1,6 @@
 /** Écran 2 : le suivi des prospects. Les cartes se déplacent à la souris, au doigt et au clavier. */
 import gsap from 'gsap';
-import { $$, NUAGE_B, NUAGE_C, av, clamp, el, eur, ic, nuage, tete } from './dessin';
+import { $$, av, clamp, el, eur, ic, tete } from './dessin';
 export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, billet, toucher, saisir }) {
   const COL = [
     ['contact', 'Contact pris', '#7a8294', 25],
@@ -30,8 +30,7 @@ export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, b
       <div class="fen couche" data-z="0"><div class="corps">${tete('Commercial', '#2fa37e', 'Pipeline', `<div class="outils"><span class="seg fixe"><i class="ici">${ic('pipe')}Colonnes</i><i>Liste</i></span><span class="pile">${av('CV')}${av('TL')}${av('NR')}</span><span class="noir">${ic('plus')}Nouvelle affaire</span></div>`)}
       <div class="kpis"><div class="kpi"><span>Affaires ouvertes</span><b data-k="n"></b></div><div class="kpi"><span>Montant ouvert</span><b data-k="o"></b></div><div class="kpi"><span>Montant probable</span><b data-k="p"></b></div><div class="kpi vert"><span>Gagné ce mois</span><b data-k="g"></b></div></div>
       <div class="cols">${COL.map(([id, n, c]) => `<div class="col ${id}" data-c="${id}"><p class="col-t">${id === 'gagnee' ? `<i class="rg">${ic('ok')}</i>` : `<i class="d" style="background:${c}"></i>`}<span>${n}</span><b class="nb"></b></p><p class="mt">Montant <b></b></p><div class="pose"></div></div>`).join('')}</div></div></div>
-      <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez une carte de côté' : 'Déplacez une carte'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div>
-      ${nuage(NUAGE_B, 'right:-13%;bottom:-23%;width:56%')}${nuage(NUAGE_C, 'left:-12%;bottom:-15%;width:40%')}</section>`);
+      <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez une carte de côté' : 'Déplacez une carte'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div></section>`);
   const o = { el: x, cadre: [872, 560], main: -1e9 };
   const cols = $$(x, '.col'),
     pose = (c) => x.querySelector(`.col[data-c=${c}] .pose`),

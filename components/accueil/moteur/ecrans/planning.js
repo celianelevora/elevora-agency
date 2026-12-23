@@ -1,6 +1,6 @@
 /** Écran 3 : le planning. Un rendez-vous ne se pose jamais sur un créneau déjà pris. */
 import gsap from 'gsap';
-import { $$, NUAGE_A, NUAGE_C, av, clamp, el, ic, nuage, tete } from './dessin';
+import { $$, av, clamp, el, ic, tete } from './dessin';
 export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, toucher, saisir }) {
   const J = [
       ['lun.', 11],
@@ -29,8 +29,7 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
       <div class="fen couche" data-z="0"><div class="corps">${tete('Pilotage', '#4b78c9', 'Planning', `<div class="outils"><span class="seg fixe"><i>Jour</i><i class="ici">Semaine</i></span><span class="noir">${ic('plus')}Nouvel élément</span></div>`)}
       <div class="semaine"><b>11 au 15 janvier 2027</b><span class="charge">${['CV', 'TL', 'NR'].map((k) => `<span data-q="${k}">${av(k)}<i class="jauge"><i></i></i><small></small></span>`).join('')}</span></div>
       <div class="gril"><div class="heures">${Array.from({ length: H1 - H0 }, (_, i) => `<small style="top:${(i / (H1 - H0)) * 100}%">${i + H0}\u00a0h</small>`).join('')}</div>${J.map(([n, d], i) => `<div class="jr${i === 3 ? ' auj' : ''}" data-j="${i}"><p><small>${n}</small><b>${d}</b></p><div class="pose"></div><small class="tps"></small></div>`).join('')}</div></div></div>
-      <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez un rendez-vous de côté' : 'Déplacez un rendez-vous'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div>
-      ${nuage(NUAGE_A, 'left:-15%;bottom:-24%;width:60%')}${nuage(NUAGE_C, 'right:-11%;bottom:-14%;width:40%')}</section>`);
+      <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez un rendez-vous de côté' : 'Déplacez un rendez-vous'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div></section>`);
   const o = { el: x, cadre: [872, 580], main: -1e9 };
   const jrs = $$(x, '.jr'),
     B = {},

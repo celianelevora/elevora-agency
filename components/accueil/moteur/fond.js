@@ -22,10 +22,11 @@ float gn(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*f*(f*(f*6.-15.)+10.); retur
 float nue(vec2 p){ float s=0.,a=.5; mat2 m=mat2(1.62,1.18,-1.18,1.62); for(int i=0;i<6;i++){ s+=a*gn(p); p=m*p+3.7; a*=.52; } return s; }
 float fbm(vec2 p){ float s=0.,a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){ s+=a*vn(p); p=m*p; a*=.5; } return s; }`;
 // passage d'un monde à l'autre : un front de nuage, de droite à gauche. 0 = nuit, 1 = jour.
+// L'écran scindé de l'arrivée ajoute 2 (paysage) ou 4 (portrait) à la valeur : le front devient une lame nette, en biais (BIAIS, bascule.js).
 export const NUEE =
   BRUIT +
   /* glsl */ `
-float nuee(vec2 e){ if(bascule<=0.) return 0.; if(bascule>=1.) return 1.; float b=fbm(vec2(e.x*2.2,e.y*2.6)+temps*.03)-.5; return smoothstep(-.16,.16,e.x+b*.7-mix(1.55,-.55,bascule)); }`;
+float nuee(vec2 e){ if(bascule>1.5){ float b=bascule-2., s=e.x-(e.y-.5)*.13; if(b>1.5){ b-=2.; s=1.-e.y+(e.x-.5)*.06; } return smoothstep(-.0007,.0007,s-mix(1.55,-.55,b)); } if(bascule<=0.) return 0.; if(bascule>=1.) return 1.; float b=fbm(vec2(e.x*2.2,e.y*2.6)+temps*.03)-.5; return smoothstep(-.16,.16,e.x+b*.7-mix(1.55,-.55,bascule)); }`;
 
 // nuages calculés en volume (reconstruction/nuages.py) : x = lumière, y = creux, z = opacité. Une lente ondulation les garde vivants.
 export const NACRE = /* glsl */ `

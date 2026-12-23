@@ -1,6 +1,6 @@
 /** Écran 4 : la facture, avec ses mentions obligatoires. Client et montants fictifs. */
 import gsap from 'gsap';
-import { $$, NUAGE_B, NUAGE_C, el, eur, ic, nuage } from './dessin';
+import { $$, el, eur, ic } from './dessin';
 export function creerFacture({ calme, vit }) {
   const L = [
     ['Façade de vitrine', 'Fabrication sur mesure, chêne et verre', 1, 900],
@@ -14,8 +14,7 @@ export function creerFacture({ calme, vit }) {
       <div class="f-tot"><p><span>Total HT</span><b>${eur(1350, 2)}</b></p><p><span>TVA 20 %</span><b>${eur(270, 2)}</b></p><p class="g"><span>Total TTC</span><b>${eur(1620, 2)}</b></p></div>
       <p class="f-bas">Conditions de règlement : 30 jours. Aucun escompte pour paiement anticipé. En cas de retard : pénalités au taux légal applicable et indemnité forfaitaire de 40 € pour frais de recouvrement.</p></div><span class="tampon">Payée</span></div>
       <div class="flot couche mentions" data-z="58"><p class="f-l">Mentions obligatoires</p>${['Numéro unique et sans trou', 'SIREN et TVA des deux parties', 'Échéance et pénalités'].map((t) => `<p>${ic('ok')}${t}</p>`).join('')}</div>
-      <div class="flot couche paiement" data-z="72"><i class="pastille">${ic('ok')}</i><span><b>Paiement reçu</b><small>Virement, rapproché seul</small></span><b class="plus">+ ${eur(1620)}</b></div>
-      ${nuage(NUAGE_B, 'left:-34%;bottom:-13%;width:92%')}${nuage(NUAGE_C, 'right:-44%;bottom:-6%;width:76%')}</section>`);
+      <div class="flot couche paiement" data-z="72"><i class="pastille">${ic('ok')}</i><span><b>Paiement reçu</b><small>Virement, rapproché seul</small></span><b class="plus">+ ${eur(1620)}</b></div></section>`);
   const o = { el: x, cadre: [448, 634] };
   o.raz = () => {
     x.classList.remove('payee');

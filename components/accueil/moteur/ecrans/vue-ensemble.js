@@ -1,6 +1,6 @@
 /** Écran 1 : la vue d'ensemble. Une facture en retard est payée, les chiffres suivent. */
 import gsap from 'gsap';
-import { $$, NUAGE_A, NUAGE_C, av, barre, clamp, el, eur, ic, nuage, tete } from './dessin';
+import { $$, av, barre, clamp, el, eur, ic, tete } from './dessin';
 export function creerVueEnsemble({ calme, vit, compter }) {
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
     F = [8420, 9150, 11300, 10640, 12880, 13450, 9720, 6310, 14200, 15860, 16940, 13130],
@@ -14,8 +14,7 @@ export function creerVueEnsemble({ calme, vit, compter }) {
       <div class="barres"><p class="leg"><i class="b"></i>Facturé TTC<i class="m"></i>Encaissé</p><div class="aire"><span class="gr" style="bottom:100%">18 k€</span><span class="gr" style="bottom:66.6%">12 k€</span><span class="gr" style="bottom:33.3%">6 k€</span><span class="gr" style="bottom:0">0</span>${MOIS.map((m, i) => `<div class="mois" data-i="${i}"><div class="paire"><i class="b"></i><i class="m"></i></div><small>${m}</small></div>`).join('')}<div class="bulle" aria-hidden="true"></div></div></div></div></div></div></div>
       <div class="flot couche paiement" data-z="46"><i class="pastille">${ic('ok')}</i><span><b>Paiement reçu</b><small>Librairie Orvaline</small></span><b class="plus">+ ${eur(1620)}</b></div>
       <div class="flot couche mini" data-z="64"><p class="mini-t"><span>Atelier Brindeval</span><em>Facture</em><small>FA-2026-104</small></p><p><span>Étagères murales</span><b>${eur(900)}</b></p><p><span>Pose sur place</span><b>${eur(450)}</b></p><p><span>TVA 20 %</span><b>${eur(270)}</b></p><p class="tot"><span>Total TTC</span><b>${eur(1620)}</b></p><p class="etat"><span class="att">En retard de 6 jours</span><span class="pay">${ic('ok')}Payée</span></p></div>
-      <div class="flot couche rdv" data-z="34"><span class="jx"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="arc" cx="24" cy="24" r="20" pathLength="100"/></svg><b>J−2</b></span><span><small>Prochain rendez-vous</small><b>Pose de la façade</b><small>jeudi 14 janvier, 9 h</small></span></div>
-      ${nuage(NUAGE_A, 'left:-16%;bottom:-25%;width:62%')}${nuage(NUAGE_C, 'right:-12%;bottom:-17%;width:46%')}</section>`);
+      <div class="flot couche rdv" data-z="34"><span class="jx"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="arc" cx="24" cy="24" r="20" pathLength="100"/></svg><b>J−2</b></span><span><small>Prochain rendez-vous</small><b>Pose de la façade</b><small>jeudi 14 janvier, 9 h</small></span></div></section>`);
   const o = { el: x, n: 12, paye: false, cadre: [900, 560] };
   const K = (k) => x.querySelector(`[data-k=${k}]`),
     somme = (t) => t.slice(12 - o.n).reduce((a, b) => a + b, 0);
@@ -68,7 +67,34 @@ export function creerVueEnsemble({ calme, vit, compter }) {
     });
     gsap.set($$(x, '.mini,.rdv,.paiement'), { opacity: 0 });
   };
+  /** L'écran scindé montre déjà tout sauf le paiement : à l'ouverture, l'histoire continue au lieu de recommencer. */
+  let garde = false;
+  o.garder = () => {
+    if (calme) return;
+    garde = true;
+    o.tl?.kill();
+    gsap.set($$(x, '.paiement'), { opacity: 0 });
+    gsap.set($$(x, '.mini,.rdv'), { opacity: 1, '--dy': '0px' });
+  };
+  const payer = (quand) =>
+    gsap
+      .timeline({ delay: vit(quand) })
+      .fromTo($$(x, '.paiement'), { opacity: 0, '--dy': '-26px' }, { opacity: 1, '--dy': '0px', duration: vit(0.9), ease: 'power3.out' })
+      .call(
+        () => {
+          o.paye = true;
+          x.classList.add('payee');
+          tracer(0.9);
+        },
+        null,
+        vit(0.4),
+      );
   o.debut = () => {
+    if (garde) {
+      garde = false;
+      o.tl = payer(0.5);
+      return;
+    }
     o.paye = false;
     x.classList.remove('payee');
     $$(x, '.paire i').forEach((i) => gsap.set(i, { scaleY: 0 }));
@@ -83,21 +109,7 @@ export function creerVueEnsemble({ calme, vit, compter }) {
         { opacity: 1, '--dy': '0px', duration: vit(1), ease: 'power3.out', stagger: vit(0.14) },
         vit(0.5),
       )
-      .fromTo(
-        $$(x, '.paiement'),
-        { opacity: 0, '--dy': '-26px' },
-        { opacity: 1, '--dy': '0px', duration: vit(0.8), ease: 'back.out(1.5)' },
-        vit(2.6),
-      )
-      .call(
-        () => {
-          o.paye = true;
-          x.classList.add('payee');
-          tracer(0.9);
-        },
-        null,
-        vit(3),
-      );
+      .add(payer(0), vit(2.6));
   };
   o.fige = () => {
     o.tl?.progress(1);

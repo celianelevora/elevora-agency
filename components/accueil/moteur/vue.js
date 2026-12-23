@@ -111,7 +111,10 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     pVu = '',
     racontable = monde === 'saas',
     prepare = true,
-    fige = null;
+    fige = null,
+    repos8 = 0, // décalage horizontal du cadre au repos ; l'écran scindé y ajoute le sien
+    ouvert = 0, // le cadran a sa propre inertie : il ne s'emballe pas avec le défilement
+    present = 0;
   const etape = (nom) => scene.querySelector(`[data-etape="${nom}"]`);
   const course = () => Math.max(1, hauteur - cadre.h);
 
@@ -129,6 +132,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     const pr = cam.projectionMatrix.elements;
     pr[8] = ((cx - 958) * ech) / (w / 2);
     pr[9] = (-(cy - 540) * ech) / (h / 2);
+    repos8 = pr[8];
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     for (const o of tous) o.u.ecran.value.set(w * ratio, h * ratio);
     st.u.bas.value = portrait ? 1 : 0;
@@ -155,9 +159,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   // ---------- à chaque image ----------
   const cible = () => Math.min(1, Math.max(0, window.scrollY / course()));
   const proche = (but) => ARRETS[monde].reduce((x, y) => (Math.abs(y - but) < Math.abs(x - but) ? y : x));
-  let dernier = 0,
-    elan = 0,
-    pAvant = 0;
+  let dernier = 0;
   function lire(t) {
     const but = cible();
     if (calme) p = proche(but);
@@ -187,18 +189,32 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     e1 = new THREE.Euler(0, 0, 0, 'YXZ'),
     centre = new THREE.Vector3();
   const t0 = performance.now();
+  let vuA = t0;
+  // Inertie en temps réel : la même douceur sur un écran à 60 ou à 240 images par seconde.
+  const suit = (dt, vitesse) => 1 - Math.exp(-dt * vitesse);
   function dessiner() {
     if (!dec) return;
     const { ech, portrait, orbite, w, h } = cadre;
     const t = fige ?? (calme ? 0 : (performance.now() - t0) / 1000),
       sf = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 9 + 1.35),
       immobile = tactile || calme;
+    const mt = performance.now(),
+      dt = Math.min(0.1, (mt - vuA) / 1000);
+    vuA = mt;
     if (fige === null) {
-      souris.cx += ((immobile ? 0 : souris.x) - souris.cx) * 0.045;
-      souris.cy += ((immobile ? 0 : souris.y) - souris.cy) * 0.045;
+      const k = suit(dt, 1.7);
+      souris.cx += ((immobile ? 0 : souris.x) - souris.cx) * k;
+      souris.cy += ((immobile ? 0 : souris.y) - souris.cy) * k;
     }
-    const j = S.bascule > 0.001,
-      n = S.bascule < 0.999,
+    // l'écran scindé glisse la statue vers sa moitié, sans toucher au ciel
+    const glisse = S.lame && !portrait ? S.na * 0.2 : 0;
+    if (cam.projectionMatrix.elements[8] !== repos8 + glisse) {
+      cam.projectionMatrix.elements[8] = repos8 + glisse;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }
+    const front = S.lame ? S.bascule + (portrait ? 4 : 2) : S.bascule,
+      j = S.lame || S.bascule > 0.001,
+      n = S.lame || S.bascule < 0.999,
       ag = monde === 'agence',
       X = ag ? V : W,
       k = Math.min(1, p * 12),
@@ -215,8 +231,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       R.set(-tan * D2, lac * D2, 0);
       centre.copy(piv).lerp(dA.set(0, 0, -0.52).applyEuler(R).add(c), k);
     }
-    const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 1.5 * pas * (1 + 0.4 * k)),
-      h2 = souris.cy * 0.55 * pas;
+    const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 0.42 + 0.3 * k),
+      h2 = souris.cy * (ag ? 0.55 * pas : 0.16 + 0.1 * k);
     q1.setFromEuler(e1.set(-tan * D2, lac * D2, 0, 'YXZ'));
     q2.setFromEuler(e1.set(-(tan + h2) * D2, (lac + l2) * D2, 0, 'YXZ'));
     c.sub(centre).applyQuaternion(q1.invert()).applyQuaternion(q2).add(centre);
@@ -230,7 +246,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     vo.u.monte.value = (portrait ? 0.02 : 0) - (ag ? 0 : W.pres * 0.42);
     for (const o of tous) {
       o.u.temps.value = t;
-      o.u.bascule.value = S.bascule;
+      o.u.bascule.value = front;
     }
     fo.u.souffle.value = sf;
     for (const o of jour) o.mesh.visible = j;
@@ -266,16 +282,18 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     fo.u.suite.value = ag ? V.profond : 0;
     fo.u.voyage.value = ag ? 0 : Math.max(0, -c.z) * 0.62;
     // le cadran d'or et ses comètes
-    ca.mesh.visible = n && ag && V.cadran > 0.001;
-    ca.u.present.value = V.cadran;
-    ca.u.ouvre.value = V.ouvre;
-    ca.u.tour.value = V.tour * 5 + t;
-    elan += (Math.min(1, Math.abs(p - pAvant) * 260) - elan) * 0.06;
-    pAvant = p;
-    ca.u.elan.value = elan;
+    // (retour de Célian du 23/12/2026 : « un peu plus léger ». Les traînées s'ouvrent à leur propre rythme, le
+    // tour ne dépend presque plus du défilement et la souris incline à peine l'ensemble)
+    const douce = fige === null && !calme;
+    ouvert += (V.ouvre - ouvert) * (douce ? suit(dt, V.ouvre < ouvert ? 5 : 0.9) : 1);
+    present += (V.cadran - present) * (douce ? suit(dt, V.cadran < present ? 6 : 1.6) : 1);
+    ca.mesh.visible = n && ag && present > 0.001 && V.cadran > 0.001;
+    ca.u.present.value = present * Math.min(1, V.cadran * 4) * 0.82;
+    ca.u.ouvre.value = ouvert;
+    ca.u.tour.value = V.tour * 0.9 + t * 0.5;
     ca.u.milieu.value = c.distanceTo(piv) * 0.98;
     ca.u.taille.value = F * ech * ratio;
-    ca.mesh.rotation.set((-67 + souris.cy * 3.5) * D2, (lac + souris.cx * 5) * D2, (9 + souris.cx * 2.5) * D2, 'YXZ');
+    ca.mesh.rotation.set((-67 + souris.cy * 0.9) * D2, (lac + souris.cx * 1.2) * D2, (9 + souris.cx * 0.5) * D2, 'YXZ');
     ca.u.curseur.value.set(souris.cx * 0.5 + 0.5, 0.5 - souris.cy * 0.5, immobile ? 0 : 1);
     if (portrait) ca.u.texte.value.set(0.5, 0.16, 0.5, 0.14);
     else ca.u.texte.value.set(0.19, 0.5, 0.16, 0.09);
@@ -284,7 +302,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       bu.u.comP.value[i].copy(x).applyMatrix4(bu.inverse);
       bu.u.comC.value[i].copy(ca.couleurs[i]);
     });
-    bu.u.comete.value = V.cadran * Math.min(1, V.ouvre * 2);
+    bu.u.comete.value = present * Math.min(1, ouvert * 2);
     for (const [o, x] of [
       [t1, V.t1],
       [t2, V.t2],
@@ -304,6 +322,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       vivant: racontable && !prepare,
       p,
       bascule: S.bascule,
+      coupe: S.lame,
+      moitie: S.lame ? S.ns : 0,
+      decale: (glisse / 2) * w,
       points,
       arrets: ARRETS.saas,
       w,
@@ -422,14 +443,17 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       // l'état vrai revient avant la fin de l'image : le visiteur ne voit rien et peut déjà basculer
       const m0 = monde,
         b0 = S.bascule,
+        l0 = S.lame,
         p0 = p;
       monde = m;
       S.bascule = b;
+      S.lame = false;
       p = i / PAS;
       appliquer();
       dessiner();
       monde = m0;
       S.bascule = b0;
+      S.lame = l0;
       p = p0;
       pVu = '';
       appliquer();
@@ -475,6 +499,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   prepare = false;
   monde = bascule.monde();
   if (monde === 'saas') racontable = true;
+  if (S.lame) ecrans.E.vue.garder();
   taille();
   p = calme ? proche(cible()) : cible();
   etapeVue = p;
@@ -487,7 +512,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       course,
       fin: () => Math.min(document.documentElement.scrollHeight - window.innerHeight, hauteur - cadre.h * (monde === 'agence' ? 0.42 : 0.16)),
       actif: () => vivant && !document.body.style.overflow,
-      occupe: bascule.saisie,
+      occupe: () => bascule.saisie() || bascule.occupe(),
     });
   etats.classe('pret', true);
 
@@ -511,7 +536,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     bas: () => course(),
     /** La suite de la page commence ici : au-delà, les en-têtes reprennent leur fond. */
     seuil: () => course(), // au-delà, la scène s'en va : l'en-tête reprend son fond
-    surChoix(m) {
+    surChoix(m, ouverture = false) {
       nav?.stop();
       monde = m;
       hauteur = piste.offsetHeight;
@@ -519,7 +544,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       if (window.scrollY <= 2) p = 0;
       if (m === 'saas') {
         racontable = true;
-        ecrans.E.vue.vide();
+        if (ouverture) ecrans.E.vue.garder();
+        else ecrans.E.vue.vide();
       }
       relancer();
     },
