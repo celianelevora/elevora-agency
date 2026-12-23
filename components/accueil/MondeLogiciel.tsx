@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
-import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
+import { ACCUEIL_PRODUIT, NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { SCENE_LOGICIEL } from '@/lib/produit-textes';
 import Fleche from './Fleche';
 
@@ -14,6 +14,9 @@ export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p
     <section className="monde saas" data-etape="saas" data-de="saas" aria-label={`${NOM_PRODUIT}, le logiciel`}>
       <p className="cache">{APERCU}</p>
       <div className="saas-texte monde__texte">
+        <div className="monde__interieur">
+        <div className="monde__titre">
+        <p className="moitie-nom" aria-hidden="true">{NOM_PRODUIT}, le logiciel</p>
         <Titre className="grand-titre">
           <span className="cache">{NOM_PRODUIT} : </span>
           Devis, factures,
@@ -22,20 +25,33 @@ export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p
           <br />
           au même <em>endroit</em>.
         </Titre>
+        </div>
+        <div className="monde__bas">
+        <div className="entree">
+          <p>{accroche.join(' ')}</p>
+          <a className="porte" href={ACCUEIL_PRODUIT} data-ouvre="saas">
+            Découvrir le logiciel
+            <Fleche />
+          </a>
+        </div>
         <div className="ctas">
           <Link className="cta" href={PAGES_PRODUIT.modules} prefetch={false}>
             {SCENE_LOGICIEL.modules}
             <Fleche />
           </Link>
         </div>
+        </div>
+        </div>
       </div>
       <p className="ligne">
-        {accroche.map((l, i) => (
-          <Fragment key={l}>
-            {i > 0 && <br />}
-            {l}
-          </Fragment>
-        ))}
+        <span>
+          {accroche.map((l, i) => (
+            <Fragment key={l}>
+              {i > 0 && <br />}
+              {l}
+            </Fragment>
+          ))}
+        </span>
       </p>
     </section>
   );

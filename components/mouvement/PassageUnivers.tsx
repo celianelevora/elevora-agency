@@ -1,16 +1,16 @@
 'use client';
 
 /**
- * LE PASSAGE d'un monde à l'autre (transition signature, 16/12/2026).
+ * LE PASSAGE d'un univers à l'autre : un balayage vers le haut (retour de Célian du 23/12/2026).
  *
- * - Vers le PRODUIT, l'interface tranche la matière : huit colonnes gris perle, tracées comme une
- *   grille d'interface, montent l'une après l'autre, puis repartent vers le haut sur la nouvelle page.
- * - Vers l'AGENCE, la matière revient : trois dalles de nuit portant chacune un morceau de la statue
- *   descendent et se rejoignent (la statue se recompose), puis s'ouvrent vers le bas.
+ * Un grand pan aux bords obliques monte du bas de l'écran, couvre tout, la page change et revient en haut
+ * dessous, puis il s'en va par le haut et découvre l'autre site. Une seule direction, 900 ms au plus hors
+ * chargement, jamais de remontée visible du défilement. Même geste dans les deux sens.
  *
  * Déclenchement : tout lien `a[data-passage="agence|produit"]` (commutateur, portes du seuil), au clic
- * simple ; Ctrl, Maj, clic milieu, nouvel onglet gardent le comportement normal du navigateur.
- * Retour et avance du navigateur entre les deux mondes : le rideau se pose et s'ouvre aussitôt.
+ * simple ; Ctrl, Maj, clic milieu, nouvel onglet gardent le comportement normal du navigateur. L'accueil à deux
+ * univers l'emprunte aussi quand on n'est pas en haut de page (passage-registre.ts, `obtenirBalayage`).
+ * Retour et avance du navigateur entre les deux univers : même balayage, la hauteur de lecture est rendue dessous.
  *
  * Sûreté (jamais d'écran bloqué) : limite de 4 s entre le changement de page demandé et l'ouverture,
  * remise à zéro au retour depuis le cache du navigateur, aucun blocage des clics hors transition.
@@ -20,38 +20,46 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { NOM_PRODUIT } from '@/lib/produit';
 import { STATUE_SEUIL } from '@/lib/fonds';
-import { COURBE, DECALAGE, DUREE, gsap, preparerGsap, reduit } from '@/lib/mouvement';
-import { estAccueil, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
+import { DUREE, gsap, preparerGsap, reduit } from '@/lib/mouvement';
+import { couvert, definirBalayage, estAccueil, marquerArrivee, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
 import './mouvement.css';
 import './passage.css';
 
-const COLONNES = 8;
-const DALLES = 3;
+/** Durées du balayage, en secondes : couvrir, laisser la page se poser, découvrir (total : 0,88 s). */
+const COUVRIR = 0.4;
+const POSER = 0.05;
+const DECOUVRIR = 0.43;
 const LIMITE_MS = 4000;
 
 type Phase = 'repos' | 'couverture' | 'attente' | 'revelation';
+
+/** Une page remontée ou rendue à sa hauteur, d'un coup (elle est couverte). */
+function allerA(y: number) {
+  window.scrollTo({ top: y, behavior: 'instant' });
+}
+/** Le défilement rendu par le navigateur au retour : le sien, ou le nôtre (`manual`) quand le balayage doit d'abord couvrir. */
+function defilement(mode: ScrollRestoration) {
+  try {
+    window.history.scrollRestoration = mode;
+  } catch {
+    /* navigateur sans ce réglage : le sien reste */
+  }
+}
 
 export default function PassageUnivers() {
   const pathname = usePathname();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
-  const etat = useRef<{ phase: Phase; vers: Univers; cible: string; limite: number; tl: gsap.core.Timeline | null; finCouverture: number }>({
-    phase: 'repos', vers: 'produit', cible: '', limite: 0, tl: null, finCouverture: 0,
+  const etat = useRef<{ phase: Phase; vers: Univers; cible: string; retour: boolean; limite: number; tl: gsap.core.Timeline | null }>({
+    phase: 'repos', vers: 'produit', cible: '', retour: false, limite: 0, tl: null,
   });
   const cheminPrecedent = useRef<string | null>(null);
+  /** Hauteur de lecture de chaque page quittée par un passage. */
+  const hauteurs = useRef(new Map<string, number>());
 
-  /* ---------- éléments ---------- */
-  const elements = useCallback(() => {
+  const pieces = useCallback(() => {
     const root = rootRef.current!;
-    return {
-      root,
-      // Seulement les pièces affichées (le téléphone en replie une partie) : le rythme reste juste.
-      colonnes: Array.from(root.querySelectorAll<HTMLElement>('.passage__colonne')).filter((n) => n.offsetParent !== null),
-      dalles: Array.from(root.querySelectorAll<HTMLElement>('.passage__dalle')).filter((n) => n.offsetParent !== null),
-      titreProduit: root.querySelector<HTMLElement>('.passage__titre--produit')!,
-      titreAgence: root.querySelector<HTMLElement>('.passage__titre--agence')!,
-      traits: Array.from(root.querySelectorAll<HTMLElement>('.passage__trait')),
-    };
+    return { root, pans: Array.from(root.querySelectorAll<HTMLElement>('.passage__pan')), titre: root.querySelector<HTMLElement>('.passage__titre')! };
   }, []);
 
   /** Remet le rideau au repos : invisible, sans effet sur les clics. */
@@ -60,108 +68,86 @@ export default function PassageUnivers() {
     e.tl?.kill();
     e.tl = null;
     e.phase = 'repos';
+    e.retour = false;
     window.clearTimeout(e.limite);
+    document.documentElement.removeAttribute('data-passage');
     const root = rootRef.current;
     if (!root) return;
     root.dataset.etat = 'repos';
-    document.documentElement.removeAttribute('data-passage');
-    const el = elements();
-    // Seulement ce que GSAP a posé : les dalles gardent leur variable --i (position de leur morceau de statue).
-    gsap.set([...el.colonnes, ...el.dalles, el.titreProduit, el.titreAgence, ...el.traits], { clearProps: 'transform,opacity,visibility' });
-    // Le rideau lui-même : seulement l'opacité (son style porte aussi --passage-statue, à garder).
+    const { pans, titre } = pieces();
+    gsap.set([...pans, titre], { clearProps: 'transform' });
     gsap.set(root, { clearProps: 'opacity,visibility' });
-  }, [elements]);
+  }, [pieces]);
 
-  /** Pose le rideau fermé, sans mouvement (après le prélude du seuil, ou au retour navigateur). */
+  const preparer = useCallback((vers: Univers) => {
+    const p = pieces();
+    p.root.dataset.vers = vers;
+    p.root.dataset.etat = 'actif';
+    document.documentElement.setAttribute('data-passage', vers);
+    return p;
+  }, [pieces]);
+
+  /** Pose le pan fermé, sans mouvement (après le prélude du seuil, ou quand le navigateur a déjà bougé la page). */
   const fermerInstantane = useCallback((vers: Univers) => {
-    const el = elements();
-    el.root.dataset.vers = vers;
-    el.root.dataset.etat = 'actif';
-    document.documentElement.setAttribute('data-passage', vers);
-    gsap.set(vers === 'produit' ? el.colonnes : el.dalles, { yPercent: 0 });
-    // Le rideau est posé d'un coup (il prend le relais d'un geste déjà joué) ; seul le titre entre.
-    const titre = vers === 'produit' ? el.titreProduit : el.titreAgence;
-    if (reduit()) {
-      gsap.set(titre, { autoAlpha: 1, y: 0 });
-      gsap.set(el.traits, { scaleX: 1 });
-    } else {
-      gsap.fromTo(titre, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: COURBE.entree });
-      gsap.fromTo(el.traits, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: COURBE.entree });
-    }
-  }, [elements]);
+    const { pans, titre } = preparer(vers);
+    gsap.set(pans, { yPercent: 0 });
+    gsap.set(titre, { yPercent: 0 });
+  }, [preparer]);
 
-  /** Ferme le rideau en mouvement. Résout quand l'écran est couvert. */
+  /** Le pan monte et couvre l'écran. */
   const fermer = useCallback((vers: Univers) => new Promise<void>((resolve) => {
-    const el = elements();
-    el.root.dataset.vers = vers;
-    el.root.dataset.etat = 'actif';
-    document.documentElement.setAttribute('data-passage', vers);
-    const titre = vers === 'produit' ? el.titreProduit : el.titreAgence;
+    const { root, pans, titre } = preparer(vers);
     const tl = gsap.timeline({ onComplete: resolve });
     etat.current.tl = tl;
     if (reduit()) {
-      gsap.set(vers === 'produit' ? el.colonnes : el.dalles, { yPercent: 0 });
-      gsap.set(titre, { autoAlpha: 1, y: 0 });
-      gsap.set(el.traits, { scaleX: 1 });
-      tl.fromTo(el.root, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUREE.reduit, ease: 'none' });
+      gsap.set([...pans, titre], { yPercent: 0 });
+      tl.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: DUREE.reduit, ease: 'none' });
       return;
     }
-    if (vers === 'produit') {
-      tl.fromTo(el.colonnes, { yPercent: 101 }, { yPercent: 0, duration: 0.78, ease: COURBE.geste, stagger: DECALAGE.serre });
-    } else {
-      tl.fromTo(el.dalles, { yPercent: -101 }, { yPercent: 0, duration: 0.86, ease: COURBE.geste, stagger: DECALAGE.standard });
-    }
-    tl.fromTo(titre, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: DUREE.standard, ease: COURBE.entree }, '-=0.28')
-      .fromTo(el.traits, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: COURBE.entree }, '<');
-  }), [elements]);
+    tl.fromTo(pans, { yPercent: 101 }, { yPercent: 0, duration: COUVRIR - 0.06, ease: 'power2.inOut', stagger: 0.06 })
+      .fromTo(titre, { yPercent: 130 }, { yPercent: 0, duration: COUVRIR, ease: 'power3.out' }, 0.1);
+  }), [preparer]);
 
-  /** Ouvre le rideau sur la nouvelle page, puis le remet au repos. */
-  const ouvrir = useCallback((vers: Univers) => {
+  /** Le pan repart vers le haut et découvre la page, puis se range. */
+  const ouvrir = useCallback(() => {
     const e = etat.current;
     e.phase = 'revelation';
     window.clearTimeout(e.limite);
-    const el = elements();
-    const titre = vers === 'produit' ? el.titreProduit : el.titreAgence;
+    const { root, pans, titre } = pieces();
     e.tl?.kill();
     const tl = gsap.timeline({ onComplete: repos });
     e.tl = tl;
     if (reduit()) {
-      tl.to(el.root, { autoAlpha: 0, duration: DUREE.reduit, ease: 'none' });
+      tl.to(root, { autoAlpha: 0, duration: DUREE.reduit, ease: 'none' });
       return;
     }
-    tl.to(titre, { autoAlpha: 0, y: -10, duration: DUREE.court, ease: COURBE.sortie });
-    if (vers === 'produit') {
-      tl.to(el.colonnes, { yPercent: -101, duration: 0.82, ease: COURBE.geste, stagger: DECALAGE.serre }, '-=0.12');
-    } else {
-      tl.to(el.dalles, { yPercent: 101, duration: 0.9, ease: COURBE.geste, stagger: { each: DECALAGE.standard, from: 'center' } }, '-=0.12');
-    }
-  }, [elements, repos]);
+    // le second pan mène : sa lisière claire suit et ferme la marche
+    tl.to(titre, { yPercent: -130, duration: DECOUVRIR * 0.7, ease: 'power2.in' }, 0)
+      .to([...pans].reverse(), { yPercent: -101, duration: DECOUVRIR - 0.06, ease: 'power2.inOut', stagger: 0.06 }, 0);
+  }, [pieces, repos]);
 
-  /** Arrivée sur l'accueil par le passage « agence » : on saute le seuil, droit sur l'ouverture de l'agence. */
-  const passerLeSeuil = useCallback(() => {
-    const seuil = document.getElementById('seuil');
-    if (!seuil || !seuil.classList.contains('seuil--accueil')) return;
-    const y = seuil.getBoundingClientRect().bottom + window.scrollY;
-    const html = document.documentElement;
-    const avant = html.style.scrollBehavior;
-    html.style.scrollBehavior = 'auto';
-    window.scrollTo(0, y);
-    html.style.scrollBehavior = avant;
-  }, []);
-
-  /** Ouvre après au moins deux images (la nouvelle page est peinte sous le rideau) et un temps de lecture du titre. */
-  const ouvrirBientot = useCallback((vers: Univers) => {
-    const e = etat.current;
-    const attente = Math.max(0, e.finCouverture + 260 - performance.now());
+  /** Découvre après deux images : la nouvelle page est peinte sous le pan. */
+  const ouvrirBientot = useCallback(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       window.setTimeout(() => {
-        if (etat.current.phase !== 'attente') return;
-        // Si le routeur a remis la page en haut entre-temps, on repasse le seuil avant d'ouvrir.
-        if (vers === 'agence' && window.location.pathname === '/' && etat.current.cible === '/') passerLeSeuil();
-        ouvrir(vers);
-      }, attente);
+        if (etat.current.phase === 'attente') ouvrir();
+      }, POSER * 1000);
     }));
-  }, [ouvrir, passerLeSeuil]);
+  }, [ouvrir]);
+
+  /** La page quittée : on retient où en était la lecture, le retour du navigateur la rendra sous le pan. */
+  const quitter = useCallback(() => {
+    hauteurs.current.set(window.location.pathname, window.scrollY);
+    defilement('manual');
+  }, []);
+
+  const attendre = useCallback(() => {
+    const e = etat.current;
+    e.phase = 'attente';
+    e.limite = window.setTimeout(() => {
+      if (etat.current.phase === 'attente') ouvrir();
+    }, LIMITE_MS);
+  }, [ouvrir]);
 
   /* ---------- lancement depuis un lien ---------- */
   const lancer = useCallback(async (vers: Univers, url: URL) => {
@@ -169,7 +155,7 @@ export default function PassageUnivers() {
     e.phase = 'couverture';
     e.vers = vers;
     e.cible = url.pathname;
-    // La page d'arrivée se charge pendant que le rideau se ferme : l'attente sous le rideau reste courte.
+    // La page d'arrivée se charge pendant que le pan monte : l'attente dessous reste courte.
     try { router.prefetch(url.pathname); } catch { /* préchargement facultatif */ }
     memoriserUnivers(vers);
     const prelude = obtenirPrelude();
@@ -184,13 +170,28 @@ export default function PassageUnivers() {
       fermerInstantane(vers);
     }
     if (etat.current.phase !== 'couverture') return; // annulé entre-temps (retour navigateur)
-    e.phase = 'attente';
-    e.finCouverture = performance.now();
-    e.limite = window.setTimeout(() => {
-      if (etat.current.phase === 'attente') ouvrir(vers);
-    }, LIMITE_MS);
+    quitter();
+    marquerArrivee(true);
+    attendre();
     router.push(url.pathname + url.search + url.hash);
-  }, [fermer, fermerInstantane, ouvrir, router]);
+  }, [attendre, fermer, fermerInstantane, quitter, router]);
+
+  /** Entre les deux accueils, plus bas que le premier écran : la scène change sous le pan, page en haut. */
+  const balayer = useCallback(async (vers: Univers, chemin: string, changer: () => void) => {
+    const e = etat.current;
+    if (e.phase !== 'repos') return;
+    e.phase = 'couverture';
+    e.vers = vers;
+    e.cible = chemin;
+    await fermer(vers);
+    if (etat.current.phase !== 'couverture') return;
+    quitter();
+    allerA(0);
+    changer();
+    attendre();
+    ouvrirBientot();
+  }, [attendre, fermer, ouvrirBientot, quitter]);
+  useEffect(() => definirBalayage(balayer), [balayer]);
 
   useEffect(() => {
     preparerGsap();
@@ -206,7 +207,7 @@ export default function PassageUnivers() {
       if (url.origin !== window.location.origin) return;
       // Même page (porte « agence » du seuil sur l'accueil) : le seuil s'en charge lui-même.
       if (url.pathname === window.location.pathname) return;
-      // Entre les deux accueils, la scène bascule sous les yeux : components/accueil/CoquilleAccueil.tsx s'en charge.
+      // Entre les deux accueils, components/accueil/CoquilleAccueil.tsx s'en charge.
       if (estAccueil(url.pathname) && estAccueil(window.location.pathname)) return;
       ev.preventDefault(); // le lien de Next voit l'évènement déjà traité et ne navigue pas lui-même
       if (etat.current.phase !== 'repos') return; // double clic pendant un passage : ignoré
@@ -214,10 +215,40 @@ export default function PassageUnivers() {
     };
     // Retour depuis le cache du navigateur (page figée en plein passage) : rideau levé.
     const onPageShow = (ev: PageTransitionEvent) => { if (ev.persisted) repos(); };
+
+    // Retour et avance du navigateur d'un univers à l'autre : on couvre d'abord, Next change la page ensuite.
+    let rejeu = false;
+    const onPop = async (ev: PopStateEvent) => {
+      if (rejeu) return;
+      const e = etat.current;
+      const ancien = cheminPrecedent.current;
+      const nouveau = window.location.pathname;
+      if (!ancien || ancien === nouveau || e.phase !== 'repos') return;
+      const vers = universDe(nouveau);
+      if (vers === 'seuil' || universDe(ancien) === 'seuil' || universDe(ancien) === vers) return;
+      const bas = window.innerHeight * 0.06;
+      if (estAccueil(ancien) && estAccueil(nouveau) && window.scrollY < bas && (hauteurs.current.get(nouveau) ?? 0) < bas) return; // la scène bascule
+      ev.stopImmediatePropagation();
+      e.phase = 'couverture';
+      e.vers = vers;
+      e.cible = nouveau;
+      e.retour = true;
+      hauteurs.current.set(ancien, window.scrollY);
+      memoriserUnivers(vers);
+      if (window.history.scrollRestoration === 'manual') await fermer(vers);
+      else fermerInstantane(vers); // le navigateur a déjà bougé la page : on la couvre tout de suite
+      if (etat.current.phase !== 'couverture') return;
+      marquerArrivee(true);
+      attendre();
+      rejeu = true;
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+      rejeu = false;
+    };
     document.addEventListener('click', onClick, true);
     window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('popstate', onPop, true);
 
-    // La statue du rideau « matière » : chargée quand le navigateur est libre (jamais avant l'essentiel),
+    // La statue du pan de nuit : chargée quand le navigateur est libre (jamais avant l'essentiel),
     // ou dès qu'un lien de passage est survolé, touché ou atteint au clavier.
     let charge = false;
     const charger = () => {
@@ -246,69 +277,52 @@ export default function PassageUnivers() {
     return () => {
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('popstate', onPop, true);
       if (!w.requestIdleCallback) window.clearTimeout(idle);
       document.removeEventListener('pointerover', intention);
       document.removeEventListener('touchstart', intention);
       document.removeEventListener('focusin', intention);
     };
-  }, [lancer, repos, router]);
+  }, [attendre, fermer, fermerInstantane, lancer, repos, router]);
 
-  /* ---------- arrivée sur la nouvelle page (ou retour navigateur) ---------- */
+  /* ---------- arrivée sur la nouvelle page ---------- */
   useLayoutEffect(() => {
     const precedent = cheminPrecedent.current;
     cheminPrecedent.current = pathname;
     if (precedent === null || precedent === pathname) return;
     const e = etat.current;
     const nouvel = universDe(pathname);
-    if (nouvel !== 'seuil') {
-      // Le dernier monde visité est celui qu'on propose en premier au retour (hors accueil, qui contient les deux).
-      if (nouvel === 'produit' || pathname !== '/') memoriserUnivers(nouvel);
-    }
-
-    if (e.phase === 'attente' && pathname === e.cible) {
-      if (e.vers === 'agence' && pathname === '/') passerLeSeuil();
-      ouvrirBientot(e.vers);
+    // Le dernier univers visité est celui qu'on propose en premier au retour (hors accueil, qui contient les deux).
+    if (nouvel !== 'seuil' && (nouvel === 'produit' || pathname !== '/')) memoriserUnivers(nouvel);
+    if (e.phase === 'repos') return;
+    // La nouvelle entrée d'historique reprend le défilement ordinaire du navigateur.
+    defilement('auto');
+    if (pathname !== e.cible) {
+      if (e.phase !== 'revelation') ouvrir(); // autre lien en plein passage : on lève le rideau proprement
       return;
     }
-    if (e.phase !== 'repos') {
-      // Navigation imprévue en plein passage (retour navigateur, autre lien) : on lève le rideau proprement.
-      ouvrir(e.vers);
-      return;
+    if (e.phase !== 'attente') return;
+    if (e.retour) {
+      const y = hauteurs.current.get(pathname) ?? 0;
+      allerA(y);
+      requestAnimationFrame(() => {
+        if (couvert()) allerA(y);
+      });
     }
-    // Retour / avance du navigateur d'un monde à l'autre : le rideau se pose avant la peinture, puis s'ouvre.
-    const ancien = universDe(precedent);
-    if (ancien === 'seuil' || nouvel === 'seuil' || ancien === nouvel) return;
-    if (estAccueil(precedent) && estAccueil(pathname)) return;
-    e.phase = 'attente';
-    e.vers = nouvel;
-    e.cible = ''; // retour navigateur : la position de défilement rendue par le navigateur est gardée
-    e.finCouverture = performance.now() - 120;
-    fermerInstantane(nouvel);
-    e.limite = window.setTimeout(() => { if (etat.current.phase === 'attente') ouvrir(nouvel); }, LIMITE_MS);
-    ouvrirBientot(nouvel);
-  }, [pathname, fermerInstantane, ouvrir, ouvrirBientot, passerLeSeuil]);
+    ouvrirBientot();
+  }, [pathname, ouvrir, ouvrirBientot]);
 
   return (
     <div ref={rootRef} className="passage" data-etat="repos" data-vers="produit" aria-hidden="true">
-      <div className="passage__colonnes">
-        {Array.from({ length: COLONNES }, (_, i) => (
-          <span key={i} className="passage__colonne" />
-        ))}
-      </div>
-      <div className="passage__dalles">
-        {Array.from({ length: DALLES }, (_, i) => (
-          <span key={i} className="passage__dalle" style={{ '--i': i } as React.CSSProperties}>
-            <span className="passage__statue" />
-          </span>
-        ))}
-      </div>
-      <p className="passage__titre passage__titre--produit">
-        <span>{NOM_PRODUIT}</span>
-        <span className="passage__trait" />
-      </p>
-      <p className="passage__titre passage__titre--agence">
-        <span>L’agence</span>
-        <span className="passage__trait" />
+      <span className="passage__pan passage__pan--lisiere" />
+      <span className="passage__pan passage__pan--fond">
+        <span className="passage__statue" />
+      </span>
+      <p className="passage__masque">
+        <span className="passage__titre">
+          <span className="passage__nom passage__nom--produit">{NOM_PRODUIT}</span>
+          <span className="passage__nom passage__nom--agence">L’agence</span>
+        </span>
       </p>
     </div>
   );

@@ -1,75 +1,46 @@
-/* LE PASSAGE d'un monde à l'autre (components/mouvement/PassageUnivers.tsx).
-   Au repos : invisible, aucun effet sur les clics. Couleurs de la charte uniquement. */
+/* LE PASSAGE d'un univers à l'autre (components/mouvement/PassageUnivers.tsx) : un pan oblique qui monte, couvre,
+   puis s'en va par le haut. Au repos : invisible, aucun effet sur les clics. */
 .passage {
-  position: fixed; inset: 0;
+  --biais: 13vh;
+  position: fixed; inset: 0; overflow: hidden;
   z-index: 2147483000; /* au-dessus de l'en-tête et du bandeau, sous le préchargeur */
   pointer-events: none;
   visibility: hidden;
 }
 .passage[data-etat="actif"] { visibility: visible; pointer-events: auto; cursor: progress; }
 
-.passage__colonnes, .passage__dalles { position: absolute; inset: 0; display: flex; visibility: hidden; }
-.passage[data-etat="actif"][data-vers="produit"] .passage__colonnes,
-.passage[data-etat="actif"][data-vers="agence"] .passage__dalles { visibility: visible; }
-
-/* Interface : huit colonnes gris perle, traits de grille bleus très fins, bord d'attaque net. */
-.passage__colonne {
-  position: relative; flex: 1 1 0; height: 100%;
-  background-color: var(--cream);
-  background-image:
-    linear-gradient(rgba(27, 79, 138, 0.07) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(227, 237, 248, 0.9), rgba(234, 233, 238, 0) 46%);
-  background-size: 100% 64px, 100% 100%;
-  box-shadow: inset 1px 0 0 rgba(27, 79, 138, 0.10);
+/* Plus haut que l'écran de deux biais : au repos, l'écran est entièrement couvert malgré les bords obliques. */
+.passage__pan {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--biais) * -1); height: calc(100% + var(--biais) * 2);
+  clip-path: polygon(0 var(--biais), 100% 0, 100% calc(100% - var(--biais)), 0 100%);
+  transform: translateY(101%);
   will-change: transform;
 }
-.passage__colonne::before { /* bord d'attaque : le trait qui « tranche » */
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
-  background: var(--klein-bright);
-}
-/* Une marge de 1 px évite tout liseré entre deux colonnes à certaines largeurs. */
-.passage__colonne + .passage__colonne { margin-left: -1px; }
+/* la lisière : une lumière qui précède le pan à l'aller et le suit au départ */
+.passage__pan--lisiere { background: linear-gradient(100deg, #1b4f8a, #6ea4ec 55%, #dbe8ff); }
+.passage[data-vers="produit"] .passage__pan--lisiere { background: linear-gradient(100deg, #235fa6, #8db8f3 60%, #e8527e 130%); }
 
-/* Matière : trois dalles de nuit, chacune porte sa part de la statue (qui se recompose). */
-.passage__dalle {
-  position: relative; flex: 1 1 0; height: 100%; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, var(--night) 0%, var(--night-deep) 70%);
-  will-change: transform;
+/* vers le logiciel : le jour */
+.passage__pan--fond {
+  background:
+    radial-gradient(70% 46% at 50% 50%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #eef4fd 0%, #d6e4f8 48%, #bcd3f1 100%);
 }
-.passage__dalle + .passage__dalle { margin-left: -1px; }
-.passage__statue {
-  position: absolute; top: 0; bottom: 0;
-  width: 100vw; left: calc(-100vw * var(--i) / 3);
-  background: var(--passage-statue, none) center / cover no-repeat;
-}
-.passage__dalle::after { /* lisière de lumière sur le bord d'attaque (bas), bleu vers rose */
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, rgba(43, 108, 196, 0.9), rgba(232, 82, 126, 0.75));
-}
+/* vers l'agence : la nuit et la statue */
+.passage[data-vers="agence"] .passage__pan--fond { background: radial-gradient(90% 70% at 50% 44%, #16244c 0%, #0d0d1a 72%); }
+.passage__statue { position: absolute; inset: var(--biais) 0; background: var(--passage-statue, none) center / cover no-repeat; opacity: 0; }
+.passage[data-vers="agence"] .passage__statue { opacity: 0.5; }
 
-/* Le nom du monde où l'on entre, au centre, le temps d'un souffle. */
-.passage__titre {
-  position: absolute; left: 50%; top: 50%; margin: 0;
-  translate: -50% -50%;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
-  visibility: hidden; opacity: 0;
-  white-space: nowrap; pointer-events: none;
+/* Le nom de l'univers où l'on entre : il monte avec le pan, derrière sa ligne. */
+.passage__masque {
+  position: absolute; left: 0; right: 0; top: 50%; margin: 0;
+  translate: 0 -50%;
+  overflow: hidden; text-align: center;
+  font: 500 clamp(40px, 5.4vw, 92px)/1.24 var(--serif);
+  letter-spacing: -0.02em; white-space: nowrap;
 }
-.passage__titre--produit {
-  font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
-  color: var(--night); padding-left: 0.24em;
-}
-.passage__titre--agence {
-  font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(30px, 4vw, 46px);
-  letter-spacing: -0.01em; color: var(--cream);
-}
-.passage__trait { display: block; width: 72px; height: 1px; transform-origin: left center; }
-.passage__titre--produit .passage__trait { background: var(--klein); }
-.passage__titre--agence .passage__trait { background: rgba(234, 233, 238, 0.6); }
-
-@media (max-width: 767px) {
-  /* Téléphone : quatre colonnes (les quatre dernières restent repliées), deux dalles. */
-  .passage__colonne:nth-child(n + 5) { display: none; }
-  .passage__dalle:nth-child(3) { display: none; }
-  .passage__statue { left: calc(-100vw * var(--i) / 2); }
-}
+.passage__titre { display: block; transform: translateY(130%); will-change: transform; }
+.passage__nom { display: none; }
+.passage[data-vers="produit"] .passage__nom--produit { display: inline; color: #12264f; }
+.passage[data-vers="agence"] .passage__nom--agence { display: inline; font-style: italic; color: #e9e6ed; }

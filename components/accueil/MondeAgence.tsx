@@ -6,12 +6,25 @@ export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
   return (
     <section className="monde agence" data-etape="agence" data-de="agence" aria-label="Elevora, l’agence">
       <div className="monde__texte">
+        <div className="monde__interieur">
+        <div className="monde__titre">
+        <p className="moitie-nom">L’agence</p>
         <Titre className="grand-titre">
           Le digital qui donne
           <br />
           de la <em>puissance</em>
           <br />à votre marque.
         </Titre>
+        </div>
+        <div className="monde__bas">
+        {/* l'écran scindé de l'arrivée : la promesse et une seule porte ; les deux boutons reviennent une fois l'univers ouvert */}
+        <div className="entree">
+          <p>CRM/ERP, sites web et identité visuelle, sur mesure, à Nantes.</p>
+          <a className="porte" href="#suite-accueil" data-ouvre="agence">
+            Découvrir l’agence
+            <Fleche />
+          </a>
+        </div>
         <div className="ctas">
           <Link className="cta" href="/contact" prefetch={false}>
             Parler de votre projet
@@ -21,11 +34,15 @@ export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
             Voir notre portfolio
           </Link>
         </div>
+        </div>
+        </div>
       </div>
       <p className="ligne">
-        CRM/ERP et outils sur mesure.
-        <br />
-        Sites web et identité visuelle. Nantes.
+        <span>
+          CRM/ERP et outils sur mesure.
+          <br />
+          Sites web et identité visuelle. Nantes.
+        </span>
       </p>
     </section>
   );

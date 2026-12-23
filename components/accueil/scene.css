@@ -255,13 +255,14 @@
   -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--front) - 18%), transparent calc(var(--front) + 4%));
   mask-image: linear-gradient(90deg, #000 calc(var(--front) - 18%), transparent calc(var(--front) + 4%));
 }
-/* l'autre monde affleure au bord : une lueur, un mot, un trait ; ils s'éveillent quand la souris approche */
+/* l'autre monde affleure au bord : une lueur, un mot, un trait ; ils s'éveillent quand la souris approche.
+   Largeur : la zone qui fait basculer (BORDS, moteur/bascule.js) */
 .acc .bord {
   position: absolute;
   z-index: 3;
   top: 0;
   bottom: 0;
-  width: 17vw;
+  width: 6vw;
   margin: 0;
   padding: 0;
   border: 0;
@@ -345,7 +346,7 @@
 }
 .acc.compris .bord span,
 .acc.compris .bord i {
-  opacity: calc(var(--pres) * 1.6 - 0.7);
+  opacity: calc(0.4 + var(--pres) * 0.6);
 }
 .acc.descend .bord {
   opacity: 0;
@@ -635,8 +636,8 @@
   visibility: hidden;
 }
 /* l'image de l'autre univers, posée après l'hydratation, ne compte pas comme un nouvel affichage de la page */
-.acc[data-monde='saas']:not(.anime):not(.sans3d) .repli:not(.repli-jour),
-.acc[data-monde='agence']:not(.anime):not(.sans3d) .repli-jour {
+.acc[data-monde='saas']:not(.anime, .sans3d, .lame) .repli:not(.repli-jour),
+.acc[data-monde='agence']:not(.anime, .sans3d, .lame) .repli-jour {
   visibility: hidden;
 }
 /* sans 3D : tout se lit à la suite, sur les images d'origine */
@@ -693,4 +694,291 @@
 .acc .hote,
 .acc .etape-ecran {
   display: contents;
+}
+
+/* =====================================================================
+   L'ÉCRAN SCINDÉ de l'arrivée (retour de Célian du 23/12/2026) : la nuit à gauche, le jour à droite, une lame en
+   biais (57 % de la largeur en haut, 44 % en bas) ; au téléphone, l'agence en haut et le logiciel en bas.
+   « scinde » : rien n'est choisi. « lame » : la lame est à l'écran (jusqu'à la fin de l'ouverture).
+   --front : place de la lame ; --na, --ns : 1 quand les textes sont dans leur moitié, 0 à leur place d'écran plein.
+   ===================================================================== */
+.acc {
+  --marge: clamp(22px, 4vw, 80px);
+}
+.acc .moitie-nom,
+.acc .entree,
+.acc .lame-trait {
+  display: none;
+}
+.acc .monde__titre,
+.acc .monde__bas {
+  position: relative;
+}
+.acc.lame .agence,
+.acc.lame .repli-nuit {
+  clip-path: polygon(0 0, calc(var(--front) + 6.5%) 0, calc(var(--front) - 6.5%) 100%, 0 100%);
+}
+.acc.lame :is(.saas, .ecrans, .repli-jour, .voile-jour) {
+  clip-path: polygon(calc(var(--front) + 6.5%) 0, 100% 0, 100% 100%, calc(var(--front) - 6.5%) 100%);
+}
+.acc.lame .voile-nuit {
+  clip-path: polygon(0 0, calc(var(--front) + 6.5%) 0, calc(var(--front) - 6.5%) 100%, 0 100%);
+  opacity: var(--v);
+}
+.acc.lame .monde,
+.acc.lame .ecrans,
+.acc.lame .repli-jour {
+  opacity: 1;
+  transform: none;
+}
+.acc.lame .repli:not(.repli-jour) {
+  transform: translateX(calc(var(--na) * -10%));
+}
+/* le jour : un voile clair sous le titre de la moitié, qui laisse sa place à celui de l'écran plein */
+.acc.lame .voile-jour {
+  opacity: var(--v);
+  background: none;
+}
+.acc.lame .voile-jour::before,
+.acc.lame .voile-jour::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.acc.lame .voile-jour::before {
+  opacity: var(--ns);
+  background: linear-gradient(0deg, rgba(248, 250, 254, 0.82) 8%, rgba(248, 250, 254, 0.52) 34%, rgba(248, 250, 254, 0) 56%);
+}
+.acc.lame .voile-jour::after {
+  opacity: calc(1 - var(--ns));
+  background: linear-gradient(90deg, rgba(248, 250, 254, 0.46) 0%, rgba(248, 250, 254, 0.26) 26%, rgba(248, 250, 254, 0) 46%);
+}
+
+/* la lame : un filet de lumière, un halo côté nuit, une ombre douce côté jour */
+.acc.lame .lame-trait {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  transform: translateX(calc(var(--front) - 50%));
+}
+.acc .lame-trait i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 180vh;
+  margin: -90vh 0 0 -130px;
+  rotate: atan2(13vw, 100vh);
+  background:
+    linear-gradient(90deg, rgba(150, 188, 255, 0) 0%, rgba(150, 188, 255, 0.16) 34%, rgba(214, 229, 255, 0.5) 49.6%, transparent 49.6%),
+    linear-gradient(90deg, transparent 50.4%, rgba(30, 62, 124, 0.26) 50.4%, rgba(30, 62, 124, 0.07) 62%, rgba(30, 62, 124, 0) 78%);
+}
+.acc .lame-trait i::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), #fff 50%, rgba(255, 255, 255, 0.75));
+}
+
+/* les textes de chaque moitié */
+.acc.lame .monde__interieur {
+  --n: var(--na);
+}
+.acc.lame .saas .monde__interieur {
+  --n: var(--ns);
+  transform: translateX(calc(var(--n) * (52.5vw - var(--marge))));
+}
+.acc.lame .monde__titre {
+  transform: translateY(calc(var(--n) * var(--monte)));
+  --monte: calc(clamp(22px, 3.4vh, 40px) + 52px - 154px);
+}
+.acc.lame .grand-titre {
+  --taille: 0.72;
+  transform-origin: 0 100%;
+  transform: scale(calc(1 - var(--n) * (1 - var(--taille))));
+}
+.acc.lame .moitie-nom {
+  position: absolute;
+  left: 2px;
+  bottom: calc(72% + 18px);
+  display: block;
+  margin: 0;
+  font: 600 clamp(14px, 1.05vw, 18px)/1.2 var(--texte);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: calc(var(--n) * 3 - 2);
+}
+.acc.lame .entree {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 18px;
+  width: min(31vw, 430px);
+  height: 154px;
+  opacity: calc(var(--n) * 3 - 2);
+}
+.acc.lame .entree p {
+  margin: 0;
+  font-size: clamp(15px, 1.08vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.acc.lame .agence .entree p,
+.acc.lame .agence .moitie-nom {
+  color: rgba(255, 255, 255, 0.86);
+}
+.acc.lame .saas .entree p,
+.acc.lame .saas .moitie-nom {
+  color: rgba(13, 13, 26, 0.84);
+}
+.acc .porte {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15.5px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.42s var(--ease),
+    box-shadow 0.42s;
+}
+.acc .agence .porte {
+  color: #0d0d1a;
+  background: linear-gradient(180deg, #ffffff, #e9e6ed 60%, #d3d8e8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 18px 40px -14px rgba(140, 180, 255, 0.55);
+}
+.acc .saas .porte {
+  color: #fff;
+  background: linear-gradient(180deg, #2b4f93, #14285a 55%, #0f1c42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 6px rgba(11, 27, 56, 0.25),
+    0 18px 40px -14px rgba(20, 40, 90, 0.7);
+}
+.acc .porte svg {
+  transition: transform 0.42s var(--ease);
+}
+.acc .porte:hover {
+  transform: translateY(-2px);
+}
+.acc .porte:hover svg,
+.acc[data-vise='agence'] .agence .porte svg,
+.acc[data-vise='saas'] .saas .porte svg {
+  transform: translateX(5px);
+}
+.acc.lame .ctas,
+.acc.lame .ligne span {
+  opacity: calc(1 - var(--na));
+}
+.acc.lame .saas :is(.ctas, .ligne span) {
+  opacity: calc(1 - var(--ns));
+}
+.acc.lame .ctas {
+  pointer-events: none;
+}
+.acc.scinde .ctas {
+  visibility: hidden;
+}
+.acc.scinde .entree {
+  pointer-events: auto;
+}
+.acc.lame:not(.scinde) .entree {
+  visibility: hidden;
+}
+.acc.ouvre[data-choix='agence'] .agence .entree,
+.acc.ouvre[data-choix='saas'] .saas .entree {
+  visibility: visible;
+}
+.acc.scinde .scene {
+  cursor: pointer;
+  touch-action: none;
+}
+.acc.lame .bord,
+.acc.lame .trait {
+  opacity: 0;
+  pointer-events: none;
+}
+/* écran bas : le titre se fait plus petit pour laisser voir la statue et le logiciel */
+@media (max-height: 760px) and (min-width: 761px) {
+  .acc.lame .grand-titre {
+    --taille: 0.6;
+  }
+  .acc.lame .moitie-nom {
+    bottom: calc(60% + 14px);
+  }
+}
+
+/* téléphone et écran en hauteur : l'agence en haut, le logiciel en bas, une lame presque plate */
+@media (max-aspect-ratio: 4/5) {
+  .acc.lame :is(.agence, .voile-nuit) {
+    clip-path: polygon(0 0, 100% 0, 100% calc(var(--front) - 3%), 0 calc(var(--front) + 3%));
+  }
+  .acc.lame :is(.saas, .ecrans, .repli-jour, .voile-jour) {
+    clip-path: polygon(0 calc(var(--front) + 3%), 100% calc(var(--front) - 3%), 100% 100%, 0 100%);
+  }
+  .acc.lame .repli:not(.repli-jour) {
+    transform: none;
+  }
+  .acc.lame .lame-trait {
+    transform: translateY(calc(var(--front) - 50%));
+  }
+  .acc .lame-trait i {
+    width: 160vw;
+    height: 120px;
+    margin: -60px 0 0 -80vw;
+    rotate: atan2(-6vh, 100vw);
+    background:
+      linear-gradient(180deg, rgba(150, 188, 255, 0) 0%, rgba(150, 188, 255, 0.14) 30%, rgba(214, 229, 255, 0.42) 49.4%, transparent 49.4%),
+      linear-gradient(180deg, transparent 50.6%, rgba(30, 62, 124, 0.22) 50.6%, rgba(30, 62, 124, 0) 80%);
+  }
+  .acc .lame-trait i::after {
+    left: 0;
+    right: 0;
+    top: calc(50% - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    background: #fff;
+  }
+  .acc.lame .saas .monde__interieur {
+    transform: none;
+  }
+  .acc.lame .agence .monde__interieur {
+    transform: translateY(calc(var(--n) * (74px + 24px - 50dvh)));
+  }
+  .acc.lame .grand-titre {
+    --taille: 0.8;
+  }
+  .acc.lame .moitie-nom {
+    bottom: calc(80% + 12px);
+    font-size: 15px;
+  }
+  .acc.lame .entree {
+    width: calc(100vw - 44px);
+    gap: 14px;
+  }
+  .acc.lame .entree p {
+    font-size: 15px;
+    line-height: 1.42;
+  }
+  .acc.lame .voile-nuit {
+    background: linear-gradient(180deg, rgba(6, 7, 16, 0.62), rgba(6, 7, 16, 0) 13%, rgba(6, 7, 16, 0) 16%, rgba(6, 7, 16, 0.86) 36%, rgba(6, 7, 16, 0.94) 52%);
+  }
 }

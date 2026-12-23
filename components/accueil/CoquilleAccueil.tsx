@@ -7,6 +7,8 @@
  * passe de l'un à l'autre, seule la suite de la page change avec l'adresse. Chaque adresse garde son contenu,
  * son h1 et ses données structurées rendus par le serveur.
  *
+ * - À l'arrivée sur `/`, l'écran est scindé en deux moitiés (retour de Célian du 23/12/2026, moteur/bascule.js) ; pas
+ *   sur `/elevora-crm`, ni quand on vient de choisir l'agence depuis le logiciel : l'univers demandé s'ouvre en entier.
  * - L'adresse suit la bascule : sans nouvelle entrée d'historique quand la souris a suffi, avec une entrée
  *   quand on a cliqué ou glissé (le retour du navigateur ramène alors à l'autre univers).
  * - Les liens vers les deux accueils sont repris ici : la scène bascule sous les yeux au lieu du rideau
@@ -19,7 +21,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import RomanRail from '@/components/RomanRail';
 import ProduitHeader from '@/components/produit/ProduitHeader';
-import { memoriserUnivers, universDe } from '@/components/mouvement/passage-registre';
+import { arriveeChoisie, couvert, marquerArrivee, memoriserUnivers, obtenirBalayage, universDe } from '@/components/mouvement/passage-registre';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import logoBlanc from './donnees/logo-blanc.webp';
 import { creerBascule } from './moteur/bascule';
@@ -74,6 +76,7 @@ export default function CoquilleAccueil({
   const adresse = mondeDe(pathname);
   const [depart] = useState<Monde>(adresse);
   const [monde, setMonde] = useState<Monde>(adresse);
+  const [scinde] = useState(() => adresse === 'agence' && !(typeof window !== 'undefined' && arriveeChoisie()));
   const [complet, setComplet] = useState(false);
   const [surScene, setSurScene] = useState(true);
 
@@ -84,11 +87,15 @@ export default function CoquilleAccueil({
   const ecrans = useRef<HTMLDivElement>(null);
   const reperes = useMemo(() => ({ scene, toile, ecrans }), []);
   const bascule = useRef<Bascule | null>(null);
+  const encoreScinde = useRef(scinde);
   const moteur = useRef<Moteur | null>(null);
   const adresseVue = useRef(adresse);
 
   // L'autre univers est posé juste après l'affichage : la bascule est possible avant même l'arrivée de la 3D.
-  useEffect(() => setComplet(true), []);
+  useEffect(() => {
+    marquerArrivee(false);
+    setComplet(true);
+  }, []);
 
   useEffect(() => {
     if (!complet) return;
@@ -101,7 +108,11 @@ export default function CoquilleAccueil({
       scene: scene.current!,
       etats,
       depart: adresseVue.current,
+      scinde: encoreScinde.current,
       calme,
+      surOuverture: () => {
+        encoreScinde.current = false;
+      },
       surChoix: (m) => {
         window.clearTimeout(suite);
         setMonde(m);
@@ -194,10 +205,11 @@ export default function CoquilleAccueil({
     adresseVue.current = adresse;
     const b = bascule.current;
     if (!b || b.monde() === adresse) return;
-    b.choisir(adresse, 'adresse', !b.enHaut());
+    b.choisir(adresse, 'adresse', couvert() || !b.enHaut());
   }, [adresse]);
 
-  // Les liens vers les deux accueils : même univers, on remonte ; autre univers, la scène bascule.
+  // Les liens vers les deux accueils : même univers, on remonte ; autre univers, la scène bascule sous les yeux en haut
+  // de page, et plus bas le balayage couvre l'écran (jamais de remontée visible).
   useEffect(() => {
     const clic = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -209,8 +221,11 @@ export default function CoquilleAccueil({
       const b = bascule.current;
       if (!vers || !b) return;
       e.preventDefault(); // le lien de Next voit l'évènement déjà traité et ne navigue pas lui-même
-      if (vers === b.monde()) window.scrollTo({ top: 0, behavior: 'smooth' });
-      else b.passer(vers, 'lien');
+      if (b.scinde()) return b.ouvrir(vers, 'lien');
+      if (vers === b.monde()) return window.scrollTo({ top: 0, behavior: 'smooth' });
+      const balayer = obtenirBalayage();
+      if (b.enHaut() || !balayer) return b.choisir(vers, 'lien');
+      balayer(vers === 'saas' ? 'produit' : 'agence', ADRESSE[vers], () => b.choisir(vers, 'lien', true));
     };
     document.addEventListener('click', clic, true);
     return () => document.removeEventListener('click', clic, true);
@@ -242,12 +257,18 @@ export default function CoquilleAccueil({
     tete.current?.classList.toggle('sur-scene', surScene);
   }, [surScene]);
 
-  const base = { 'data-monde': depart, 'data-choix': depart, style: { '--b': depart === 'saas' ? 1 : 0 } as React.CSSProperties };
-  const agence = complet || depart === 'agence',
+  const base = {
+    'data-monde': depart,
+    'data-choix': depart,
+    style: (scinde ? { '--b': 0.5, '--front': '50%', '--na': 1, '--ns': 1, '--np': 1 } : { '--b': depart === 'saas' ? 1 : 0 }) as unknown as React.CSSProperties,
+  };
+  // classes de départ, ensuite tenues par moteur/etats.js
+  const coupe = scinde ? ' lame scinde' : '';
+  const agence = complet || scinde || depart === 'agence',
     logiciel = complet || depart === 'saas';
   return (
     <>
-      <div className="acc-tete sur-scene" ref={tete} {...base}>
+      <div className={`acc-tete sur-scene${coupe}`} ref={tete} {...base}>
         <a href="#suite-accueil" className="skip-link">Passer l’animation d’ouverture</a>
         {agence && <div data-de="agence"><Header surScene={surScene} /></div>}
         {logiciel && <div data-de="saas"><ProduitHeader /></div>}
@@ -256,7 +277,7 @@ export default function CoquilleAccueil({
       </div>
       <main id="main-content" className="acc-main">
         <div
-          className={`acc acc-piste ${police}`}
+          className={`acc acc-piste ${police}${coupe}`}
           ref={piste}
           {...base}
           id="intro"
@@ -265,7 +286,7 @@ export default function CoquilleAccueil({
           data-roman-title={monde === 'agence' ? 'La promesse' : 'Aperçu'}
           data-roman-tone={monde === 'agence' ? 'dark' : 'light'}
         >
-          <SceneAccueil reperes={reperes} depart={depart} monde={monde} complet={complet} accroche={accroche} essai={essai} />
+          <SceneAccueil reperes={reperes} depart={depart} monde={monde} complet={complet} scinde={scinde} accroche={accroche} essai={essai} />
         </div>
         <div className="acc-suite" id="suite-accueil" tabIndex={-1} data-univers={adresse}>
           {children}

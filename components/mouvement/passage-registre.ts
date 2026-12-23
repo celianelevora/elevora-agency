@@ -34,6 +34,30 @@ export function estAccueil(chemin: string): boolean {
   return chemin === '/' || chemin === '/elevora-crm';
 }
 
+/** Le visiteur vient de choisir l'agence depuis le logiciel : son accueil s'ouvre en entier, pas scindé. */
+let choisie = false;
+export const marquerArrivee = (v: boolean) => {
+  choisie = v;
+};
+export const arriveeChoisie = () => choisie;
+
+/**
+ * Le balayage (PassageUnivers) prêté à l'accueil : l'écran est couvert, `changer` s'exécute dessous (page déjà
+ * remontée en haut), puis l'autre univers se découvre.
+ */
+export type Balayage = (vers: Univers, chemin: string, changer: () => void) => void;
+let balayage: Balayage | null = null;
+export function definirBalayage(b: Balayage): () => void {
+  balayage = b;
+  return () => {
+    if (balayage === b) balayage = null;
+  };
+}
+export const obtenirBalayage = () => balayage;
+
+/** L'écran est-il couvert par le balayage ? */
+export const couvert = () => document.documentElement.hasAttribute('data-passage');
+
 export function memoriserUnivers(u: Univers) {
   try {
     window.localStorage.setItem(CLE_UNIVERS, u);

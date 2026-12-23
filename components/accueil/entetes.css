@@ -153,6 +153,34 @@
 /* plus bas dans la page, le commutateur de chaque en-tête prend sa place */
 .acc-tete:not(.sur-scene) .passage-rang { visibility: hidden; }
 
+/* ---------- écran scindé de l'arrivée : le logo côté nuit, la perle à cheval sur la lame ---------- */
+.acc-tete.lame {
+  /* place de la perle dans la barre jusqu'à la lame ; la valeur juste est mesurée par moteur/bascule.js */
+  --perle: calc(55.5vw - max(24px, 50vw - 620px) - var(--pl) - var(--lw) - var(--g) - 15px - 90px);
+}
+.acc-tete.lame .acc-perle { transform: translateX(calc(var(--perle) * var(--np, 0))); }
+.acc-tete.lame [data-de='agence'] > .hdr,
+.acc-tete.lame [data-de='saas'] > .pdt-hdr { opacity: 1; }
+.acc-tete.lame [data-de='saas'],
+.acc-tete.lame [data-de='agence'] { visibility: hidden; }
+.acc-tete.lame:not(.ouvre) [data-de='agence'] .hdr-logo { visibility: visible; }
+.acc-tete.lame.ouvre[data-choix='agence'] [data-de='agence'],
+.acc-tete.lame.ouvre[data-choix='saas'] [data-de='saas'] { visibility: visible; }
+.acc-tete.lame.ouvre[data-choix='saas'] [data-de='agence'] .hdr-logo { visibility: visible; }
+/* la lame découvre la barre de l'univers choisi */
+.acc-tete.lame [data-de='agence'] > .hdr { clip-path: inset(0 calc(99.5% - var(--front)) -100vh 0); }
+.acc-tete.lame [data-de='saas'] > .pdt-hdr { clip-path: inset(0 0 -100vh calc(var(--front) + 5.5%)); }
+.acc-tete.lame .acc-perle .univers__lien { opacity: 1; font-weight: 600; }
+.acc-tete.lame .acc-perle .univers__lien:first-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 4.7, 1) * 100%), #fff); }
+.acc-tete.lame .acc-perle .univers__lien:last-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 3.3, 1) * 100%), #fff); }
+.acc-tete.lame .roman-rail { opacity: 0; pointer-events: none; visibility: hidden; }
+/* sans JavaScript, rien ne s'ouvrira : la barre de l'agence garde sa navigation, sur son fond de nuit */
+@media (scripting: none) {
+  .acc-tete.lame [data-de='agence'] { visibility: visible; }
+  .acc-tete.lame [data-de='agence'] > .hdr { clip-path: none; background: rgba(8, 9, 22, 0.9); padding-top: 8px; padding-bottom: 8px; }
+  .acc-tete.lame .acc-perle { display: none; }
+}
+
 /* ---------- téléphone ---------- */
 @media (max-width: 767px) {
   .acc-tete { --haut: 60px; }
@@ -177,7 +205,7 @@
   .acc-tete.sur-scene .pdt-tiroir:not([hidden]) { top: 74px; max-height: calc(100dvh - 74px); }
   .acc-tete .passage-rang { top: 14px; }
   .acc-tete .acc-perle { right: calc(14px + 9px + 44px + 6px); left: auto; }
-  .acc-tete .acc-perle .univers__lien.est-ici { display: none; }
+  .acc-tete:not(.lame) .acc-perle .univers__lien.est-ici { display: none; }
   .acc-tete .acc-perle .univers__lien { font-size: 14px; padding: 0 7px; }
 }
 
@@ -210,3 +238,10 @@
 .acc-tete .roman-rail { transition: opacity 0.4s; }
 /* les titres de la scène n'ont pas besoin du filet d'air des titres du site (téléphone) */
 .acc :where(h1, h2, h3) { padding-bottom: 0; }
+/* téléphone, écran scindé : l'agence en haut, la barre reste entière côté nuit et la perle à sa place */
+@media (max-aspect-ratio: 4/5) {
+  .acc-tete.lame .acc-perle { transform: none; }
+  .acc-tete.lame [data-de='agence'] > .hdr,
+  .acc-tete.lame [data-de='saas'] > .pdt-hdr { clip-path: none; }
+  .acc-tete.lame .acc-perle .univers__lien:is(:first-of-type, :last-of-type) { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 5.4, 1) * 100%), #fff); }
+}

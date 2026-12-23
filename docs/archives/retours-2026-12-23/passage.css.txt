@@ -1,0 +1,75 @@
+/* LE PASSAGE d'un monde à l'autre (components/mouvement/PassageUnivers.tsx).
+   Au repos : invisible, aucun effet sur les clics. Couleurs de la charte uniquement. */
+.passage {
+  position: fixed; inset: 0;
+  z-index: 2147483000; /* au-dessus de l'en-tête et du bandeau, sous le préchargeur */
+  pointer-events: none;
+  visibility: hidden;
+}
+.passage[data-etat="actif"] { visibility: visible; pointer-events: auto; cursor: progress; }
+
+.passage__colonnes, .passage__dalles { position: absolute; inset: 0; display: flex; visibility: hidden; }
+.passage[data-etat="actif"][data-vers="produit"] .passage__colonnes,
+.passage[data-etat="actif"][data-vers="agence"] .passage__dalles { visibility: visible; }
+
+/* Interface : huit colonnes gris perle, traits de grille bleus très fins, bord d'attaque net. */
+.passage__colonne {
+  position: relative; flex: 1 1 0; height: 100%;
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(rgba(27, 79, 138, 0.07) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(227, 237, 248, 0.9), rgba(234, 233, 238, 0) 46%);
+  background-size: 100% 64px, 100% 100%;
+  box-shadow: inset 1px 0 0 rgba(27, 79, 138, 0.10);
+  will-change: transform;
+}
+.passage__colonne::before { /* bord d'attaque : le trait qui « tranche » */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--klein-bright);
+}
+/* Une marge de 1 px évite tout liseré entre deux colonnes à certaines largeurs. */
+.passage__colonne + .passage__colonne { margin-left: -1px; }
+
+/* Matière : trois dalles de nuit, chacune porte sa part de la statue (qui se recompose). */
+.passage__dalle {
+  position: relative; flex: 1 1 0; height: 100%; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, var(--night) 0%, var(--night-deep) 70%);
+  will-change: transform;
+}
+.passage__dalle + .passage__dalle { margin-left: -1px; }
+.passage__statue {
+  position: absolute; top: 0; bottom: 0;
+  width: 100vw; left: calc(-100vw * var(--i) / 3);
+  background: var(--passage-statue, none) center / cover no-repeat;
+}
+.passage__dalle::after { /* lisière de lumière sur le bord d'attaque (bas), bleu vers rose */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(43, 108, 196, 0.9), rgba(232, 82, 126, 0.75));
+}
+
+/* Le nom du monde où l'on entre, au centre, le temps d'un souffle. */
+.passage__titre {
+  position: absolute; left: 50%; top: 50%; margin: 0;
+  translate: -50% -50%;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  visibility: hidden; opacity: 0;
+  white-space: nowrap; pointer-events: none;
+}
+.passage__titre--produit {
+  font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--night); padding-left: 0.24em;
+}
+.passage__titre--agence {
+  font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.01em; color: var(--cream);
+}
+.passage__trait { display: block; width: 72px; height: 1px; transform-origin: left center; }
+.passage__titre--produit .passage__trait { background: var(--klein); }
+.passage__titre--agence .passage__trait { background: rgba(234, 233, 238, 0.6); }
+
+@media (max-width: 767px) {
+  /* Téléphone : quatre colonnes (les quatre dernières restent repliées), deux dalles. */
+  .passage__colonne:nth-child(n + 5) { display: none; }
+  .passage__dalle:nth-child(3) { display: none; }
+  .passage__statue { left: calc(-100vw * var(--i) / 2); }
+}
