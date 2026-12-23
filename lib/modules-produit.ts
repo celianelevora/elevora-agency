@@ -775,7 +775,7 @@ export const MODULES: ModuleProduit[] = [
     "puces": [
       "Avancement par lot",
       "Photos datées et journal de chantier",
-      "Procès-verbal de réception"
+      "Procès-verbal de réception, avec le module « Interventions sur le terrain »"
     ],
     "enVente": false,
     "requiert": []
@@ -800,7 +800,7 @@ export const MODULES: ModuleProduit[] = [
     "code": "BA3",
     "famille": "BA",
     "nom": "Documents du bâtiment",
-    "phrase": "Les mentions propres au bâtiment, toujours présentes.",
+    "phrase": "Les mentions propres au bâtiment, prévues sur vos devis et factures.",
     "puces": [
       "Mentions d'assurance",
       "TVA réduite avec attestation",
@@ -843,7 +843,7 @@ export const MODULES: ModuleProduit[] = [
     "code": "BA6",
     "famille": "BA",
     "nom": "Intempéries",
-    "phrase": "Un jour d'arrêt décale le planning et prévient le client.",
+    "phrase": "Un jour d'arrêt noté, les interventions à reporter et le message au client prêt à envoyer.",
     "puces": [
       "Jour d'intempérie saisi",
       "Planning décalé",
@@ -1027,7 +1027,7 @@ export const MODULES: ModuleProduit[] = [
     "code": "IM4",
     "famille": "IM",
     "nom": "Visites",
-    "phrase": "Des visites organisées, signées et suivies.",
+    "phrase": "Des visites organisées et suivies.",
     "puces": [
       "Planning des visites",
       "Bon de visite et compte rendu",
@@ -1099,7 +1099,7 @@ export const MODULES: ModuleProduit[] = [
   {
     "code": "IM9",
     "famille": "IM",
-    "nom": "Relances acquéreurs et vendeurs",
+    "nom": "Relances acquéreurs",
     "phrase": "Personne ne reste trop longtemps sans nouvelles.",
     "puces": [
       "Relance après une visite sans suite",
