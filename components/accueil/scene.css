@@ -541,7 +541,8 @@
 .acc .etape .cta {
   color: #fff;
 }
-.acc .etape small {
+.acc .etape small,
+.acc .etape .frag small {
   font-size: 14px;
   color: rgba(13, 13, 26, 0.76);
 }
