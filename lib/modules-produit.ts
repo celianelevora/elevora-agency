@@ -1,8 +1,8 @@
 /**
- * Catalogue des modules de l'espace produit : INSTANTANÉ du 2026-12-20, écrit par scripts/extraire-modules.mjs.
+ * Catalogue des modules de l'espace produit : INSTANTANÉ du 2026-12-23, écrit par scripts/extraire-modules.mjs.
  * Ne pas modifier à la main : relancer le script quand le catalogue du SaaS change.
  * Source (lecture seule) : CRM SAAS/elevora-crm-visuel-finition/config/modules.json.
- * 98 modules, 14 familles, 16 en vente (« available_to_sell »), 82 pas encore.
+ * 98 modules, 14 familles, 15 en vente (« available_to_sell »), 83 pas encore.
  * Aucun prix ici : les prix viennent du serveur (/public/site/catalog).
  */
 
@@ -23,7 +23,7 @@ export interface ModuleProduit {
   requiert: string[];
 }
 
-export const DATE_CATALOGUE = '2026-12-20';
+export const DATE_CATALOGUE = '2026-12-23';
 
 export const FAMILLES: FamilleModules[] = [
   {
@@ -255,7 +255,7 @@ export const MODULES: ModuleProduit[] = [
       "Vérification des mentions de facturation",
       "Réception des factures fournisseurs non raccordée"
     ],
-    "enVente": true,
+    "enVente": false,
     "requiert": [
       "F1"
     ]
@@ -277,9 +277,9 @@ export const MODULES: ModuleProduit[] = [
     "code": "F5",
     "famille": "F",
     "nom": "Banque et trésorerie",
-    "phrase": "Importez vos relevés, validez vos rapprochements et préparez votre trésorerie.",
+    "phrase": "Préparez votre trésorerie et vérifiez les opérations déjà enregistrées.",
     "puces": [
-      "Relevé de votre banque importé en un clic",
+      "Import de relevés indisponible à l’ouverture",
       "Chaque paiement rapproché de sa facture, validé par vous",
       "Trésorerie des semaines à venir",
       "Aucun paiement ni virement lancé depuis le CRM/ERP"
@@ -705,7 +705,7 @@ export const MODULES: ModuleProduit[] = [
   {
     "code": "IA10",
     "famille": "IA",
-    "nom": "Planification par IA",
+    "nom": "Planificateur automatique",
     "phrase": "Les meilleurs créneaux proposés selon le planning et les absences.",
     "puces": [
       "Créneaux libres proposés au client",
@@ -721,11 +721,11 @@ export const MODULES: ModuleProduit[] = [
     "code": "I1",
     "famille": "I",
     "nom": "Reprise de vos données",
-    "phrase": "Vos clients et votre historique repris depuis vos fichiers actuels.",
+    "phrase": "Demandez au support une étude de reprise de vos fiches clients.",
     "puces": [
-      "Import depuis Excel ou CSV",
-      "Colonnes reconnues, doublons signalés",
-      "Reprise depuis un autre logiciel, sur étude"
+      "Import Excel et CSV indisponible à l’ouverture",
+      "Reconnaissance des colonnes et détection des doublons indisponibles pour les nouveaux fichiers",
+      "Reprise depuis un autre logiciel soumise à une étude de faisabilité"
     ],
     "enVente": true,
     "requiert": []
@@ -750,7 +750,7 @@ export const MODULES: ModuleProduit[] = [
     "puces": [
       "Google Workspace : agenda et Meet",
       "Envoi depuis votre nom de domaine",
-      "Autre outil, sur étude"
+      "Demande d’étude pour un autre outil, sans raccordement automatique"
     ],
     "enVente": false,
     "requiert": []
