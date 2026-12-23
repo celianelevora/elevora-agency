@@ -238,17 +238,17 @@ export const ESSAI = {
   etapes: [
     { jour: 1, titre: 'Votre compte est ouvert', texte: 'Vous l’ouvrez avec votre SIRET, sans carte bancaire. Vous êtes dans le logiciel, pas dans une démonstration.', acquis: 'Un compte à votre nom', icone: 'cadenas' },
     { jour: 3, titre: 'Vos affaires sont à leur place', texte: 'Vous notez vos clients et vos demandes en cours. Chacune a son étape, son montant et sa prochaine action.', acquis: 'Vos clients et vos affaires au même endroit', icone: 'gens' },
-    { jour: 7, titre: 'Votre premier devis est parti', texte: 'Vos prestations et vos prix sont enregistrés : les devis suivants se font en quelques clics, à vos couleurs.', acquis: 'Des devis à vos couleurs, déjà envoyés', icone: 'signe' },
+    { jour: 7, titre: 'Votre premier devis est parti', texte: 'Vos prestations et vos prix sont enregistrés : les devis suivants se font en quelques clics, à vos couleurs.', acquis: 'Des devis à vos couleurs, déjà envoyés', icone: 'signe' },
     { jour: 14, titre: 'Vos factures se suivent', texte: 'Le devis accepté devient une facture avec ses mentions obligatoires. Les relances de paiement partent seules.', acquis: 'Des factures conformes et des relances automatiques', icone: 'facture' },
-    { jour: 25, titre: 'Vous voyez clair, vous choisissez', texte: 'Facturé, encaissé, en retard : vos chiffres sont là. Vous ajustez l’offre et les modules, gratuitement jusqu’à la fin.', acquis: 'Vos vrais chiffres pour décider', icone: 'courbe' },
+    { jour: 25, titre: 'Vous voyez clair, vous choisissez', texte: 'Facturé, encaissé, en retard : vos chiffres sont là. Vous ajustez l’offre et les modules, gratuitement jusqu’à la fin.', acquis: 'Vos vrais chiffres pour décider', icone: 'courbe' },
   ],
-  finTitre: 'Et au jour {n} ?',
+  finTitre: 'Et au jour {n} ?',
   finTexte: 'La fin de l’essai ne déclenche aucun prélèvement à elle seule. C’est vous qui décidez.',
   suites: [
     {
       titre: 'Vous continuez',
       sous: 'Vous avez confirmé une offre',
-      points: ['Tout reste en place : clients, devis, factures', 'L’abonnement démarre à la fin de l’essai, avec le premier paiement', 'En mensuel, vous résiliez quand vous voulez'],
+      points: ['Tout reste en place : clients, devis, factures', 'L’abonnement démarre à la fin de l’essai, avec le premier paiement', 'En mensuel, vous résiliez quand vous voulez'],
     },
     {
       titre: 'Vous vous arrêtez là',
@@ -286,21 +286,21 @@ export const CAPTURES = {
  */
 export const BESOINS = {
   titreDebut: 'Que voulez-vous ',
-  titreFin: 'simplifier ?',
-  texte: 'Le logiciel se compose de modules : chacun règle un problème précis. Choisissez le vôtre pour voir ce qu’il change.',
+  titreFin: 'simplifier ?',
+  texte: 'Le logiciel se compose de modules : chacun règle un problème précis. Choisissez le vôtre pour voir ce qu’il change.',
   groupe: 'Votre besoin',
   aujourdhui: 'Disponible aujourd’hui',
   bientot: 'En préparation',
-  voir: 'En détail : {famille}',
-  metiers: 'Bâtiment, immobilier, traiteur : il existe aussi des modules propres à chaque métier.',
+  voir: 'En détail : {famille}',
+  metiers: 'Bâtiment, immobilier, traiteur : il existe aussi des modules propres à chaque métier.',
   metiersLien: 'Voir les métiers',
   liste: [
     { famille: 'V', besoin: 'Suivre mes clients', icone: 'gens', promesse: 'Plus aucune demande oubliée', texte: 'Chaque contact a sa fiche, chaque affaire son étape. Vous savez qui rappeler, et pourquoi.' },
     { famille: 'F', besoin: 'Faire mes devis et factures', icone: 'facture', promesse: 'Du devis au paiement, sans ressaisie', texte: 'Le devis accepté devient une facture, avec ses mentions obligatoires. Les relances partent seules.' },
-    { famille: 'P', besoin: 'Voir mes chiffres', icone: 'courbe', promesse: 'Vous savez où vous en êtes', texte: 'Facturé, encaissé, en retard, attendu : la réponse est à l’écran, sans tableur.' },
-    { famille: 'IA', besoin: 'Gagner du temps avec l’IA', icone: 'etincelle', promesse: 'L’IA prépare, vous validez', texte: 'Décrivez un besoin ou parlez au micro : le texte est prêt à relire. Rien ne part sans vous.' },
+    { famille: 'P', besoin: 'Voir mes chiffres', icone: 'courbe', promesse: 'Vous savez où vous en êtes', texte: 'Facturé, encaissé, en retard, attendu : la réponse est à l’écran, sans tableur.' },
+    { famille: 'IA', besoin: 'Gagner du temps avec l’IA', icone: 'etincelle', promesse: 'L’IA prépare, vous validez', texte: 'Décrivez un besoin ou parlez au micro : le texte est prêt à relire. Rien ne part sans vous.' },
     { famille: 'I', besoin: 'Reprendre mes données', icone: 'entree', promesse: 'Vous ne repartez pas de zéro', texte: 'Vos clients et votre historique arrivent depuis vos fichiers actuels.' },
-    { famille: 'O', besoin: 'Organiser mes journées', icone: 'agenda', promesse: 'Chacun sait où il doit être', texte: 'Interventions, tournées, documents : ces modules arrivent. La sécurité renforcée est déjà là.' },
+    { famille: 'O', besoin: 'Organiser mes journées', icone: 'agenda', promesse: 'Chacun sait où il doit être', texte: 'Interventions, tournées, documents : ces modules arrivent. La sécurité renforcée est déjà là.' },
     { famille: 'RH', besoin: 'Gérer mon équipe', icone: 'equipe', promesse: 'L’équipe, sans classeur', texte: 'Cette famille est en préparation. Voici ce qu’elle contiendra.' },
   ],
 } as const;

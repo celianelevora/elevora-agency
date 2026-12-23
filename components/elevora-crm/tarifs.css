@@ -165,7 +165,7 @@
 .tf-table td.est-choisie { background: #eaf1fd; }
 .tf-table tbody tr:hover :is(th, td) { background: #f4f7fd; }
 .tf-table tbody tr[hidden] { display: none; }
-.tf-table td svg { width: 20px; height: 20px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.tf-table td svg { display: block; margin-inline: auto; width: 20px; height: 20px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .tf-table td.est-oui svg { stroke: var(--cl-vert); }
 .tf-table td.est-non svg { stroke: #a3abc2; }
 .tf-notes { list-style: none; max-width: 860px; margin: 22px auto 0; padding: 0; font-size: 14px; line-height: 1.65; color: var(--cl-doux); text-align: center; }
@@ -243,7 +243,7 @@
   .tf-volume__reperes span { padding: 0 3px; }
   /* les trois prix restent sous les yeux, on touche une offre pour y aller */
   .tf-choix { position: relative; }
-  .tf-trio { position: sticky; z-index: 5; top: 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 18px -6px 16px; padding: 6px 6px 7px; border-radius: 22px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(27, 66, 140, 0.6); }
+  .tf-trio { position: sticky; z-index: 5; top: 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 18px -6px 16px; padding: 6px 6px 7px; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(27, 66, 140, 0.6); }
   .tf-trio a { display: grid; justify-items: center; padding: 8px 2px; border-radius: 16px; color: var(--cl-encre); text-decoration: none; transition: background-color 0.35s, color 0.35s; }
   .tf-trio a.est-reco { background: #17305f; color: #fff; }
   .tf-trio span { font-size: 14px; font-weight: 600; line-height: 1.35; }
