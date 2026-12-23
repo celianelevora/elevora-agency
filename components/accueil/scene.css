@@ -614,6 +614,18 @@
     font-size: 14.5px;
   }
 }
+/* avant que le moteur ne soit là (ou sans JavaScript) : les textes des étapes attendent, sans se poser sur
+   l'ouverture ; ils restent dans la page pour les lecteurs d'écran et les moteurs de recherche */
+.acc:not(.anime):not(.sans3d) .etapes {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.acc:not(.anime):not(.sans3d) .etapes :is(a, button) {
+  visibility: hidden;
+}
 /* sans 3D : tout se lit à la suite, sur les images d'origine */
 .acc.sans3d .etapes {
   position: relative;

@@ -238,7 +238,9 @@ export default function CoquilleAccueil({
       window.removeEventListener('resize', demander);
     };
   }, []);
-  useEffect(() => tete.current?.classList.toggle('sur-scene', surScene) as undefined, [surScene]);
+  useEffect(() => {
+    tete.current?.classList.toggle('sur-scene', surScene);
+  }, [surScene]);
 
   const base = { 'data-monde': depart, 'data-choix': depart, style: { '--b': depart === 'saas' ? 1 : 0 } as React.CSSProperties };
   const agence = complet || depart === 'agence',
