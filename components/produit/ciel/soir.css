@@ -1,0 +1,9 @@
+/* L'appel final : le soir tombe sur le même ciel. */
+.cl.cl-soir { isolation: isolate; overflow: hidden; padding: clamp(120px, 16vw, 230px) 0 clamp(96px, 12vw, 170px); color: #fff; background: linear-gradient(180deg, #e4e5f6 0, #aab4e4 14%, #5365a6 34%, #25336a 58%, #121a3a 100%); }
+.cl-soir > .cl-nuage { opacity: 0.2; }
+.cl-soir__dedans { position: relative; z-index: 1; display: grid; justify-items: center; gap: 28px; text-align: center; }
+.cl-soir .cl-titre { color: #fff; max-width: 16ch; font-size: clamp(42px, 6.4vw, 108px); text-shadow: 0 2px 30px rgba(10, 16, 44, 0.35); }
+.cl-soir .cl-titre em { color: #b9d3ff; display: block; }
+.cl-soir__btn { min-height: 60px; padding: 18px 34px; font-size: 16px; }
+.cl-soir .cl-soir__btn:focus-visible { outline-color: #fff; }
+.cl-soir__sous { margin: -8px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.86); }

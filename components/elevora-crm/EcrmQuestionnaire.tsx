@@ -11,6 +11,7 @@ import { formatEuros } from '@/lib/elevora-crm/format';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import type { Answer } from '@/lib/elevora-crm/state';
 import type { Quote } from '@/lib/elevora-crm/types';
+import { TARIFS_PAGE } from '@/lib/produit-demo';
 import EcrmTrialLink from './EcrmTrialLink';
 
 export type QuoteState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; quote: Quote };
@@ -30,23 +31,18 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
   const answered = answers.some((a) => a !== null);
   const q = quote.status === 'ready' ? quote.quote : null;
   return (
-    <div className="ecrm-quiz">
-      <div className="ecrm-quiz__questions">
+    <div className="tf-questions">
+      <div>
         {QUIZ.questions.map((question, i) => (
-          <fieldset key={question} className="ecrm-quiz__q">
-            <legend>{question}</legend>
-            <div className="ecrm-seg ecrm-seg--small">
+          <fieldset key={question} className={`tf-question${answers[i] === true ? ' est-oui' : ''}`}>
+            <legend className="ecrm-sr">{question}</legend>
+            <p aria-hidden="true">{question}</p>
+            <div className="tf-seg">
               {[true, false].map((value) => {
                 const id = `ecrm-q${i}-${value ? 'oui' : 'non'}`;
                 return (
-                  <span key={id} className="ecrm-seg__item">
-                    <input
-                      type="radio"
-                      id={id}
-                      name={`ecrm-q${i}`}
-                      checked={answers[i] === value}
-                      onChange={() => onAnswer(i, value)}
-                    />
+                  <span key={id}>
+                    <input type="radio" id={id} name={`ecrm-q${i}`} checked={answers[i] === value} onChange={() => onAnswer(i, value)} />
                     <label htmlFor={id}>{value ? QUIZ.yes : QUIZ.no}</label>
                   </span>
                 );
@@ -56,47 +52,36 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
         ))}
       </div>
 
-      <div className={`ecrm-quiz__result${answered ? ' is-on' : ''}`}>
+      <div className={`tf-conseil${answered ? ' est-la' : ''}`}>
         {/* Zone annoncée : présente dès le départ, remplie à la première réponse. */}
         <div aria-live="polite">
-          {answered && <p key={recommended} className="ecrm-quiz__phrase">{QUIZ.phrases[recommended] ?? ''}</p>}
-          {answered && movedTo !== null && <p className="ecrm-quiz__moved">{fill(QUIZ.volumeMoved, { volume: movedTo })}</p>}
+          {answered ? <p key={recommended} className="tf-conseil__phrase cl-arrive">{QUIZ.phrases[recommended] ?? ''}</p> : <p className="tf-conseil__attente">{TARIFS_PAGE.attente}</p>}
+          {answered && movedTo !== null && <p className="cl-petit">{fill(QUIZ.volumeMoved, { volume: movedTo })}</p>}
         </div>
         {answered && (
-          <div className="ecrm-quiz__card">
-            <div className="ecrm-quiz__summary" aria-busy={quote.status === 'loading'}>
-              <p className="ecrm-quiz__summary-title">
-                {QUIZ.summaryTitle} · {fill(QUIZ.summaryOffer, { offer: recommendedLabel, volume })}
-              </p>
-              {quote.status === 'loading' && <p className="ecrm-quiz__muted">{QUIZ.summaryLoading}</p>}
-              {quote.status === 'error' && <p className="ecrm-quiz__muted">{QUIZ.summaryError}</p>}
+          <>
+            <div className="tf-conseil__devis" aria-busy={quote.status === 'loading'}>
+              <p><b>{QUIZ.summaryTitle}</b> · {fill(QUIZ.summaryOffer, { offer: recommendedLabel, volume })}</p>
+              {quote.status === 'loading' && <p className="cl-petit">{QUIZ.summaryLoading}</p>}
+              {quote.status === 'error' && <p className="cl-petit">{QUIZ.summaryError}</p>}
               {q && (
-                <dl className="ecrm-totals">
-                  <div>
-                    <dt>{QUIZ.summaryHt}</dt>
-                    <dd>{formatEuros(q.ht_cents)}</dd>
-                  </div>
-                  <div>
-                    <dt>{QUIZ.summaryVat}</dt>
-                    <dd>{formatEuros(q.vat_cents)}</dd>
-                  </div>
-                  <div className="is-total">
-                    <dt>{QUIZ.summaryTtc}</dt>
-                    <dd>{formatEuros(q.ttc_cents)}</dd>
-                  </div>
+                <dl className="tf-total">
+                  <div><dt>{QUIZ.summaryHt}</dt><dd>{formatEuros(q.ht_cents)}</dd></div>
+                  <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>
+                  <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd>{formatEuros(q.ttc_cents)}</dd></div>
                 </dl>
               )}
             </div>
-            <p className="ecrm-quiz__below">{QUIZ.below}</p>
             <EcrmTrialLink
-              className="ecrm-btn ecrm-btn--pink"
+              className="cl-btn"
               params={{ selectedOffer: recommended, volume, answers: answersCode }}
               fallbackHref={signupFallback(CRM_API_BASE, recommended)}
               cached={q && q.choice.offer === recommended && q.choice.volume === volume ? q : null}
             >
               {QUIZ.button}
             </EcrmTrialLink>
-          </div>
+            <p className="cl-petit">{QUIZ.below}</p>
+          </>
         )}
       </div>
     </div>

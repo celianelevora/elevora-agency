@@ -8,8 +8,6 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Mots from '@/components/mouvement/Mots';
-import Revele from '@/components/mouvement/Revele';
 import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
@@ -49,11 +47,11 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="ecrm-seg" role="radiogroup" aria-label={label}>
+    <div className="tf-seg" role="radiogroup" aria-label={label}>
       {options.map((o) => {
         const id = `${name}-${o.value}`;
         return (
-          <span key={o.value} className="ecrm-seg__item">
+          <span key={o.value}>
             <input type="radio" id={id} name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
             <label htmlFor={id}>{o.label}</label>
           </span>
@@ -80,6 +78,8 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([null, null, null]);
   const [movedTo, setMovedTo] = useState<number | null>(null);
+  // Offre cliquée par le visiteur ; sans clic (ou dès qu'un réglage change), la facture suit la recommandation.
+  const [choice, setChoice] = useState<string | null>(null);
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle' });
 
   useEffect(() => {
@@ -112,6 +112,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       if (!catalog) return;
       const next = answers.map((a, j) => (j === i ? value : a));
       setAnswers(next);
+      setChoice(null);
       setTab('independent');
       const feat = featuresOffer(next, QUIZ.offerIfYes, ordered);
       const rec = stepFor(catalog, volume).recommended_by_features_offer[feat] ?? feat;
@@ -150,82 +151,77 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
 
   const enterprise = catalog ? enterpriseOffer(catalog) : null;
   const showComposer = !!catalog && catalog.composition !== null && catalog.modules.length > 0;
+  const chosen = choice ?? recommended;
 
   return (
     <>
-      <section className="ecrm-sec ecrm-offers" id="offres" aria-labelledby="ecrm-offers-title">
+      <section className="cl-sec tf-config" id="offres" aria-labelledby="ecrm-offers-title">
         <div className="container">
-          <Revele className="ecrm-head">
-            <span className="eyebrow" data-revele="monte">{OFFERS.eyebrow}</span>
-            <h2 className="ecrm-h2" id="ecrm-offers-title" data-revele="lignes">
-              <Mots texte="Choisissez " />
-              <em>
-                <Mots texte="votre offre" />
-              </em>
-            </h2>
-            <p className="ecrm-sub" data-revele="monte">{OFFERS.subtitle}</p>
-          </Revele>
+          <div className="tf-grille">
+            <div className="tf-reglages">
+              <h2 className="cl-titre tf-config__titre" id="ecrm-offers-title">
+                Choisissez <em>votre offre</em>
+              </h2>
+              <p className="cl-petit">{OFFERS.subtitle}</p>
+              <div className="tf-bascules">
+                <Segmented
+                  name="ecrm-tab"
+                  label={OFFERS.tabsLabel}
+                  value={tab}
+                  onChange={setTab}
+                  options={[
+                    { value: 'independent', label: OFFERS.tabIndependent },
+                    { value: 'enterprise', label: OFFERS.tabEnterprise },
+                  ]}
+                />
+                <Segmented
+                  name="ecrm-period"
+                  label={OFFERS.periodLabel}
+                  value={period}
+                  onChange={setPeriod}
+                  options={[
+                    { value: 'monthly', label: OFFERS.monthly },
+                    { value: 'yearly', label: OFFERS.yearly },
+                  ]}
+                />
+              </div>
 
-          <div className="ecrm-controls">
-            <Segmented
-              name="ecrm-tab"
-              label={OFFERS.tabsLabel}
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: 'independent', label: OFFERS.tabIndependent },
-                { value: 'enterprise', label: OFFERS.tabEnterprise },
-              ]}
-            />
-            <Segmented
-              name="ecrm-period"
-              label={OFFERS.periodLabel}
-              value={period}
-              onChange={setPeriod}
-              options={[
-                { value: 'monthly', label: OFFERS.monthly },
-                { value: 'yearly', label: OFFERS.yearly },
-              ]}
-            />
+              {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
+              {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
+
+              {load.status === 'loading' && (
+                <div className="tf-attente" role="status" aria-live="polite">
+                  <i /><i /><i />
+                  <p className="ecrm-sr">{OFFERS.loading}</p>
+                </div>
+              )}
+
+              {load.status === 'error' && (
+                <div className="tf-erreur" role="alert">
+                  <p>{OFFERS.unavailable}</p>
+                  <p>
+                    <Link href="/contact">{OFFERS.unavailableContact}</Link>
+                  </p>
+                  <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => setAttempt((n) => n + 1)}>
+                    {OFFERS.retry}
+                  </button>
+                </div>
+              )}
+
+              {catalog && step && tab === 'independent' && (
+                <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); setChoice(null); }} />
+              )}
+            </div>
+
+            {catalog && step && tab === 'independent' && (
+              <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} chosen={chosen} onChoose={setChoice} answers={code} />
+            )}
+
+            {catalog && tab === 'enterprise' && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
           </div>
 
-          {CRM_API_DEMO && <p className="ecrm-demo">{OFFERS.demoBanner}</p>}
-          {fallback && !CRM_API_DEMO && <p className="ecrm-demo" role="note">{OFFERS.fallbackNote}</p>}
-
-          {load.status === 'loading' && (
-            <div className="ecrm-state" role="status" aria-live="polite">
-              <div className="ecrm-skeleton" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <p className="ecrm-sr">{OFFERS.loading}</p>
-            </div>
-          )}
-
-          {load.status === 'error' && (
-            <div className="ecrm-state ecrm-state--error" role="alert">
-              <p className="ecrm-state__title">{OFFERS.unavailable}</p>
-              <p>
-                <Link href="/contact">{OFFERS.unavailableContact}</Link>
-              </p>
-              <button type="button" className="ecrm-btn ecrm-btn--ghost" onClick={() => setAttempt((n) => n + 1)}>
-                <span className="ecrm-btn__label">{OFFERS.retry}</span>
-              </button>
-            </div>
-          )}
-
-          {catalog && step && tab === 'independent' && (
-            <div className="ecrm-indep">
-              <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); }} />
-              <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />
-            </div>
-          )}
-
-          {catalog && tab === 'enterprise' && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
-
           {catalog && (
-            <div className="ecrm-under">
+            <div className="tf-sous">
               <p>{OFFERS.belowCards}</p>
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>
@@ -245,16 +241,11 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       </section>
 
       {catalog && tab === 'independent' && (
-        <section className="ecrm-sec ecrm-compare" aria-labelledby="ecrm-table-title">
+        <section className="cl-sec tf-compare" aria-labelledby="ecrm-table-title">
           <div className="container">
-            <Revele className="ecrm-head">
-              <span className="eyebrow" data-revele="monte">{TABLE.eyebrow}</span>
-              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-table-title" data-revele="lignes">
-                <Mots texte={TABLE.title} />
-              </h2>
-            </Revele>
-            <EcrmTable offers={catalog.offers} />
-            <ul className="ecrm-notes">
+            <h2 className="cl-titre cl-titre--moyen" id="ecrm-table-title">{TABLE.title}</h2>
+            <EcrmTable offers={catalog.offers} chosen={chosen} onChoose={setChoice} />
+            <ul className="tf-notes">
               {TABLE.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
@@ -264,17 +255,14 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       )}
 
       {catalog && (
-        <section className="ecrm-sec ecrm-quiz-sec" aria-labelledby="ecrm-quiz-title">
+        <section className="cl-sec tf-quiz" aria-labelledby="ecrm-quiz-title">
           <div className="container">
-            <Revele className="ecrm-head">
-              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-quiz-title" data-revele="lignes">
-                <Mots texte="Quelle offre " />
-                <em>
-                  <Mots texte="pour moi ?" />
-                </em>
+            <div className="tf-quiz__tete">
+              <h2 className="cl-titre" id="ecrm-quiz-title">
+                Quelle offre <em>pour moi ?</em>
               </h2>
-              <p className="ecrm-sub" data-revele="monte">{QUIZ.intro}</p>
-            </Revele>
+              <p className="cl-chapo">{QUIZ.intro}</p>
+            </div>
             <EcrmQuestionnaire
               answers={answers}
               onAnswer={onAnswer}
@@ -290,15 +278,12 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       )}
 
       {showComposer && catalog && (
-        <section className="ecrm-sec ecrm-compose-sec" aria-labelledby="ecrm-compose-title">
+        <section className="cl-sec tf-compo" aria-labelledby="ecrm-compose-title">
           <div className="container">
-            <Revele className="ecrm-head">
-              <span className="eyebrow" data-revele="monte">{COMPOSER.eyebrow}</span>
-              <h2 className="ecrm-h2 ecrm-h2--md" id="ecrm-compose-title">
-                {COMPOSER.title}
-              </h2>
-              <p className="ecrm-sub" data-revele="monte">{COMPOSER.intro}</p>
-            </Revele>
+            <div className="tf-compo__tete">
+              <h2 className="cl-titre cl-titre--moyen" id="ecrm-compose-title">{COMPOSER.title}</h2>
+              <p className="cl-chapo">{COMPOSER.intro}</p>
+            </div>
             <EcrmComposer modules={catalog.modules} />
           </div>
         </section>

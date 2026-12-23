@@ -3,14 +3,15 @@ import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
 import EcrmExplorer from '@/components/elevora-crm/EcrmExplorer';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
-import { ECRM_CSS } from '@/components/elevora-crm/styles';
 import { breadcrumbSchema } from '@/lib/seo';
 import { CATALOGUE_REPLI, serverCatalog } from '@/lib/elevora-crm/api';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { metaProduit, softwareSchema } from '@/lib/produit-seo';
 import { TARIFS } from '@/lib/produit-textes';
-import Revele from '@/components/mouvement/Revele';
-import Mots from '@/components/mouvement/Mots';
+import Nuages from '@/components/produit/ciel/Nuages';
+import { poppinsEcran } from '@/components/produit/ciel/police';
+import '@/components/produit/ciel/ciel.css';
+import '@/components/elevora-crm/tarifs.css';
 
 // Catalogue relu auprès du SaaS au plus une fois par heure pour le premier rendu ; le navigateur le relit
 // ensuite à jour. Serveur indisponible : la grille v3 écrite dans le site, avec une mention (EcrmExplorer).
@@ -22,8 +23,8 @@ const URL_ABS = `https://elevora-agency.com${PATH}`;
 export const metadata: Metadata = metaProduit(PATH, TARIFS.seoTitre, TARIFS.seoDescription);
 
 /**
- * Tarifs du produit (consigne § 6.3) : reprend tel quel l'explorateur des offres de l'ancienne page
- * (onglets Indépendant / Entreprise, curseur, cartes, tableau, questionnaire, composition à la carte).
+ * Tarifs du produit (consigne § 6.3, visuel S15) : réglages et facture de l'abonnement dès l'arrivée,
+ * puis tableau comparatif, questionnaire et composition à la carte.
  * Aucun prix écrit ici : tout vient de /public/site/catalog et /public/site/quote.
  */
 export default async function TarifsProduitPage() {
@@ -41,25 +42,27 @@ export default async function TarifsProduitPage() {
           softwareSchema(catalog ?? CATALOGUE_REPLI, URL_ABS, TARIFS.seoDescription, catalog !== null),
         ]}
       />
-      <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
+      <div className={`cl cl-ciel cl-ciel--court tf ${poppinsEcran.variable}`}>
+        <header className="tf-tete">
+          <Nuages liste={[
+            { forme: 'a', style: { left: '-12%', top: '30px', width: 'min(640px, 80vw)' } },
+            { forme: 'b', style: { right: '-6%', top: '70px', width: 'min(520px, 60vw)' } },
+          ]} />
+          <div className="container">
+            <p className="tf-tete__marque">{NOM_PRODUIT}</p>
+            <h1 className="cl-titre" id="pdt-tarifs-titre">
+              {TARIFS.titreDebut}
+              <em>{TARIFS.titreFin}</em>
+            </h1>
+            <p className="cl-chapo">{TARIFS.intro}</p>
+          </div>
+        </header>
 
-      <section className="pdt-entete pdt-entete--tarifs" aria-labelledby="pdt-tarifs-titre">
-        <Revele className="container">
-          <span className="pdt-intitule" data-revele="monte">{NOM_PRODUIT}</span>
-          <h1 className="pdt-h1" data-revele="lignes" id="pdt-tarifs-titre">
-            <Mots texte={TARIFS.titreDebut} />
-            <em><Mots texte={TARIFS.titreFin} /></em>
-          </h1>
-          <p className="pdt-lead" data-revele="monte">{TARIFS.intro}</p>
-        </Revele>
-      </section>
-
-      <div className="ecrm-page">
         <EcrmExplorer initialCatalog={catalog} />
-        <div className="container pdt-tarifs-faq">
+        <div className="container tf-faqlien">
           <p>
             {TARIFS.questionsAvant}
-            <Link href={PAGES_PRODUIT.questions} className="pdt-lien">
+            <Link href={PAGES_PRODUIT.questions} className="cl-lien">
               {TARIFS.questionsLien}
             </Link>
           </p>

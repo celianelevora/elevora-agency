@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Curseur de volume de documents IA : `<input type="range">` natif qui parcourt les
- * positions publiées par le serveur. La valeur est annoncée (aria-live) et sert
- * d'`aria-valuetext`. Le remplissage de la piste suit la position.
+ * Curseur de volume de documents IA : `<input type="range">` natif qui parcourt les positions publiées par
+ * le serveur. La valeur est annoncée (aria-live) et sert d'`aria-valuetext`. Les petites feuilles dessous
+ * ne font que montrer la quantité (une feuille pour 5 documents).
  */
 import { OFFERS, fill } from '@/lib/elevora-crm/copy';
 
@@ -17,20 +17,16 @@ export default function EcrmSlider({ positions, index, onChange }: Props) {
   const volume = positions[index];
   const text = fill(OFFERS.sliderValue, { volume });
   const fillPct = positions.length > 1 ? (index / (positions.length - 1)) * 100 : 0;
+  const max = positions[positions.length - 1];
 
   return (
-    <div className="ecrm-slider">
-      <div className="ecrm-slider__head">
-        <label htmlFor="ecrm-volume" className="ecrm-slider__label">
-          {OFFERS.sliderLabel}
-        </label>
-        <output htmlFor="ecrm-volume" className="ecrm-slider__value" aria-live="polite">
-          {text}
-        </output>
+    <div className="tf-volume">
+      <div className="tf-volume__tete">
+        <label htmlFor="ecrm-volume">{OFFERS.sliderLabel}</label>
+        <output htmlFor="ecrm-volume" aria-live="polite">{text}</output>
       </div>
       <input
         id="ecrm-volume"
-        className="ecrm-slider__input"
         type="range"
         min={0}
         max={positions.length - 1}
@@ -41,16 +37,19 @@ export default function EcrmSlider({ positions, index, onChange }: Props) {
         onChange={(e) => onChange(Number(e.target.value))}
         style={{ ['--fill' as string]: `${fillPct}%` }}
       />
-      <div className="ecrm-slider__ticks" aria-hidden="true">
+      <div className="tf-volume__reperes" aria-hidden="true">
         {positions.map((p, i) => (
-          <span key={p} className={`ecrm-slider__tick${i === index ? ' is-on' : ''}`} style={{ left: `${(i / (positions.length - 1)) * 100}%` }}>
+          <span key={p} className={i === index ? 'est-la' : i === 0 || i === positions.length - 1 || p % 50 === 0 ? 'est-repere' : ''} style={{ left: `${(i / (positions.length - 1)) * 100}%` }} onClick={() => onChange(i)}>
             {p}
           </span>
         ))}
       </div>
-      <p id="ecrm-volume-help" className="ecrm-slider__help">
-        {OFFERS.sliderHelp}
-      </p>
+      <div className="tf-feuilles" aria-hidden="true">
+        {Array.from({ length: Math.ceil(max / 5) }, (_, i) => (
+          <i key={i} className={i * 5 < volume ? 'est-pleine' : ''} style={{ transitionDelay: `${(i % 8) * 18}ms` }} />
+        ))}
+      </div>
+      <p id="ecrm-volume-help" className="tf-volume__aide">{OFFERS.sliderHelp}</p>
     </div>
   );
 }
