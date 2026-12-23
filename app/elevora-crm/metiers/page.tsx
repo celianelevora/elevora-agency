@@ -98,7 +98,7 @@ export default async function MetiersPage() {
 
         {/* 2. Ce qui sert déjà à tous : le même écran, le vocabulaire de chacun */}
         <section className="cl-sec me-meme" aria-labelledby="me-meme-titre">
-          <Nuages liste={[{ forme: 'a', style: { right: '-14vw', top: '-4%', width: 'min(640px, 86vw)' } }, { forme: 'c', style: { left: '-14vw', top: '58%', width: 'min(620px, 80vw)' } }]} />
+          <Nuages liste={[{ forme: 'a', style: { right: '-14vw', top: '-3vw', width: 'min(640px, 86vw)' } }, { forme: 'c', style: { left: '-14vw', top: '58%', width: 'min(620px, 80vw)' } }]} />
           <Revele className="container">
             <div className="me-tete">
               <h2 className="cl-titre cl-titre--moyen" id="me-meme-titre" data-revele="lignes">

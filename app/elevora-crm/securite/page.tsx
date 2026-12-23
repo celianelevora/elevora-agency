@@ -74,7 +74,7 @@ export default function SecuritePage() {
       <div className={`cl cl-ciel se ${poppinsEcran.variable}`}>
         {/* 1. La fiche sous sa cloche de verre */}
         <section className="se-hero" aria-labelledby="pdt-securite-titre">
-          <Nuages liste={[{ forme: 'a', style: { right: '-16vw', bottom: '-6%', width: 'min(900px, 90vw)' } }]} />
+          <Nuages liste={[{ forme: 'a', style: { right: '-16vw', bottom: '-4vw', width: 'min(900px, 90vw)' } }]} />
           <div className="container se-hero__grille">
             <Revele>
               <h1 className="cl-titre" id="pdt-securite-titre" data-revele="lignes">
@@ -128,7 +128,7 @@ export default function SecuritePage() {
 
         {/* 4. Qui voit quoi */}
         <section className="cl-sec" id="acces" aria-labelledby="pdt-roles-titre">
-          <Nuages liste={[{ forme: 'c', style: { left: '-16vw', top: '-10%', width: 'min(620px, 80vw)' } }]} />
+          <Nuages liste={[{ forme: 'c', style: { left: '-16vw', top: '-4vw', width: 'min(620px, 80vw)' } }]} />
           <Revele className="container se-deux">
             <div>
               <h2 className="cl-titre cl-titre--moyen" id="pdt-roles-titre" data-revele="lignes"><Mots texte={roles.titre} /></h2>
@@ -184,7 +184,7 @@ export default function SecuritePage() {
 
         {/* 7. La fin du contrat, sur 90 jours */}
         <section className="cl-sec" id="depart" aria-labelledby="pdt-fin-contrat-titre">
-          <Nuages liste={[{ forme: 'b', style: { right: '-14vw', top: '-6%', width: 'min(640px, 84vw)' } }]} />
+          <Nuages liste={[{ forme: 'b', style: { right: '-14vw', top: '-3vw', width: 'min(640px, 84vw)' } }]} />
           <Revele className="container">
             <h2 className="cl-titre cl-titre--moyen" id="pdt-fin-contrat-titre" data-revele="lignes"><Mots texte={fin.titre} /></h2>
             <div className="fc" data-revele="monte">
