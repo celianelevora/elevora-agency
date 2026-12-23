@@ -61,7 +61,7 @@ export default function ModulesProduitPage() {
         ]}
       />
       {/* Sans script : la fenêtre ne s'épingle pas et chaque moment de la journée garde son écran à côté de lui. */}
-      <noscript><style>{'.mv{height:auto!important}.mv__fixe{position:static!important}.mj-cadre{display:none!important}.mj__moment{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:center;margin-bottom:64px}.mj__ecran{position:static!important;opacity:1!important;visibility:visible!important;margin:0!important;background:linear-gradient(160deg,#f3f6fc,#dbe5f6);border-radius:22px;padding:14px!important}.mj__texte{min-height:0!important}.ct-outils{display:none!important}'}</style></noscript>
+      <noscript><style>{'.mv{height:auto!important}.mv__fixe{position:static!important}.mj-cadre{display:none!important}.mj{display:block!important}@media(min-width:1001px){.mj__moment{display:grid!important;grid-template-columns:minmax(0,.74fr) minmax(0,1.36fr);gap:56px;align-items:center;margin-bottom:72px}.mj__ecran{grid-column:2!important;grid-row:1!important;height:540px!important}}.mj__ecran{position:static!important;opacity:1!important;visibility:visible!important;margin:0!important;background:linear-gradient(160deg,#f3f6fc,#dbe5f6);border-radius:22px;padding:14px!important}.mj__texte{min-height:0!important;grid-row:1!important}.ct-outils{display:none!important}'}</style></noscript>
 
       <div className={`cl cl-ciel mo ${poppinsEcran.variable}`}>
         {/* 1. Le logiciel démonté */}

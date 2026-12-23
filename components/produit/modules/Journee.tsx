@@ -36,9 +36,9 @@ export default function Journee({ children, minutes }: { children: ReactNode; mi
     const ctx = gsap.context(() => {
       if (doux) return;
       moments.forEach((_, i) => {
-        gsap.set(pieces(i, '[data-a]'), { opacity: 0, y: 14 });
-        gsap.set(pieces(i, '[data-b]'), { scaleY: 0, transformOrigin: '50% 100%' });
-        gsap.set(pieces(i, '[data-c]'), { clipPath: 'inset(-10% 100% -10% 0%)' });
+        pieces(i, '[data-a]').forEach((el) => gsap.set(el, { opacity: 0, y: 14 }));
+        pieces(i, '[data-b]').forEach((el) => gsap.set(el, { scaleY: 0, transformOrigin: '50% 100%' }));
+        pieces(i, '[data-c]').forEach((el) => gsap.set(el, { clipPath: 'inset(-10% 100% -10% 0%)' }));
       });
     }, zone);
     const jouer = (i: number) => {

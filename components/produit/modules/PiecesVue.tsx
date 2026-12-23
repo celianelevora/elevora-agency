@@ -3,8 +3,6 @@
  * un vrai écran en petit, à sa hauteur (--h). Rendu par le serveur ; VueEclatee.tsx referme l'ensemble au défilement.
  */
 import type { ReactNode } from 'react';
-import a from '@/components/accueil/donnees/nuage-a.webp';
-import b from '@/components/accueil/donnees/nuage-b.webp';
 import Icone from '@/components/produit/ciel/icones';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { DEMO, FACTURES } from '@/lib/produit-demo';
@@ -53,8 +51,6 @@ export default function PiecesVue({ kpis, nomDe }: { kpis: ReactNode; nomDe: (co
         </div>
       </div>
       {pieces.map((p) => <i key={p.cle} className={`mv__place mv--${p.cle}`} aria-hidden="true" />)}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="mv__nuage mv__nuage--1" src={a.src} width={a.width} height={a.height} alt="" aria-hidden="true" />
       {pieces.map((p) => (
         <a key={p.cle} href={`#moment-${p.ancre}`} className={`mv__piece mv--${p.cle}`} aria-label={nomDe(p.code)}>
           <div className="mv__pose">
@@ -65,8 +61,6 @@ export default function PiecesVue({ kpis, nomDe }: { kpis: ReactNode; nomDe: (co
           </div>
         </a>
       ))}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="mv__nuage mv__nuage--2" src={b.src} width={b.width} height={b.height} alt="" aria-hidden="true" />
     </div>
   );
 }
