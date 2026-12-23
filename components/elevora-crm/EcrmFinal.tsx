@@ -1,14 +1,15 @@
 /**
  * Fin de page (livret 1.8), partagée par toutes les pages du logiciel : la dernière accroche avant le pied de
- * page. On traverse la brume et on passe au-dessus des nuages (retour de Célian du 23/12/2026 : « aussi
- * cinématique que la hero page »). Une accroche, une phrase, un bouton.
+ * page. On traverse les nuages, on passe au-dessus au lever du jour, puis la nuit monte et devient le pied de page
+ * (retours de Célian du 23/12/2026 : « encore plus réaliste, encore plus immersif »). Une accroche, une phrase, un bouton.
  */
 import { FINAL } from '@/lib/elevora-crm/copy';
 import { SCENE_FINALE } from '@/lib/produit-textes';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
-import Nuages from '@/components/produit/ciel/Nuages';
 import CielFinal from '@/components/produit/final/CielFinal';
+import aube from '@/components/produit/final/nuages-aube.webp';
+import aubeTel from '@/components/produit/final/nuages-aube-tel.webp';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/final/final.css';
 
@@ -16,11 +17,12 @@ export default function EcrmFinal() {
   return (
     <section className="cl fin" aria-labelledby="ecrm-final-title">
       <div className="fin__cadre">
-        <Nuages liste={[
-          { forme: 'a', style: { left: '-8vw', bottom: '-6vh', width: 'min(1100px, 120vw)' } },
-          { forme: 'b', style: { right: '-10vw', bottom: '4vh', width: 'min(900px, 100vw)' } },
-          { forme: 'c', style: { left: '26vw', bottom: '-10vh', width: 'min(1000px, 120vw)' } },
-        ]} />
+        {/* Image fixe calculée par la même scène (mer.js) : elle suffit sans WebGL et sans JavaScript. */}
+        <picture>
+          <source media="(max-width: 760px)" srcSet={aubeTel.src} width={aubeTel.width} height={aubeTel.height} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="fin__image" src={aube.src} width={aube.width} height={aube.height} alt="" loading="lazy" decoding="async" />
+        </picture>
         <CielFinal />
         <div className="fin__dedans">
           <h2 className="fin__titre" id="ecrm-final-title">

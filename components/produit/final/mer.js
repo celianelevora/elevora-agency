@@ -1,208 +1,449 @@
 /**
- * LA MER DE NUAGES : la dernière scène des pages du logiciel, en un seul shader (WebGL 2, sans bibliothèque).
- * On part dans la brume, on la traverse en montant, et on se retrouve au-dessus des nuages à l'heure bleue.
- * `p` (0 à 1) vient du défilement ; la souris déplace à peine le regard. La finesse baisse avant la fluidité.
+ * La mer de nuages de la dernière scène : de vrais nuages en volume, calculés par la carte graphique, sans image
+ * ni bibliothèque.
+ *  1. au départ : un bruit en trois dimensions (Perlin et Worley) et une carte des sommets, peints une fois ;
+ *  2. à chaque image, en petit : des rayons traversent la couche de nuages, chaque point reçoit la lumière du
+ *     soleil filtrée par les nuages placés devant lui (marche) ;
+ *  3. l'image précédente est replacée selon le mouvement de la caméra et mélangée (memoire) : le grain disparaît ;
+ *  4. en grand : ciel, soleil, rayons, titre, voiles proches et nuit sont assemblés (tableau).
+ * Unités : 1 = un kilomètre environ. p : 0 dans la brume, 1 au-dessus des nuages. n : 0 lever du jour, 1 nuit.
  */
-const SOMMET = `#version 300 es
-in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 
-const PEINTURE = `#version 300 es
-precision highp float;
-uniform vec2 R; uniform float t, p, haut; uniform vec2 m; uniform sampler2D N;
-out vec4 o;
-#define PAS 84
-float bruit(vec3 x){ // bruit de volume lu dans une texture : deux tranches décalées
-  vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
-  vec2 uv = (i.xy + vec2(37.,17.)*i.z) + f.xy;
-  vec2 r = textureLod(N, (uv+.5)/256., 0.).yx;
-  return mix(r.x, r.y, f.z);
-}
-float relief(vec2 q){ // des bancs, des tours, des creux
-  float a = textureLod(N, q*.0105, 0.).z, b = textureLod(N, q*.034+.31, 0.).z;
-  a = smoothstep(.34, .72, a); b = smoothstep(.30, .74, b);
-  return a*.66 + b*(.24 + .78*a);
-}
-float dens(vec3 q, bool fin){
-  float h = relief(q.xz) - 1.02;            // hauteur du sommet, de -1 à 0,5
-  float d = (h - q.y)*1.9;
-  if (d < -.72) return 0.;
-  vec3 s = q*2.6 + vec3(0., t*.05, t*.05);
-  d += (bruit(s) - .5)*1.15;
-  d += (bruit(s*2.31 + 7.) - .5)*.62;
-  if (fin) { d += (bruit(s*5.1 + 3.) - .5)*.30; d += (bruit(s*11.) - .5)*.14; }
-  return clamp(d*2.1, 0., 1.);
-}
-vec3 ciel(vec3 d, vec3 s){
-  float y = d.y;
-  vec3 c = mix(vec3(.55,.70,.97), vec3(.165,.31,.72), smoothstep(-.02,.15,y));
-  c = mix(c, vec3(.065,.12,.37), smoothstep(.12,.52,y));
-  c = mix(c, vec3(.035,.062,.21), smoothstep(.5,1.,y));
-  float g = max(dot(d,s),0.);
-  c = mix(c, vec3(1.,.80,.86), .52*pow(g,14.)*smoothstep(.34,-.02,y));
-  c += vec3(1.,.86,.84)*pow(g,60.)*.16 + vec3(1.,.93,.88)*pow(g,420.)*.26 + vec3(1.,.97,.93)*smoothstep(.99935,.99985,g)*.8;
+const SOMMET = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
+
+const TETE = `#version 300 es
+precision highp float; precision highp sampler3D;
+#define sat(x) clamp(x,0.,1.)
+float lie(float v,float a,float b,float c,float d){ return c+(v-a)/(b-a)*(d-c); }
+`;
+
+/** Bruits répétables : Perlin et Worley, en 3D. */
+const BRUITS = `
+vec3 h33(vec3 p){ uvec3 q=uvec3(ivec3(p))*uvec3(1597334673u,3812015801u,2798796415u); q=(q.x^q.y^q.z)*uvec3(1597334673u,3812015801u,2798796415u); return -1.+2.*vec3(q)*(1./float(0xffffffffu)); }
+float perlin(vec3 x,float f){ vec3 p=floor(x),w=fract(x),u=w*w*w*(w*(w*6.-15.)+10.); float r=0.;
+  for(int i=0;i<8;i++){ vec3 o=vec3(i&1,(i>>1)&1,(i>>2)&1); vec3 k=mix(1.-u,u,o); r+=dot(h33(mod(p+o,f)),w-o)*k.x*k.y*k.z; } return r; }
+float worley(vec3 x,float f){ vec3 id=floor(x),w=fract(x); float m=1e4;
+  for(int i=0;i<27;i++){ vec3 o=vec3(i%3,(i/3)%3,i/9)-1.; vec3 h=h33(mod(id+o,vec3(f)))*.5+.5+o; vec3 d=w-h; m=min(m,dot(d,d)); } return 1.-m; }
+float wfbm(vec3 p,float f){ return worley(p*f,f)*.625+worley(p*f*2.,f*2.)*.25+worley(p*f*4.,f*4.)*.125; }
+float pfbm(vec3 p,float f,int o){ float g=exp2(-.85),a=1.,n=0.; for(int i=0;i<o;i++){ n+=a*perlin(p*f,f); f*=2.; a*=g; } return n; }
+`;
+
+const VOLUME = TETE + BRUITS + `uniform float z; uniform float n; out vec4 o;
+void main(){ vec3 p=vec3(gl_FragCoord.xy/n,z);
+  float pf=mix(1.,pfbm(p,4.,6),.5); pf=abs(pf*2.-1.);
+  float g=wfbm(p,4.),b=wfbm(p,8.),a=wfbm(p,16.);
+  o=vec4(sat(lie(pf,0.,1.,g,1.)),g,b,a); }`;
+
+/** Carte vue du ciel : r = épaisseur du tapis, g = hauteur des sommets, b = voile d'altitude. */
+const CARTE = TETE + BRUITS + `uniform float n; out vec4 o;
+void main(){ vec3 p=vec3(gl_FragCoord.xy/n,.37);
+  float w=worley(p*7.,7.)*.6+worley(p*15.,15.)*.3+worley(p*31.,31.)*.1;
+  float g=pfbm(p+.11,3.,4)*.5+.5;
+  float t=worley(vec3(p.xy,.71)*5.,5.);
+  float s=pfbm(vec3(p.x*1.,p.y*1.,.2),6.,5)*.5+.5;
+  o=vec4(sat(w*.72+g*.42-.12), sat(pow(t,3.2)*smoothstep(.32,.66,g)*1.15), s, 1.); }`;
+
+/** La caméra, partagée : position, repère, ouverture. */
+const CAMERA = `
+uniform vec3 cam; uniform mat3 rep; uniform vec2 ouv; uniform vec3 sol; uniform float nuit; uniform float t;
+vec3 rayon(vec2 u){ return normalize(rep*vec3((u*2.-1.)*ouv,1.)); }
+const float COURBE=.00042;
+`;
+
+const CIEL = `
+vec3 ciel(vec3 d){
+  float e=max(d.y+2.*sqrt(COURBE*max(cam.y,.2))*.8,0.), m=max(dot(d,sol),0.), j=1.-nuit;
+  vec3 hor=mix(vec3(.34,.55,.98),vec3(.020,.040,.115),smoothstep(0.,.9,nuit));
+  vec3 mil=mix(vec3(.044,.128,.440),vec3(.0040,.0100,.0420),smoothstep(0.,.85,nuit));
+  vec3 zen=mix(vec3(.011,.038,.180),vec3(.0012,.0028,.0130),smoothstep(0.,.8,nuit));
+  vec3 c=mix(hor,mil,1.-exp(-e*mix(11.,20.,nuit)));
+  c=mix(c,zen,1.-exp(-e*2.4));
+  // l'aube : une bande chaude très mince sur l'horizon, plus large sous le soleil
+  float cote=.22+.78*pow(m,5.);
+  float bande=exp(-e*mix(30.,30.,nuit))*cote;
+  vec3 chaud=mix(vec3(1.,.60,.38),vec3(1.,.38,.18),smoothstep(0.,.55,nuit));
+  c=mix(c,chaud*mix(.95,.55,nuit),bande*mix(.60,.80,smoothstep(0.,.35,nuit))*(1.-smoothstep(.55,1.,nuit)*.45));
+  c+=vec3(.16,.34,1.)*exp(-e*13.)*.13*smoothstep(.35,.9,nuit)*(.30+.70*pow(m,2.));
+  // la lumière diffusée autour du soleil
+  c+=vec3(1.,.50,.27)*(pow(m,15.)*.075+pow(m,70.)*.18)*j*j;
   return c;
-}
-void main(){
-  vec2 u = (gl_FragCoord.xy*2. - R)/min(R.y, R.x*1.35);
-  float leve = smoothstep(0.,1.,p);
-  // le regard : il monte avec la page et se redresse
-  vec3 c = vec3(m.x*.14, mix(-.62, .60, leve) + m.y*.04, t*.14 + p*2.6);
-  float tan_ = mix(.10, haut, leve) + m.y*.012, lac = m.x*.03;
-  vec3 d = normalize(vec3(u.x, u.y, 1.9));
-  d.yz = mat2(cos(tan_), -sin(tan_), sin(tan_), cos(tan_))*d.yz;
-  d.xz = mat2(cos(lac), -sin(lac), sin(lac), cos(lac))*d.xz;
-  vec3 s = normalize(vec3(.60,.075,1.));
-  vec3 fond = ciel(d, s);
-  // de longs voiles d'altitude, à peine là
-  if (d.y > .01) {
-    vec2 q = d.xz/(d.y + .16); q = vec2(q.x*.055 + t*.0006, q.y*.017 + q.x*.01);
-    float v = smoothstep(.47, .78, textureLod(N, q, 0.).z*.72 + textureLod(N, q*vec2(3.7,2.3) + .2, 0.).z*.28);
-    fond += mix(vec3(.16,.20,.30), vec3(.40,.24,.26), pow(max(dot(d,s),0.),3.))*v*smoothstep(.01,.12,d.y)*smoothstep(.75,.3,d.y);
-  }
-  // quelques étoiles, tout en haut
-  vec2 e = d.xy/max(d.z,.2)*95.; vec2 ei = floor(e);
-  vec4 h = textureLod(N, (ei+.5)/256., 0.);
-  float et = smoothstep(.975,1.,h.x)*smoothstep(.42,.05,length(fract(e)-.5-(h.zw-.5)*.5));
-  fond += et*smoothstep(.34,.8,d.y)*(.45+.35*sin(t*1.1+h.y*40.));
-  // la mer : on ne marche que dans la tranche des nuages
-  float y0 = .52, y1 = -1.30, T = 1.; vec3 A = vec3(0.);
-  float ta = c.y > y0 ? (d.y < 0. ? (y0-c.y)/d.y : 1e3) : 0.;
-  float tb = d.y < 0. ? (y1-c.y)/d.y : (c.y < y0 && d.y > 0. ? (y0-c.y)/d.y : 1e3);
-  tb = min(tb, 30.);
-  if (ta < tb) {
-    float g = fract(52.9829189*fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715))));
-    float x = ta, pas = .05;
-    x += g*max(.05, ta*.024);
-    for (int i = 0; i < PAS; i++) {
-      if (x > tb || T < .02) break;
-      pas = max(.045, x*.021);
-      vec3 q = c + d*x;
-      float n = dens(q, x < 9.);
-      if (n > .004) {
-        float ombre = dens(q + s*.20 + vec3(0.,.09,0.), false)*.65 + dens(q + s*.62 + vec3(0.,.12,0.), false)*.35;
-        float jour = exp(-ombre*1.9);
-        float creux = smoothstep(-1.12, .12, q.y);
-        vec3 k = mix(vec3(.13,.22,.56), vec3(.52,.67,.97), creux*.85 + .08);
-        k = mix(k, vec3(1.,.975,.985), jour*(.30 + .70*creux));
-        k += vec3(1.,.66,.72)*pow(max(dot(d,s),0.),10.)*jour*.26;
-        float loin = 1. - exp(-x*.10);
-        k = mix(k, mix(vec3(.56,.70,.97), fond, .55), loin*loin);
-        float a = (1. - exp(-n*pas*17.))*smoothstep(30., 15., x);
-        A += T*a*k; T *= 1. - a;
-      }
-      x += pas * (n > .004 ? 1. : 1.5);
-    }
-  }
-  vec3 col = A + T*fond;
-  // la brume du départ : elle a la couleur de la page au-dessus, et se déchire en montant
-  float br = textureLod(N, u*.055 + vec2(t*.002, -p*.32), 0.).z*.6 + textureLod(N, u*.16 + vec2(-t*.003, -p*.75), 0.).z*.4;
-  float voile = 1. - smoothstep(-.34, .34, p*1.62 - .30 - br*.62 - u.y*.10);
-  col = mix(col, mix(vec3(.894,.898,.965), vec3(.985,.988,1.), smoothstep(.0,.55,p)*br*1.4), voile);
-  // bas de page : la nuit remonte un peu, pour asseoir le pied de page noir
-  col *= 1. - .30*smoothstep(-.55, -1.15, u.y)*leve;
-  col += (textureLod(N, gl_FragCoord.xy/256.+.37, 0.).w - .5)/160.;
-  o = vec4(col, 1.);
 }`;
 
-/** Bruit de base : R et G pour le volume (G = R décalé), B doux et répété sans couture, A = grain. */
-function texture(gl) {
-  const n = 256,
-    v = new Uint8Array(n * n * 4);
-  let g = 48271;
-  const alea = () => ((g = (g * 48271) % 2147483647) / 2147483647);
-  const base = new Float32Array(n * n).map(alea);
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const i = y * n + x;
-      v[i * 4] = base[i] * 255;
-      v[i * 4 + 1] = base[((y - 17 + n) % n) * n + ((x - 37 + n) % n)] * 255;
-      v[i * 4 + 3] = alea() * 255;
-    }
-  const doux = (x, y, f) => {
-    const X = (x / n) * f,
-      Y = (y / n) * f,
-      xi = Math.floor(X),
-      yi = Math.floor(Y);
-    let a = X - xi,
-      b = Y - yi;
-    a = a * a * (3 - 2 * a);
-    b = b * b * (3 - 2 * b);
-    const l = (i, j) => base[((j % f) * 7 + f) * n + ((i % f) * 3 + f * 2)];
-    return (l(xi, yi) * (1 - a) + l(xi + 1, yi) * a) * (1 - b) + (l(xi, yi + 1) * (1 - a) + l(xi + 1, yi + 1) * a) * b;
-  };
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      const s = doux(x, y, 4) * 0.5 + doux(x, y, 8) * 0.27 + doux(x, y, 16) * 0.15 + doux(x, y, 32) * 0.08;
-      v[(y * n + x) * 4 + 2] = s * 255;
-    }
-  const tx = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tx);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, v);
-  for (const [k, w] of [
-    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-    [gl.TEXTURE_WRAP_S, gl.REPEAT],
-    [gl.TEXTURE_WRAP_T, gl.REPEAT],
-  ])
-    gl.texParameteri(gl.TEXTURE_2D, k, w);
+const MARCHE = TETE + CAMERA + CIEL + `
+uniform sampler3D V; uniform sampler2D M; uniform vec2 R; uniform float img; uniform float loinTitre; uniform int pasMax;
+layout(location=0) out vec4 o; layout(location=1) out vec4 av; layout(location=2) out vec4 pr;
+const float HAUT=2.75;
+vec3 vent(){ return vec3(t*.006,0.,t*.004); }
+float dens(vec3 p,float lod,bool fin){
+  vec2 q=p.xz-cam.xz; float y=p.y+dot(q,q)*COURBE;
+  if(y<0.||y>HAUT) return 0.;
+  vec3 m=textureLod(M,p.xz*.0215,0.).rgb;
+  float tour=smoothstep(.52,1.,m.g); float top=.42+.30*m.r+.62*m.g+1.42*tour*tour;
+  float h=y/top; if(h>1.) return 0.;
+  vec3 s=(p+vent())*vec3(.205,.235,.205);
+  vec4 v=textureLod(V,s,lod);
+  float f=v.g*.625+v.b*.25+v.a*.125;
+  float b=sat(lie(v.r,f-1.,1.,0.,1.));
+  float prof=1.-pow(h,1.9);
+  float c=sat(m.r*.42+.42+(.40-h)*.55)*prof;
+  float d=sat(lie(b,1.-c,1.,0.,1.));
+  if(!fin||d<=0.) return d;
+  // les bosses : on creuse le bord avec deux bruits de plus en plus fins
+  float k=1.-d*.55;
+  vec3 e=textureLod(V,s*vec3(3.1,2.9,3.3)+vec3(.13,.41,.27),lod+.3).gba;
+  float g=1.-(e.x*.58+e.y*.29+e.z*.13);
+  d=sat(lie(d,g*.62*k,1.,0.,1.));
+  if(lod<1.6&&d>0.){ vec3 e2=textureLod(V,s*vec3(11.3,10.7,12.1)+vec3(.57,.21,.73),lod+1.1).gba; float g2=1.-(e2.x*.6+e2.y*.4); d=sat(lie(d,g2*.30*(1.-d*.8)*(1.-lod*.6),1.,0.,1.)); }
+  return d;
+}
+float hg(float c,float g){ float k=g*g; return (1.-k)/(12.566*pow(1.+k-2.*g*c,1.5)); }
+void main(){
+  vec2 u=(gl_FragCoord.xy)/R; vec3 d=rayon(u);
+  // traversée de la couche, avec la courbure de la Terre
+  float A=COURBE*(d.x*d.x+d.z*d.z), B=d.y, C=cam.y-HAUT, D=cam.y;
+  float ta=0., tb=60.;
+  if(C>0.){ float q=B*B-4.*A*C; if(q<0.||B>0.){ o=vec4(0,0,0,1); av=o; pr=vec4(900.); return; } ta=(-B-sqrt(q))/(2.*A); }
+  else { float q=B*B-4.*A*C; tb=min(tb,(-B+sqrt(max(q,0.)))/(2.*A)); }
+  { float q=B*B-4.*A*D; if(q>0.&&B<0.&&D>0.) tb=min(tb,(-B-sqrt(q))/(2.*A)); }
+  float g=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(img,64.),vec2(.06711056,.00583715))));
+  float T=1.,x=ta,pas=.03,mu=dot(d,sol),pd=0.,pw=0.; vec3 L=vec3(0.); vec4 devant=vec4(0,0,0,1); bool passe=false;
+  float jour=1.-smoothstep(0.,.62,nuit);
+  vec3 so=mix(vec3(1.,.655,.40)*9.2,vec3(1.,.34,.20)*9.,smoothstep(0.,.4,nuit))*jour;
+  vec3 ah=mix(vec3(.105,.190,.460),vec3(.0100,.0170,.0480),smoothstep(0.,.78,nuit));
+  vec3 ab=mix(vec3(.012,.030,.125),vec3(.0022,.0036,.0100),smoothstep(0.,.78,nuit));
+  float ph1=mix(hg(mu,.78),hg(mu,-.18),.42), ph2=mix(hg(mu,.40),hg(mu,-.10),.45), ph3=.0796;
+  x+=g*max(.03,x*.03);
+  float vide=0.;
+  for(int i=0;i<pasMax;i++){
+    if(x>tb||T<.015) break;
+    if(!passe&&x>loinTitre){ devant=vec4(L,T); passe=true; }
+    float base=clamp(x*.0165,.016,.55)*150./float(pasMax);
+    float lod=clamp(log2(max(x,.4)*.085),0.,4.);
+    vec3 q=cam+d*x;
+    float n=dens(q,lod,x<26.);
+    if(n>.003){
+      pas=base; vide=0.;
+      vec2 k=q.xz-cam.xz; float y=q.y+dot(k,k)*COURBE;
+      // la lumière qui arrive jusqu'ici : ce que les nuages placés vers le soleil laissent passer
+      float od=0., s=.045+.02*g, l=0.;
+      for(int j=0;j<5;j++){ vec3 r=q+sol*(l+s*.5)+vec3(0.,.012,0.)*float(j); od+=dens(r,lod+.6*float(j),j<2&&x<8.)*s; l+=s; s*=2.05; }
+      od*=19.;
+      float eclat=exp(-od)*ph1+.52*exp(-od*.38)*ph2+.30*exp(-od*.12)*ph3;
+      float poudre=1.-exp(-n*9.-.35); 
+      float hh=sat(y/1.15);
+      vec3 S=so*eclat*mix(.65,1.,poudre)+mix(ab,ah,smoothstep(.05,.95,hh))*(1.-.55*sat(n*1.3)*(1.-hh));
+      float ex=n*21.*mix(.55,1.,sat(hh*3.)), tr=exp(-ex*pas);
+      // la brume au loin : la couleur du ciel juste au-dessus de l'horizon
+      float br=1.-exp(-max(x-2.5,0.)*.036);
+      vec3 af=ciel(normalize(vec3(d.x,.018,d.z)));
+      S=mix(S,af*.93,br*br*.96);
+      L+=T*S*(1.-tr); pd+=T*(1.-tr)*x; pw+=T*(1.-tr); T*=tr;
+      x+=pas;
+    } else { vide+=1.; x+=base*min(1.4+vide*.35,3.2); }
+  }
+  if(!passe) devant=vec4(L,T);
+  o=vec4(L,T); av=devant; pr=vec4(pw>.02?pd/pw:900.);
+}`;
+
+const MEMOIRE = TETE + CAMERA + `
+uniform sampler2D C0,C1,C2,H0,H1; uniform vec2 R; uniform vec3 cam0; uniform mat3 rep0; uniform float part;
+layout(location=0) out vec4 o; layout(location=1) out vec4 av;
+void main(){
+  ivec2 i=ivec2(gl_FragCoord.xy); vec2 u=gl_FragCoord.xy/R;
+  vec4 a=texelFetch(C0,i,0), b=texelFetch(C1,i,0); float z=texelFetch(C2,i,0).x;
+  vec4 m1=vec4(0),m2=vec4(0),k1=vec4(0),k2=vec4(0);
+  for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ ivec2 q=clamp(i+ivec2(x,y),ivec2(0),ivec2(R)-1); vec4 s=texelFetch(C0,q,0),r=texelFetch(C1,q,0); m1+=s; m2+=s*s; k1+=r; k2+=r*r; z=min(z,texelFetch(C2,q,0).x); }
+  m1/=9.; k1/=9.; m2=sqrt(max(m2/9.-m1*m1,0.)); k2=sqrt(max(k2/9.-k1*k1,0.));
+  vec3 p=cam+rayon(u)*z, d=transpose(rep0)*(p-cam0);
+  vec2 v=d.xy/d.z/ouv*.5+.5;
+  float f=part;
+  if(d.z<=0.||any(lessThan(v,vec2(0.)))||any(greaterThan(v,vec2(1.)))) f=1.;
+  vec4 h=textureLod(H0,v,0.), g=textureLod(H1,v,0.);
+  h=clamp(h,m1-m2*1.6-.004,m1+m2*1.6+.004); g=clamp(g,k1-k2*1.6-.004,k1+k2*1.6+.004);
+  o=mix(h,a,f); av=mix(g,b,f);
+}`;
+
+const TABLEAU = TETE + CAMERA + CIEL + `
+uniform sampler2D N0,N1,TI,M; uniform vec2 R,r; uniform float p,arrive,titre,haut; uniform vec4 texte; uniform vec3 page,bas;
+out vec4 o;
+vec4 doux(sampler2D s,vec2 u){ // agrandissement sans marches
+  vec2 q=u*r-.5,f=fract(q); q-=f; vec2 f2=f*f,f3=f2*f;
+  vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3;
+  vec2 g0=w0+w1,g1=w2+w3,h0=(q+w1/g0-.5)/r,h1=(q+w3/g1+1.5)/r;
+  return (textureLod(s,vec2(h0.x,h0.y),0.)*g0.x+textureLod(s,vec2(h1.x,h0.y),0.)*g1.x)*g0.y+(textureLod(s,vec2(h0.x,h1.y),0.)*g0.x+textureLod(s,vec2(h1.x,h1.y),0.)*g1.x)*g1.y; }
+float al(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec3 film(vec3 x){ x*=.90; x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); float l=dot(x,vec3(.2126,.7152,.0722)); return sat(mix(vec3(l),x,1.13)); }
+void main(){
+  vec2 u=gl_FragCoord.xy/R; vec3 d=rayon(u);
+  vec4 c=doux(N0,u), f=doux(N1,u);
+  float m=max(dot(d,sol),0.), j=1.-smoothstep(0.,.5,nuit);
+  vec3 fond=ciel(d);
+  // filaments d'altitude, étirés, au-dessus de tout
+  if(d.y>.02){ vec2 q=cam.xz*.02+d.xz/(d.y+.09)*vec2(.045,.13)+t*.0004; float s=textureLod(M,q,0.).b*textureLod(M,q*2.7+.3,0.).b; float ci=smoothstep(.24,.52,s)*smoothstep(.02,.16,d.y)*smoothstep(.75,.3,d.y);
+    fond+=mix(vec3(.30,.40,.62),vec3(1.,.70,.52),pow(m,5.))*ci*.10*mix(1.,.05,smoothstep(0.,.8,nuit)); }
+  // les étoiles
+  if(nuit>.25&&d.y>0.){ vec2 q=vec2(atan(d.x,d.z),asin(d.y))*170.; vec2 id=floor(q); float h=al(id); vec2 e=fract(q)-.5-(vec2(al(id+3.1),al(id+7.7))-.5)*.7; float g=smoothstep(.955,1.,h);
+    float sc=.35+.65*sin(t*(.5+h*1.3)+h*90.)*.5+.32; fond+=vec3(.80,.88,1.)*g*g*exp(-dot(e,e)*62.)*1.25*sc*smoothstep(.45,1.,nuit)*smoothstep(.02,.30,d.y); }
+  // le soleil : ce qu'on en voit derrière les nuages, son halo, puis ses rayons
+  vec3 sl=transpose(rep)*sol; vec2 su=sl.xy/sl.z/ouv*.5+.5; float vu=0.;
+  for(int i=0;i<8;i++){ float a=float(i)*.785; vu+=textureLod(N0,su+vec2(cos(a),sin(a)*ouv.x/ouv.y)*.012,0.).a; } vu/=8.;
+  float bord=1.-m;
+  fond+=vec3(1.,.80,.56)*min(4.6e-4/(bord+2.2e-5),18.)*j;
+  vec3 av=f.rgb, tout=c.rgb+c.a*fond;
+  // le titre est entre les nuages du fond et ceux de devant
+  vec4 ti=textureLod(TI,vec2(u.x,1.-u.y)+vec2(0.,titre),0.);
+  float a=ti.a*smoothstep(.03,.45,f.a)*smoothstep(.30,.60,p);
+  vec3 encre=mix(vec3(.93,.965,1.05),vec3(1.12,.99,.86),pow(m,7.)*j);
+  float rayons=0.; vec2 pas=(su-u)/18.; float g=al(gl_FragCoord.xy+fract(t)*61.); vec2 q=u+pas*g;
+  for(int i=0;i<18;i++){ rayons+=textureLod(N0,q,0.).a; q+=pas; } rayons/=18.;
+  float halo=pow(m,1400.)*1.1+pow(m,190.)*.30+pow(m,30.)*.09;
+  tout+=vec3(1.,.70,.46)*halo*j*(.12+.88*vu);
+  tout+=vec3(1.,.74,.56)*pow(m,24.)*smoothstep(.15,1.,rayons)*.17*j;
+  // le ciel est plus profond derrière la phrase, pour qu'elle se lise sans effort (surtout du côté du soleil)
+  { vec2 q=(u-texte.xy)/texte.zw; float k=exp(-dot(q,q)*.62)*(1.-smoothstep(.2,.6,nuit))*smoothstep(.5,.85,p); float l=dot(tout,vec3(.2126,.7152,.0722)); tout=mix(tout,vec3(.030,.100,.330)*(.7+.3*min(l,1.)),k*smoothstep(.04,.34,l)*.95); }
+  // les voiles qui frôlent la caméra pendant la montée
+  float v=0.; float elan=sin(3.14159*sat(p*1.08))*(1.-smoothstep(.86,1.,p));
+  for(int i=0;i<3;i++){ float k=float(i); vec2 w=(u-.5)*vec2(ouv.x/ouv.y,1.)*(.10-.026*k)+vec2(.31*k+t*.0012,p*(.95+.5*k)+.17*k);
+    float s=textureLod(M,w,0.).b*.62+textureLod(M,w*2.9+.4,0.).b*.38; v=1.-(1.-v)*(1.-smoothstep(.50,.80,s)*(.62-.14*k)); }
+  v*=elan;
+  vec3 vc=mix(vec3(.66,.84,1.30),vec3(1.95,1.76,1.62),sat(.25+pow(m,3.)*.8));
+  tout=mix(tout,vc,v*.86);
+  vec3 col=pow(film(tout),vec3(1./2.2));
+  // les lettres se mélangent après la mise en lumière : leur bord reste net ; brume et halo passent dessus
+  float nuee=(1.-f.a)*.9; vec3 lettre=mix(encre,pow(film(f.rgb/max(1.-f.a,.02)),vec3(1./2.2)),nuee); lettre=mix(lettre,vec3(1.,.97,.92),sat(halo*j*vu*2.));
+  lettre=mix(lettre,pow(film(vc),vec3(1./2.2)),v*.7);
+  col=mix(col,sat(lettre),a);
+  col=mix(col,vec3(.86,.885,.965),.62*(1.-smoothstep(.02,.34,p)));
+  // départ : la couleur de la page au-dessus, qui se déchire
+  float n1=textureLod(M,(u-.5)*vec2(ouv.x/ouv.y,1.)*.11+vec2(.2,p*.5),0.).b;
+  float br=1.-smoothstep(0.,.34,arrive*2.35-.10-n1*.55-u.y*.12);
+  br=max(br,haut*smoothstep(.36,.96,u.y+(n1-.5)*.16*(1.-u.y)*2.));
+  col=mix(col,page,br);
+  // arrivée : la terre dans l'ombre, de la couleur du pied de page
+  float so=smoothstep(.34,1.,nuit);
+  col=mix(col,bas,so*smoothstep(mix(.02,.30,so),0.,u.y));
+  col+=(al(gl_FragCoord.xy+fract(t)*17.)-.5)/200.;
+  o=vec4(col,1.);
+}`;
+
+const FOV = 0.46;
+const lisse = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+/** Où se trouve la caméra, et où est le soleil, pour une avancée donnée. */
+function pose(e, w, h) {
+  const { t, p, n, x, y } = e;
+  const haut = h > w;
+  const m = lisse(0, 1, p);
+  const alt = 0.26 + 1.79 * Math.pow(m, 1.2) + 1.6 * n;
+  // l'inclinaison place l'horizon : bas dans l'image de jour, presque au pied la nuit
+  const site = (haut ? 0.2 : 0.195) + (1 - m) * 0.2 + n * (haut ? 0.13 : 0.125) + y * 0.012;
+  const lacet = x * 0.022;
+  const cs = Math.cos(site), ss = Math.sin(site), cl = Math.cos(lacet), sl = Math.sin(lacet);
+  // colonnes : droite, haut, avant
+  const rep = new Float32Array([cl, 0, -sl, -sl * ss, cs, -cl * ss, sl * cs, ss, cl * cs]);
+  const oy = haut ? FOV * 1.12 : FOV;
+  const ouv = [oy * (w / h), oy];
+  const az = haut ? 0.17 : Math.min(0.6, ouv[0] * 0.74);
+  const el = (haut ? 0.066 : 0.088) - 0.2 * lisse(0, 0.62, n);
+  const sol = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+  return { cam: [7 + x * 0.05, alt + y * 0.02, 18 + t * 0.016], rep, ouv, sol };
 }
 
 /**
  * @param {HTMLCanvasElement} toile
- * @returns {null | { taille: () => void, image: (e: { t: number, p: number, x: number, y: number }) => void, finesse: (v: number) => void, detruire: () => void }}
+ * @param {{ page: number[], bas: number[] }} teintes couleurs (0 à 1) de la page au-dessus et du pied de page
  */
-export function creerMer(toile) {
+export function creerMer(toile, teintes) {
   const gl = toile.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
-  if (!gl) return null;
-  const prog = gl.createProgram();
-  for (const [type, code] of [
-    [gl.VERTEX_SHADER, SOMMET],
-    [gl.FRAGMENT_SHADER, PEINTURE],
-  ]) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, code);
-    gl.compileShader(s);
-    gl.attachShader(prog, s);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-    console.info('Scène finale sans WebGL : ' + (gl.getProgramInfoLog(prog) || '') + [...gl.getAttachedShaders(prog)].map((s) => gl.getShaderInfoLog(s) || '').join(' '));
-    return null;
-  }
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
+  const parallele = gl.getExtension('KHR_parallel_shader_compile');
+  const tri = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, tri);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.bindAttribLocation(prog, 0, 'a');
-  const a = gl.getAttribLocation(prog, 'a');
-  gl.enableVertexAttribArray(a);
-  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  texture(gl);
-  const u = Object.fromEntries(['R', 't', 'p', 'm', 'haut'].map((n) => [n, gl.getUniformLocation(prog, n)]));
-  let k = 0.8;
-  const taille = () => {
-    const w = Math.max(2, Math.round(toile.clientWidth * k)),
-      h = Math.max(2, Math.round(toile.clientHeight * k));
-    if (toile.width !== w || toile.height !== h) {
-      toile.width = w;
-      toile.height = h;
-      gl.viewport(0, 0, w, h);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const programme = (code) => {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, SOMMET], [gl.FRAGMENT_SHADER, code]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      gl.attachShader(p, s);
     }
+    gl.bindAttribLocation(p, 0, 'a');
+    gl.linkProgram(p);
+    const lieux = {};
+    return { p, u: (n) => (n in lieux ? lieux[n] : (lieux[n] = gl.getUniformLocation(p, n))) };
   };
-  taille();
+  const prog = { volume: programme(VOLUME), carte: programme(CARTE), marche: programme(MARCHE), memoire: programme(MEMOIRE), tableau: programme(TABLEAU) };
+
+  const texture = (cible, filtre, bord) => {
+    const x = gl.createTexture();
+    gl.bindTexture(cible, x);
+    gl.texParameteri(cible, gl.TEXTURE_MIN_FILTER, filtre);
+    gl.texParameteri(cible, gl.TEXTURE_MAG_FILTER, filtre === gl.NEAREST ? gl.NEAREST : gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, ...(cible === gl.TEXTURE_3D ? [gl.TEXTURE_WRAP_R] : [])]) gl.texParameteri(cible, k, bord);
+    return x;
+  };
+  const NV = 128, NC = 512;
+  const V = texture(gl.TEXTURE_3D, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
+  gl.texStorage3D(gl.TEXTURE_3D, 6, gl.RGBA8, NV, NV, NV);
+  const M = texture(gl.TEXTURE_2D, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
+  gl.texStorage2D(gl.TEXTURE_2D, 8, gl.RGBA8, NC, NC);
+  const TI = texture(gl.TEXTURE_2D, gl.LINEAR, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  const atelier = gl.createFramebuffer();
+
+  const lier = (g, nom, unite, cible, tex) => {
+    gl.activeTexture(gl.TEXTURE0 + unite);
+    gl.bindTexture(cible, tex);
+    gl.uniform1i(g.u(nom), unite);
+  };
+  const trace = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // --- toiles de travail (petites), avec leur mémoire
+  let k = 0.5, pasMax = 150, w = 0, h = 0, cibles = null, tour = 0, img = 0, avant = null, neuf = 0;
+  const jeu = (n) => {
+    const tx = Array.from({ length: n }, (_, i) => {
+      const x = texture(gl.TEXTURE_2D, i === 2 ? gl.NEAREST : gl.LINEAR, gl.CLAMP_TO_EDGE);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, i === 2 ? gl.R16F : gl.RGBA16F, w, h);
+      return x;
+    });
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    tx.forEach((x, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0));
+    gl.drawBuffers(tx.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+    return { f, tx };
+  };
+  const jeter = () => cibles?.forEach((c) => { gl.deleteFramebuffer(c.f); c.tx.forEach((x) => gl.deleteTexture(x)); });
+  const taille = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((k < 0.3 ? 1.1e6 : 2.6e6) / Math.max(1, toile.clientWidth * toile.clientHeight)));
+    const L = Math.max(2, Math.round(toile.clientWidth * dpr)), H = Math.max(2, Math.round(toile.clientHeight * dpr));
+    if (toile.width !== L || toile.height !== H) { toile.width = L; toile.height = H; }
+    const nw = Math.max(16, Math.round(toile.clientWidth * k)), nh = Math.max(16, Math.round(toile.clientHeight * k));
+    if (nw !== w || nh !== h) { jeter(); w = nw; h = nh; cibles = [jeu(3), jeu(2), jeu(2)]; avant = null; neuf = 0; }
+  };
+
+  const camera = (g, c, e) => {
+    gl.uniform3fv(g.u('cam'), c.cam);
+    gl.uniformMatrix3fv(g.u('rep'), false, c.rep);
+    gl.uniform2fv(g.u('ouv'), c.ouv);
+    gl.uniform3fv(g.u('sol'), c.sol);
+    gl.uniform1f(g.u('nuit'), e.n);
+    gl.uniform1f(g.u('t'), e.t);
+  };
+
+  /** Attend les programmes sans bloquer la page, puis peint le bruit par petites tranches. */
+  async function preparer(continuer) {
+    const image = () => new Promise((r) => requestAnimationFrame(r));
+    for (const { p } of Object.values(prog)) {
+      while (parallele && !gl.isContextLost() && !gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR)) { await image(); if (!continuer()) return false; }
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.info('Scène finale sans WebGL : ' + (gl.getProgramInfoLog(p) || '') + (gl.getAttachedShaders(p) || []).map((s) => gl.getShaderInfoLog(s) || '').join(' '));
+        return false;
+      }
+    }
+    const peindreTranches = (a, b) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, atelier);
+      gl.viewport(0, 0, NV, NV);
+      gl.useProgram(prog.volume.p);
+      gl.uniform1f(prog.volume.u('n'), NV);
+      for (let z = a; z < b; z++) {
+        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, V, 0, z);
+        gl.uniform1f(prog.volume.u('z'), (z + 0.5) / NV);
+        trace();
+      }
+    };
+    for (let z = 0; z < NV; z += 8) {
+      peindreTranches(z, z + 8);
+      gl.flush();
+      await image();
+      if (!continuer() || gl.isContextLost()) return false;
+    }
+    gl.bindTexture(gl.TEXTURE_3D, V);
+    gl.generateMipmap(gl.TEXTURE_3D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, atelier);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, M, 0);
+    gl.viewport(0, 0, NC, NC);
+    gl.useProgram(prog.carte.p);
+    gl.uniform1f(prog.carte.u('n'), NC);
+    trace();
+    gl.bindTexture(gl.TEXTURE_2D, M);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    taille();
+    return true;
+  }
+
   return {
+    preparer,
     taille,
-    finesse(v) {
-      k = v;
+    /** 1 = le plus beau, 0 = le plus léger. */
+    finesse(q) {
+      k = 0.2 + 0.3 * q;
+      pasMax = Math.round(70 + 80 * q);
       taille();
     },
-    image({ t, p, x, y }) {
-      gl.uniform2f(u.R, toile.width, toile.height);
-      gl.uniform1f(u.t, t);
-      gl.uniform1f(u.p, p);
-      // au téléphone, l'horizon descend : le texte garde le ciel pour lui
-      gl.uniform1f(u.haut, toile.width < toile.height ? 0.2 : 0.17);
-      gl.uniform2f(u.m, x, y);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    titre(source) {
+      gl.bindTexture(gl.TEXTURE_2D, TI);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    },
+    /** e : { t, p, n, x, y, arrive, titre, haut } ; haut : la page est encore visible au-dessus de la scène. */
+    image(e) {
+      const c = pose(e, toile.width, toile.height);
+      img++;
+      gl.viewport(0, 0, w, h);
+      // 1. les nuages de cette image
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cibles[0].f);
+      let g = prog.marche;
+      gl.useProgram(g.p);
+      camera(g, c, e);
+      lier(g, 'V', 0, gl.TEXTURE_3D, V);
+      lier(g, 'M', 1, gl.TEXTURE_2D, M);
+      gl.uniform2f(g.u('R'), w, h);
+      gl.uniform1f(g.u('img'), img);
+      gl.uniform1f(g.u('loinTitre'), 3.2);
+      gl.uniform1i(g.u('pasMax'), pasMax);
+      trace();
+      // 2. mélangés à ce qu'on savait déjà
+      const ici = cibles[1 + tour], la = cibles[2 - tour];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ici.f);
+      g = prog.memoire;
+      gl.useProgram(g.p);
+      camera(g, c, e);
+      const a = avant || c;
+      gl.uniform3fv(g.u('cam0'), a.cam);
+      gl.uniformMatrix3fv(g.u('rep0'), false, a.rep);
+      gl.uniform2f(g.u('R'), w, h);
+      neuf++;
+      gl.uniform1f(g.u('part'), avant ? Math.max(0.075, 1 / neuf) : 1);
+      [['C0', cibles[0].tx[0]], ['C1', cibles[0].tx[1]], ['C2', cibles[0].tx[2]], ['H0', la.tx[0]], ['H1', la.tx[1]]].forEach(([nom, tx], i) => lier(g, nom, i, gl.TEXTURE_2D, tx));
+      trace();
+      // 3. le tableau, en grand
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, toile.width, toile.height);
+      g = prog.tableau;
+      gl.useProgram(g.p);
+      camera(g, c, e);
+      lier(g, 'N0', 0, gl.TEXTURE_2D, ici.tx[0]);
+      lier(g, 'N1', 1, gl.TEXTURE_2D, ici.tx[1]);
+      lier(g, 'TI', 2, gl.TEXTURE_2D, TI);
+      lier(g, 'M', 3, gl.TEXTURE_2D, M);
+      gl.uniform2f(g.u('R'), toile.width, toile.height);
+      gl.uniform2f(g.u('r'), w, h);
+      gl.uniform1f(g.u('p'), e.p);
+      gl.uniform1f(g.u('arrive'), e.arrive);
+      gl.uniform1f(g.u('titre'), e.titre);
+      gl.uniform1f(g.u('haut'), e.haut || 0);
+      gl.uniform4fv(g.u('texte'), e.texte || [0.5, 0.5, 0.3, 0.12]);
+      gl.uniform3fv(g.u('page'), teintes.page);
+      gl.uniform3fv(g.u('bas'), teintes.bas);
+      trace();
+      tour = 1 - tour;
+      avant = c;
     },
     detruire() {
       gl.getExtension('WEBGL_lose_context')?.loseContext();

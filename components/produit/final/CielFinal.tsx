@@ -1,14 +1,49 @@
 'use client';
 
 /**
- * Le ciel de la dernière scène : une toile WebGL chargée à l'approche, posée sur le ciel dessiné en CSS (qui
- * reste seul sans WebGL, sans JavaScript ou en économie de données). La section dure plus d'un écran : le
- * défilement fait traverser la brume. « Réduire les animations » : une seule image, au-dessus des nuages.
- * Variable posée sur la section : --p (0 dans la brume, 1 au-dessus).
+ * Pilote de la dernière scène (mer.js) : chargée à l'approche, peinte seulement à l'écran. Le défilement donne deux
+ * avancées : --p (0 dans la brume, 1 au-dessus des nuages) puis --n (0 lever du jour, 1 nuit, la couleur du pied de page).
+ * Le titre est dessiné dans la scène, à l'endroit exact du vrai titre, qui reste dans la page (lecteurs d'écran, sélection).
+ * La finesse baisse seule quand la machine ne suit pas. Sans WebGL, sans JavaScript ou en économie de données : l'image
+ * fixe de final.css. « Réduire les animations » : une seule vue, au-dessus des nuages, avec un fondu court.
  */
 import { useEffect, useRef } from 'react';
 
 type Mer = NonNullable<ReturnType<typeof import('./mer').creerMer>>;
+
+/** Couleur du bas des pages du logiciel, et haut du pied de page (final.css). */
+const TEINTES = { page: [228 / 255, 229 / 255, 246 / 255], bas: [5 / 255, 7 / 255, 15 / 255] };
+const borne = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Copie le titre, lettre par lettre, là où le navigateur l'a posé. */
+function calquer(titre: HTMLElement, toile: HTMLCanvasElement) {
+  const cadre = toile.getBoundingClientRect();
+  const echelle = Math.min(2, Math.max(1, toile.width / Math.max(1, cadre.width)));
+  const c = document.createElement('canvas');
+  c.width = Math.round(cadre.width * echelle);
+  c.height = Math.round(cadre.height * echelle);
+  const x = c.getContext('2d');
+  if (!x) return null;
+  x.scale(echelle, echelle);
+  x.fillStyle = '#fff';
+  const suite = document.createTreeWalker(titre, NodeFilter.SHOW_TEXT);
+  const zone = document.createRange();
+  for (let n = suite.nextNode(); n; n = suite.nextNode()) {
+    const s = getComputedStyle(n.parentElement!);
+    x.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const texte = n.textContent ?? '';
+    for (let i = 0; i < texte.length; i++) {
+      if (!texte[i].trim()) continue;
+      zone.setStart(n, i);
+      zone.setEnd(n, i + 1);
+      const b = zone.getBoundingClientRect();
+      const m = x.measureText(texte[i]);
+      const montee = m.fontBoundingBoxAscent, corps = montee + m.fontBoundingBoxDescent;
+      x.fillText(texte[i], b.left - cadre.left, b.top - cadre.top + (b.height - corps) / 2 + montee);
+    }
+  }
+  return c;
+}
 
 export default function CielFinal() {
   const toile = useRef<HTMLCanvasElement>(null);
@@ -16,88 +51,135 @@ export default function CielFinal() {
   useEffect(() => {
     const cv = toile.current;
     const section = cv?.closest<HTMLElement>('.fin');
-    if (!cv || !section) return;
+    const titre = section?.querySelector<HTMLElement>('.fin__titre');
+    const phrase = section?.querySelector<HTMLElement>('.fin__phrase');
+    if (!cv || !section || !titre || !phrase) return;
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const eco = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    let mer: Mer | null = null, vivant = true, vue = false, demande = 0, p = calme ? 1 : 0, x = 0, y = 0, sx = 0, sy = 0;
-    let avant = 0, somme = 0, nb = 0, k = 0.8;
-    const t0 = performance.now();
+    let mer: Mer | null = null, prete = false, vivant = true, vue = false, demande = 0, suite = 0;
+    let p = calme ? 1 : 0, n = calme ? 0.24 : 0, brume = calme ? 1 : 0, x = 0, y = 0, sx = 0, sy = 0, t = 24;
+    let avant = 0, somme = 0, nb = 0, qualite = 1, texte = [0.5, 0.5, 0.3, 0.12];
+    if (window.matchMedia('(pointer: coarse)').matches) qualite = 0.45;
+    else if ((navigator.hardwareConcurrency || 8) <= 4) qualite = 0.5;
     if (!calme) section.classList.add('fin--vive');
 
-    const cible = () => {
-      if (calme) return 1;
-      const b = section.getBoundingClientRect();
-      const course = Math.max(1, b.height - window.innerHeight);
-      // commence un demi-écran avant l'arrivée en haut, finit un peu avant la fin de la course
-      return Math.min(1, Math.max(0, (window.innerHeight * 0.55 - b.top) / (window.innerHeight * 0.55 + course * 0.82)));
+    /** Écrans parcourus depuis que la scène occupe un peu moins de la moitié de la fenêtre. */
+    const parcouru = () => (window.innerHeight * 0.6 - section.getBoundingClientRect().top) / window.innerHeight;
+    const course = () => section.offsetHeight / window.innerHeight - 1 + 0.6;
+    const cibles = () => {
+      if (calme) return [1, 0.24, 1];
+      const q = parcouru(), c = course();
+      return [borne(q / (c * 0.5)), borne((q - c * 0.62) / (c * 0.36)), borne(q / 1.1)];
     };
-    const peindre = (t: number) => {
+    const peindre = () => {
       section.style.setProperty('--p', p.toFixed(4));
-      mer?.image({ t: calme ? 14 : 8 + (t - t0) / 1000, p, x, y });
+      section.style.setProperty('--n', n.toFixed(4));
+      if (prete) mer!.image({ t, p, n, x, y, arrive: brume, titre: calme ? 0 : 0.17 * (1 - p) ** 1.6, haut: calme ? 0 : borne((section.getBoundingClientRect().top / window.innerHeight) * 8), texte });
     };
-    const boucle = (t: number) => {
+    const boucle = (h: number) => {
       demande = 0;
-      if (!vivant || !vue) return;
+      if (!vivant || !vue || document.hidden) return;
       demande = requestAnimationFrame(boucle);
-      const dt = avant ? Math.min(100, t - avant) : 16;
-      if (avant && mer) {
-        somme += t - avant;
-        if (++nb === 60) {
-          if (somme / nb > 20.5 && k > 0.3) { k = Math.max(0.3, k * 0.78); mer.finesse(k); }
+      // Les écrans très rapides n'en ont pas besoin : au-delà de 80 images par seconde, on laisse la machine respirer.
+      const dt = avant ? Math.min(100, h - avant) : 16;
+      if (avant && dt < 11.5) return;
+      if (avant && prete) {
+        somme += h - avant;
+        if (++nb === 45) {
+          if (somme / nb > 18.4 && qualite > 0) { qualite = Math.max(0, qualite - (somme / nb > 26 ? 0.5 : 0.25)); mer!.finesse(qualite); }
           nb = 0; somme = 0;
         }
       }
-      avant = t;
-      p += (cible() - p) * (1 - Math.exp(-dt * 0.0075));
-      x += (sx - x) * (1 - Math.exp(-dt * 0.0022));
-      y += (sy - y) * (1 - Math.exp(-dt * 0.0022));
-      peindre(t);
+      avant = h;
+      t += dt / 1000;
+      const [cp, cn, cb] = cibles();
+      const suivre = 1 - Math.exp(-dt * 0.0068), souple = 1 - Math.exp(-dt * 0.0021);
+      p += (cp - p) * suivre;
+      n += (cn - n) * suivre;
+      brume += (cb - brume) * suivre;
+      x += (sx - x) * souple;
+      y += (sy - y) * souple;
+      peindre();
     };
     const lancer = () => {
       if (demande || !vue || !vivant || document.hidden) return;
       avant = 0; nb = 0; somme = 0;
-      if (calme) { peindre(performance.now()); return; }
+      if (calme) { figer(); return; }
       demande = requestAnimationFrame(boucle);
+    };
+    /** Mouvement réduit : quelques images au même endroit pour lisser le grain, puis plus rien. */
+    const figer = () => {
+      cancelAnimationFrame(suite);
+      let reste = 24;
+      const pas = () => { peindre(); if (--reste > 0 && prete && vivant) suite = requestAnimationFrame(pas); };
+      pas();
+    };
+    const poserTitre = () => {
+      if (!prete) return;
+      const a = cv.getBoundingClientRect(), b = phrase.getBoundingClientRect();
+      const decale = parseFloat(getComputedStyle(phrase).translate.split(' ')[1] ?? '0') || 0;
+      texte = [(b.left + b.width / 2 - a.left) / a.width, 1 - (b.top - decale + b.height / 2 - a.top) / a.height, (b.width / a.width) * (a.width < 760 ? 0.95 : 0.72), (b.height / a.height) * 1.5];
+      const c = calquer(titre, cv);
+      if (c) { mer!.titre(c); section.classList.add('fin--titre'); }
     };
     const souris = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       sx = (e.clientX / window.innerWidth) * 2 - 1;
       sy = 1 - (e.clientY / window.innerHeight) * 2;
     };
-    const mesure = () => { mer?.taille(); if (calme && vue) peindre(performance.now()); };
-    const perdu = (e: Event) => { e.preventDefault(); mer = null; section.classList.remove('fin--toile'); };
+    let attente = 0;
+    const mesure = () => {
+      window.clearTimeout(attente);
+      attente = window.setTimeout(() => { if (!prete) return; mer!.taille(); poserTitre(); if (calme) figer(); else if (!demande) peindre(); }, 120);
+    };
+    const perdu = (e: Event) => { e.preventDefault(); prete = false; mer = null; section.classList.remove('fin--toile', 'fin--titre'); };
+    // Au clavier, le bouton n'attend pas le défilement : on va directement au-dessus des nuages.
+    const clavier = (e: FocusEvent) => {
+      if (calme || !(e.target as HTMLElement).matches(':focus-visible')) return;
+      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + window.innerHeight * (course() * 0.54 - 0.6), behavior: 'smooth' });
+    };
 
     const proche = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       proche.disconnect();
       if (eco || typeof WebGL2RenderingContext === 'undefined') return;
-      void import('./mer').then(({ creerMer }) => {
+      void import('./mer').then(async ({ creerMer }) => {
         if (!vivant) return;
-        mer = creerMer(cv);
+        mer = creerMer(cv, TEINTES);
         if (!mer) return;
-        peindre(performance.now());
+        mer.finesse(qualite);
+        if (!(await mer.preparer(() => vivant)) || !vivant || !mer) return;
+        await document.fonts?.ready;
+        if (!vivant || !mer) return;
+        prete = true;
+        peindre();
         section.classList.add('fin--toile');
+        poserTitre();
         lancer();
       });
-    }, { rootMargin: '120% 0px' });
+    }, { rootMargin: '200% 0px' });
     proche.observe(section);
     const ecran = new IntersectionObserver(([e]) => { vue = e.isIntersecting; lancer(); });
     ecran.observe(section);
     window.addEventListener('pointermove', souris, { passive: true });
     window.addEventListener('resize', mesure);
     document.addEventListener('visibilitychange', lancer);
+    section.addEventListener('focusin', clavier);
     cv.addEventListener('webglcontextlost', perdu);
     return () => {
       vivant = false;
       cancelAnimationFrame(demande);
+      cancelAnimationFrame(suite);
+      window.clearTimeout(attente);
       proche.disconnect();
       ecran.disconnect();
       window.removeEventListener('pointermove', souris);
       window.removeEventListener('resize', mesure);
       document.removeEventListener('visibilitychange', lancer);
+      section.removeEventListener('focusin', clavier);
       cv.removeEventListener('webglcontextlost', perdu);
       mer?.detruire();
-      section.classList.remove('fin--vive', 'fin--toile');
+      section.classList.remove('fin--vive', 'fin--toile', 'fin--titre');
     };
   }, []);
 

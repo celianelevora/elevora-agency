@@ -1,45 +1,69 @@
-/* LA DERNIÈRE SCÈNE des pages du logiciel : la mer de nuages à l'heure bleue. Ciel WebGL (mer.js) posé sur un
-   ciel CSS qui suffit seul. --p : 0 dans la brume, 1 au-dessus des nuages (CielFinal.tsx). */
-.cl.fin { --p: 1; position: relative; padding: 0; color: #fff; background: #e4e5f6; }
+/* LA DERNIÈRE SCÈNE des pages du logiciel : on traverse les nuages, on passe au-dessus au lever du jour, puis la nuit
+   monte et devient le pied de page. Volume WebGL (mer.js) posé sur une image fixe tirée de la même scène, qui suffit
+   seule. --p : 0 dans la brume, 1 au-dessus. --n : 0 le jour, 1 la nuit (CielFinal.tsx). */
+.cl.fin { --p: 1; --n: 0.25; position: relative; padding: 0; color: #fff; background: #05070f; }
 /* la page au-dessus se perd dans la brume : aucune couture, quelle que soit sa couleur */
 .fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: min(34vh, 320px); pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
-.fin__cadre {
-  position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px;
-  background: linear-gradient(180deg, #14265f 0, #2c4d9f 26%, #6f93dd 48%, #b5cbf6 58%, #d9e4fb 72%, #8fa6de 100%);
-}
-.fin--vive { height: 215vh; }
+.fin__cadre { position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px; background: #1d3f92; }
+/* l'image ne doit pas prendre une ligne de la grille : le texte descendrait d'autant */
+.fin__cadre picture { position: absolute; inset: 0; z-index: -1; }
+.fin__image { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 74% 100%; }
+.fin--vive { height: 330vh; }
 .fin--vive .fin__cadre { position: sticky; top: 0; }
-.fin--vive .fin__cadre::after { content: ''; position: absolute; inset: 0 0 auto; height: 62%; pointer-events: none; background: linear-gradient(180deg, #e4e5f6 6%, rgba(228, 229, 246, 0)); opacity: clamp(0, calc((0.46 - var(--p)) * 7), 1); }
 .fin__toile { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
 .fin--toile .fin__toile { opacity: 1; }
-.fin--toile .cl-nuage { visibility: hidden; animation: none; }
-.fin .cl-nuage { opacity: 0.8; }
+/* sans la scène en volume, ou sans mouvement : la brume du haut et la nuit du bas sont de simples voiles */
+.fin__cadre::before, .fin__cadre::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.fin__cadre::before { background: linear-gradient(180deg, rgba(8, 20, 66, 0) 66%, rgba(8, 18, 56, 0.55) 84%, #05070f); }
+.fin__cadre::after { background: linear-gradient(180deg, #e4e5f6, rgba(228, 229, 246, 0) 15%); }
+.fin--vive .fin__cadre::before { background: #05070f; opacity: calc(var(--n) * 0.96); }
+.fin--vive .fin__cadre::after { background: #e4e5f6; opacity: clamp(0, calc((0.5 - var(--p)) * 3), 1); }
+.fin--vive.fin--toile .fin__cadre::before, .fin--vive.fin--toile .fin__cadre::after { display: none; }
+
 .fin__dedans {
-  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: clamp(18px, 2.6vh, 30px);
-  padding: clamp(104px, 17vh, 190px) 24px 0; text-align: center;
+  position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: clamp(14px, 2.2vh, 26px);
+  padding: clamp(92px, 13vh, 150px) 24px 0; text-align: center;
 }
-.cl .fin__titre { margin: 0; font: 500 clamp(56px, 10.4vw, 196px)/0.92 var(--serif); letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 60px rgba(9, 18, 58, 0.38); }
+.cl .fin__titre { margin: 0; font: 500 clamp(56px, min(10.4vw, 18.6vh), 196px)/0.92 var(--serif); letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 60px rgba(9, 18, 58, 0.38); }
 .fin__titre span { display: block; }
-.fin__titre em { display: inline-block; font-style: italic; padding: 0 0.06em 0.08em; color: #fff; }
-.fin__phrase { margin: 0; max-width: 33em; font-size: clamp(17px, 1.35vw, 23px); line-height: 1.55; color: #fff; text-wrap: balance; text-shadow: 0 1px 22px rgba(9, 18, 58, 0.55); }
+.fin__titre em { display: inline-block; font-style: italic; padding: 0 0.06em 0.08em; color: inherit; }
+.fin__phrase { margin: 0; max-width: 33em; font-size: clamp(17px, 1.35vw, 23px); line-height: 1.55; color: #fff; text-wrap: balance; text-shadow: 0 1px 18px rgba(9, 18, 58, 0.7), 0 0 2px rgba(9, 18, 58, 0.35); }
 .fin__btn.cl-btn { min-height: 66px; margin-top: 6px; padding: 20px 38px; font-size: 17px; }
 .cl .fin__btn:focus-visible { outline-color: #fff; outline-offset: 4px; }
 
+/* vue fixe : le texte descend un peu, sous la brume */
+.fin:not(.fin--vive) .fin__dedans { padding-top: clamp(150px, 20vh, 220px); }
+
 /* le texte sort de la brume avec le regard ; sans script, il est simplement là */
-.fin--vive .fin__titre span { opacity: clamp(0, calc((var(--p) - 0.42) * 4.4), 1); transform: translate3d(0, calc(clamp(0, (1 - var(--p)) * 1.72 - 0.1, 1) * 15vh), 0); }
-.fin--vive .fin__titre span + span { opacity: clamp(0, calc((var(--p) - 0.5) * 4.4), 1); transform: translate3d(0, calc(clamp(0, (1 - var(--p)) * 1.92 - 0.1, 1) * 19vh), 0); }
-.fin--vive :is(.fin__phrase, .fin__btn) { opacity: clamp(0, calc((var(--p) - 0.78) * 7), 1); }
+.fin--vive .fin__titre span { opacity: clamp(0, calc((var(--p) - 0.42) * 4.4), 1); }
+.fin--vive .fin__titre span + span { opacity: clamp(0, calc((var(--p) - 0.5) * 4.4), 1); }
+/* le titre est dessiné dans la scène, exactement à la place de celui-ci, qui reste lisible par les outils d'assistance */
+.fin--titre .fin__titre { color: transparent; text-shadow: none; }
+.fin--titre .fin__titre span { opacity: 1; }
+.fin--titre .fin__titre ::selection { color: transparent; }
+.fin--vive :is(.fin__phrase, .fin__btn) { opacity: clamp(0, calc((var(--p) - 0.74) * 6), 1); }
 .fin--vive .fin__phrase { translate: 0 calc(clamp(0, (1 - var(--p)) * 2.6 - 0.12, 1) * 46px); }
 .fin--vive .fin__btn { translate: 0 calc(clamp(0, (1 - var(--p)) * 2.6 - 0.12, 1) * 70px); }
-.fin--vive:focus-within .fin__dedans > *, .fin--vive:focus-within .fin__titre span { opacity: 1; transform: none; translate: none; }
+
+/* LE PIED DE PAGE naît de cette nuit : même couleur au point de contact, ni bord ni coin, quelques étoiles qui
+   s'éteignent, puis le noir du site. */
+body:has(.fin) .site-footer { margin-top: -1px; border-radius: 0; background: linear-gradient(180deg, #05070f 0, #070910 180px, #0c0c0c 520px); }
+body:has(.fin) .site-footer::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 380px; pointer-events: none;
+  background-image: radial-gradient(1px 1px at 12% 22%, rgba(214, 226, 255, 0.75), transparent 100%), radial-gradient(1.4px 1.4px at 31% 9%, rgba(214, 226, 255, 0.6), transparent 100%), radial-gradient(1px 1px at 47% 34%, rgba(214, 226, 255, 0.5), transparent 100%), radial-gradient(1.2px 1.2px at 63% 14%, rgba(214, 226, 255, 0.7), transparent 100%), radial-gradient(1px 1px at 78% 41%, rgba(214, 226, 255, 0.45), transparent 100%), radial-gradient(1.4px 1.4px at 91% 19%, rgba(214, 226, 255, 0.6), transparent 100%);
+  background-size: 520px 260px; -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent);
+}
+body:has(.fin) .site-footer-inner { position: relative; padding-top: clamp(56px, 8vw, 112px); }
 
 @media (max-width: 760px) {
-  .fin--vive { height: 180vh; }
+  .fin--vive { height: 290vh; }
   .cl .fin__titre { font-size: clamp(54px, 17.4vw, 104px); }
-  .fin__dedans { padding-top: 17svh; }
+  .fin__dedans { padding-top: 15svh; }
   .fin__btn.cl-btn { width: 100%; max-width: 380px; padding: 18px 10px; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
 }
 @media (max-height: 620px) and (min-width: 761px) {
   .cl .fin__titre { font-size: clamp(48px, 17vh, 110px); }
   .fin__dedans { padding-top: 88px; gap: 14px; }
 }
+@media (prefers-reduced-motion: reduce) { .fin__toile { transition-duration: 0.15s; } }
+@media (forced-colors: active) { .fin--titre .fin__titre { color: CanvasText; } }
