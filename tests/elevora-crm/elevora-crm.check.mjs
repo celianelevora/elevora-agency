@@ -6,7 +6,7 @@
 // (module ES, node:assert/strict). Les montants attendus sont ceux de la fiche 10 (section 8)
 // et du compte rendu du 08/12/2026, vérifiés sur le jeu de réponses d'exemple, qui imite le serveur.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatEuros, formatPercent } from '../../lib/elevora-crm/format.ts';
