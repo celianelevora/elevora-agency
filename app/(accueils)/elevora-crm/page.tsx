@@ -54,6 +54,8 @@ export default async function ElevoraCrmPage() {
   const entry = catalog ? entryPrice(catalog) : null;
   return (
     <>
+      {/* Sans JavaScript, l'en-tête reste posé sur la page : il lui faut son fond pour rester lisible. */}
+      <noscript><style>{'.acc-tete.sur-scene .pdt-hdr{background:#f8fafe;padding-bottom:10px}'}</style></noscript>
       <StructuredData
         data={[
           breadcrumbSchema([
