@@ -1,0 +1,208 @@
+/* =====================================================================
+   EN-TÊTES DE L'ACCUEIL À DEUX UNIVERS ET SUITE DE LA PAGE (modèle « accueil 3 »).
+   Les vrais en-têtes du site (agence et logiciel) sont posés sur la scène, à même le ciel, à la même place ;
+   la perle ne bouge pas et ne disparaît jamais. Plus bas, chaque en-tête reprend son apparence habituelle.
+   États posés par components/accueil/moteur/etats.js sur .acc-tete (sur-scene : CoquilleAccueil).
+   ===================================================================== */
+.acc-tete {
+  --b: 0;
+  --front: 155%;
+  /* l'encre de la perle passe du blanc au nuit au milieu de la bascule */
+  --j: clamp(0, calc(var(--b) * 6 - 3.2), 1);
+  /* gabarit commun aux deux barres : la perle se pose au même endroit dans les deux */
+  --pl: 27px;
+  --lw: 175px;
+  --g: 24px;
+  --haut: 85px;
+}
+
+/* ---------- la bascule : un en-tête s'efface, l'autre arrive ---------- */
+/* L'en-tête du logiciel est collant sur ses pages ; ici il est fixé, sinon il resterait dans sa boîte. */
+.acc-tete .pdt-hdr { position: fixed; top: 0; left: 0; right: 0; }
+.acc-tete [data-de='agence'] > .hdr { opacity: clamp(0, calc(1 - var(--b) * 2.4), 1); }
+.acc-tete [data-de='saas'] > .pdt-hdr { opacity: clamp(0, calc(var(--b) * 2.4 - 1.4), 1); }
+.acc-tete[data-monde='agence']:not(.passe) [data-de='saas'],
+.acc-tete[data-monde='saas']:not(.passe) [data-de='agence'] { visibility: hidden; }
+/* pendant le passage, les en-têtes suivent le même front de nuage que le ciel */
+.acc-tete.passe:not(.leger) [data-de='saas'] > .pdt-hdr {
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--front) + 3%), #000 calc(var(--front) + 20%));
+  mask-image: linear-gradient(90deg, transparent calc(var(--front) + 3%), #000 calc(var(--front) + 20%));
+}
+.acc-tete.passe:not(.leger) [data-de='agence'] > .hdr {
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--front) - 18%), transparent calc(var(--front) + 4%));
+  mask-image: linear-gradient(90deg, #000 calc(var(--front) - 18%), transparent calc(var(--front) + 4%));
+}
+
+/* ---------- posés sur la scène : ni fond, ni verre ---------- */
+.acc-tete.sur-scene .hdr,
+.acc-tete.sur-scene .pdt-hdr { line-height: normal; }
+.acc-tete.sur-scene .hdr { padding: 26px 24px; }
+.acc-tete.sur-scene .hdr .bar {
+  min-height: var(--haut);
+  gap: var(--g);
+  padding: 16px 38px 16px var(--pl);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.acc-tete.sur-scene .hdr .bar-wrap::before,
+.acc-tete.sur-scene .hdr .bar::after { opacity: 0; animation: none; }
+.acc-tete.sur-scene .hdr .hdr-logo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  width: var(--lw);
+  margin-left: 14px;
+}
+.acc-tete.sur-scene .hdr .hdr-logo-tag {
+  display: block;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
+.acc-tete.sur-scene .hdr .hdr-divider { display: none; }
+/* la perle posée sur la scène prend sa place : le commutateur de la barre la réserve sans se montrer */
+.acc-tete.sur-scene .hdr .hdr-univers,
+.acc-tete.sur-scene .hdr .hdr-univers-mobile,
+.acc-tete.sur-scene .pdt-hdr__univers,
+.acc-tete.sur-scene .pdt-hdr__univers-mobile { visibility: hidden; }
+.acc-tete.sur-scene .hdr .hdr-univers { margin-left: 0; }
+
+.acc-tete.sur-scene .pdt-hdr {
+  padding: 26px 24px 0;
+  border-bottom-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.acc-tete.sur-scene .pdt-hdr__barre {
+  max-width: 1240px;
+  height: var(--haut);
+  gap: 16px;
+  padding: 0 38px 0 calc(var(--pl) + 1px);
+}
+.acc-tete.sur-scene .pdt-marque { width: calc(var(--lw) + var(--g) - 16px); margin-left: 14px; }
+.acc-tete.sur-scene .pdt-marque__nom { font-size: 18px; }
+.acc-tete.sur-scene .pdt-hdr__lien { min-height: 40px; padding: 9px 11px; border-radius: 999px; font-size: 15px; }
+.acc-tete.sur-scene .pdt-hdr__lien.est-actif { background: rgba(27, 79, 138, 0.09); color: #163f70; }
+.acc-tete.sur-scene .pdt-hdr__essai {
+  min-height: 53px;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b79d4 0%, #235fa6 50%, #163f70 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 2px rgba(11, 27, 56, 0.3),
+    0 2px 6px rgba(11, 27, 56, 0.25),
+    0 16px 40px -12px rgba(27, 79, 138, 0.65);
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.015em;
+}
+.acc-tete.sur-scene .pdt-hdr__essai:hover { background: linear-gradient(135deg, #4886e0 0%, #2b6cc4 50%, #1b4f8a 100%); }
+.acc-tete.sur-scene .pdt-tiroir:not([hidden]) { top: 100px; max-height: calc(100dvh - 100px); }
+
+/* à partir de 1340 px, les mesures du modèle ; en dessous, la barre se resserre comme ailleurs sur le site */
+@media (min-width: 1340px) {
+  .acc-tete.sur-scene .hdr .hdr-link { padding: 9px 9.5px; font-size: 15px; }
+  .acc-tete.sur-scene .hdr .hdr-cta { margin-left: -1px; padding: 16px 20px; }
+}
+@media (max-width: 1339px) {
+  .acc-tete.sur-scene .pdt-hdr__nav .pdt-hdr__lien:nth-child(n + 5) { display: none; }
+}
+@media (min-width: 1025px) and (max-width: 1299px) {
+  .acc-tete .acc-perle .univers__lien.est-ici[href='/'] { display: none; }
+}
+@media (min-width: 1025px) and (max-width: 1219px) {
+  .acc-tete { --pl: 16px; --g: 16px; }
+  .acc-tete.sur-scene .hdr .bar { padding-right: 16px; }
+  .acc-tete.sur-scene .hdr .hdr-cta { margin-left: 0; padding: 12px 15px; font-size: 14px; }
+}
+
+/* ---------- la perle posée sur la scène ---------- */
+.acc-tete .passage-rang {
+  position: fixed;
+  z-index: 101;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: var(--haut);
+  pointer-events: none;
+}
+.acc-tete .acc-perle {
+  position: absolute;
+  top: 0;
+  left: calc(max(24px, 50% - 620px) + var(--pl) + var(--lw) + var(--g) + 15px);
+  height: 100%;
+  pointer-events: auto;
+  color: color-mix(in srgb, #fff calc((1 - var(--j)) * 100%), #0d0d1a);
+}
+.acc-tete.clair .acc-perle { color: #0d0d1a; }
+.acc-tete[data-monde='saas'] .acc-perle .perle__lisere { stroke: rgba(60, 95, 165, 0.38); }
+.acc-tete[data-monde='agence'] .acc-perle .perle__lisere { stroke: rgba(170, 200, 255, 0.5); }
+/* plus bas dans la page, le commutateur de chaque en-tête prend sa place */
+.acc-tete:not(.sur-scene) .passage-rang { visibility: hidden; }
+
+/* ---------- téléphone ---------- */
+@media (max-width: 767px) {
+  .acc-tete { --haut: 60px; }
+  .acc-tete.sur-scene .hdr { padding: 14px; }
+  .acc-tete.sur-scene .hdr .bar { gap: 8px; padding: 8px; }
+  .acc-tete.sur-scene .hdr .hdr-logo { width: auto; margin-left: 4px; gap: 6px; }
+  .acc-tete.sur-scene .hdr .hdr-logo-tag { font-size: 8.5px; letter-spacing: 0.1em; }
+  .acc-tete.sur-scene .hdr .hdr-menu-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .acc-tete.sur-scene .pdt-hdr { padding: 14px 14px 0; }
+  .acc-tete.sur-scene .pdt-hdr__barre { gap: 8px; padding: 0 9px; }
+  .acc-tete.sur-scene .pdt-marque { width: auto; margin-left: 4px; }
+  .acc-tete.sur-scene .pdt-marque__nom { font-size: 16px; }
+  .acc-tete.sur-scene .pdt-marque__sig { font-size: 8.5px; letter-spacing: 0.1em; }
+  .acc-tete.sur-scene .pdt-hdr__burger { border-color: transparent; }
+  .acc-tete.sur-scene .pdt-tiroir:not([hidden]) { top: 74px; max-height: calc(100dvh - 74px); }
+  .acc-tete .passage-rang { top: 14px; }
+  .acc-tete .acc-perle { right: calc(14px + 9px + 44px + 6px); left: auto; }
+  .acc-tete .acc-perle .univers__lien.est-ici { display: none; }
+  .acc-tete .acc-perle .univers__lien { font-size: 14px; padding: 0 7px; }
+}
+
+/* ---------- la scène et la suite de la page ---------- */
+.acc-main { padding-top: 0; }
+.acc-suite { position: relative; }
+.acc-suite:focus { outline: none; }
+/* la suite monte de la brume au lieu d'attendre un écran vide : elle chevauche le bas de la scène, sans fond */
+.acc-piste.anime + .acc-suite { margin-top: -34vh; pointer-events: none; }
+.acc-piste.anime + .acc-suite > * > * { pointer-events: auto; }
+.acc-piste.anime[data-choix='saas'] + .acc-suite { margin-top: -8vh; }
+.acc-piste.anime + .acc-suite .pdt--suite {
+  background: linear-gradient(transparent 8vh, #f6f8fc 8vh, var(--cream) calc(8vh + 320px));
+}
+.acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil { background-color: transparent; }
+.acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil::before {
+  -webkit-mask-image: linear-gradient(transparent 8vh, #000 calc(8vh + 160px));
+  mask-image: linear-gradient(transparent 8vh, #000 calc(8vh + 160px));
+}
+@media (max-aspect-ratio: 4/5) {
+  .acc-piste.anime[data-choix='saas'] + .acc-suite { margin-top: 0; }
+  .acc-piste.anime + .acc-suite .pdt--suite { background: linear-gradient(#f6f8fc, var(--cream) 320px); }
+  .acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil::before {
+    -webkit-mask-image: linear-gradient(transparent, #000 160px);
+    mask-image: linear-gradient(transparent, #000 160px);
+  }
+}
+.pdt--suite,
+.pdt--pied { min-height: 0; }
+.acc-tete.clair .roman-rail { opacity: 0; pointer-events: none; }
+.acc-tete .roman-rail { transition: opacity 0.4s; }
+/* les titres de la scène n'ont pas besoin du filet d'air des titres du site (téléphone) */
+.acc :where(h1, h2, h3) { padding-bottom: 0; }

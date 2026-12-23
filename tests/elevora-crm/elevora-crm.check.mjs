@@ -211,7 +211,7 @@ ok(() => {
   assert.ok(!card.includes("'use client'"));
   const xlink = read('components/CrmCrossLink.tsx');
   assert.ok(xlink.includes('<aside className="crm-xlink" aria-label={NOM_PRODUIT}>') && xlink.includes('href="/elevora-crm"'));
-  const page = read('app/elevora-crm/page.tsx');
+  const page = read('app/(accueils)/elevora-crm/page.tsx');
   assert.ok(page.includes("canonical: PATH") && page.includes("const PATH = '/elevora-crm'"));
 }, 'intégrations');
 
@@ -221,7 +221,7 @@ ok(() => {
   const read = (p) => readFileSync(join(ROOT, p), 'utf8');
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*') && !l.trim().startsWith('{/*')).join('\n');
   const nouveaux = [
-    'app/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
+    'app/(accueils)/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
     'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/produit/ProduitFooter.tsx',
     'components/produit/VideoModule.tsx', 'lib/produit-textes.ts', 'lib/produit-seo.ts',
     'app/elevora-crm/metiers/page.tsx', 'app/elevora-crm/metiers/[metier]/page.tsx', 'app/elevora-crm/securite/page.tsx',
@@ -541,7 +541,7 @@ ok(() => {
       assert.ok(buf.length < 120 * 1024, `${nom}-${w} : poids web`);
     }
   }
-  const page = read('app/elevora-crm/page.tsx');
+  const page = read('app/(accueils)/elevora-crm/page.tsx');
   assert.ok(page.includes('images={TRUST.ecrans.map((e) => e.image)}') && page.includes('legendes={TRUST.ecrans.map((e) => e.legende)}'), 'captures branchées');
   assert.ok(copy.includes("ecransNote: 'Captures du produit, avec des données fictives.'"), 'données fictives annoncées');
   assert.ok(read('components/produit/EcransProduit.tsx').includes("sizes=\"(max-width: 900px) 100vw, 56vw\""), 'image adaptée à la largeur');

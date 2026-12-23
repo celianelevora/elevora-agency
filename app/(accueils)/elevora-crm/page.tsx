@@ -63,14 +63,15 @@ export default async function ElevoraCrmPage() {
       />
       <style dangerouslySetInnerHTML={{ __html: ECRM_CSS }} />
 
-      {/* 1. Promesse (livret 1.2) */}
-      <section className="pdt-entete pdt-entete--accueil" aria-labelledby="pdt-accueil-titre">
+      {/* 1. Promesse (livret 1.2). Depuis le 23/12/2026, la scène d'ouverture (app/(accueils)/layout.tsx) porte le
+          h1 de la page : ce titre passe en h2 (même apparence). Doublon avec la scène, gardé tel quel. */}
+      <section className="pdt-entete pdt-entete--accueil" aria-labelledby="pdt-accueil-titre" data-roman-section="" data-roman="02" data-roman-title="La promesse">
         <Revele className="container">
           <span className="pdt-intitule" data-revele="monte">{HERO.eyebrow}</span>
-          <h1 className="pdt-h1" id="pdt-accueil-titre" data-revele="lignes">
+          <h2 className="pdt-h1" id="pdt-accueil-titre" data-revele="lignes">
             <Mots texte={HERO.titleStart} />
             <em><Mots texte={titreFin} /></em>
-          </h1>
+          </h2>
           <p className="pdt-lead" data-revele="monte">{HERO.subtitle}</p>
           <div className="pdt-entete__actions" data-revele="monte">
             <a href={signupFallback(CRM_API_BASE)} className="pdt-btn pdt-btn--framboise">
@@ -92,7 +93,7 @@ export default async function ElevoraCrmPage() {
       </section>
 
       {/* 2. Le produit, écran par écran (légendes du livret 1.3 ; captures réelles du 20/12/2026, données fictives) */}
-      <section className="pdt-sec" aria-labelledby="pdt-captures-titre">
+      <section className="pdt-sec" aria-labelledby="pdt-captures-titre" data-roman-section="" data-roman="03" data-roman-title="Écran par écran">
         <Revele className="container">
           <div className="pdt-tete">
             <span className="pdt-intitule" data-revele="monte">{ACCUEIL.capturesIntitule}</span>
@@ -110,7 +111,7 @@ export default async function ElevoraCrmPage() {
       </section>
 
       {/* 3. Modules (nombres comptés dans l'instantané du catalogue) */}
-      <section className="pdt-sec" aria-labelledby="pdt-modules-titre" style={{ paddingTop: 0 }}>
+      <section className="pdt-sec" aria-labelledby="pdt-modules-titre" style={{ paddingTop: 0 }} data-roman-section="" data-roman="04" data-roman-title="Les modules">
         <Revele className="container pdt-modules-teaser">
           <div>
             <span className="pdt-intitule" data-revele="monte">{ACCUEIL.modulesIntitule}</span>
@@ -143,7 +144,7 @@ export default async function ElevoraCrmPage() {
       <BandeauModules />
 
       {/* 4. Métiers servis (livret 1.4, offre Entreprise) */}
-      <section className="pdt-sec pdt-metiers" aria-labelledby="pdt-metiers-titre">
+      <section className="pdt-sec pdt-metiers" aria-labelledby="pdt-metiers-titre" data-roman-section="" data-roman="05" data-roman-title="Les métiers">
         <Revele className="container">
           <div className="pdt-tete">
             <span className="pdt-intitule" data-revele="monte">{ACCUEIL.metiersIntitule}</span>
@@ -164,7 +165,7 @@ export default async function ElevoraCrmPage() {
       </section>
 
       {/* 5. Confiance et 6. Questions : blocs repris de l'ancienne page, avec leurs apparitions d'origine */}
-      <div className="ecrm-page">
+      <div className="ecrm-page" data-roman-section="" data-roman="06" data-roman-title="Confiance et questions">
         <EcrmReveal>
           <EcrmTrust captures={false} />
           <EcrmFaq />
@@ -172,7 +173,9 @@ export default async function ElevoraCrmPage() {
       </div>
 
       {/* 7. Appel à l'essai (livret 1.8) */}
-      <EcrmFinal />
+      <div data-roman-section="" data-roman="07" data-roman-title="L’essai" data-roman-tone="dark">
+        <EcrmFinal />
+      </div>
     </>
   );
 }

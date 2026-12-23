@@ -35,7 +35,7 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
   const inertes = () => {
     for (const racine of [tete, scene]) for (const e of racine.querySelectorAll('[data-de]')) e.inert = e.dataset.de !== monde;
   };
-  const limite = tete.querySelector('.passage .perle__limite');
+  const limite = tete.querySelector('.acc-perle .perle__limite');
   const perle = () => limite?.setAttribute('d', tracePerle(S.bascule, survol * (monde === 'saas' ? 0.22 : -0.22)));
   const poser = () => {
     etats.variable('--b', S.bascule.toFixed(4));
@@ -78,7 +78,7 @@ export function creerBascule({ tete, scene, etats, depart, calme, surChoix, surF
     retard = gsap.delayedCall(0.92, () => choisir(m, dou));
   };
 
-  const passage = tete.querySelector('.passage');
+  const passage = tete.querySelector('.acc-perle');
   const tourner = (v) => {
     const o = { v: survol };
     gsap.to(o, {

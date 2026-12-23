@@ -169,9 +169,14 @@ export default function CoquilleAccueil({
         }
       });
 
-    router.prefetch(ADRESSE.agence);
-    router.prefetch(ADRESSE.saas);
+    // L'autre accueil est préparé au premier geste du visiteur (avant, sa feuille de style serait chargée pour rien).
+    const preparer = () => {
+      for (const e of ['pointermove', 'keydown', 'touchstart']) window.removeEventListener(e, preparer);
+      router.prefetch(ADRESSE[adresseVue.current === 'agence' ? 'saas' : 'agence']);
+    };
+    for (const e of ['pointermove', 'keydown', 'touchstart']) window.addEventListener(e, preparer, { passive: true });
     return () => {
+      for (const e of ['pointermove', 'keydown', 'touchstart']) window.removeEventListener(e, preparer);
       abandon.abort();
       annuler();
       window.clearTimeout(suite);
@@ -255,7 +260,7 @@ export default function CoquilleAccueil({
           id="intro"
           data-roman-section=""
           data-roman="01"
-          data-roman-title={monde === 'agence' ? 'La promesse' : 'Les écrans'}
+          data-roman-title={monde === 'agence' ? 'La promesse' : 'Aperçu'}
           data-roman-tone={monde === 'agence' ? 'dark' : 'light'}
         >
           <SceneAccueil reperes={reperes} depart={depart} monde={monde} complet={complet} accroche={accroche} essai={essai} />
