@@ -5,7 +5,7 @@
  * [vos factures] ». Chaque fin de phrase ouvre son écran du CRM, manipulable (ParcoursEcrans, chargé à
  * l'approche). Avant le chargement et sans JavaScript : la vraie capture du produit occupe la place.
  */
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useId, useRef, useState, type ReactNode } from 'react';
 import { DEMO, type Vue } from '@/lib/produit-demo';
 import { HERO, TRUST } from '@/lib/elevora-crm/copy';
 import { useApproche, useRemiseAZero } from '@/components/produit/ciel/use-approche';
@@ -31,12 +31,14 @@ export default function Parcours({ titreId, suite }: { titreId: string; suite: R
         <h2 className="cl-titre pc__titre" id={titreId}>
           {HERO.titleStart}
           {DEMO.choix.map((c, i) => (
-            <span key={c.vue}>
-              <button type="button" className="pc__mot" aria-pressed={vue === c.vue} aria-controls={zone} onClick={() => setVue(c.vue)}>
-                {c.texte}
-              </button>
-              {i === 0 ? ', ' : i === 1 ? ' et ' : ''}
-            </span>
+            <Fragment key={c.vue}>
+              <span className="pc__groupe">
+                <button type="button" className="pc__mot" aria-pressed={vue === c.vue} aria-controls={zone} onClick={() => setVue(c.vue)}>
+                  {c.texte}
+                </button>
+                {i === 0 ? ',' : i === 1 ? ' et' : ''}
+              </span>{' '}
+            </Fragment>
           ))}
         </h2>
         <p className="pc__indice">{DEMO.indice}</p>

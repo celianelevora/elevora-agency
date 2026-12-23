@@ -207,7 +207,7 @@
 .pdt-tarifs-faq p { margin: 0; font-size: 15.5px; color: var(--ink-soft); }
 
 /* ---------- Pied de page secondaire (au-dessus du pied de page principal partagé) ---------- */
-.pdt-pied { background: var(--cream); border-top: 1px solid var(--line); padding: clamp(40px, 5vw, 64px) 0 calc(clamp(40px, 5vw, 64px) + 28px); }
+.pdt-pied { background: #f4f7fd; border-top: 1px solid #dfe6f4; padding: clamp(40px, 5vw, 64px) 0 calc(clamp(40px, 5vw, 64px) + 28px); }
 .pdt-pied__inner { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 32px clamp(24px, 4vw, 64px); }
 .pdt-pied__nom { margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 700; color: var(--ink); }
 .pdt-pied__sig { margin: 6px 0 0; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }

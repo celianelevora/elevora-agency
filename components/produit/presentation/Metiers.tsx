@@ -28,7 +28,7 @@ export default function Metiers() {
     <ul className="mt">
       {ENTERPRISE.trades.map((t, i) => {
         const metier = METIERS.find((m) => m.slug === PAGE[t]);
-        const propres = metier ? modulesDuMetier(metier.famille, MODULES).propres : [];
+        const { propres, prerequis } = metier ? modulesDuMetier(metier.famille, MODULES) : { propres: [], prerequis: [] };
         return (
           <li key={t} className="mt__ligne">
             <input type="radio" name="metier" id={`metier-${i}`} defaultChecked={i === 0} />
@@ -45,6 +45,12 @@ export default function Metiers() {
                     </li>
                   ))}
                 </ul>
+                {prerequis.length > 0 && (
+                  <p className="mt__avec">
+                    <b>{TEXTES.prerequisTitre} : </b>
+                    {prerequis.map((m) => (m.enVente ? m.nom : `${m.nom} (${MODULES_PAGE.bientot.toLowerCase()})`)).join(', ')}.
+                  </p>
+                )}
                 <Link href={`${PAGES_PRODUIT.metiers}/${metier.slug}`} className="cl-lien">{TEXTES.voir}<span className="cl-sr"> : {t}</span></Link>
               </div>
             )}

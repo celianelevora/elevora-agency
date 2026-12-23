@@ -421,8 +421,16 @@
     gap: 9px;
     opacity: clamp(0, calc(1 - var(--b) * 3), 1);
   }
+  /* S15 : côté logiciel, le geste se dit en bas à gauche, sous le texte, pour ne plus recouvrir la carte. */
   .acc .bord-gauche {
+    top: auto;
+    bottom: 14px;
+    height: 40px;
+    width: 150px;
     opacity: clamp(0, calc(var(--b) * 3 - 2), 1);
+  }
+  .acc .bord.bord-gauche::before {
+    display: none;
   }
   .acc .bord b {
     display: none;
