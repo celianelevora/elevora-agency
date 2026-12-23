@@ -144,7 +144,7 @@ export function creerPartitions({ cadre, piv, points, etape }) {
   };
   const C = portrait
     ? [cad(0, 0.5, 0.385, 5), cad(1, 0.5, 0.4, 4), cad(2, 0.5, 0.4, -4), cad(3, 0.5, 0.385, 3), cad(4, 0.5, 0.345, -2)]
-    : [cad(0, 0.335, 0.53, 7), cad(1, 0.675, 0.53, -5), cad(2, 0.335, 0.53, 5), cad(3, 0.69, 0.535, -5), cad(4, 0.675, 0.53, -3)];
+    : [cad(0, 0.335, 0.53, 7), cad(1, 0.675, 0.53, -5), cad(2, 0.335, 0.53, 5), cad(3, 0.672, 0.53, -5), cad(4, 0.675, 0.53, -3)];
   const U = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
   part(U, 'saas');
   // aller d'un écran au suivant : on s'écarte d'abord, on avance ensuite, on se pose enfin

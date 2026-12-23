@@ -94,6 +94,9 @@ export function creerPlacement({ ecrans, cam, calme }) {
           o.el.inert = inerte;
         }
       });
+      // les tâches à cocher, à côté de la vue d'ensemble, ne répondent que lorsqu'on les voit
+      const taches = act === 0 && q > 13;
+      if (taches !== this.taches) ecrans.E.vue.presence?.((this.taches = taches));
       ecrans.activer(act < 0 ? null : L[act]);
       if (vivant && t !== null) ecrans.tic(t);
     },

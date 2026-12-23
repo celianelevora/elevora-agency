@@ -15,17 +15,40 @@ export function creerFragments({ E }, scene) {
     poses.push(d);
     return d;
   };
-  pose(
+  // les tâches du jour se cochent vraiment : la coche se dessine, la ligne se raye, le compte et la jauge suivent
+  const taches = pose(
     's1',
-    `<div class="frag-t"><b>À faire aujourd’hui</b><small>2 sur 4</small></div><ul>${[
+    `<div class="frag-t"><b>À faire aujourd’hui</b><small aria-live="polite"></small></div><div class="avancee"><i></i></div><ul>${[
       ['Envoyer le devis du Café Lunorel', '9 h', 1],
       ['Commander le chêne', '11 h', 1],
       ['Rappeler l’Hôtel Marsonval', '14 h', 0],
       ['Relancer la facture en retard', '16 h', 0],
     ]
-      .map(([t, h, f]) => `<li class="${f ? 'fait' : ''}"><i class="case-c">${ok}</i><span>${t}</span><small>${h}</small></li>`)
+      .map(
+        ([t, h, f]) =>
+          `<li><button type="button" class="a-cocher${f ? ' fait' : ''}" role="checkbox" aria-checked="${!!f}"><i class="case-c">${ok}</i><span><span class="biffe">${t}</span></span><small>${h}</small></button></li>`,
+      )
       .join('')}</ul>`,
   );
+  taches.classList.add('taches');
+  taches.removeAttribute('aria-hidden');
+  const lignes = [...taches.querySelectorAll('.a-cocher')];
+  const compter = () => {
+    const n = lignes.filter((l) => l.classList.contains('fait')).length;
+    taches.querySelector('.frag-t small').textContent = n === lignes.length ? 'Journée terminée' : `${n} sur ${lignes.length}`;
+    taches.querySelector('.avancee i').style.transform = `scaleX(${n / lignes.length})`;
+    taches.classList.toggle('complet', n === lignes.length);
+  };
+  for (const l of lignes)
+    l.addEventListener('click', () => {
+      l.setAttribute('aria-checked', String(l.classList.toggle('fait')));
+      l.classList.add('touche');
+      compter();
+    });
+  compter();
+  E.vue.presence = (v) => {
+    taches.inert = !v;
+  };
   const p = pose(
       's2',
       `<div class="frag-t"><b></b><b class="m"></b></div><div class="pas5"><i></i><i></i><i></i><i></i><i></i></div><p><small></small></p>`,

@@ -588,6 +588,10 @@
   .acc.anime .a-gauche {
     left: clamp(22px, 4vw, 80px);
   }
+  /* la facture est étroite : le texte se rapproche d'elle */
+  .acc.anime .etape[data-etape='s4'] {
+    left: clamp(22px, 13.5vw, 270px);
+  }
   .acc.anime .a-droite.jour {
     left: 63.5vw;
     width: min(29vw, 580px);
