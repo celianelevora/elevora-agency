@@ -125,7 +125,7 @@ export default async function ElevoraCrmPage() {
             <Revele className="pr-tete pr-tete--large">
               <div>
                 <p className="pr-marque" data-revele="monte">{ACCUEIL.modulesIntitule}</p>
-                <h2 className="cl-titre" id="pdt-modules-titre" data-revele="lignes"><Mots texte={ACCUEIL.modulesTitre} /></h2>
+                <h2 className="cl-titre" id="pdt-modules-titre" data-revele="lignes"><Mots texte={MENU_MODULES.catalogue} /></h2>
               </div>
               <div data-revele="monte">
                 <p className="cl-chapo">{remplir(ACCUEIL.modulesTexte, chiffres)}</p>

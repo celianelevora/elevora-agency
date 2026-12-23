@@ -150,7 +150,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
           zone="tf-composer"
           cible="tf-bon"
           nom={TARIFS_PAGE.bon}
-          prix={q ? `${formatEuros(q.ttc_cents)} TTC` : quote.status === 'error' ? '—' : '…'}
+          prix={q ? `${formatEuros(q.ttc_cents)} TTC` : quote.status === 'error' ? TARIFS_PAGE.prixIndisponible : '…'}
           unite={picked.length === 1 ? TARIFS_PAGE.unModule : fill(TARIFS_PAGE.modules, { n: picked.length })}
         />
       )}

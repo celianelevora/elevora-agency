@@ -11,7 +11,7 @@ import { fill } from '@/lib/elevora-crm/copy';
 import Icone, { type NomIcone } from '@/components/produit/ciel/icones';
 
 /* ------------------------------------------------------------------ clients */
-function EcranClients() {
+function EcranClients({ versDevis }: { versDevis?: () => void }) {
   const E = ECRANS.clients;
   const [clients, setClients] = useState<Client[]>(CLIENTS);
   const [actif, setActif] = useState(CLIENTS[0].id);
@@ -22,6 +22,10 @@ function EcranClients() {
   const [siren, setSiren] = useState('');
   const [sirenErreur, setSirenErreur] = useState('');
   const c = clients.find((x) => x.id === actif) ?? clients[0];
+  const [cherche, setCherche] = useState('');
+  const sansAccent = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const visibles = clients.filter((x) => sansAccent(x.nom).includes(sansAccent(cherche.trim())));
+  const somme = (garde: (d: Client['documents'][number]) => boolean) => c.documents.filter(garde).reduce((a, d) => a + d.ttcCents, 0);
   const faites = c.taches.filter((t) => fait[`${c.id}-${t}`]).length;
 
   const noter = (e: FormEvent) => {
@@ -35,9 +39,10 @@ function EcranClients() {
   const remplir = (e: FormEvent) => {
     e.preventDefault();
     if (siren.replace(/\s/g, '').length !== 9 || /\D/.test(siren.replace(/\s/g, ''))) return setSirenErreur(E.sirenErreur);
-    const neuf: Client = { id: 'siren', nom: SIREN_DEMO.nom, statut: 'Prospect', ton: 'bleu', adresse: SIREN_DEMO.adresse, siren: siren.replace(/\s/g, ''), histoire: [{ quand: E.maintenant, quoi: 'Fiche créée à partir du SIREN' }], taches: ['Faire connaissance'] };
+    const neuf: Client = { id: 'siren', nom: SIREN_DEMO.nom, statut: 'Prospect', ton: 'bleu', adresse: SIREN_DEMO.adresse, siren: siren.replace(/\s/g, ''), contact: 'Contact à compléter', histoire: [{ quand: E.maintenant, quoi: 'Fiche créée à partir du SIREN' }], taches: ['Faire connaissance'], documents: [] };
     setClients((l) => [neuf, ...l.filter((x) => x.id !== 'siren')]);
     setActif('siren');
+    setCherche('');
     setAjout(false);
     setSiren('');
     setSirenErreur('');
@@ -63,8 +68,13 @@ function EcranClients() {
         </form>
       )}
       <div className="pc-clients">
-        <ul className="cl-carte pc-liste" aria-label={E.liste}>
-          {clients.map((x) => (
+        <div className="cl-carte pc-annuaire">
+        <input type="search" className="cl-champ" placeholder={E.chercher} aria-label={E.chercher} value={cherche} onChange={(e) => setCherche(e.target.value)} />
+        {visibles.length === 0 && (
+          <p className="pc-rien" role="status">{E.introuvable} <button type="button" className="cl-blanc" onClick={() => setCherche('')}>{E.effacer}</button></p>
+        )}
+        <ul className="pc-liste" aria-label={E.liste}>
+          {visibles.map((x) => (
             <li key={x.id}>
               <button type="button" aria-pressed={x.id === c.id} onClick={() => setActif(x.id)}>
                 <span className="pc-liste__av" aria-hidden="true">{x.nom.split(' ').map((m) => m[0]).slice(0, 2).join('')}</span>
@@ -74,11 +84,19 @@ function EcranClients() {
             </li>
           ))}
         </ul>
+        </div>
         <div className="pc-fiche cl-arrive" key={c.id}>
-          <div className="cl-carte">
-            <p className="pc-fiche__nom">{c.nom}</p>
-            <p className="pc-fiche__info">{c.adresse}</p>
-            <p className="pc-fiche__info">{E.siren} {c.siren}</p>
+          <div className="cl-carte pc-identite">
+            <div>
+              <p className="pc-fiche__nom">{c.nom} <span className={`cl-puce cl-puce--${c.ton === 'bleu' ? '' : c.ton}`}>{c.statut}</span></p>
+              <p className="pc-fiche__info">{c.contact} · {c.adresse}</p>
+              <p className="pc-fiche__info">{E.siren} {c.siren}</p>
+            </div>
+            <dl className="pc-chiffres">
+              <div><dt>{E.acceptes}</dt><dd>{formatEuros(somme((d) => d.genre === 'devis' && d.etat === 'Accepté'))}</dd></div>
+              <div><dt>{E.facture}</dt><dd>{formatEuros(somme((d) => d.genre === 'facture'))}</dd></div>
+              <div className={somme((d) => !!d.du) ? 'est-du' : ''}><dt>{E.reste}</dt><dd>{formatEuros(somme((d) => !!d.du))}</dd></div>
+            </dl>
           </div>
           <div className="cl-carte">
             <p className="cl-carte__t">{E.histoire}</p>
@@ -102,6 +120,24 @@ function EcranClients() {
                 <span>{t}</span>
               </label>
             ))}
+          </div>
+          <div className="cl-carte pc-docs">
+            <p className="cl-carte__t">{E.documents}</p>
+            {c.documents.length === 0 ? (
+              <p className="pc-rien">{E.sansDocument} {versDevis && <button type="button" className="cl-blanc" onClick={versDevis}>{E.creerDevis}</button>}</p>
+            ) : (
+              <ul>
+                {c.documents.map((d) => (
+                  <li key={d.numero}>
+                    <Icone nom={d.genre === 'devis' ? 'signe' : 'facture'} />
+                    <b>{d.numero}</b>
+                    <span className="pc-docs__objet">{d.objet}</span>
+                    <span className="pc-docs__montant">{formatEuros(d.ttcCents)}</span>
+                    <span className={`cl-puce cl-puce--${d.ton === 'bleu' ? '' : d.ton}`}>{d.etat}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>
@@ -304,7 +340,7 @@ export default function ParcoursEcrans({ vue, onVue }: { vue: Vue; onVue: (v: Vu
         ))}
       </nav>
       {/* Les trois écrans restent montés : ce qu'on a fait dans l'un est là quand on y revient. */}
-      <div className="pc-ecran" hidden={vue !== 'clients'}><EcranClients /></div>
+      <div className="pc-ecran" hidden={vue !== 'clients'}><EcranClients versDevis={() => onVue('devis')} /></div>
       <div className="pc-ecran" hidden={vue !== 'devis'}><EcranDevis /></div>
       <div className="pc-ecran" hidden={vue !== 'factures'}><EcranFactures /></div>
     </div>

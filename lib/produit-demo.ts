@@ -30,35 +30,75 @@ export interface Client {
   ton: 'vert' | 'bleu' | 'gris';
   adresse: string;
   siren: string;
+  contact: string;
   histoire: { quand: string; quoi: string }[];
   taches: string[];
+  documents: DocumentClient[];
+}
+
+export interface DocumentClient {
+  numero: string;
+  genre: 'devis' | 'facture';
+  objet: string;
+  ttcCents: number;
+  etat: string;
+  ton: 'vert' | 'bleu' | 'gris' | 'rouge';
+  /** Ce qui reste à encaisser sur cette facture. */
+  du?: boolean;
 }
 
 export const CLIENTS: Client[] = [
   {
-    id: 'epis', nom: 'Les Épis Dorés', statut: 'Client', ton: 'vert', adresse: '3 place du Marché imaginaire, 44000 Nantes', siren: '999 001 204',
+    id: 'epis', nom: 'Les Épis Dorés', statut: 'Client', ton: 'vert', adresse: '3 place du Marché imaginaire, 44000 Nantes', siren: '999 001 204', contact: 'Nadia Courtil',
     histoire: [
       { quand: '21 janv.', quoi: 'Facture FA-2027-008 envoyée' },
       { quand: '8 janv.', quoi: 'Devis DEV-2027-031 accepté' },
       { quand: '4 janv.', quoi: 'Demande reçue : façade de vitrine' },
     ],
     taches: ['Confirmer la date de pose', 'Envoyer les photos à Théo'],
+    documents: [
+      { numero: 'FA-2027-008', genre: 'facture', objet: 'Façade de vitrine', ttcCents: 162000, etat: 'En attente', ton: 'bleu', du: true },
+      { numero: 'DEV-2027-031', genre: 'devis', objet: 'Façade de vitrine', ttcCents: 162000, etat: 'Accepté', ton: 'vert' },
+    ],
   },
   {
-    id: 'orvaline', nom: 'Librairie Orvaline', statut: 'Client', ton: 'vert', adresse: '12 rue des Carnets Inventés, 44600 Saint-Nazaire', siren: '999 002 318',
+    id: 'orvaline', nom: 'Librairie Orvaline', statut: 'Client', ton: 'vert', adresse: '12 rue des Carnets Inventés, 44600 Saint-Nazaire', siren: '999 002 318', contact: 'Marc Ollivier',
     histoire: [
       { quand: '18 janv.', quoi: 'Appel : agencement de la boutique' },
       { quand: '11 janv.', quoi: 'Facture FA-2027-006 payée' },
     ],
     taches: ['Préparer le métré'],
+    documents: [
+      { numero: 'FA-2027-006', genre: 'facture', objet: 'Agencement de la boutique', ttcCents: 288000, etat: 'Payée', ton: 'vert' },
+      { numero: 'DEV-2027-026', genre: 'devis', objet: 'Agencement de la boutique', ttcCents: 288000, etat: 'Accepté', ton: 'vert' },
+    ],
   },
   {
-    id: 'lunorel', nom: 'Café Lunorel', statut: 'Prospect', ton: 'bleu', adresse: '8 allée des Tasses, 44000 Nantes', siren: '999 003 422',
+    id: 'lunorel', nom: 'Café Lunorel', statut: 'Client', ton: 'vert', adresse: '8 allée des Tasses, 44000 Nantes', siren: '999 003 422', contact: 'Inès Berthou',
     histoire: [
       { quand: '12 janv.', quoi: 'Devis comptoir et étagères envoyé' },
       { quand: '5 janv.', quoi: 'Formulaire de contact reçu' },
     ],
     taches: ['Relancer le devis', 'Proposer un rendez-vous'],
+    documents: [
+      { numero: 'FA-2027-007', genre: 'facture', objet: 'Tablettes en chêne', ttcCents: 62400, etat: 'En retard', ton: 'rouge', du: true },
+      { numero: 'DEV-2027-029', genre: 'devis', objet: 'Comptoir et étagères', ttcCents: 318000, etat: 'Envoyé', ton: 'bleu' },
+    ],
+  },
+  {
+    id: 'marsonval', nom: 'Hôtel Marsonval', statut: 'Prospect', ton: 'bleu', adresse: '21 quai des Lanternes, 44000 Nantes', siren: '999 005 648', contact: 'Paul Ménard',
+    histoire: [
+      { quand: '19 janv.', quoi: 'Devis mobilier des chambres envoyé' },
+      { quand: '7 janv.', quoi: 'Visite sur place' },
+    ],
+    taches: ['Relancer le devis'],
+    documents: [{ numero: 'DEV-2027-033', genre: 'devis', objet: 'Mobilier des chambres', ttcCents: 2940000, etat: 'Envoyé', ton: 'bleu' }],
+  },
+  {
+    id: 'castelune', nom: 'Pharmacie Castelune', statut: 'Prospect', ton: 'bleu', adresse: '4 rue du Sablier, 44100 Nantes', siren: '999 006 754', contact: 'Élise Caradec',
+    histoire: [{ quand: '15 janv.', quoi: 'Formulaire de contact reçu' }],
+    taches: ['Fixer la visite'],
+    documents: [],
   },
 ];
 
@@ -125,6 +165,15 @@ export const ECRANS = {
     taches: 'Tâches',
     fait: '{n} sur {total}',
     liste: 'Choisir un client',
+    chercher: 'Rechercher un client',
+    introuvable: 'Aucune fiche à ce nom.',
+    effacer: 'Effacer la recherche',
+    acceptes: 'Devis acceptés',
+    facture: 'Facturé TTC',
+    reste: 'Reste à encaisser',
+    documents: 'Devis et factures',
+    sansDocument: 'Aucun document pour le moment.',
+    creerDevis: 'Préparer un devis',
   },
   devis: {
     famille: 'Commercial',
@@ -201,6 +250,8 @@ export const CAPTURES = { agrandir: 'Agrandir', reduire: 'Vue entière' };
 
 /** Le menu qui grandit (modules). */
 export const MENU_MODULES = {
+  // La scène d'ouverture dit déjà « Commencez simple, ajoutez des modules » : ici, le titre du catalogue.
+  catalogue: 'Les modules, famille par famille',
   titre: 'Mes modules',
   compte: '{n} modules dans votre menu',
   compteUn: '1 module dans votre menu',
@@ -231,6 +282,7 @@ export const TARIFS_PAGE = {
   vider: 'Vider la composition',
   bon: 'Votre composition',
   reessayer: 'Réessayer le calcul',
+  prixIndisponible: 'Prix à recalculer',
   unModule: '1 module choisi',
   modules: '{n} modules choisis',
 };
