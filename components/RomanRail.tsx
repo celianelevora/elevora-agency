@@ -36,7 +36,8 @@ interface Item {
   title: string;
 }
 
-export default function RomanRail() {
+/** `suivre` : change quand la page change sous le rail (accueil à deux univers) ; les sections sont relues. */
+export default function RomanRail({ suivre }: { suivre?: string } = {}) {
   const [items, setItems] = useState<Item[]>([]);
   const [active, setActive] = useState(0);
   const [dark, setDark] = useState(true);
@@ -66,7 +67,7 @@ export default function RomanRail() {
     // re-scan une fois tout chargé (images, polices) au cas où l'ordre/positions bougent
     const t = window.setTimeout(collect, 400);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [suivre]);
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -128,7 +129,7 @@ export default function RomanRail() {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [items.length]);
+  }, [items]);
 
   if (items.length === 0) return null;
 

@@ -329,3 +329,30 @@ export const UNIVERS_SAAS = {
   parole: 'Je vous fais visiter ?',
   fenetres: { avant: 'Vue d’ensemble', fond: 'Calendrier' },
 };
+
+/* ---------------------------------------------------------------------------------------------
+   LA SCÈNE DU LOGICIEL sur l'accueil à deux univers (validée par Célian le 23/12/2026),
+   components/accueil/MondeLogiciel.tsx. Titres et phrases du modèle validé ; le prix vient de la grille.
+   --------------------------------------------------------------------------------------------- */
+export const SCENE_LOGICIEL = {
+  /** Trois lignes ; {prix} et {jours} comme dans UNIVERS_SAAS.accroche (même phrase, coupée comme sur le modèle). */
+  accroche: [
+    'Le CRM des artisans et des petites entreprises,',
+    'dès {prix} HT par mois. Essai gratuit',
+    'de {jours}\u00A0jours, sans carte bancaire.',
+  ],
+  modules: 'Voir les modules',
+  etapes: [
+    { debut: 'La vue ', fin: 'd’ensemble', texte: 'Ce qui a été facturé, encaissé, et ce qui reste à faire.' },
+    { debut: 'Le suivi de vos ', fin: 'prospects', texte: 'De la demande à la signature.' },
+    { debut: 'Votre ', fin: 'planning', texte: 'Rendez-vous et tâches de la semaine, jour par jour.' },
+    { debut: 'Vos ', fin: 'factures', texte: 'Avec les mentions obligatoires, prêtes à envoyer.' },
+    {
+      debut: 'Commencez simple, ajoutez des ',
+      fin: 'modules',
+      texte: 'Ajoutez seulement ce dont votre activité a besoin, module par module.',
+    },
+  ],
+  essai: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  sousEssai: 'Sans carte bancaire à l’inscription.',
+};

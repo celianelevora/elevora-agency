@@ -17,6 +17,7 @@ import { NOM_PRODUIT, PAGES_PRODUIT, SIGNATURE_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { ENTETE_PRODUIT } from '@/lib/produit-textes';
+import './entete-produit.css';
 
 const LIENS = [
   { href: PAGES_PRODUIT.accueil, libelle: ENTETE_PRODUIT.liens.presentation },

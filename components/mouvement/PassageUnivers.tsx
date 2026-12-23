@@ -21,7 +21,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { NOM_PRODUIT } from '@/lib/produit';
 import { STATUE_SEUIL } from '@/lib/fonds';
 import { COURBE, DECALAGE, DUREE, gsap, preparerGsap, reduit } from '@/lib/mouvement';
-import { memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
+import { estAccueil, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
 import './mouvement.css';
 import './passage.css';
 
@@ -206,6 +206,8 @@ export default function PassageUnivers() {
       if (url.origin !== window.location.origin) return;
       // Même page (porte « agence » du seuil sur l'accueil) : le seuil s'en charge lui-même.
       if (url.pathname === window.location.pathname) return;
+      // Entre les deux accueils, la scène bascule sous les yeux : components/accueil/CoquilleAccueil.tsx s'en charge.
+      if (estAccueil(url.pathname) && estAccueil(window.location.pathname)) return;
       ev.preventDefault(); // le lien de Next voit l'évènement déjà traité et ne navigue pas lui-même
       if (etat.current.phase !== 'repos') return; // double clic pendant un passage : ignoré
       lancer(vers, url);
@@ -276,6 +278,7 @@ export default function PassageUnivers() {
     // Retour / avance du navigateur d'un monde à l'autre : le rideau se pose avant la peinture, puis s'ouvre.
     const ancien = universDe(precedent);
     if (ancien === 'seuil' || nouvel === 'seuil' || ancien === nouvel) return;
+    if (estAccueil(precedent) && estAccueil(pathname)) return;
     e.phase = 'attente';
     e.vers = nouvel;
     e.cible = ''; // retour navigateur : la position de défilement rendue par le navigateur est gardée

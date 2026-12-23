@@ -29,6 +29,11 @@ export function universDe(chemin: string): Univers | 'seuil' {
   return chemin === '/elevora-crm' || chemin.startsWith('/elevora-crm/') ? 'produit' : 'agence';
 }
 
+/** Les deux accueils partagent la même scène (components/accueil/CoquilleAccueil.tsx) : entre eux, pas de rideau. */
+export function estAccueil(chemin: string): boolean {
+  return chemin === '/' || chemin === '/elevora-crm';
+}
+
 export function memoriserUnivers(u: Univers) {
   try {
     window.localStorage.setItem(CLE_UNIVERS, u);

@@ -1,22 +1,27 @@
+'use client';
+
 /**
- * Commutateur « Agence » ↔ « {NOM_PRODUIT} » (consigne du 15/12/2026, § 3.1) : présent dans les
- * en-têtes des DEUX univers, jamais caché, accessible au clavier (deux liens ordinaires).
+ * Commutateur « Agence (perle) Logiciel » (validé par Célian le 23/12/2026, à la place des deux pastilles
+ * du 16/12/2026) : présent dans les en-têtes des DEUX univers, jamais caché, accessible au clavier
+ * (deux liens ordinaires ; la perle, décorative, répond au clic de la souris).
  *
- * - `variante="complet"` : les deux univers côte à côte, celui où l'on est est marqué (fond et graisse).
- * - `variante="compact"` : seulement l'autre univers, en pastille (barres étroites, téléphone).
- * Passage d'un monde à l'autre (accord de Célian du 16/12/2026 pour les animations) : le lien vers
- * l'AUTRE univers porte `data-passage` ; components/mouvement/PassageUnivers.tsx l'intercepte et joue
- * la transition signature. Sans JavaScript, c'est un lien ordinaire.
+ * - `variante="complet"` : les deux univers de part et d'autre de la perle, celui où l'on est en gras.
+ * - `variante="compact"` : la perle et seulement l'autre univers (barres étroites, téléphone).
+ * Le lien vers l'AUTRE univers porte `data-passage` : entre les deux accueils, la scène bascule sous les
+ * yeux (components/accueil/CoquilleAccueil.tsx) ; depuis une autre page, components/mouvement/PassageUnivers.tsx
+ * joue la transition signature. Sans JavaScript, c'est un lien ordinaire.
  */
 import Link from 'next/link';
+import { useRef } from 'react';
+import Perle from '@/components/Perle';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT, NOM_PRODUIT } from '@/lib/produit';
 import './commutateur-univers.css';
 
 type Univers = 'agence' | 'produit';
 
-const UNIVERS: { cle: Univers; libelle: string; href: string }[] = [
+const UNIVERS: { cle: Univers; libelle: string; precision?: string; href: string }[] = [
   { cle: 'agence', libelle: 'Agence', href: ACCUEIL_AGENCE },
-  { cle: 'produit', libelle: NOM_PRODUIT, href: ACCUEIL_PRODUIT },
+  { cle: 'produit', libelle: 'Logiciel', precision: NOM_PRODUIT, href: ACCUEIL_PRODUIT },
 ];
 
 export default function CommutateurUnivers({
@@ -30,35 +35,35 @@ export default function CommutateurUnivers({
   className?: string;
   onNavigate?: () => void;
 }) {
-  const liste = variante === 'compact' ? UNIVERS.filter((u) => u.cle !== actuel) : UNIVERS;
+  const racine = useRef<HTMLElement>(null);
+  const lien = (u: (typeof UNIVERS)[number]) => {
+    const ici = u.cle === actuel;
+    if (ici && variante === 'compact') return null;
+    return (
+      <Link
+        key={u.cle}
+        href={u.href}
+        prefetch={false}
+        className={`univers__lien${ici ? ' est-ici' : ''}`}
+        aria-current={ici ? 'true' : undefined}
+        data-passage={ici ? undefined : u.cle}
+        onClick={onNavigate}
+      >
+        {variante === 'compact' && <span className="univers__vers">Aller à : </span>}
+        <span className="univers__nom">{u.libelle}</span>
+        {u.precision && <span className="univers__vers"> ({u.precision})</span>}
+      </Link>
+    );
+  };
   return (
     <nav
+      ref={racine}
       className={`univers univers--${variante} univers--depuis-${actuel} ${className}`.trim()}
-      aria-label="Changer d'univers : l'agence ou le produit"
+      aria-label="Changer d'univers : l'agence ou le logiciel"
     >
-      {liste.map((u) => {
-        const ici = u.cle === actuel;
-        return (
-          <Link
-            key={u.cle}
-            href={u.href}
-            prefetch={false}
-            className={`univers__lien${ici ? ' est-ici' : ''}`}
-            aria-current={ici ? 'true' : undefined}
-            data-passage={ici ? undefined : u.cle}
-            onClick={onNavigate}
-          >
-            {variante === 'compact' && <span className="univers__vers">Aller à</span>}
-            <span className="univers__nom">{u.libelle}</span>
-            {variante === 'compact' && (
-              <svg className="univers__fleche" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="8 7 17 7 17 16" />
-              </svg>
-            )}
-          </Link>
-        );
-      })}
+      {lien(UNIVERS[0])}
+      <Perle b={actuel === 'produit' ? 1 : 0} onClick={() => racine.current?.querySelector<HTMLAnchorElement>('a[data-passage]')?.click()} />
+      {lien(UNIVERS[1])}
     </nav>
   );
 }

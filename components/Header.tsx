@@ -7,7 +7,8 @@ import { usePathname } from 'next/navigation';
 import CommutateurUnivers from '@/components/CommutateurUnivers';
 import { NOM_PRODUIT } from '@/lib/produit';
 
-export default function Header() {
+/** `surScene` : l'accueil montre encore sa scène d'ouverture, l'en-tête reste ample et transparent (components/accueil/entetes.css). */
+export default function Header({ surScene = false }: { surScene?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -55,7 +56,7 @@ export default function Header() {
   };
 
   return (
-    <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`hdr ${scrolled && !surScene ? 'scrolled' : ''}`}>
       <div className="bar-wrap">
         <div className={`bar ${menuOpen ? 'menu-open' : ''}`}>
           {/* Logo */}

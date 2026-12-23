@@ -62,7 +62,6 @@
 .acc.chauffe .etape,
 .acc.chauffe .etape > *,
 .acc.chauffe .saas,
-.acc.chauffe .hdr-saas,
 .acc.chauffe .bord {
   opacity: 0.004 !important;
   visibility: visible !important;
@@ -2340,9 +2339,6 @@
 }
 .acc.sans3d .barre-logo {
   filter: brightness(0) invert(1);
-}
-.acc.sans3d[data-choix='saas'] .rail {
-  display: none;
 }
 
 /* une colonne qui se remplit : cartes de plus en plus compactes, jamais plus hautes que le panneau */

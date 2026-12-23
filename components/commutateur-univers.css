@@ -1,37 +1,28 @@
-/* Commutateur des deux univers (components/CommutateurUnivers.tsx). Couleurs de la charte uniquement. */
+/* Commutateur des deux univers, « la perle » (components/CommutateurUnivers.tsx, validé le 23/12/2026). */
 .univers {
-  display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
-  padding: 3px; border-radius: 999px;
-  background: rgba(234, 233, 238, 0.72); border: 1px solid rgba(26, 26, 46, 0.12);
-  font-family: var(--sans);
+  display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+  font-family: var(--sans); color: var(--night-deep);
 }
 .univers__lien {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px;
-  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
-  color: var(--ink-soft); text-decoration: none;
-  transition: background-color .2s var(--ease), color .2s var(--ease);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 8px;
+  font-size: 14.5px; font-weight: 500; line-height: 1; letter-spacing: 0.005em; white-space: nowrap;
+  color: inherit; text-decoration: none; opacity: 0.72;
+  transition: opacity .35s;
 }
-.univers__lien:hover { color: var(--klein); background: rgba(27, 79, 138, 0.07); }
-.univers__lien.est-ici { background: var(--night); color: var(--cream); font-weight: 600; }
-.univers--depuis-produit .univers__lien.est-ici { background: var(--klein); }
-.univers__lien:focus-visible { outline: 2px solid var(--klein); outline-offset: 2px; }
-.univers__vers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.univers__fleche { flex-shrink: 0; opacity: .7; }
+.univers__lien:hover, .univers__lien.est-ici { opacity: 1; }
+.univers__lien.est-ici { font-weight: 600; }
+.univers__lien:focus-visible { outline: 2px solid var(--klein-bright); outline-offset: 2px; opacity: 1; }
+.univers__vers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.univers--compact { gap: 1px; }
+.univers--compact .univers__lien { opacity: 1; font-weight: 600; font-size: 14px; padding: 0 7px; }
 
-/* Pastille : seulement l'autre univers. */
-.univers--compact { padding: 0; background: transparent; border-color: transparent; }
-.univers--compact .univers__lien { border: 1px solid rgba(26, 26, 46, 0.18); background: rgba(234, 233, 238, 0.6); color: var(--ink); font-weight: 600; min-height: 40px; padding: 6px 12px; }
-.univers--compact .univers__lien:hover { border-color: var(--klein); color: var(--klein); }
-
-/* En-tête de l'agence posé sur l'intro sombre de l'accueil (html.cine-hero) : version claire
-   (barre seulement : le menu du téléphone a un fond clair). */
-html.cine-hero .hdr .bar .univers { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.24); }
-html.cine-hero .hdr .bar .univers__lien { color: rgba(234, 233, 238, 0.86); }
-html.cine-hero .hdr .bar .univers__lien:hover { color: #FFFFFF; background: rgba(234, 233, 238, 0.12); }
-html.cine-hero .hdr .bar .univers__lien.est-ici { background: var(--cream); color: var(--night); }
-html.cine-hero .hdr .bar .univers--compact .univers__lien { background: rgba(234, 233, 238, 0.1); border-color: rgba(234, 233, 238, 0.3); color: #FFFFFF; }
-
-@media (max-width: 380px) {
-  .univers--compact .univers__lien { padding: 6px 10px; font-size: 12px; }
-  .univers--compact .univers__fleche { display: none; }
+.perle {
+  width: 38px; height: 38px; flex: none; cursor: pointer; overflow: visible;
+  filter: drop-shadow(0 3px 9px rgba(20, 60, 140, 0.45));
+  transition: transform .7s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.univers:hover .perle { transform: scale(1.07); }
+.perle__lisere { stroke: rgba(170, 200, 255, 0.5); stroke-width: .8; }
+.univers--depuis-produit .perle__lisere { stroke: rgba(60, 95, 165, 0.38); }
+@media (max-width: 767px) { .perle { width: 32px; height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .perle { transition: none; } .univers:hover .perle { transform: none; } }

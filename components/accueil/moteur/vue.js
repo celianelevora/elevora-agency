@@ -1,0 +1,550 @@
+/**
+ * LE MOTEUR de l'accueil (modèle validé par Célian le 23/12/2026) : une caméra, deux partitions, un rendu par
+ * image. Chargé après le premier affichage (CoquilleAccueil), il prend le relais de l'image de la statue.
+ * Il s'arrête quand la scène n'est plus à l'écran ou que l'onglet est caché.
+ */
+import * as THREE from 'three';
+import gsap from 'gsap';
+import { creerDecors } from './decors';
+import { creerCadrage, creerPartitions, ARRETS, OU, REPOS } from './partitions';
+import { creerEcrans } from './ecrans/index';
+import { creerFragments } from './ecrans/fragments';
+import { creerPlacement } from './ecrans-places';
+import { creerNavigation, defiler } from './navigation';
+import { MESURES as M } from './statue';
+
+const D2 = Math.PI / 180,
+  F = M.f,
+  Y = new THREE.Vector3(0, 1, 0);
+const image = () => new Promise((f) => requestAnimationFrame(f));
+
+/**
+ * @param {object} o
+ * @param {HTMLElement} o.piste ce qui défile
+ * @param {HTMLElement} o.scene ce qui reste à l'écran
+ * @param {HTMLElement} o.hoteToile @param {HTMLElement} o.hoteEcrans des hôtes vides, remplis ici
+ * @param {any} o.etats @param {any} o.bascule
+ * @param {boolean} o.calme @param {boolean} o.tactile
+ * @param {string} o.logo adresse du logo blanc
+ * @param {{ titre: string, ecran: string }} o.polices noms réels des polices
+ * @param {AbortSignal} o.signal la page a changé : on abandonne
+ * @param {() => void} o.surPerte la carte graphique a lâché : place au repli
+ */
+export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bascule, calme, tactile, logo, polices, signal, surPerte }) {
+  const { S, souris } = bascule;
+  const toile = document.createElement('canvas');
+  const r = new THREE.WebGLRenderer({
+    canvas: toile,
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true, // sans carte graphique, le repli est plus agréable qu'une 3D saccadée
+  });
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.NoToneMapping;
+  const petit = Math.min(window.innerWidth, window.innerHeight) < 600;
+  let ratio = Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75),
+    vivant = true,
+    dec = null,
+    ecrans = null,
+    fragments = null,
+    part = null,
+    nav = null,
+    demande = 0;
+  const arret = new AbortController(),
+    ecoute = { signal: arret.signal };
+  const finir = () => {
+    if (!vivant && !dec && !ecrans) return;
+    vivant = false;
+    cancelAnimationFrame(demande);
+    arret.abort();
+    vigie?.disconnect();
+    nav?.detruire();
+    part?.detruire();
+    fragments?.detruire();
+    ecrans?.detruire();
+    dec?.detruire();
+    ecrans = dec = null;
+    r.dispose();
+    r.forceContextLoss();
+    toile.remove();
+  };
+  let vigie = null;
+  const abandon = () => {
+    if (!signal.aborted) return false;
+    finir();
+    return true;
+  };
+
+  try {
+    await Promise.all([
+      ...['400', '500', '600'].map((g) => document.fonts.load(`${g} 16px ${polices.ecran}`)),
+      ...['400', '500', 'italic 400', 'italic 500'].map((g) => document.fonts.load(`${g} 20px ${polices.titre}`)),
+    ]);
+    dec = await creerDecors({ r, petit, famille: polices.titre });
+  } catch (e) {
+    finir();
+    throw e;
+  }
+  if (abandon()) return null;
+  hoteToile.append(toile);
+  const { sc, piv, st, bu, fo, po, gr, vo, et, ca, t1, t2, le, bN, bD, bPied, bJ, jour, tous } = dec;
+
+  ecrans = creerEcrans({ calme, tactile, logo, occupe: bascule.tenir });
+  fragments = creerFragments(ecrans, scene);
+  hoteEcrans.append(ecrans.hote);
+  bascule.inertes();
+
+  const cam = new THREE.PerspectiveCamera(20, 1, 0.04, 14),
+    R = new THREE.Euler(0, 0, 0, 'YXZ'),
+    v3 = new THREE.Vector3(),
+    dA = new THREE.Vector3(),
+    dB = new THREE.Vector3(),
+    placement = creerPlacement({ ecrans, cam, calme });
+  let cadre = null,
+    points = [],
+    V = null,
+    W = null,
+    monde = bascule.monde(),
+    hauteur = 0, // hauteur de la piste : relue seulement quand elle peut changer
+    p = 0,
+    pVu = '',
+    racontable = monde === 'saas',
+    prepare = true,
+    fige = null;
+  const etape = (nom) => scene.querySelector(`[data-etape="${nom}"]`);
+  const course = () => Math.max(1, hauteur - cadre.h);
+
+  function taille() {
+    const w = scene.clientWidth,
+      h = scene.clientHeight;
+    cadre = creerCadrage(w, h, F);
+    const { ech, cx, cy, portrait, devant } = cadre;
+    hauteur = piste.offsetHeight;
+    r.setPixelRatio(ratio);
+    r.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.fov = (2 * Math.atan(h / 2 / (F * ech))) / D2;
+    cam.updateProjectionMatrix();
+    const pr = cam.projectionMatrix.elements;
+    pr[8] = ((cx - 958) * ech) / (w / 2);
+    pr[9] = (-(cy - 540) * ech) / (h / 2);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    for (const o of tous) o.u.ecran.value.set(w * ratio, h * ratio);
+    st.u.bas.value = portrait ? 1 : 0;
+    po.u.taille.value = et.u.taille.value = gr.u.taille.value = ratio * Math.max(ech, 0.7);
+    const k = 1 / (ech * ratio);
+    fo.u.repere.value.set(k, k, cx - w / 2 / ech, portrait ? 0 : 540 - h / 2 / ech);
+    if (portrait) fo.u.repere.value.set(k * 0.8, k * 0.8, 60, 0);
+    fo.u.serre.value = portrait ? Math.min(1, 1060 / ((h / ech) * 0.8)) : 1;
+    vo.u.repere.value.copy(fo.u.repere.value);
+    if (portrait) vo.u.repere.value.set(k * 0.9, k * 0.9, 1010, 0);
+    // la taille des écrans : lisibles d'abord, puis la place laissée au texte
+    const U = portrait ? Math.min((w * 0.93) / 3.62, (h * 0.5) / 4.3) : Math.min((w * 0.56) / 8.72, (h * 0.69) / 5.7);
+    etats.variable('--U', U.toFixed(2) + 'px');
+    ecrans.etroit(portrait);
+    points = [devant(...(portrait ? [0.5, 0.33] : [0.695, 0.435]), REPOS / (portrait ? 0.8 : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
+    placement.mesurer();
+    part?.detruire();
+    part = creerPartitions({ cadre, piv, points, etape });
+    ({ V, W } = part);
+    part.poserTitres(t1, t2);
+    pVu = '';
+  }
+
+  // ---------- à chaque image ----------
+  const cible = () => Math.min(1, Math.max(0, window.scrollY / course()));
+  const proche = (but) => ARRETS[monde].reduce((x, y) => (Math.abs(y - but) < Math.abs(x - but) ? y : x));
+  let dernier = 0,
+    elan = 0,
+    pAvant = 0;
+  function lire(t) {
+    const but = cible();
+    if (calme) p = proche(but);
+    else if (nav?.enRoute()) p = Math.min(1, Math.max(0, nav.position() / course()));
+    else {
+      const dt = Math.min(0.1, Math.max(0, t - dernier));
+      p += (but - p) * (1 - Math.exp(-dt * 7));
+      if (Math.abs(but - p) < 0.00004) p = but;
+    }
+    dernier = t;
+    appliquer();
+  }
+  function appliquer() {
+    const cle = p + monde;
+    if (cle === pVu) return;
+    pVu = cle;
+    const autre = monde === 'agence' ? 'saas' : 'agence';
+    part.lignes[monde].progress(p);
+    if (part.lignes[autre].progress() > 0) part.lignes[autre].progress(0);
+    const X = monde === 'agence' ? V : W;
+    etats.variable('--v', X.voile.toFixed(3));
+    etats.classe('descend', p > 0.012);
+    etats.classe('clair', X.lever > 0.76);
+  }
+  const q1 = new THREE.Quaternion(),
+    q2 = new THREE.Quaternion(),
+    e1 = new THREE.Euler(0, 0, 0, 'YXZ'),
+    centre = new THREE.Vector3();
+  const t0 = performance.now();
+  function dessiner() {
+    if (!dec) return;
+    const { ech, portrait, orbite, w, h } = cadre;
+    const t = fige ?? (calme ? 0 : (performance.now() - t0) / 1000),
+      sf = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 9 + 1.35),
+      immobile = tactile || calme;
+    if (fige === null) {
+      souris.cx += ((immobile ? 0 : souris.x) - souris.cx) * 0.045;
+      souris.cy += ((immobile ? 0 : souris.y) - souris.cy) * 0.045;
+    }
+    const j = S.bascule > 0.001,
+      n = S.bascule < 0.999,
+      ag = monde === 'agence',
+      X = ag ? V : W,
+      k = Math.min(1, p * 12),
+      pas = 1 + 0.9 * k,
+      lac = X.lac,
+      tan = X.tan;
+    // caméra : la vue de la partition, puis un léger mouvement de la souris autour de ce qu'on regarde
+    let c;
+    if (ag) {
+      c = orbite(piv, V.x, V.y, V.d, lac, tan);
+      centre.copy(piv);
+    } else {
+      c = v3.set(W.x, W.y, W.z).clone();
+      R.set(-tan * D2, lac * D2, 0);
+      centre.copy(piv).lerp(dA.set(0, 0, -0.52).applyEuler(R).add(c), k);
+    }
+    const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 1.5 * pas * (1 + 0.4 * k)),
+      h2 = souris.cy * 0.55 * pas;
+    q1.setFromEuler(e1.set(-tan * D2, lac * D2, 0, 'YXZ'));
+    q2.setFromEuler(e1.set(-(tan + h2) * D2, (lac + l2) * D2, 0, 'YXZ'));
+    c.sub(centre).applyQuaternion(q1.invert()).applyQuaternion(q2).add(centre);
+    cam.position.copy(c);
+    cam.quaternion.copy(q2);
+    const la = (lac + l2) * D2,
+      ta = (tan + h2) * D2,
+      f = ag ? 0.32 - 0.2 * V.profond : 0.32;
+    fo.u.decal.value.set(-la * f, -ta * f);
+    vo.u.decal.value.copy(fo.u.decal.value);
+    vo.u.monte.value = (portrait ? 0.02 : 0) - (ag ? 0 : W.pres * 0.42);
+    for (const o of tous) {
+      o.u.temps.value = t;
+      o.u.bascule.value = S.bascule;
+    }
+    fo.u.souffle.value = sf;
+    for (const o of jour) o.mesh.visible = j;
+    vo.mesh.visible = j && (ag || W.pres < 0.98);
+    bJ.mesh.visible = j && !ag && W.pres > 0.001;
+    bJ.u.present.value = W.pres;
+    // statue : de près le visage validé, de loin le buste entier, au même endroit
+    st.mesh.visible = n && V.tete > 0.001;
+    bu.mesh.visible = n && ag && V.buste > 0.001;
+    st.u.present.value = V.tete;
+    bu.u.present.value = V.buste;
+    st.u.fondu.value = Math.min(1, (Math.abs(la) + Math.abs(ta)) * 14 + Math.abs(V.d + piv.z) * 8);
+    bu.u.fondu.value = 0;
+    bu.u.pied.value = portrait ? 1 : V.pied;
+    bPied.mesh.visible = n && ag && portrait && V.profond > 0.001;
+    bPied.u.present.value = V.profond;
+    st.u.vue.value.copy(c);
+    bu.u.vue.value.copy(c).applyMatrix4(bu.inverse);
+    bu.u.foyer.value.set(0.46, 0.72, 0.4, V.foyer * 0.8);
+    bu.u.ambiance.value = V.ambiance;
+    for (const o of [st, bu]) {
+      const a = V.lampe * 1.25;
+      o.u.dA.value.copy(dA.copy(o.coul.dBleu).applyAxisAngle(Y, -a));
+      o.u.dB.value.copy(dB.copy(o.coul.dRose).applyAxisAngle(Y, -a * 0.25));
+      o.u.bouge.value = o === st ? Math.min(1, Math.abs(V.lampe) / 0.9) : 0;
+      o.u.cA.value.copy(o.coul.bleu).multiplyScalar(1 + 0.1 * sf);
+      o.u.cB.value.copy(o.coul.rose).multiplyScalar(1 + 0.14 * (1 - sf) - 0.07);
+    }
+    for (const o of [et, bN, bD]) {
+      o.mesh.visible = n && ag && V.profond > 0.001;
+      o.u.present.value = V.profond;
+    }
+    fo.u.suite.value = ag ? V.profond : 0;
+    fo.u.voyage.value = ag ? 0 : Math.max(0, -c.z) * 0.62;
+    // le cadran d'or et ses comètes
+    ca.mesh.visible = n && ag && V.cadran > 0.001;
+    ca.u.present.value = V.cadran;
+    ca.u.ouvre.value = V.ouvre;
+    ca.u.tour.value = V.tour * 5 + t;
+    elan += (Math.min(1, Math.abs(p - pAvant) * 260) - elan) * 0.06;
+    pAvant = p;
+    ca.u.elan.value = elan;
+    ca.u.milieu.value = c.distanceTo(piv) * 0.98;
+    ca.u.taille.value = F * ech * ratio;
+    ca.mesh.rotation.set((-67 + souris.cy * 3.5) * D2, (lac + souris.cx * 5) * D2, (9 + souris.cx * 2.5) * D2, 'YXZ');
+    ca.u.curseur.value.set(souris.cx * 0.5 + 0.5, 0.5 - souris.cy * 0.5, immobile ? 0 : 1);
+    if (portrait) ca.u.texte.value.set(0.5, 0.16, 0.5, 0.14);
+    else ca.u.texte.value.set(0.19, 0.5, 0.16, 0.09);
+    ca.suivre();
+    ca.tete.forEach((x, i) => {
+      bu.u.comP.value[i].copy(x).applyMatrix4(bu.inverse);
+      bu.u.comC.value[i].copy(ca.couleurs[i]);
+    });
+    bu.u.comete.value = V.cadran * Math.min(1, V.ouvre * 2);
+    for (const [o, x] of [
+      [t1, V.t1],
+      [t2, V.t2],
+    ]) {
+      o.mesh.visible = n && ag && x > 0.001 && V.tp > 0.001;
+      o.u.leve.value = x;
+      o.u.present.value = V.tp;
+    }
+    le.mesh.visible = X.lever > 0.001;
+    le.u.leve.value = X.lever;
+    le.u.claire.value = ag ? 0 : 1;
+    if (ag) le.u.teinte.value.set(0.9176, 0.9137, 0.9333);
+    else le.u.teinte.value.set(0.965, 0.972, 0.988);
+    placement.placer({
+      jour: j,
+      agence: ag,
+      vivant: racontable && !prepare,
+      p,
+      bascule: S.bascule,
+      points,
+      arrets: ARRETS.saas,
+      w,
+      h,
+      portrait,
+      souris,
+      t: fige === null ? performance.now() : null,
+    });
+    r.render(sc, cam);
+  }
+
+  // ---------- cadence : si la carte graphique peine, on baisse la finesse plutôt que la fluidité ----------
+  let der = 0,
+    nb = 0,
+    somme = 0,
+    aLEcran = true;
+  const boucle = (t) => {
+    demande = 0;
+    if (!vivant || !aLEcran) return;
+    demande = requestAnimationFrame(boucle);
+    if (document.hidden) {
+      der = 0;
+      return;
+    }
+    if (der) {
+      somme += t - der;
+      if (++nb === 90) {
+        if (somme / nb > 21 && ratio > 0.62) {
+          ratio = Math.max(0.62, ratio * 0.82);
+          etats.classe('leger', true);
+          taille();
+        }
+        nb = 0;
+        somme = 0;
+      }
+    }
+    der = t;
+    lire(t / 1000);
+    dessiner();
+  };
+  const relancer = () => {
+    if (calme || demande || !vivant || !aLEcran || prepare) return;
+    der = nb = somme = 0;
+    demande = requestAnimationFrame(boucle);
+  };
+  vigie = new IntersectionObserver(([e]) => {
+    aLEcran = e.isIntersecting;
+    relancer();
+  });
+
+  // mouvement réduit : pas de voyage, chaque étape apparaît par un court fondu
+  let etapeVue = 0;
+  const parFondu = () => {
+    const n = proche(cible());
+    if (n === etapeVue) return;
+    etapeVue = n;
+    const quoi = [toile, scene.querySelector('.etapes'), ecrans.hote];
+    gsap.to(quoi, {
+      opacity: 0,
+      duration: 0.15,
+      ease: 'none',
+      overwrite: true,
+      onComplete: () => {
+        if (!vivant) return;
+        lire(0);
+        dessiner();
+        gsap.to(quoi, { opacity: 1, duration: 0.15, ease: 'none', clearProps: 'opacity' });
+      },
+    });
+  };
+  let large = window.innerWidth;
+  window.addEventListener(
+    'resize',
+    () => {
+      if (tactile && window.innerWidth === large) return; // la barre d'adresse du téléphone va et vient
+      large = window.innerWidth;
+      taille();
+      lire(performance.now() / 1000);
+      dessiner();
+    },
+    ecoute,
+  );
+  toile.addEventListener(
+    'webglcontextlost',
+    (e) => {
+      e.preventDefault();
+      if (!vivant) return;
+      finir();
+      surPerte();
+    },
+    ecoute,
+  );
+
+  // ---------- préparation cachée : tout est compilé, chargé et parcouru une fois, image par image ----------
+  taille();
+  const hors = [];
+  sc.traverse((o) => {
+    o.visible = true;
+    if (o.frustumCulled) {
+      hors.push(o);
+      o.frustumCulled = false;
+    }
+  });
+  await r.compileAsync(sc, cam);
+  if (abandon()) return null;
+  r.render(sc, cam);
+  for (const o of hors) o.frustumCulled = true;
+  const PAS = 14;
+  for (const [m, b] of [
+    ['agence', 0],
+    ['saas', 1],
+  ])
+    for (let i = 0; i <= PAS; i++) {
+      await image();
+      if (abandon()) return null;
+      // l'état vrai revient avant la fin de l'image : le visiteur ne voit rien et peut déjà basculer
+      const m0 = monde,
+        b0 = S.bascule,
+        p0 = p;
+      monde = m;
+      S.bascule = b;
+      p = i / PAS;
+      appliquer();
+      dessiner();
+      monde = m0;
+      S.bascule = b0;
+      p = p0;
+      pVu = '';
+      appliquer();
+    }
+
+  if (abandon()) return null;
+  // les écrans du logiciel sont peints une fois, presque transparents : aucun à-coup à leur première apparition
+  dessiner();
+  {
+    const v = ecrans.L.map((o) => o.el.style.cssText),
+      vis = ecrans.hote.style.visibility;
+    ecrans.hote.style.visibility = 'visible';
+    for (const o of ecrans.L) o.el.style.cssText = 'transform:translate3d(0,0,0)';
+    piste.classList.add('chauffe');
+    const fin = performance.now() + (calme ? 60 : 420);
+    if (!calme) {
+      ecrans.E.vue.debut();
+      ecrans.E.fac.debut();
+    }
+    while (performance.now() < fin) await image();
+    if (abandon()) return null;
+    piste.classList.remove('chauffe');
+    if (!calme) {
+      ecrans.E.vue.vide();
+      ecrans.E.vue.raz();
+      ecrans.E.fac.raz();
+    }
+    ecrans.L.forEach((o, i) => {
+      o.el.style.cssText = v[i];
+      o.vu = '';
+    });
+    ecrans.hote.style.visibility = vis;
+  }
+
+  // ---------- la scène s'ouvre : la piste prend sa hauteur, la suite de la page garde sa place sous les yeux ----------
+  {
+    const y = window.scrollY,
+      avant = piste.offsetHeight + parseFloat(getComputedStyle(piste.nextElementSibling ?? piste).marginTop || '0');
+    etats.classe('anime', true);
+    const apres = piste.offsetHeight + parseFloat(getComputedStyle(piste.nextElementSibling ?? piste).marginTop || '0');
+    if (y > window.innerHeight * 0.5 && apres > avant) defiler(y + apres - avant);
+  }
+  prepare = false;
+  monde = bascule.monde();
+  if (monde === 'saas') racontable = true;
+  taille();
+  p = calme ? proche(cible()) : cible();
+  etapeVue = p;
+  dernier = performance.now() / 1000;
+  appliquer();
+  dessiner();
+  if (!calme)
+    nav = creerNavigation({
+      arrets: () => ARRETS[monde],
+      course,
+      fin: () => Math.min(document.documentElement.scrollHeight - window.innerHeight, hauteur - cadre.h * (monde === 'agence' ? 0.42 : 0.16)),
+      actif: () => vivant && !document.body.style.overflow,
+      occupe: bascule.saisie,
+    });
+  etats.classe('pret', true);
+
+  const arretDe = (e) => ARRETS[monde][[...scene.querySelectorAll(`.etape[data-de="${monde}"]`)].indexOf(e) + 1];
+  // un lien atteint au clavier dans une étape encore invisible : on descend jusqu'à elle
+  scene.addEventListener(
+    'focusin',
+    (e) => {
+      const et = e.target.closest?.('.etape');
+      if (nav?.enRoute()) return;
+      if (et && Math.abs(p - arretDe(et)) > 0.02) moteur.vers(arretDe(et) * course(), 1.2);
+      else if (!et && e.target.closest?.('.monde') && p > 0.05) moteur.vers(0, 1);
+    },
+    ecoute,
+  );
+
+  const moteur = {
+    p: () => p,
+    dessiner,
+    vers: (y, duree) => (nav ? nav.vers(y, duree) : defiler(y)),
+    bas: () => course(),
+    /** La suite de la page commence ici : au-delà, les en-têtes reprennent leur fond. */
+    seuil: () => hauteur - cadre.h * (monde === 'agence' ? 0.42 : 0.16),
+    surChoix(m) {
+      nav?.stop();
+      monde = m;
+      hauteur = piste.offsetHeight;
+      pVu = '';
+      if (window.scrollY <= 2) p = 0;
+      if (m === 'saas') {
+        racontable = true;
+        ecrans.E.vue.vide();
+      }
+      relancer();
+    },
+    detruire: finir,
+    // crochets d'essai (captures comparées au modèle), exposés seulement avec ?essai
+    essai: {
+      arrets: () => ARRETS,
+      choisir: bascule.choisir,
+      ecrans,
+      renderer: r,
+      ratio: () => ratio,
+      p: () => p,
+      triangles: st.triangles + bu.triangles,
+      enMarche: () => demande !== 0,
+      figer(t) {
+        fige = t;
+        cancelAnimationFrame(demande);
+        lire(performance.now() / 1000);
+        dessiner();
+      },
+    },
+  };
+  bascule.brancher(moteur);
+  if (calme) window.addEventListener('scroll', parFondu, { ...ecoute, passive: true });
+  else vigie.observe(scene);
+  relancer();
+  return moteur;
+}

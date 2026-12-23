@@ -56,5 +56,5 @@ export const ACCUEIL_AGENCE = '/';
  * mêmes titres, même h1). Mettre `false` débranche le seuil : l'accueil redevient exactement celui
  * d'avant (l'aperçu /seuil reste disponible). C'est le seul réglage à changer.
  */
-export const SEUIL_SUR_ACCUEIL = true;
+export const SEUIL_SUR_ACCUEIL = false; // 23/12/2026 : l'accueil à deux univers (components/accueil/) propose lui-même le choix
 export const ACCUEIL_PRODUIT = PAGES_PRODUIT.accueil;
