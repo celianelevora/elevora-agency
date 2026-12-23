@@ -626,6 +626,11 @@
 .acc:not(.anime):not(.sans3d) .etapes :is(a, button) {
   visibility: hidden;
 }
+/* l'image de l'autre univers, posée après l'hydratation, ne compte pas comme un nouvel affichage de la page */
+.acc[data-monde='saas']:not(.anime):not(.sans3d) .repli:not(.repli-jour),
+.acc[data-monde='agence']:not(.anime):not(.sans3d) .repli-jour {
+  visibility: hidden;
+}
 /* sans 3D : tout se lit à la suite, sur les images d'origine */
 .acc.sans3d .etapes {
   position: relative;
