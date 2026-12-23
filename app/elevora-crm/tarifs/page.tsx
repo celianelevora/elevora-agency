@@ -45,8 +45,8 @@ export default async function TarifsProduitPage() {
       <div className={`cl cl-ciel cl-ciel--court tf ${poppinsEcran.variable}`}>
         <header className="tf-tete">
           <Nuages liste={[
-            { forme: 'a', style: { left: '-12%', top: '30px', width: 'min(640px, 80vw)' } },
-            { forme: 'b', style: { right: '-6%', top: '70px', width: 'min(520px, 60vw)' } },
+            { forme: 'a', style: { left: '-12vw', top: '30px', width: 'min(640px, 80vw)' } },
+            { forme: 'b', style: { right: '-6vw', top: '70px', width: 'min(520px, 60vw)' } },
           ]} />
           <div className="container">
             <p className="tf-tete__marque">{NOM_PRODUIT}</p>

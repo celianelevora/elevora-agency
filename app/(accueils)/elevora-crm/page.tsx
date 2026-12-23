@@ -68,8 +68,8 @@ export default async function ElevoraCrmPage() {
         {/* 1. La phrase qui pilote l'écran (le h1 est porté par la scène d'ouverture). */}
         <section className="cl-sec pr-parcours" aria-labelledby="pdt-accueil-titre" data-roman-section="" data-roman="02" data-roman-title="La promesse">
           <Nuages liste={[
-            { forme: 'b', style: { left: '-10%', top: '-40px', width: 'min(640px, 80vw)' } },
-            { forme: 'a', style: { right: '-14%', top: '30%', width: 'min(720px, 90vw)' } },
+            { forme: 'b', style: { left: '-10vw', top: '-40px', width: 'min(640px, 80vw)' } },
+            { forme: 'a', style: { right: '-14vw', top: '30%', width: 'min(720px, 90vw)' } },
           ]} />
           <div className="container">
             <Parcours
@@ -120,7 +120,7 @@ export default async function ElevoraCrmPage() {
 
         {/* 3. Les modules : le menu du CRM qui grandit (nombres comptés dans l'instantané du catalogue). */}
         <section className="cl-sec pr-modules" aria-labelledby="pdt-modules-titre" data-roman-section="" data-roman="04" data-roman-title="Les modules">
-          <Nuages liste={[{ forme: 'c', style: { left: '-8%', top: '4%', width: 'min(560px, 70vw)' } }]} />
+          <Nuages liste={[{ forme: 'c', style: { left: '-8vw', top: '4%', width: 'min(560px, 70vw)' } }]} />
           <div className="container">
             <Revele className="pr-tete pr-tete--large">
               <div>
@@ -152,7 +152,7 @@ export default async function ElevoraCrmPage() {
 
         {/* 4. Métiers servis (livret 1.4, offre Entreprise) */}
         <section className="cl-sec pr-metiers" aria-labelledby="pdt-metiers-titre" data-roman-section="" data-roman="05" data-roman-title="Les métiers">
-          <Nuages liste={[{ forme: 'b', style: { right: '-8%', top: '-6%', width: 'min(600px, 70vw)' } }]} />
+          <Nuages liste={[{ forme: 'b', style: { right: '-8vw', top: '-6vw', width: 'min(600px, 70vw)' } }]} />
           <div className="container">
             <Revele className="pr-tete">
               <p className="pr-marque" data-revele="monte">{ACCUEIL.metiersIntitule}</p>
