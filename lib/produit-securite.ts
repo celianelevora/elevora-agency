@@ -36,7 +36,7 @@ export const PAGE_SECURITE = {
     alerte: 'Karim n’est dans aucune fiche : ce nom part tel quel.',
     exemple: 'Démonstration simplifiée dans votre navigateur : rien n’est envoyé.',
   },
-  sauvegardes: { jours: '30 copies quotidiennes', joursTexte: 'Une par jour, chiffrée.', mois: '3 copies mensuelles', moisTexte: 'Gardées hors ligne.', recente: 'La plus récente' },
+  sauvegardes: { jours: '30 copies quotidiennes', joursTexte: 'Une par jour, chiffrée.', mois: '3 copies mensuelles', moisTexte: 'Gardées à part.', recente: 'La plus récente' },
   depart: [
     { jour: 'Jour 0', titre: 'La période payée se termine' },
     { jour: 'Jour 30', titre: 'Fin de la lecture seule' },

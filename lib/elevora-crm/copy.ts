@@ -72,7 +72,7 @@ export const TRUST = {
     // 21/12/2026 : les CGV du service sont celles de l'application (`/legal/cgv`, adresse complétée par EcrmTrust), pas celles de l'agence (`/cgv`).
     { label: 'Conditions générales de vente', href: null, legal: 'cgv' },
     { label: 'Conditions générales d’utilisation', href: null, legal: 'cgu' },
-    { label: 'Politique de confidentialité', href: '/confidentialite' },
+    { label: 'Politique de confidentialité', href: null, legal: 'privacy' },
     { label: 'Sécurité', href: SECURITY_PAGE_URL },
   ],
   captures: [
@@ -267,7 +267,7 @@ export const TABLE = {
   aiRowCell: 'À partir de {n} documents',
   rows: [
     ['Clients, contacts, historique, tâches, recherche, export complet', 'Oui', 'Oui', 'Oui'],
-    ['Import de contacts et du catalogue, remplissage par SIREN, détection des doublons', 'Oui', 'Oui', 'Oui'],
+    ['Fiches remplies à partir du SIREN, détection des doublons', 'Oui', 'Oui', 'Oui'],
     ['Vue du jour et rappels du matin', 'Oui', 'Oui', 'Oui'],
     ['Devis, factures conformes, avoirs, numérotation continue', 'Oui', 'Oui', 'Oui'],
     ['Relances de paiement progressives', 'Oui', 'Oui', 'Oui'],
@@ -313,7 +313,9 @@ export const QUIZ = {
   questions: [
     'Je veux suivre mes prospects (pipeline, formulaire de contact, prise de rendez-vous en ligne)',
     'Je veux suivre mes dépenses, faire signer mes devis en ligne ou facturer en récurrence',
-    'Je veux relier ma banque, prévoir ma trésorerie ou préparer ma comptabilité',
+    IN_SERVICE.bank
+      ? 'Je veux relier ma banque, prévoir ma trésorerie ou préparer ma comptabilité'
+      : 'Je veux prévoir ma trésorerie ou préparer ma comptabilité',
   ],
   /** Offre minimum demandée par un « Oui » (plan v3, 2.2 ; compte rendu du 08/12). */
   offerIfYes: ['croissance', 'croissance', 'pilotage'] as IndividualOfferCode[],
@@ -439,7 +441,7 @@ export const FAQ: FaqGroup[] = [
       { q: 'La connexion est-elle protégée ?', a: 'Oui. La double authentification est incluse dans toutes les offres.' },
       {
         q: 'Que fait l\'IA de mes données ?',
-        a: `L'IA sert à préparer vos devis. Elle reçoit le texte de votre demande, votre catalogue de prestations avec prix et TVA, et vos modèles de devis. ${NOM_PRODUIT} ne lui transmet aucune donnée de vos fiches clients. Si vous écrivez dans votre demande le nom, l'adresse, l'e-mail ou le téléphone d'un client enregistré, il est remplacé par un repère avant l'envoi et remis dans le devis après la réponse. Un nom qui ne figure dans aucune de vos fiches ne peut pas être reconnu : évitez d'en écrire dans votre demande. Vous relisez toujours le devis avant de l'envoyer, et vous pouvez désactiver l'IA dans vos réglages sans changer votre prix.`,
+        a: 'L\'IA prépare vos devis et, avec Bulle (en abonnement à part), répond à vos questions à partir des données que vous avez le droit de voir. Avant l\'envoi, les noms, adresses, e-mails et téléphones de vos fiches sont remplacés par des repères : si ce masquage échoue, rien ne part. Un nom ou une adresse absents de vos fiches partent tels quels, évitez d\'en écrire. Vous relisez toujours avant d\'envoyer, et vous pouvez désactiver l\'IA dans vos réglages sans changer le prix de votre offre.',
       },
       {
         q: 'Puis-je suivre des dossiers médicaux ou des patients ?',

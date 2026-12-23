@@ -17,7 +17,11 @@
  * - La facture électronique est présentée comme le permet SUPER PDP (consigne du 16/12/2026) : chaque
  *   abonné active lui-même le service chez SUPER PDP, et la réception chez eux est proposée, jamais imposée.
  * Ces textes remplacent ceux de l'instantané (`TEXTES_SITE`) ; l'instantané lui-même n'est pas modifié.
+ *
+ * 23/12/2026 (promesses vérifiées face au logiciel) : V4 ne fait signer aucun contrat ; la synchronisation avec
+ * Google Agenda est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux.
  */
+import { IN_SERVICE } from './elevora-crm/copy';
 import { DATE_CATALOGUE, FAMILLES, MODULES as CATALOGUE } from './modules-produit';
 import type { FamilleModules, ModuleProduit } from './modules-produit';
 
@@ -28,9 +32,15 @@ export const MODULES_NON_PROMIS: readonly string[] = ['V9', 'I2', 'O7', 'F7', 'I
 export const F3_EN_SERVICE = false;
 export const MODULES_BIENTOT: readonly string[] = F3_EN_SERVICE ? [] : ['F3'];
 const PUCES_NON_PROMISES = [/paiement en ligne/i];
+const selonService = (puce: string): string =>
+  !IN_SERVICE.googleAgenda && puce.includes('Google Agenda') ? `${puce} (bientôt)` : puce;
 
-/** Nom, phrase et puces affichés par le site à la place de ceux de l'instantané (décisions ci-dessus). */
-export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'phrase' | 'puces'>>> = {
+/** Nom, phrase et puces affichés par le site à la place de ceux de l'instantané (décisions ci-dessus). Sans `puces` : celles de l'instantané. */
+export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'phrase'> & Partial<Pick<ModuleProduit, 'puces'>>>> = {
+  V4: {
+    nom: 'Contrats et signature électronique',
+    phrase: 'Vos devis signés en ligne, avec une preuve opposable.',
+  },
   IA5: {
     nom: 'Bulle, l’assistant IA',
     phrase: 'Une seule offre, Lire et agir : vous posez une question au CRM/ERP comme à un collègue, Bulle répond et prépare la suite.',
@@ -60,7 +70,7 @@ export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PRO
   ...m,
   ...(TEXTES_SITE[m.code] ?? {}),
   enVente: m.enVente && !MODULES_BIENTOT.includes(m.code),
-  puces: (TEXTES_SITE[m.code]?.puces ?? m.puces).filter((p) => !PUCES_NON_PROMISES.some((r) => r.test(p))),
+  puces: (TEXTES_SITE[m.code]?.puces ?? m.puces).filter((p) => !PUCES_NON_PROMISES.some((r) => r.test(p))).map(selonService),
   requiert: m.requiert.filter((c) => !MODULES_NON_PROMIS.includes(c)),
 }));
 

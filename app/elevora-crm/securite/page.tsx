@@ -212,6 +212,7 @@ export default function SecuritePage() {
               <Prestataires titre={sousTraitants.clientsTitre} liste={sousTraitants.clients} />
               <Prestataires titre={sousTraitants.compteTitre} liste={sousTraitants.compte} />
               <div className="se-feuille__bas">
+                <p>{sousTraitants.antiRobot}</p>
                 <p>{sousTraitants.facultatifs}</p>
                 <p>{sousTraitants.transferts}</p>
               </div>

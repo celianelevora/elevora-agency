@@ -100,7 +100,7 @@ export interface ModuleRepli {
 const QUESTIONS = [
   'Je veux suivre mes prospects (pipeline, formulaire de contact, prise de rendez-vous en ligne)',
   'Je veux suivre mes dépenses, faire signer mes devis en ligne ou facturer en récurrence',
-  'Je veux relier ma banque, prévoir ma trésorerie ou préparer ma comptabilité',
+  'Je veux prévoir ma trésorerie ou préparer ma comptabilité',
 ];
 
 /** TVA arrondie au centime le plus proche, moitié vers le haut (PricingCalculator::ttcCents). */

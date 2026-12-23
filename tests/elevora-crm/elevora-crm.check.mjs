@@ -734,5 +734,23 @@ ok(() => {
   assert.ok(/baseVolume=\{card\.range_start\}/.test(readFileSync(join(ROOT, 'components/elevora-crm/EcrmCards.tsx'), 'utf8')), 'les cartes disent leur volume de départ');
 }, 'lot 44 : repli d’inscription annoncé');
 
+// 23/12/2026 : promesses du site vérifiées face au logiciel (CRM a67184a0) et à la liste des sous-traitants 2026-SaaS-6.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const copie = read('lib/elevora-crm/copy.ts');
+  const securite = read('lib/produit-textes.ts');
+  for (const faux of ['aucune donnée de vos fiches clients', 'Import de contacts et du catalogue', "href: '/confidentialite'"]) assert.ok(!copie.includes(faux), faux);
+  for (const faux of ['hors ligne', 'en cours de confirmation', 'Cloudflare', 'ElevenLabs', 'journaux techniques nettoyés']) assert.ok(!securite.includes(faux), faux);
+  assert.ok(!read('lib/produit-securite.ts').includes('hors ligne'));
+  assert.ok(securite.includes('reste 90 jours dans votre compte') && securite.includes('supprimées après 30 jours'), 'durées IA : 30 et 90 jours');
+  assert.ok(securite.indexOf("nom: 'Better Stack'") > securite.indexOf('compteTitre:'), 'Better Stack : aucune donnée de client');
+  assert.ok(read('app/elevora-crm/securite/page.tsx').includes('{sousTraitants.antiRobot}'), 'anti-robot annoncé hébergé par Elevora');
+  assert.ok(copie.includes("{ label: 'Politique de confidentialité', href: null, legal: 'privacy' }"), 'politique de confidentialité du CRM');
+  assert.ok(/IN_SERVICE\.bank\s*\?\s*'Je veux relier ma banque[^']*'\s*:\s*'Je veux prévoir ma trésorerie/.test(copie), 'questionnaire : la banque suit son réglage');
+  const site = read('lib/modules-site.ts');
+  assert.ok(site.includes("phrase: 'Vos devis signés en ligne, avec une preuve opposable.'"), 'V4 : aucun contrat signé');
+  assert.ok(site.includes('!IN_SERVICE.googleAgenda && puce.includes(') && site.includes('.map(selonService)'), 'Google Agenda : « bientôt » selon le réglage');
+}, 'promesses vérifiées du 23/12');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

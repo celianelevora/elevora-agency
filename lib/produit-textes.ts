@@ -243,7 +243,7 @@ export const SECURITE = {
       // Source : DPA, annexe 2, point 5 ; PC, 4.
       { nom: 'Accès d’Elevora', texte: 'Notre équipe n’accède à vos données que pour la maintenance, le support que vous demandez et la sécurité, avec des droits restreints et un journal d’audit conservé 12 mois.' },
       // Source : DPA, annexe 1 (« Sauvegardes ») et annexe 2, point 8.
-      { nom: 'Sauvegardes', texte: 'Une copie chiffrée chaque jour, conservée 30 jours, et une copie mensuelle hors ligne, conservée 3 mois.' },
+      { nom: 'Sauvegardes', texte: 'Une copie chiffrée chaque jour, conservée 30 jours, et une copie mensuelle rangée à part, sur un compte séparé, conservée 3 mois.' },
     ],
     // Source : PC, 9.
     limite: 'Aucune sécurité n’est absolue. En cas de violation touchant les données de vos clients, nous vous prévenons sans retard indu.',
@@ -259,7 +259,7 @@ export const SECURITE = {
       // Source : IA, 2 (« Ce qui n’est pas masqué »).
       'Limite à connaître : un nom que vous écrivez vous-même et qui ne correspond à aucune fiche part tel quel. N’écrivez pas de données sensibles dans une zone de texte libre.',
       // Source : IA, 1 et 3 ; ST, A3.
-      'Vos données de clients ne servent pas à entraîner un modèle. Le contenu des demandes et des réponses est conservé 30 jours, puis supprimé.',
+      'Vos données de clients ne servent pas à entraîner un modèle. Les demandes envoyées à l’IA et ses réponses sont supprimées après 30 jours ; l’historique de vos conversations avec l’assistant reste 90 jours dans votre compte.',
       // Source : IA, 1 et 4.
       'L’IA propose, vous décidez : aucun envoi, signature, paiement ni suppression sans votre confirmation, et aucune décision automatique sur une personne.',
     ],
@@ -273,19 +273,22 @@ export const SECURITE = {
     clients: [
       { nom: 'Infomaniak', role: 'Hébergement de l’application, fichiers et sauvegardes', lieu: 'Suisse' },
       { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Paris ; société établie à Singapour' },
-      { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; lieu de traitement en cours de confirmation' },
-      { nom: 'Resend', role: 'Envoi des e-mails que vous décidez d’envoyer', lieu: 'États-Unis' },
+      { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; données stockées aux États-Unis, traitement possible aux États-Unis, en Europe, en Asie et en Australie' },
+      { nom: 'Resend', role: 'Envoi des e-mails que vous décidez d’envoyer', lieu: 'Envoi depuis l’Irlande ; opérations principales aux États-Unis' },
       { nom: 'Sentry', role: 'Détection des erreurs, données personnelles retirées avant l’envoi', lieu: 'Traitement en Allemagne ; société établie aux États-Unis' },
-      { nom: 'Better Stack', role: 'Supervision de la disponibilité et journaux techniques nettoyés', lieu: 'Pays en cours de confirmation' },
     ],
     // Source : ST, partie B.
     compteTitre: 'Pour votre compte et votre abonnement',
     compte: [
       { nom: 'Stripe', role: 'Paiement de l’abonnement ; Elevora ne voit jamais le numéro de carte', lieu: 'Irlande et États-Unis' },
-      { nom: 'Cloudflare', role: 'Vérification anti-robot à l’inscription et à la connexion', lieu: 'États-Unis' },
+      { nom: 'Infomaniak, Supabase, Resend et Sentry', role: 'Les mêmes services, pour les données de votre compte', lieu: 'Comme ci-dessus' },
+      { nom: 'Infomaniak et Supabase', role: 'Notre suivi interne de vos demandes et de vos factures d’abonnement', lieu: 'Suisse pour l’application, Irlande pour la base' },
+      { nom: 'Better Stack', role: 'Surveillance de la disponibilité du service, sans donnée de vos clients ni de votre compte', lieu: 'États-Unis et Union européenne' },
     ],
-    // Source : ST, « Fonctions facultatives » ; DPA, 6.4.
-    facultatifs: 'Des fonctions facultatives, comme la voix de synthèse et la transcription (ElevenLabs), n’ajoutent un prestataire qu’une fois activées. La plateforme de facturation électronique n’est pas encore raccordée et la liaison bancaire est reportée.',
+    // Source : ST, partie A (« Ne sont pas des sous-traitants »).
+    antiRobot: 'La vérification anti-robot est hébergée par Elevora elle-même : rien n’est envoyé à un tiers.',
+    // Source : ST, « Fonctions facultatives » ; DPA, 6.4.
+    facultatifs: 'Une fonction facultative n’ajoute un prestataire que si vous l’activez, comme Daily (États-Unis) pour la visioconférence avec transcription. La plateforme de facturation électronique n’est pas encore raccordée et la liaison bancaire est reportée.',
     // Source : DPA, 7.1 ; PC, 7.
     transferts: 'Hors de l’Union européenne, les transferts s’appuient sur la décision d’adéquation pour la Suisse, sur le cadre de protection des données UE-États-Unis ou sur les clauses contractuelles types de la Commission européenne.',
     liste: 'Voir la liste officielle, tenue à jour',
