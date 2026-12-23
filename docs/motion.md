@@ -55,6 +55,15 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
   l'accueil. Réglage unique pour le débrancher : `SEUIL_SUR_ACCUEIL` dans `lib/produit.ts`. Images : manifeste
   `lib/fonds.ts` (`SEUIL_IMAGES_DEFINITIVES`, `STATUE_SEUIL`).
 
+## L'accueil à deux univers (23/12/2026)
+
+`/` et `/elevora-crm` partagent une scène d'ouverture (`app/(accueils)/layout.tsx`, `components/accueil/`) : la
+statue en 3D (three.js) et ses scènes côté agence, les écrans vivants côté logiciel (cartes à déplacer, modules
+à ajouter), un geste par scène, la bascule au nuage (perle, bord, glissement au doigt, flèches). L'adresse suit
+la bascule. La 3D se charge après le premier affichage ; images immobiles d'ici là et sans WebGL (`?sans3d`) ;
+« réduire les animations » : courts fondus. `SEUIL_SUR_ACCUEIL` est à `false` : le seuil ci-dessus ne s'affiche
+plus sur l'accueil (il reste sur `/seuil`). En essai, `?essai` expose `window.__essai`.
+
 ## Ce qui est animé (16/12/2026, deuxième passe)
 
 - **Espace produit** (`/elevora-crm` et sous-pages) : titres ligne à ligne, listes et cartes en cascade,

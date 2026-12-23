@@ -1,30 +1,27 @@
-# Intégration de l'accueil à deux univers : point de reprise
+# Intégration de l'accueil à deux univers : état au 23/12/2026
 
-Arrêt demandé le 23/12/2026, chantier EN COURS. Branche `claude/2026-12-23-accueil-3` (depuis `fa680f1`). Rien n'est en ligne.
-**L'état commité n'a été ni compilé, ni testé, ni vu au navigateur. La page d'accueil est cassée à ce stade.**
-(`components/accueil/entetes.css` n'existe pas encore, et `app/(accueils)/page.tsx` appelle encore CinematicHero, archivé.)
+Branche `claude/2026-12-23-accueil-3` (depuis `fa680f1`). **Intégration faite, compilée, testée et vue au navigateur. Rien n'est en ligne, rien n'est poussé.**
 
+Aperçu : `npm run build` puis `npx next start -p 3217`, pages `http://localhost:3217/` et `/elevora-crm`.
 Référence : `Site web Elevora\Accueil - propositions (22-12-2026)\statue-3d\livraison\essai-accueil-3.html` (ne pas modifier).
 
-## Fait
-- `three` 0.188.0 exact ; données dans `components/accueil/donnees/`.
-- `components/accueil/moteur/` : statue, fond, decor, navigation, partitions, ecrans/ (repris du modèle) ; etats, bascule, decors, ecrans-places, vue, repli (découpe de `main.js`).
-- Composants : CoquilleAccueil, SceneAccueil, MondeAgence, MondeLogiciel, PassagePerle, Fleche ; `components/Perle.tsx`, `perle-trace.ts`, CommutateurUnivers refait.
-- `scene.css`, `ecrans.css` sous la classe `.acc` ; textes dans `SCENE_LOGICIEL` (`lib/produit-textes.ts`).
-- Pages déplacées : `app/(accueils)/page.tsx`, `app/(accueils)/elevora-crm/page.tsx`, avec layouts et `error.tsx`.
-- En-tête du produit : styles sortis de `produit.css` vers `components/produit/entete-produit.css`.
-- Header (`surScene`), RomanRail (`suivre`), PassageUnivers (pas de rideau entre les deux accueils), globals.css (`.acc-tete.sur-scene:not(.clair) .hdr`), `SEUIL_SUR_ACCUEIL = false`.
-- CinematicHero archivé : `docs/archives/accueil-cinematique-2026-12-23/`.
+## Contrôles
+- `tsc` : OK. Build : OK. `seo.check` : OK (12 groupes). `securite.check` : OK (18 groupes).
+- `elevora-crm.check` : 22 groupes OK, 1 échec connu (« tailles des modules vendus », module F3), non assoupli. Seul changement : le chemin de la page déplacée.
+- `npm run lint` : sans objet (`next lint` n'existe plus, pas de configuration ESLint).
+- Navigateur (Chrome) : 360 à 1920, toutes les scènes, côte à côte avec le modèle ; souris et doigt ; bascule, adresse, retour et avance ; clavier et lien d'évitement ; `?sans3d`, sans JavaScript, mouvement réduit ; aucun appel extérieur, aucune erreur CSP ; aucun script 3D sur les autres pages.
 
-## Reste
-1. Écrire `components/accueil/entetes.css` : en-têtes posés sur la scène, opacités par `--b`, masques pendant `.passe`, `.passage-rang` fixe, commutateurs des barres masqués sur la scène, `.skip-link`, `.acc-main` sans marge haute, `.acc-suite` (-34vh agence, -8vh logiciel, 0 en portrait), `.pdt--suite`.
-2. `app/(accueils)/page.tsx` : retirer Seuil, CinematicHero, RomanRail (rendu par la coquille) et le videoSchema de l'ouverture (`/hero-intro.mp4`, plus sur la page : à signaler).
-3. `app/(accueils)/elevora-crm/page.tsx` : h1 de la Promesse en h2 (doublon à signaler) ; attributs `data-roman*` sur les sections.
-4. Vérifier les imports relatifs des pages déplacées, le `<noscript>`, le retour du navigateur (position rendue), `inert` et le focus. `donnees/logo.webp` ne sert plus (remplacé par `logo-blanc.webp`).
-5. `tests/elevora-crm/elevora-crm.check.mjs` : adapter seulement le chemin de la page déplacée.
-6. Mettre à jour `docs/motion.md`.
-7. Contrôles : tsc, lint, build, `seo.check`, `securite.check`, `elevora-crm.check` (seul échec admis : « tailles des modules vendus »).
-8. Navigateur : 1920, 1440, 768, 390 ; toutes les scènes, souris et doigt, retour arrière, console, sans WebGL (`?sans3d`), mouvement réduit ; captures côte à côte avec le modèle (`?essai` expose `window.__essai`) ; mesures « après ».
+## Écarts avec le modèle
+- Textes actuels du site (« Voir notre portfolio », phrase en bas à droite), vrais en-têtes (menu au téléphone, bouton d'essai à la tablette côté logiciel ; à la tablette la perle est à côté du logo et non à droite).
+- Après la scène viennent les sections existantes (le modèle n'en montrait qu'une amorce).
+- Quand la scène s'en va, l'en-tête reprend son fond (dans le modèle il part avec la scène).
+- Sans moteur (avant son chargement, sans JavaScript), les textes des étapes sont masqués à l'œil au lieu de se poser sur l'ouverture.
+
+## À signaler
+- Doublon : la section « Un CRM simple pour gérer… » de `/elevora-crm` redit la scène d'ouverture (son h1 est passé en h2).
+- La vidéo `/hero-intro.mp4` n'est plus sur la page : son `videoSchema` est retiré. Seuil et CinematicHero ne sont plus affichés (archive : `docs/archives/accueil-cinematique-2026-12-23/`).
+- Présents aussi dans le modèle, non corrigés : à 768 px, les cartes recouvrent le titre des scènes pipeline et modules ; au téléphone sans 3D, « Glissez » touche le titre.
+- `donnees/logo.webp` ne sert plus (laissé en place).
 
 ## Choix pris
 - Une mise en page commune aux deux adresses ; l'adresse suit la bascule (`replace` au survol, `push` au clic ou au glissement).
@@ -32,12 +29,17 @@ Référence : `Site web Elevora\Accueil - propositions (22-12-2026)\statue-3d\li
 - La 3D se charge après `load`, quand le navigateur est libre ; image immobile d'ici là. Sans carte graphique ou en économie de données : version lue à la suite.
 - Classes et variables d'état posées sur `.acc-tete` et `.acc-piste`, jamais sur `<html>`.
 
-## Mesures « avant » (build `fa680f1`, 10 Mbit/s, 60 ms, médiane de 5)
-| Page | FCP | LCP | load | TBT | poids total |
-|---|---|---|---|---|---|
-| `/` 1440 | 580 ms | 920 | 1141 | 11 | 6446 Ko (1003 avant load) |
-| `/elevora-crm` 1440 | 444 ms | 696 | 1057 | 0 | 983 Ko |
-| `/` 390 | 516 ms | 872 | 1097 | 10 | 5144 Ko (981 avant load) |
-| `/elevora-crm` 390 | 448 ms | 616 | 953 | non noté | 844 Ko |
+## Mesures (10 Mbit/s, 60 ms, médiane de 5, PC chargé à 60-80 %)
+Avant = `fa680f1` (`claude/2026-12-20-site`), après = cette branche. FCP / LCP / load / TBT en ms, poids total en Ko.
 
-Contrôles « avant » : build, `seo.check`, `securite.check` réussis ; `elevora-crm.check` : 1 échec connu, 22 réussis.
+| Page | FCP | LCP | load | TBT | poids |
+|---|---|---|---|---|---|
+| `/` 1440 | 580 → 620 | 920 → 620 | 1141 → 1186 | 11 → 336 | 6446 → 3225 |
+| `/elevora-crm` 1440 | 444 → 524 | 696 → 524 | 1057 → 1252 | 0 → 269 | 983 → 3355 |
+| `/` 390 | 516 → 608 | 872 → 612 | 1097 → 1166 | 10 → 435 | 5144 → 3105 |
+| `/elevora-crm` 390 | 448 → 496 | 616 → 496 | 953 → 1165 | non noté → 445 | 844 → 3152 |
+
+Faible : le TBT (mise en route de la 3D, après le premier affichage) et le poids de `/elevora-crm`, qui charge maintenant la même 3D que l'accueil (textures environ 1,7 Mo, comme le modèle).
+
+## Non vérifié
+Vrai téléphone, Safari et Firefox, petite carte graphique réelle, lecteur d'écran réel, mémoire sur longue durée.
