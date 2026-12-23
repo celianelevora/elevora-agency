@@ -186,9 +186,6 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
                 />
               </div>
 
-              {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
-              {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
-
               {load.status === 'loading' && (
                 <div className="tf-attente" role="status" aria-live="polite">
                   <i /><i /><i />
@@ -222,6 +219,8 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
 
           {catalog && (
             <div className="tf-sous">
+              {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
+              {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
               <p>{OFFERS.belowCards}</p>
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>

@@ -15,6 +15,7 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import type { CatalogModule } from '@/lib/elevora-crm/types';
 import { TARIFS_PAGE } from '@/lib/produit-demo';
 import EcrmTrialLink from './EcrmTrialLink';
+import EcrmBarre from './EcrmBarre';
 import type { QuoteState } from './EcrmQuestionnaire';
 
 export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) {
@@ -51,7 +52,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
   const q = quote.status === 'ready' ? quote.quote : null;
 
   return (
-    <div className="tf-composer">
+    <div className="tf-composer" id="tf-composer">
       <div>
         <label className="ecrm-sr" htmlFor="tf-chercher">{TARIFS_PAGE.chercherModule}</label>
         <input id="tf-chercher" type="search" className="tf-chercher" placeholder={TARIFS_PAGE.chercherModule} value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" />
@@ -83,7 +84,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
         </fieldset>
       </div>
 
-      <aside className="tf-bon" aria-busy={quote.status === 'loading'}>
+      <aside className="tf-bon" id="tf-bon" data-total="" aria-busy={quote.status === 'loading'}>
         <p className="ecrm-sr" aria-live="polite">{q ? `${QUIZ.summaryTtc} : ${formatEuros(q.ttc_cents)}` : ''}</p>
         <p className="tf-bon__titre">{TARIFS_PAGE.bon}</p>
         {picked.length > 0 && (
@@ -144,6 +145,15 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
         )}
         {picked.length > 0 && <button type="button" className="tf-bon__vider" onClick={() => setPicked([])}>{TARIFS_PAGE.vider}</button>}
       </aside>
+      {picked.length > 0 && (
+        <EcrmBarre
+          zone="tf-composer"
+          cible="tf-bon"
+          nom={TARIFS_PAGE.bon}
+          prix={q ? `${formatEuros(q.ttc_cents)} TTC` : quote.status === 'error' ? '—' : '…'}
+          unite={picked.length === 1 ? TARIFS_PAGE.unModule : fill(TARIFS_PAGE.modules, { n: picked.length })}
+        />
+      )}
     </div>
   );
 }

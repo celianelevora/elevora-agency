@@ -301,6 +301,8 @@
   .pc__zone { min-height: 0; }
   .pc-fen { min-height: 0; }
   .pc-fiche, .pc-kpis, .pc-liste { grid-template-columns: minmax(0, 1fr); }
+  .pc-liste button { grid-template-columns: minmax(0, 1fr) auto; justify-items: stretch; align-items: center; min-height: 46px; }
+  .pc-liste .cl-puce { justify-self: end; }
   .pc-siren, .pc-demande { grid-template-columns: minmax(0, 1fr); }
   .pc-lignes__tete { display: none; }
   .pc-lignes li { grid-template-columns: minmax(0, 1fr) auto; }

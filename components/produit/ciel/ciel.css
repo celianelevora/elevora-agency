@@ -113,7 +113,7 @@ button.cl-barre__lien:hover { background: rgba(255, 255, 255, 0.09); color: #fff
   .cl-fen > .cl-barre { display: none; }
 }
 @media (max-width: 620px) {
-  .cl-btn { width: 100%; }
+  .cl-btn { width: 100%; padding-inline: 16px; font-size: 14px; letter-spacing: 0; }
   .cl-btn--petit { width: auto; }
   .cl-nuage { opacity: 0.7; }
 }

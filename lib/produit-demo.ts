@@ -189,7 +189,7 @@ export const ESSAI = {
 
 export const RECHERCHE_FAQ = {
   label: 'Chercher dans les questions',
-  exemple: 'Chercher : essai, résiliation, données…',
+  exemple: 'Chercher une question',
   familles: 'Familles de questions',
   toutes: 'Toutes',
   resultats: 'réponses affichées',
@@ -231,4 +231,6 @@ export const TARIFS_PAGE = {
   vider: 'Vider la composition',
   bon: 'Votre composition',
   reessayer: 'Réessayer le calcul',
+  unModule: '1 module choisi',
+  modules: '{n} modules choisis',
 };
