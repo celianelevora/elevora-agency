@@ -1,12 +1,12 @@
 // Contrôles de la page Elevora CRM (fiches 10 et 11, adaptées : les prix viennent du serveur du SaaS).
 // Lancement : node --experimental-strip-types tests/elevora-crm/elevora-crm.check.mjs
-// (Node 22.6 ou plus ; Node 24 lit le TypeScript sans option). Affiche « OK » en fin de course.
+// (Node 22.6 ou plus ; Node 24 lit le TypeScript sans option). Affiche « OK » en fin de course, ou la liste de tous les écarts (code de sortie 1).
 //
 // Le dépôt du site n'a pas de banc de tests : ce script suit la forme demandée par la fiche 10
 // (module ES, node:assert/strict). Les montants attendus sont ceux de la fiche 10 (section 8)
 // et du compte rendu du 08/12/2026, vérifiés sur le jeu de réponses d'exemple, qui imite le serveur.
-import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import strict from 'node:assert/strict';
+import { existsSync, readFileSync as lireBrut, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatEuros, formatPercent } from '../../lib/elevora-crm/format.ts';
@@ -24,8 +24,39 @@ import { BESOINS, QUESTIONS, besoinsDe, choixVisibles, conseiller, estRepondue, 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
 const BASE = 'https://app.elevora-agency.com';
-let n = 0;
-const ok = (fn, label) => { fn(); n++; if (process.env.VERBOSE) console.log('  ✓', label); };
+// Les textes sont lus avec des fins de ligne Unix : sous Windows, git écrit « \r\n » et les motifs sur plusieurs lignes échouaient à tort.
+const readFileSync = (f, code) => { const t = lireBrut(f, code); return typeof t === 'string' ? t.replace(/\r\n/g, '\n') : t; };
+
+// Un écart ne coupe plus la suite : chacun est noté, tous les contrôles passent, la liste sort à la fin et le code de sortie vaut 1.
+// Seule limite : une erreur du contrôle lui-même (motif introuvable, fichier absent) arrête son groupe, et c'est écrit dans la liste.
+let n = 0, groupe = 'hors groupe';
+const ecarts = [], etiquettes = new Map();
+const noter = (e, arret) => {
+  // le premier appel vu dans la pile est l'enveloppe ci-dessous : la ligne utile est la suivante
+  const lignes = [...String(e?.stack ?? '').matchAll(/elevora-crm\.check\.mjs:(\d+)/g)].map((m) => +m[1]);
+  const [titre, ...detail] = String(e?.message ?? e).trim().split('\n');
+  const motif = [titre, ...detail.filter((l) => /^[+-] /.test(l) && !/actual|expected/.test(l)).slice(0, 12)].join('\n      ');
+  ecarts.push({ ligne: lignes[arret ? 0 : 1] ?? '?', groupe, motif: arret ? `${motif}\n      (la fin de ce groupe n’a pas pu être contrôlée)` : motif });
+};
+// Dans la fonction donnée à `throws` ou `doesNotThrow`, une assertion doit vraiment lever : elle n'est pas notée.
+let essai = 0;
+const assert = new Proxy(strict, {
+  get: (o, nom) => (typeof o[nom] !== 'function' || nom === 'AssertionError' ? o[nom] : (...a) => {
+    if (essai) return o[nom](...a);
+    const sousEssai = nom === 'throws' || nom === 'doesNotThrow';
+    if (sousEssai) essai++;
+    try { return o[nom](...a); } catch (e) { noter(e, false); } finally { if (sousEssai) essai--; }
+  }),
+});
+const ok = (fn, label) => {
+  const avant = ecarts.length;
+  groupe = label;
+  try { fn(); } catch (e) { noter(e, true); }
+  groupe = 'hors groupe';
+  etiquettes.set(label, ecarts.length === avant);
+  if (ecarts.length === avant) n++;
+  if (process.env.VERBOSE) console.log(ecarts.length === avant ? '  ✓' : '  ✗', label);
+};
 
 // 1. Montants en euros (fiche 10, règle 8).
 ok(() => {
@@ -977,5 +1008,9 @@ ok(() => {
   assert.ok(!/#famille-/.test(css), 'produit.css ne vise aucune famille du catalogue');
 }, 'catalogue : texte sombre sur fond clair');
 
-console.log(`${n} groupes de contrôles`);
-console.log('OK');
+console.log(`${n} groupes de contrôles sans écart sur ${etiquettes.size}`);
+if (ecarts.length) {
+  console.log(`${ecarts.length} écart${ecarts.length > 1 ? 's' : ''} :`);
+  for (const e of ecarts) console.log(`  ✗ [${e.groupe}] ligne ${e.ligne} : ${e.motif}`);
+  process.exitCode = 1;
+} else console.log('OK');
