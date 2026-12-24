@@ -30,11 +30,16 @@ const TEMPLE = { pos: [0, 1.5, 40], avant: [0, 0, -1], droite: [1, 0, 0], haut: 
 function partie(c, u0, v0, du, dv) {
   return { ...c, demi: [c.demi[0] * du, c.demi[1] * dv], decalage: [c.decalage[0] + (2 * (u0 + du / 2) - 1) * c.demi[0], c.decalage[1] + (1 - 2 * (v0 + dv / 2)) * c.demi[1]] };
 }
+// le parvis (partie « pour qui ») : même axe horizontal ; 250 pixels pour un mètre, le dessus du piédestal à la ligne 1380
+const PARVIS = { pos: [0, 1.6, 30], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [0.12, 0.1333], decalage: [0, -0.0027] };
+const BLOC = { pos: [0, 2.4, 20], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [0.25, 0.225], decalage: [0, -0.3175] };
 const temple = (aube, exposition, reste) => ({ scene: 'temple', aube, exposition, echantillons: 48, debruit: 0.2, qualite: 84, ...reste });
 
 const TACHES = {
   cloche: { scene: 'cloche', exposition: 0.84, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-fiche.webp', qualite: 92 },
   verre: { scene: 'verre', largeur: 1500, hauteur: 1500, echantillons: 48, camera: CLOCHE, vers: 'components/produit/securite/cloche-verre.webp', qualite: 90 },
+  parvis: temple(1, 0.66, { scene: 'parvis', largeur: 1800, hauteur: 2000, camera: PARVIS, vers: 'scripts/rendu/sources/parvis.webp', qualite: 92 }),
+  bloc: temple(1, 0.8, { scene: 'bloc', largeur: 2000, hauteur: 1800, echantillons: 32, camera: BLOC, vers: 'public/agence/temple/bloc.webp', qualite: 82, saturation: 0.72 }),
   'temple-nuit': temple(0, 1.05, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-nuit.webp' }),
   'temple-aube': temple(1, 0.6, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-aube.webp' }),
   // les deux vues rapprochées de l'entrée : l'entablement, puis la seule pierre du titre
@@ -56,13 +61,13 @@ try {
   await page.goto((process.env.RENDU_BASE || 'http://localhost:3000') + '/elevora-crm/securite', { waitUntil: 'load' });
   await page.addScriptTag({ path: path.join(ici, 'traceur.js') });
   for (const n of noms) {
-    const { vers, qualite, ...t } = TACHES[n];
+    const { vers, qualite, saturation = 1, ...t } = TACHES[n];
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: Math.max(6, Math.round(t.echantillons / 6)) });
     const debut = Date.now();
     const png = Buffer.from((await page.evaluate((x) => window.rendre(x), t)).split(',')[1], 'base64');
     const fichier = apercu || sortie ? path.join(sortie ?? ici, n + '.webp') : path.join(racine, vers);
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
-    await sharp(png).webp({ quality: qualite, alphaQuality: 92, effort: 5 }).toFile(fichier);
+    await sharp(png).modulate({ saturation }).webp({ quality: qualite, alphaQuality: 92, effort: 5 }).toFile(fichier);
     await deriver(n, fichier, qualite);
     console.log(n, t.largeur + 'x' + t.hauteur, t.echantillons, 'passages', Math.round((Date.now() - debut) / 1000) + ' s', Math.round(fs.statSync(fichier).size / 1024) + ' Ko', fichier);
   }

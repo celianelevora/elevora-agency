@@ -312,7 +312,56 @@ void main(){
   ecrire(cc,acc);
 }`;
 
-const FRAGMENTS = { cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC };
+/* le parvis du temple (partie « pour qui ») : le piédestal de la statue ailée, deux fûts, les degrés rompus ; et le bloc
+   couché qui porte le texte. Même pierre, même lumière que le temple : seule la forme change. */
+const enPierre = (formes) => TEMPLE.replace(/\/\/ toutes les colonnes[\s\S]*?(?=vec3 normale\()/, () => formes);
+const PARVIS = enPierre(`
+float fc(vec3 p, vec3 c, float R, float g, float H){ float loin=max(length(p.xz-c.xz)-R-.12, max(c.y-p.y, p.y-c.y-H)-.1); if(loin>.1) return loin; return fut(p-c,R,g,H); }
+vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+vec2 scene(vec3 p){
+  vec3 q=p-vec3(-.36,0,0);
+  float ped=boite(q-vec3(0,-.12,0),vec3(1.70,.10,1.20))-.02;
+  ped=min(ped,boite(q-vec3(0,-.28,0),vec3(1.60,.06,1.10))-.012);
+  float de=boite(q-vec3(0,-1.02,0),vec3(1.46,.70,.98))-.02;
+  de=max(de,-(boite(q-vec3(0,-1.02,1.02),vec3(1.12,.46,.05))-.01));
+  ped=min(ped,de);
+  ped=min(ped,boite(q-vec3(0,-1.76,0),vec3(1.62,.06,1.14))-.015);
+  ped=min(ped,boite(q-vec3(0,-1.93,0),vec3(1.78,.10,1.30))-.02);
+  if(ped<.12) ped+=.045*smoothstep(.68,.92,bruit(p*2.6))+.004*bruit(p*11.);
+  vec2 r=vec2(ped*.72,4.);
+  float deg=boite(p-vec3(1.3,-2.34,-2.0),vec3(4.4,.29,3.4))-.02;
+  deg=min(deg,boite(p-vec3(1.3,-2.94,-1.6),vec3(4.9,.29,3.9))-.02);
+  if(deg<.14){ float bx=p.x+floor((p.y+2.66)/.6)*.9; deg+=.013*(1.-smoothstep(0.,.024,abs(mod(bx,2.3)-1.15)));
+    deg+=.05*smoothstep(.60,.90,bruit(p*2.4))+.006*bruit(p*9.); }
+  deg=max(deg,(-p.x-2.5-1.3*bruit(p*1.4)-.4*(p.y+2.4))*.5);
+  r=mini(r,vec2(deg*.72,2.));
+  // le grand fût, rompu avant le haut de l'image : il ne doit jamais finir sur un bord droit
+  { vec3 hc=vec3(3.22,-2.05,-3.2); float g=fc(p,hc,.56,3.,7.4); vec3 v=p-hc; g=max(g,(v.y-6.5-.6*bruit(v*1.9+3.)-.4*bruit(v*5.)-.3*v.x)*.6); r=mini(r,vec2(g,1.)); }
+  vec3 c=vec3(-2.95,-2.05,-2.7); float st=fc(p,c,.54,7.,3.4); vec3 u=p-c;
+  st=max(st,(u.y-2.55-.55*bruit(u*1.9+7.)-.35*bruit(u*5.)+.25*u.x)*.6);
+  r=mini(r,vec2(st,1.));
+  vec3 t=p-vec3(2.55,-1.62,.35); float a=cos(.7),b=sin(.7); t.xz=mat2(a,-b,b,a)*t.xz; a=cos(.16); b=sin(.16); t.xy=mat2(a,-b,b,a)*t.xy;
+  float an=atan(t.z,t.y)*20./6.28318; float fr=fract(an)-.5; float tb=max(length(t.yz)-(.44-.04*(1.-4.*fr*fr)), abs(t.x)-.40)-.01;
+  if(tb<.1) tb+=.07*smoothstep(.60,.88,bruit(t*4.))+.008*bruit(t*13.);
+  r=mini(r,vec2(tb*.75,1.));
+  return r; }
+`);
+const BLOC = enPierre(`
+vec2 scene(vec3 p){
+  float face=boite(p-vec3(-4.,-6.,-.9),vec3(8.7,5.70,.90))-.025;
+  float bandeau=boite(p-vec3(-4.,-.17,-.78),vec3(8.76,.15,.90))-.02;
+  float d=min(face,bandeau);
+  if(d<.2){
+    float rive=1.-smoothstep(0.,.55,min(abs(p.y),abs(p.x-4.72)));
+    d+=(.10*smoothstep(.56,.86,bruit(p*2.2))+.03*smoothstep(.45,.8,bruit(p*7.)))*rive;
+    d+=.010*smoothstep(.72,.95,bruit(p*3.1+4.))+.0022*bruit(p*17.);
+  }
+  // un joint sous le bandeau, et le coin droit éclaté
+  d=max(d,(p.x*.55+p.y*.83-2.25-.3*bruit(p*2.5))*.8);
+  return vec2(d*.7,4.); }
+`);
+
+const FRAGMENTS = { cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC, parvis: PARVIS, bloc: BLOC };
 
 /** La fiche, dessinée à plat puis posée sur la carte (mêmes mots qu'avant). */
 function fiche() {

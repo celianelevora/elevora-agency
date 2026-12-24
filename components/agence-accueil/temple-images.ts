@@ -30,6 +30,11 @@ export const TEMPLE = {
   mur: `${DOSSIER}/temple-mur.webp`,
 };
 export const BANC = { nuit: tailles('banc-nuit', 3840, 1920), aube: tailles('banc-aube', 3840, 1920) };
+/* partie « pour qui » : la statue ailée sur son piédestal (scripts/rendu/victoire.mjs) */
+export const VICTOIRE = {
+  src: `${DOSSIER}/victoire.webp`,
+  srcSet: `${DOSSIER}/victoire-petit.webp 900w, ${DOSSIER}/victoire.webp 1800w`,
+};
 export const CIEL = {
   nuit: `${DOSSIER}/ciel-nuit.webp`,
   aube: `${DOSSIER}/ciel-aube.webp`,

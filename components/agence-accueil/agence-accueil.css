@@ -201,58 +201,47 @@
 @media (forced-colors: active) { .ga-temple__cadre { display: none; } .ga-temple__fond { background: none; } }
 
 /* ---------- 04, pour qui ----------
-   La vidéo fait 1624 x 1540 ; le muret commence à 47 % de sa hauteur et s'arrête à 47,8 % de sa largeur :
-   c'est là que le buste passe derrière lui. --h : hauteur de la vidéo. */
-.ga .ga-qui {
-  --h: clamp(760px, 104vh, 1232px);
-  --l: calc(var(--h) * 1.05455);
-  height: var(--h); padding: 0; overflow: hidden; color: var(--ga-nuit);
-  background: linear-gradient(#cec8cd, #d1cbd0 18%, #d9d2d8 36%, #dad3d9 47%);
-}
-.ga-qui__scene { position: absolute; top: 0; right: clamp(0px, 5vw, 170px); width: var(--l); height: var(--h); }
-.ga-qui__scene video { display: block; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 88%, transparent); }
-/* derrière la vidéo, à droite : le même mur, le même sol */
-.ga-qui::after { content: ''; position: absolute; z-index: -1; inset: 0 0 0 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); background: linear-gradient(#cec8cd, #bcb6bb 20%, #c1bbc0 60%, #c4bec3 80%, #d9ccd5 82%, #ecdde6 90%, #dcc3d3); }
-.ga-qui { isolation: isolate; }
-.ga .ga-qui h2 { position: absolute; left: var(--ga-marge); bottom: calc(53% + clamp(36px, 6vh, 72px)); z-index: 2; font-size: clamp(34px, min(4.3vw, calc((100vw - clamp(0px, 5vw, 170px) - var(--l) * 0.64 - var(--ga-marge) - 20px) / 10.7)), 104px); }
+   Le même lieu, au matin : le ciel derrière, la statue ailée sur son piédestal à droite (victoire.webp), le banc de
+   nuages à son pied, et le texte posé sur un bloc du temple couché au premier plan (bloc.webp). */
+.ga .ga-qui { --h: clamp(760px, 104vh, 1232px); position: relative; isolation: isolate; height: var(--h); padding: 0; overflow: hidden; color: var(--ga-nuit); }
+.ga-qui__ciel { position: absolute; z-index: -3; inset: 0; }
+.ga-qui__ciel img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.ga-qui__scene { position: absolute; z-index: -2; bottom: 0; right: clamp(-40px, 1vw, 60px); height: 100%; aspect-ratio: 9 / 10; }
+.ga-qui__scene img { display: block; width: 100%; height: 100%; }
+.ga-qui__banc { position: absolute; z-index: -1; left: -20%; top: 81%; width: 140%; max-width: none; height: auto; pointer-events: none; }
+.ga .ga-qui h2 { position: absolute; left: var(--ga-marge); bottom: calc(52% + clamp(28px, 5vh, 64px)); z-index: 2; font-size: clamp(34px, 4.3vw, 100px); color: #fff; text-shadow: 0 1px 2px rgba(10, 14, 48, 0.55), 0 0 28px rgba(16, 26, 84, 0.6); }
 .ga-qui__muret {
-  position: absolute; z-index: 1; left: 0; bottom: 0; top: 46.9%;
-  right: calc(clamp(0px, 5vw, 170px) + var(--l) * 0.5222);
-  padding: clamp(36px, 6vh, 72px) clamp(36px, 5vw, 110px) 0 var(--ga-marge);
-  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 4.4vw, 110px); align-content: start;
-  overflow: visible; background: #dedae3;
-  box-shadow: 14px 0 34px -10px rgba(46, 46, 74, 0.38);
+  position: absolute; z-index: 1; left: 0; bottom: 0; top: 48%; width: min(55%, max(900px, 44vw));
+  padding: clamp(92px, 11vh, 132px) clamp(40px, 4.6vw, 100px) 0 var(--ga-marge);
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 80px); align-content: start;
+  background: url(/agence/temple/bloc.webp) right top / cover no-repeat; text-shadow: 0 1px 0 rgba(255, 250, 240, 0.65);
 }
-/* l'arête du dessus prend la lumière */
-.ga-qui__muret::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 16px; background: linear-gradient(#fbfafc, #f1eff4 12px, #cfcad6 13px, rgba(207, 202, 214, 0)); }
-.ga-qui__muret .ga-paroi__pierre { z-index: -2; }
-.ga-qui__texte { display: grid; gap: 1.1em; font-size: clamp(18px, 0.55vw + 12px, 25px); line-height: 1.55; font-weight: 500; }
-.ga-qui__signature { font-size: clamp(16px, 0.3vw + 12px, 19px); line-height: 1.55; font-weight: 500; }
-.ga .ga-qui__nom { font-family: var(--ga-serif); font-style: italic; font-weight: 400; font-size: clamp(26px, 1.6vw, 38px); line-height: 1.2; margin-bottom: 12px; }
+.ga-qui__texte { display: grid; gap: 1em; font-size: clamp(17px, 0.5vw + 11px, 23px); line-height: 1.52; font-weight: 500; }
+.ga-qui__signature { font-size: clamp(15px, 0.3vw + 11px, 18px); line-height: 1.52; font-weight: 600; }
+.ga .ga-qui__nom { font-family: var(--ga-serif); font-style: italic; font-weight: 500; font-size: clamp(25px, 1.5vw, 36px); line-height: 1.2; margin-bottom: 12px; }
 .ga-qui__signature .ga-lien { margin-top: 12px; }
+@media (min-width: 1181px) and (max-height: 800px) {
+  .ga-qui__muret { top: 45%; padding-top: 84px; }
+  .ga .ga-qui h2 { bottom: calc(55% + 24px); }
+}
 
 @media (max-width: 1180px) {
-  .ga .ga-qui { --l: max(118vw, 600px); height: auto; display: flex; flex-direction: column; background: linear-gradient(#cec8cd, #d1cbd0 50%, #d9d2d8); }
-  .ga-qui::after { content: none; }
-  .ga .ga-qui h2 { position: static; order: 0; padding: clamp(110px, 14vh, 170px) var(--ga-marge) 8px; font-size: clamp(34px, 6.2vw, 72px); }
-  .ga-qui__scene { position: relative; order: 1; right: auto; width: 100%; height: calc(var(--l) * 0.4455); overflow: hidden; }
-  .ga-qui__scene video { position: absolute; top: 0; left: calc(50vw - var(--l) * 0.56); width: var(--l); height: calc(var(--l) * 0.9483); max-width: none;
-    -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
-  .ga-qui__muret { position: relative; order: 2; top: auto; right: auto; bottom: auto; left: auto; padding: 48px var(--ga-marge) 72px; box-shadow: 0 -10px 30px -8px rgba(46, 46, 74, 0.35); }
+  .ga .ga-qui { height: auto; display: flex; flex-direction: column; }
+  .ga .ga-qui h2 { position: static; order: 0; padding: clamp(150px, 18vh, 200px) var(--ga-marge) 0; font-size: clamp(34px, 6.2vw, 72px); }
+  .ga-qui__scene { position: relative; order: 1; right: auto; bottom: auto; width: min(100%, 700px); height: auto; margin: -4% auto 0; }
+  .ga-qui__banc { display: none; }
+  /* debout, le ciel est pâle : il fonce sous le titre pour qu'il se lise */
+  .ga-qui__ciel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(34, 54, 128, 0.66), rgba(34, 54, 128, 0.52) 24%, rgba(34, 54, 128, 0) 42%); }
+  .ga-qui__muret { position: relative; order: 2; top: auto; bottom: auto; left: auto; width: auto; margin-top: max(-15%, -105px); padding: 100px var(--ga-marge) 72px; }
 }
-@media (max-width: 767px) { .ga-qui__muret { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .ga-qui__muret { grid-template-columns: 1fr; padding-top: 84px; } }
 
-/* La statue monte du temple sans coupure : elle arrive par le bas pendant que le temple est encore là, les mêmes
-   nuages passent derrière elle et deviennent le mur. */
-.ga #metiers + #pour-qui { position: relative; margin-top: -120px; }
-.ga #metiers + #pour-qui .ga-qui { background: linear-gradient(rgba(206, 200, 205, 0), rgba(206, 200, 205, 0.8) 76px, #cec8cd 130px, #d1cbd0 50%, #d9d2d8); }
-.ga #metiers + #pour-qui .ga-qui::after { inset: 130px 0 0 56%; }
+/* Du temple au parvis, sans coupure : le ciel du matin monte par fondu dans la mer de nuages du temple. */
+.ga #metiers + #pour-qui { position: relative; margin-top: -170px; }
+.ga #metiers + #pour-qui .ga-qui__ciel { -webkit-mask-image: linear-gradient(transparent, #000 160px); mask-image: linear-gradient(transparent, #000 160px); }
 @media (min-width: 1181px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .ga #metiers + #pour-qui { position: relative; margin-top: -46svh; }
-  .ga #metiers + #pour-qui .ga-qui { background: linear-gradient(rgba(206, 200, 205, 0), rgba(206, 200, 205, 0.7) 15%, #cec8cd 29%, #d1cbd0 34%, #d9d2d8 44%, #dad3d9 52%); }
-  .ga #metiers + #pour-qui .ga-qui::after { inset: 30% 0 0 56%; }
-  .ga #metiers + #pour-qui .ga-qui__scene { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+  .ga #metiers + #pour-qui { margin-top: -30svh; }
+  .ga #metiers + #pour-qui :is(.ga-qui__ciel, .ga-qui__scene) { -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
 }
 
 /* ---------- 05, la méthode ---------- */
