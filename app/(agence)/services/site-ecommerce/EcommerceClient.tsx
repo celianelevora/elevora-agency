@@ -95,7 +95,6 @@ function HeroPourQui() {
         {/* HERO */}
         <motion.div className="container" variants={stagger} initial="hidden" animate="visible" style={{ minHeight: 'calc(100vh + 76px)', paddingTop: 'clamp(104px, 12vh, 156px)', paddingBottom: 64 }}>
           <LienCrmErp color="var(--ink)" />
-          <motion.span variants={item} className="svc-eyebrow svc-hero-eyebrow" style={{ color: 'var(--klein)', marginBottom: 22 }}>Site e-commerce</motion.span>
           <motion.h1 variants={item} style={{ margin: '18px 0 30px', maxWidth: 860, color: 'var(--ink)', lineHeight: 1.02 }}>
             Vendez en ligne.<br />
             <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--pink)', fontWeight: 500 }}>Vraiment.</span>
@@ -122,7 +121,6 @@ function HeroPourQui() {
         <div className="container" style={{ paddingBottom: 'clamp(64px,8vw,104px)' }}>
           <div className="ecom-pourqui">
             <div className="ecom-pourqui__head">
-              <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Pour qui</span></Reveal>
               <RevealText as="h2" text="Pour celles et ceux qui veulent vendre à leur façon." emphasis="vendre" style={{ margin: '22px 0 18px', ...H2('clamp(31px,4vw,52px)') }} />
               <Reveal delay={0.15}><p style={{ fontSize: 16, lineHeight: 1.74, color: 'var(--ink-soft)', maxWidth: 380 }}>Trois profils, une même envie : posséder leur boutique de bout en bout.</p></Reveal>
             </div>
@@ -156,7 +154,6 @@ export default function EcommerceClient() {
       {/* 3 — LE SUR-MESURE PAIE (img-2 sombre) — bandeau de chiffres */}
       <SectionBg image={`${IMG}/img-2.webp`} scrim="dark-strong" parallax={65} py={144} glow="klein-pink">
         <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 70px' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Le sur-mesure paie</span></Reveal>
           <RevealText as="h2" text="Une boutique à votre nom, sous votre contrôle." emphasis="contrôle" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,50px)') }} />
         </div>
         <div className="ecom-stats">
@@ -175,7 +172,6 @@ export default function EcommerceClient() {
       {/* 4 — CE QU'ON CONSTRUIT (img-3 blush) — piliers en zigzag */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="light-strong" parallax={50} py={144} glow="blush">
         <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 64px' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--pink)', justifyContent: 'center' }}>Ce qu’on construit</span></Reveal>
           <RevealText as="h2" text="Une boutique pensée pour la conversion." emphasis="conversion." style={{ margin: '22px 0 0', ...H2('clamp(30px,4vw,50px)') }} />
         </div>
         <div className="ecom-zig">
@@ -194,7 +190,6 @@ export default function EcommerceClient() {
       {/* 5 — FONCTIONNALITÉS (img-4 sombre) — fiche technique éditoriale */}
       <SectionBg image={`${IMG}/img-4.webp`} scrim="dark-strong" parallax={60} py={144} glow="pink-klein">
         <div style={{ maxWidth: 620, marginBottom: 58 }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Fonctionnalités clés</span></Reveal>
           <RevealText as="h2" text="Tout ce qu’il faut pour vendre sereinement." emphasis="sereinement." style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,48px)') }} />
         </div>
         <div className="ecom-feats">
@@ -214,7 +209,6 @@ export default function EcommerceClient() {
       <SectionBg image={`${IMG}/img-5.webp`} scrim="light-strong" parallax={45} py={144} glow="blush">
         <div className="ecom-price">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Tarif & délais</span></Reveal>
             <RevealText as="h2" text="Votre boutique, sans surprise." emphasis="surprise." style={{ margin: '20px 0 36px', ...H2('clamp(30px,3.8vw,48px)') }} />
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>À partir de</div>
@@ -251,7 +245,6 @@ export default function EcommerceClient() {
       {/* 7 — FAQ (img-6 sombre) — 2×2 éditorial */}
       <SectionBg image={`${IMG}/img-6.webp`} scrim="dark-strong" parallax={55} py={140} glow="klein-pink">
         <div style={{ maxWidth: 680, margin: '0 auto 56px', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Questions fréquentes</span></Reveal>
           <RevealText as="h2" text="Ce que les marchands nous demandent." emphasis="demandent." style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(28px,3.7vw,46px)') }} />
         </div>
         <div className="ecom-faq">
@@ -272,7 +265,6 @@ export default function EcommerceClient() {
         bgImage={`${IMG}/img-7.webp`}
         noBleed
         theme="light"
-        eyebrow="Prêt à vendre ?"
         title={`Votre catalogue mérite<br>une <span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">vraie</span> boutique.`}
         description="Premier échange gratuit. On évalue votre projet, votre catalogue, vos besoins, et on vous chiffre tout ça sous 5 jours."
         primaryLabel="Lancer ma boutique"

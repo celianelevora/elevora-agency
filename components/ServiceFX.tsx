@@ -788,7 +788,6 @@ export function PriceBlock({
 /* ------------------------------------------------------------------ */
 interface MiniFaqProps {
   theme?: 'light' | 'dark';
-  eyebrow?: string;
   title: string;
   emphasis?: string;
   items: { q: string; a: string }[];
@@ -796,7 +795,6 @@ interface MiniFaqProps {
 
 export function MiniFaq({
   theme = 'light',
-  eyebrow = 'Questions fréquentes',
   title,
   emphasis = '',
   items,
@@ -810,11 +808,6 @@ export function MiniFaq({
   return (
     <>
       <div style={{ maxWidth: 600, marginBottom: 52 }}>
-        <Reveal>
-          <span className="svc-eyebrow" style={{ color: dark ? 'rgba(234,233,238,.7)' : 'var(--klein)' }}>
-            {eyebrow}
-          </span>
-        </Reveal>
         <RevealText
           as="h2"
           text={title}

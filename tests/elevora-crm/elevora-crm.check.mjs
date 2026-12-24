@@ -942,5 +942,20 @@ ok(() => {
   }, 'questionnaire détaillé : reprise et place dans la page');
 }
 
+// 24/12/2026 : plus de petit titre au-dessus des gros titres (Tarifs, pages de l'agence) ; l'accueil `/` garde les siens.
+ok(() => {
+  const pages = (d) => readdirSync(join(ROOT, d)).flatMap((e) => (statSync(join(ROOT, d, e)).isDirectory() ? pages(`${d}/${e}`) : e.endsWith('.tsx') ? [`${d}/${e}`] : []));
+  const interdits = /<(span|div|motion\.span)[^>]*className="(eyebrow|eyebrow-dark|eco-eyebrow|agence-hero-eyebrow|svc-eyebrow|methode-banner-eyebrow|methode-cta-eyebrow|tf-tete__marque)[ "]|\seyebrow=/;
+  for (const f of [...pages('app/(agence)'), ...pages('app/elevora-crm/tarifs'), 'components/ServiceHero.tsx', 'components/ServiceFX.tsx', 'components/elevora-crm/EcrmFaq.tsx']) {
+    assert.ok(!interdits.test(readFileSync(join(ROOT, f), 'utf8')), `petit titre restant : ${f}`);
+  }
+  const methode = readFileSync(join(ROOT, 'app/(agence)/methode/page.tsx'), 'utf8');
+  assert.ok(!/methode-hero-meta-label|methode-intro-tag/.test(methode), 'méthode : plus de petit titre en tête');
+  assert.ok(!/methode-step-tag[^\n]*\n\s*<h2/.test(methode), 'méthode : le nom de l\'étape est sous le titre');
+  assert.ok(!/reali-project-tagline[^\n]*\n\s*<h2/.test(readFileSync(join(ROOT, 'app/(agence)/portfolio/page.tsx'), 'utf8')), 'portfolio : le métier est sous le nom');
+  assert.equal(methode.split('Ce avec quoi vous repartez').length - 1, 4, 'les quatre encadrés de la méthode');
+  assert.ok(methode.includes('Maintenance de votre site en option, après les 30 jours') && !methode.includes('Ce que vous repartez'));
+}, 'petits titres retirés');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

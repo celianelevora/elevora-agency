@@ -164,7 +164,6 @@ export default function TarifsPage() {
         <section className="tz-points">
           <div className="container">
             <div className="tz-head">
-              <span className="eyebrow">Nos points de départ</span>
               <h2 className="tz-h2">
                 <StaggerText text="Combien pour " />
                 <em><StaggerText text="votre projet ?" /></em>
@@ -280,7 +279,6 @@ export default function TarifsPage() {
         <section className="tz-how">
           <div className="container">
             <div className="tz-head">
-              <span className="eyebrow">Comment on fixe le prix</span>
               <h2 className="tz-h2">
                 <StaggerText text="Transparent, " />
                 <em><StaggerText text="du premier échange à la facture." /></em>
@@ -302,7 +300,6 @@ export default function TarifsPage() {
         <section className="tarifs-included">
           <div className="container">
             <div className="tarifs-included-head">
-              <span className="eyebrow">Inclus dans chaque projet</span>
               <h2 className="tarifs-included-title">
                 <StaggerText text="Quel que soit votre projet," /><br />
                 <StaggerText text="vous " />
@@ -367,7 +364,6 @@ export default function TarifsPage() {
           <div className="container">
             <div className="tarifs-faq-layout">
               <div className="tarifs-faq-head">
-                <span className="eyebrow">Questions fréquentes</span>
                 <h2 className="tarifs-faq-title">
                   <StaggerText text="Vos questions" /><br />
                   <StaggerText text="sur nos " />
@@ -404,7 +400,6 @@ export default function TarifsPage() {
           footer : celui-ci, avec sa marge négative et son z-index de carte,
           passait par-dessus la section « Parlons de votre projet ». */}
       <CTASection
-        eyebrow="Parlons de votre projet"
         title={`Discutons de<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 400;">votre projet.</span>`}
         description="Pas sûr du périmètre idéal ? On en discute lors d'un premier échange gratuit et sans engagement, puis on vous remet un devis détaillé sous 5 jours pour un site, ou un premier chiffrage avant l’audit pour un CRM/ERP."
         primaryLabel="Prendre rendez-vous"

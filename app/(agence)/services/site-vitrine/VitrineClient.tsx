@@ -109,7 +109,6 @@ export default function VitrineClient() {
         theme="dark"
         glow
         complementCrm
-        eyebrow="Site vitrine"
         title={
           <>
             Une vitrine qui
@@ -127,9 +126,6 @@ export default function VitrineClient() {
         below={
           <>
             <div style={{ maxWidth: 820, marginBottom: 66 }}>
-              <Reveal>
-                <span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Pour qui</span>
-              </Reveal>
               <RevealText as="h2" text="Fait pour celles et ceux qui veulent être pris au sérieux." emphasis="sérieux." style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(33px,4.4vw,58px)') }} />
             </div>
 
@@ -157,9 +153,6 @@ export default function VitrineClient() {
       {/* 3 — CE QU'ON CONSTRUIT (img-2, clair) — lignes */}
       <SectionBg image={`${IMG}/img-2.webp`} scrim="light-strong" parallax={65} py={144} glow="blush" bgPosition="center 72%">
         <div style={{ maxWidth: 680, marginBottom: 58 }}>
-          <Reveal>
-            <span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Ce qu’on construit</span>
-          </Reveal>
           <RevealText as="h2" text="Un site, quatre exigences non négociables." emphasis="quatre" style={{ margin: '22px 0 22px', ...H2('clamp(32px,4.2vw,54px)') }} />
           <Reveal delay={0.15}>
             <p style={{ fontSize: 16.5, lineHeight: 1.75, color: 'var(--ink-soft)', maxWidth: 520 }}>{CONSTRUIT_INTRO}</p>
@@ -184,9 +177,6 @@ export default function VitrineClient() {
       {/* 4 — NOTRE APPROCHE (img-3, sombre) — frise qui se dessine */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="dark-strong" parallax={50} py={144} glow="klein-pink">
         <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 74px' }}>
-          <Reveal>
-            <span className="svc-eyebrow" style={{ color: 'var(--pink)', justifyContent: 'center' }}>Notre approche</span>
-          </Reveal>
           <RevealText as="h2" text="De la première idée à la mise en ligne." emphasis="première" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(32px,4.2vw,54px)') }} />
         </div>
 
@@ -210,9 +200,6 @@ export default function VitrineClient() {
       <SectionBg image={`${IMG}/img-4.webp`} scrim="light-strong" parallax={65} py={144} glow="blush" bgPosition="center 28%">
         <div className="vit-socle">
           <div>
-            <Reveal>
-              <span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Le socle technique</span>
-            </Reveal>
             <RevealText as="h2" text="Les bonnes technos." emphasis="bonnes" style={{ margin: '22px 0 0', ...H2('clamp(30px,3.9vw,50px)') }} />
             <RevealText as="h2" text="Pas les plus à la mode." emphasis="" delay={0.1} style={{ margin: '0 0 24px', ...H2('clamp(30px,3.9vw,50px)') }} />
             <Reveal delay={0.15}>
@@ -238,9 +225,6 @@ export default function VitrineClient() {
       <SectionBg image={`${IMG}/img-5.webp`} scrim="dark-strong" parallax={45} py={144} glow="pink-klein">
         <div className="vit-price">
           <div>
-            <Reveal>
-              <span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Tarif & délais</span>
-            </Reveal>
             <RevealText as="h2" text="Un investissement clair, sans surprise." emphasis="clair," style={{ margin: '20px 0 38px', color: '#EAE9EE', ...H2('clamp(30px,3.8vw,50px)') }} />
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'rgba(234,233,238,.55)', fontWeight: 600 }}>À partir de</div>
@@ -281,14 +265,13 @@ export default function VitrineClient() {
 
       {/* 7 — QUESTIONS FRÉQUENTES (img-6, clair) — FAQ éditoriale */}
       <SectionBg image={`${IMG}/img-6.webp`} scrim="light-strong" parallax={55} py={144} glow="blush">
-        <MiniFaq theme="light" eyebrow="Questions fréquentes" title="Ce que vous vous demandez sûrement." emphasis="demandez" items={FAQ} />
+        <MiniFaq theme="light" title="Ce que vous vous demandez sûrement." emphasis="demandez" items={FAQ} />
       </SectionBg>
 
       {/* 8 — CTA final (img-7, sombre, noBleed) */}
       <CTASection
         bgImage={`${IMG}/img-7.webp`}
         noBleed
-        eyebrow="On démarre ?"
         title={`Votre vitrine vous attend.<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">Construisons-la.</span>`}
         description="Premier échange gratuit. On comprend votre besoin, on vous propose un devis ferme sous 5 jours."
         primaryLabel="Démarrer mon projet"

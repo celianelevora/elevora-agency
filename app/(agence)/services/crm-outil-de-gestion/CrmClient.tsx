@@ -85,7 +85,6 @@ export default function CrmClient() {
         image={`${IMG}/img-1.webp`}
         theme="dark"
         glow
-        eyebrow="CRM/ERP sur mesure"
         title={
           <>
             L’outil qui vous va.
@@ -104,7 +103,6 @@ export default function CrmClient() {
       <SectionBg image={`${IMG}/img-2.webp`} scrim="light-strong" parallax={55} py={146} glow="blush">
         <div className="crm-prob">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Notre façon de faire</span></Reveal>
             <RevealText as="h2" text="Quand votre façon de travailler ne rentre pas dans un outil standard." emphasis="standard" style={{ margin: '22px 0 18px', ...H2('clamp(29px,3.8vw,48px)') }} />
             <Reveal delay={0.1}><p style={{ fontSize: 16, lineHeight: 1.74, color: 'var(--ink-soft)', maxWidth: 360 }}>Pas un logiciel tout prêt en abonnement : un outil construit pour vous, après un audit de votre besoin.</p></Reveal>
           </div>
@@ -125,7 +123,6 @@ export default function CrmClient() {
       {/* 3 — CE QU'ON CONSTRUIT (img-3 sombre) — lignes type tableur (sélection au survol) */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="dark-strong" parallax={60} py={146} glow="klein-pink">
         <div style={{ maxWidth: 660, margin: '0 auto 56px', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Ce qu’on développe</span></Reveal>
           <RevealText as="h2" text="Tout ce qui vous fait gagner du temps." emphasis="temps" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,50px)') }} />
         </div>
         <div className="crm-rows">
@@ -147,7 +144,6 @@ export default function CrmClient() {
       {/* 4 — SAAS vs SUR-MESURE (img-4 rose, clair) — comparatif */}
       <SectionBg image={`${IMG}/img-4.webp`} scrim="light-strong" parallax={50} py={146} glow="blush">
         <div style={{ maxWidth: 660, margin: '0 auto 56px', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)', justifyContent: 'center' }}>Abonnement ou sur mesure</span></Reveal>
           <RevealText as="h2" text="En abonnement, ou sur mesure." emphasis="mesure" style={{ margin: '22px 0 0', ...H2('clamp(29px,3.8vw,48px)') }} />
         </div>
         <div className="crm-cmp">
@@ -169,7 +165,6 @@ export default function CrmClient() {
       {/* 5 — POURQUOI LE SUR-MESURE (img-5 sombre) — grandes locutions serif */}
       <SectionBg image={`${IMG}/img-5.webp`} scrim="dark-strong" parallax={68} py={150} glow="pink-klein">
         <div style={{ maxWidth: 660, marginBottom: 60 }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Pourquoi le sur-mesure</span></Reveal>
           <RevealText as="h2" text="Trois raisons de passer au sur-mesure." emphasis="sur-mesure" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,48px)') }} />
         </div>
         <div className="crm-why">
@@ -187,7 +182,6 @@ export default function CrmClient() {
       <SectionBg image={`${IMG}/img-6.webp`} scrim="light-strong" parallax={45} py={146} glow="blush">
         <div className="crm-price">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Tarif & délais</span></Reveal>
             <RevealText as="h2" text="Un outil à vous, un budget cadré." emphasis="cadré" style={{ margin: '20px 0 36px', ...H2('clamp(29px,3.7vw,46px)') }} />
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>Budget</div>
@@ -243,7 +237,6 @@ export default function CrmClient() {
       <CTASection
         bgImage={`${IMG}/img-7.webp`}
         noBleed
-        eyebrow="On en parle ?"
         title={`Un outil qui vous ressemble,<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">ça se construit.</span>`}
         description="Premier échange gratuit. Racontez-nous comment vous travaillez aujourd’hui, on vous donne un premier chiffrage sous 5 jours, puis on audite votre besoin."
         primaryLabel="Discuter de mon outil"
