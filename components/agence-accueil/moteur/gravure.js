@@ -74,7 +74,7 @@ void main(){
   vec3 pierre=m.rgb;
   vec3 pigment=mix(u_encre,u_accent,cr.y);
   pierre=mix(pierre,pigment,dedans*.93);
-  pierre*=1.-.42*jt;
+  pierre*=1.-.30*jt;
   float amb=mix(.80,.30,u_nuit), force=mix(.29,1.25,u_nuit);
   vec3 lum=vec3(amb)*mix(vec3(.985,.985,1.02),vec3(.82,.86,1.12),u_nuit)+u_teinte*force*jour*voile*halo*mix(mix(.78,1.,ombre),1.,u_nuit);
   lum*=mix(mix(.965,1.,ombre),1.,u_nuit);
@@ -295,7 +295,8 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, joints 
     await Promise.all(els.map((e) => { const s = getComputedStyle(e); return document.fonts.load(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, e.textContent); }));
     if (!encore()) return;
     const o = hote.getBoundingClientRect(),
-      marge = 4;
+      // les jambages dépassent souvent de la ligne : on garde de la place autour
+      marge = Math.ceil(Math.max(4, ...els.map((e) => parseFloat(getComputedStyle(e).fontSize) * 0.28)));
     const cadres = els.map((e) => e.getBoundingClientRect());
     const x0 = Math.min(...cadres.map((r) => r.left)) - marge - o.left,
       y0 = Math.min(...cadres.map((r) => r.top)) - marge - o.top,
@@ -432,5 +433,5 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, joints 
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     toile.remove();
   }
-  return { detruire, refaire: () => { taille = ''; refaire(); } };
+  return { detruire, graver };
 }

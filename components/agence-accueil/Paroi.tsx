@@ -1,17 +1,22 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { calme, sansRelief, useApproche } from './outils';
 
-/** Une paroi de marbre : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
-export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section' }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div' }) {
+/** Une paroi de marbre (24/12/2026) : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
+export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section', inscription }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div'; inscription?: string }) {
   const section = useRef<HTMLElement & HTMLDivElement>(null);
   const hote = useRef<HTMLDivElement>(null);
+  // un texte gravé qui change (le socle) se regrave sans refaire la pierre
+  const paroi = useRef<{ detruire: () => void; graver: () => Promise<void> } | null>(null);
+  useEffect(() => {
+    void paroi.current?.graver();
+  }, [inscription]);
   useApproche(section, async (el) => {
     if (sansRelief()) return;
     const { poserParoi } = await import('./moteur/gravure');
     if (!hote.current) return;
-    const p = poserParoi({
+    const p = (paroi.current = poserParoi({
       section: el,
       hote: hote.current,
       suivre: !calme(),
@@ -21,9 +26,10 @@ export default function Paroi({ children, className = '', id, titre, balise: Bal
       },
       surPret: () => el.classList.add('est-gravee'),
       surPerte: () => el.classList.remove('est-gravee'),
-    });
+    }));
     return () => {
       el.classList.remove('est-gravee');
+      paroi.current = null;
       p?.detruire();
     };
   });
