@@ -120,10 +120,12 @@
 .ga .ga-temple .est-pose h2 { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.85), 0 0 22px rgba(8, 8, 30, 0.7); }
 
 .ga-temple__liste { list-style: none; margin: 0; padding: 0 0 120px; }
-.ga-metier { display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; padding: 110px var(--ga-marge) 8svh; --w: min(100%, 34rem); }
+.ga-metier { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; padding: 110px var(--ga-marge) 8svh; --w: min(100%, 34rem); --brume: 58%; --brume-c: 244, 232, 236; }
+/* le banc de nuages du métier : des nuages calculés au-dessus, la même vapeur derrière les mots, d'un bord à l'autre */
+.ga-metier::before, .ga-metier::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; pointer-events: none; }
+.ga-metier::before { top: calc(100% - var(--brume)); bottom: -14svh; background: linear-gradient(rgba(var(--brume-c), 0), rgba(var(--brume-c), 0.86) 130px, rgba(var(--brume-c), 0.86) 78%, rgba(var(--brume-c), 0)); }
+.ga-metier::after { top: calc(100% - var(--brume) - 90px); height: 230px; background: url(/agence/temple/banc-aube-1920.webp) center top / auto 100% repeat-x; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .ga-metier__corps { position: relative; isolation: isolate; width: var(--w); color: var(--ga-nuit); text-shadow: 0 1px 1px rgba(255, 250, 246, 0.7), 0 0 14px rgba(255, 242, 232, 0.85); }
-/* la brume du lieu passe derrière les mots, de la couleur des nuages : pas de bord, pas de bandeau */
-.ga-metier__corps::before { content: ''; position: absolute; z-index: -1; inset: -26% -26% -30%; background: radial-gradient(closest-side, rgba(250, 236, 234, 0.94), rgba(250, 236, 234, 0.82) 66%, rgba(250, 236, 234, 0)); pointer-events: none; }
 .ga .ga-metier h3 { font-size: clamp(36px, 8vw, 58px); line-height: 1.08; }
 .ga-metier__prix { margin-top: 8px !important; font-family: var(--ga-serif); font-weight: 400; font-size: clamp(20px, 1.2vw, 27px); font-variant-numeric: lining-nums; }
 .ga-metier__prix small { display: block; margin-top: 2px; font-family: var(--ga-sans); font-size: 13.5px; font-weight: 600; color: #34324a; }
@@ -135,7 +137,8 @@
 .ga-metier__liens .ga-lien { font-size: clamp(16px, 0.3vw + 12px, 19px); }
 /* la nuit : texte clair sur les nuages bleus */
 .est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier__corps { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.8), 0 0 14px rgba(8, 8, 30, 0.6); }
-.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier__corps::before { background: radial-gradient(closest-side, rgba(14, 18, 46, 0.91), rgba(14, 18, 46, 0.76) 68%, rgba(14, 18, 46, 0)); }
+.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier { --brume-c: 16, 21, 50; }
+.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier::after { background-image: url(/agence/temple/banc-nuit-1920.webp); }
 .est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) small { color: #dcd9ec; }
 /* sans mouvement, pas de recul depuis le mur : un fondu fixe relie le marbre au ciel */
 @media (prefers-reduced-motion: reduce), (scripting: none) {
@@ -158,7 +161,7 @@
   .ga-temple__fond { -webkit-mask-image: linear-gradient(transparent, #000 var(--joint, 0px)); mask-image: linear-gradient(transparent, #000 var(--joint, 0px)); }
   .ga-temple__fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#e6e3ec 24%, rgba(230, 227, 236, 0) 82%); opacity: calc(var(--clair, 0) * 0.4); }
   .ga-temple__monde .ga-temple__gros { display: block; }
-  .ga .ga-temple .est-pose[data-mur] h2 { color: #1c1a2e; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+  .ga .ga-temple .est-pose[data-mur] h2 { font-weight: 500; color: #0f0c22; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 10px rgba(232, 238, 255, 0.85); }
 }
 
 /* grand écran : la caméra va d'une colonne à l'autre, chaque métier a sa place et son échelle */
@@ -178,10 +181,10 @@
   .ga-temple__liste { padding: 0; }
   .est-pose .ga-temple__monde, .ga-temple__ciel--aube, .ga-temple__banc--aube { transition: none; }
   .ga-temple__titre { position: absolute; z-index: 1; top: var(--ty, 18%); left: var(--tx, 50%); min-height: 0; padding: 0; white-space: nowrap; transform: translate(-50%, -50%) scale(var(--ts, 1)); transition: opacity 0.4s; pointer-events: none; }
-  .ga .ga-temple h2, .ga .ga-temple .est-pose h2 { white-space: nowrap; text-wrap: nowrap; font-size: var(--titre, 3vw); line-height: 1; color: #1c1a2e; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 -1px 0 rgba(30, 24, 48, 0.25); }
+  .ga .ga-temple h2, .ga .ga-temple .est-pose h2 { white-space: nowrap; text-wrap: nowrap; font-size: var(--titre, 3vw); line-height: 1; font-weight: 500; color: #0f0c22; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 10px rgba(232, 238, 255, 0.85); }
   /* pendant un métier, le titre laisse la place */
   [data-moment]:not([data-moment='-1']) .ga-temple__titre { opacity: 0; }
-  .ga-metier { position: absolute; inset: 0; min-height: 0; padding-bottom: 7vh; opacity: 0; pointer-events: none; transition: opacity 0.45s; }
+  .ga-metier { position: absolute; inset: 0; min-height: 0; padding-bottom: 7vh; --brume: 44%; opacity: 0; pointer-events: none; transition: opacity 0.45s; }
   .ga-metier[data-actif], .ga-metier:focus-within { opacity: 1; }
   .ga-metier[data-actif] .ga-metier__corps { pointer-events: auto; }
   .ga-metier__corps { translate: 0 22px; transition: translate 0.7s var(--ga-doux); }
@@ -189,7 +192,7 @@
 }
 /* écrans bas (1280 x 720, 1366 x 768) */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (max-height: 860px) {
-  .ga-metier { padding-bottom: 4vh; }
+  .ga-metier { padding-bottom: 4vh; --brume: 48%; }
   .ga-metier__texte { margin-top: 8px !important; font-size: 15px; line-height: 1.45; }
   .ga-metier__liens { gap: 0; margin-top: 4px; }
   .ga-metier__liens .ga-lien { padding: 6px 0 4px; font-size: 15px; }
