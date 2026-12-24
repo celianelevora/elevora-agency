@@ -883,7 +883,7 @@ ok(() => {
       assert.equal(c.offre === 'entreprise', equipe, 'à partir de deux personnes, Entreprise ; jamais pour une personne seule');
       if (!equipe) for (const b of besoinsDe(r)) assert.ok(niveau[BESOINS[b].offre] <= niveau[c.offre], `${c.offre} ne couvre pas « ${b} »`);
       assert.ok(c.phrases.length >= 4 && c.phrases.length <= 6, `4 à 6 phrases : ${c.phrases.length}`);
-      for (const p of c.phrases) assert.ok(!/undefined|NaN|—|€|Jarvis|banque|bancaire|Google|Meet|WhatsApp|SMS/.test(p), `phrase interdite : ${p}`);
+      for (const p of c.phrases) assert.ok(!/undefined|NaN|—|€|Jarvis|banque|bancaire|Google|Meet|WhatsApp|SMS|adapté à votre métier/.test(p), `phrase interdite : ${p}`);
       if (c.offre === 'essentiel') for (const p of c.phrases) assert.ok(!/signature en ligne|signer vos devis en ligne|rendez-vous en ligne|formulaire|prospect|dépenses|récurrent|prévoir|comptable prêt|automatiquement|rapports|objectifs/.test(p.split('Rien à changer')[0]), `Essentiel ne promet pas : ${p}`);
       if (c.offre === 'croissance') for (const p of c.phrases) assert.ok(!/prévoir|export pour|automatiquement|rapports chiffrés|objectifs|anciens clients|reprendre|statuts/.test(p), `Croissance ne promet pas : ${p}`);
     }

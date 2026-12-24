@@ -360,8 +360,8 @@ export function conseiller(brutes: Reponses, ctx: Contexte): Conseil {
   if (depasse50) {
     phrases.push(`Vous serez plus de ${PERSONNES.max} à vous connecter ${dans} : au-delà, le nombre de licences et le prix se préparent avec nous.`);
   } else if (sieges !== null) {
-    const metier = un('activite') !== 'autre' ? ', avec un CRM adapté à votre métier' : '';
-    phrases.push(`Vous serez ${sieges} à vous connecter ${dans} : c’est l’offre Entreprise, un profil et des droits pour chacun${metier}.`);
+    // Rien sur les modules métier : ils ne sont pas encore en vente.
+    phrases.push(`Vous serez ${sieges} à vous connecter ${dans} : c’est l’offre Entreprise, un profil et des droits pour chacun.`);
   } else {
     phrases.push(`Vous travaillez seul ${dans} : un seul profil de connexion suffit, sans licence à ajouter.`);
   }
