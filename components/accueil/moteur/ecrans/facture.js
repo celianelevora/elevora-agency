@@ -16,7 +16,7 @@ export function creerFacture({ calme, vit }) {
       <div class="f-tot"><p><span>Total HT</span><b>${eur(1350, 2)}</b></p><p><span>TVA 20 %</span><b>${eur(270, 2)}</b></p><p class="g"><span>Total TTC</span><b>${eur(1620, 2)}</b></p></div>
       <p class="f-bas">Aucun escompte pour paiement anticipé. En cas de retard : pénalités au taux légal applicable et indemnité forfaitaire de 40 € pour frais de recouvrement.</p><p class="f-pied">Atelier Brindeval, SARL au capital de 10 000 €, RCS Nantes 999 000 011</p></div><span class="tampon">Payée</span></div>
       <div class="flot couche mentions" data-z="58"><p class="f-l">Mentions obligatoires</p>${['Numéro unique et sans trou', 'SIREN et TVA des deux parties', 'Échéance et pénalités'].map((t) => `<p>${ic('ok')}${t}</p>`).join('')}</div>
-      <div class="flot couche paiement" data-z="72"><i class="pastille">${ic('ok')}</i><span><b>Paiement reçu</b><small>Virement, rapproché seul</small></span><b class="plus">+ ${eur(1620)}</b></div></section>`);
+      <div class="flot couche paiement" data-z="72"><i class="pastille">${ic('ok')}</i><span><b>Paiement reçu</b><small>Virement validé par vous</small></span><b class="plus">+ ${eur(1620)}</b></div></section>`);
   const o = { el: x, cadre: [448, 662] };
   o.raz = () => {
     x.classList.remove('payee');

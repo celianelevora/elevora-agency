@@ -776,5 +776,11 @@ ok(() => {
   assert.ok(!/(^|[\n,}]\s*)\.mt\s*[,{]/.test(css) && css.includes('ul.mt { display: grid;'), 'règle des métiers limitée à sa liste');
 }, 'pipeline : cartes visibles');
 
+// 24/12/2026 : le rapprochement d’un virement est proposé, puis validé par l’abonné.
+ok(() => {
+  const scene = readFileSync(join(ROOT, 'components/accueil/moteur/ecrans/facture.js'), 'utf8');
+  assert.ok(!/rapproch[ée]e? (tout )?seule?/i.test(scene) && scene.includes('<small>Virement validé par vous</small>'), 'aucun rapprochement « seul »');
+}, 'rapprochement validé par l’abonné');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');
