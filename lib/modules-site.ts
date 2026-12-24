@@ -143,6 +143,16 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Messages et documents partagés',
     ],
   },
+  F5: {
+    nom: 'Banque et trésorerie',
+    phrase: 'Rapprochement et trésorerie : disponibles quand l’import des relevés ouvrira.',
+    puces: [
+      'Import de relevés indisponible à l’ouverture',
+      'Rapprochement des factures dès l’ouverture de l’import',
+      'Prévision de trésorerie dès l’ouverture de l’import',
+      'Aucun paiement ni virement lancé depuis le CRM/ERP',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
