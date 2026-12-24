@@ -1,0 +1,82 @@
+/* ============================================================
+   ACCUEIL DE L'AGENCE, après la scène (24/12/2026).
+   Idée directrice : « gravé ». Une matière (le marbre), une vie (la lumière), le reste se tait.
+   Préfixe ga- : aucun style partagé, rien n'est touché ailleurs.
+   ============================================================ */
+.ga {
+  --ga-perle: #e9e6ed;
+  --ga-nuit: #1a1a2e;
+  --ga-nuit-f: #0d0d1a;
+  --ga-nuit-c: #2e2e4a;
+  --ga-encre: #383838;
+  --ga-framboise: #c9266a;
+  --ga-rose: #e8527e;
+  --ga-bleu: #1b4f8a;
+  --ga-marge: clamp(24px, 6.4vw, 176px);
+  --ga-serif: var(--font-playfair), 'Noto Serif Display', Georgia, serif;
+  --ga-sans: var(--font-montserrat), 'Montserrat', Arial, sans-serif;
+  --ga-doux: cubic-bezier(0.22, 0.8, 0.24, 1);
+  position: relative;
+  z-index: 1;
+  font-family: var(--ga-sans);
+  color: var(--ga-nuit);
+  background: var(--ga-perle);
+}
+.ga section { position: relative; margin: 0; }
+.ga h2, .ga h3 { font-family: var(--ga-serif); font-weight: 300; letter-spacing: 0; margin: 0; text-wrap: balance; }
+.ga h2 { font-size: clamp(38px, 4.9vw, 104px); line-height: 1.08; }
+.ga p { margin: 0; }
+.ga-texte { font-size: clamp(17px, 0.42vw + 13px, 22px); line-height: 1.62; font-weight: 500; text-wrap: pretty; }
+
+/* Le lien sobre : une ligne qui se tire sous le mot. */
+.ga-lien {
+  display: inline-block;
+  padding: 10px 0 6px;
+  font-weight: 600;
+  font-size: clamp(17px, 0.4vw + 12px, 21px);
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ga-doux), color 0.25s;
+}
+.ga-lien:hover { background-size: 34% 1px; }
+.ga-lien:active { opacity: 0.7; }
+.ga a:focus-visible, .ga button:focus-visible, .ga input:focus-visible { outline: 3px solid var(--ga-bleu); outline-offset: 6px; border-radius: 2px; }
+.ga .ga-sombre a:focus-visible, .ga .ga-sombre button:focus-visible, .ga .ga-sombre input:focus-visible { outline-color: #fff; }
+
+/* ---------- la paroi gravée ---------- */
+.ga-paroi { isolation: isolate; overflow: hidden; background: var(--ga-perle); }
+.ga-paroi__pierre { position: absolute; inset: 0; z-index: -1; }
+.ga-paroi__pierre canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s linear; }
+.est-gravee .ga-paroi__pierre canvas { opacity: 1; }
+.ga [data-accent] { color: var(--ga-framboise); font-style: italic; }
+[data-grave] { transition: color 0.5s linear; }
+.est-gravee [data-grave], .est-gravee [data-grave] [data-accent] { color: transparent; }
+.est-gravee [data-grave] ::selection, .est-gravee [data-grave]::selection { color: transparent; background: rgba(27, 79, 138, 0.22); }
+@media (forced-colors: active) {
+  .ga-paroi__pierre { display: none; }
+  .est-gravee [data-grave], .est-gravee [data-grave] [data-accent] { color: CanvasText; }
+}
+
+/* ---------- 02, la preuve ---------- */
+.ga-preuve {
+  min-height: max(100svh, 640px);
+  display: grid;
+  align-content: center;
+  padding: clamp(130px, 17vh, 220px) var(--ga-marge) clamp(80px, 11vh, 150px);
+}
+/* la brume de la scène se pose sur la pierre */
+.ga-preuve::before { content: ''; position: absolute; inset: 0 0 auto; height: 22vh; z-index: -1; background: linear-gradient(#eae9ee, rgba(234, 233, 238, 0.55) 45%, rgba(234, 233, 238, 0)); pointer-events: none; }
+.ga-preuve .ga-paroi__pierre { z-index: -2; }
+.ga .ga-preuve h2 { font-size: clamp(50px, 9.1vw, 232px); line-height: 1; }
+.ga-preuve__suite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40rem); gap: 28px; margin-top: clamp(40px, 8vh, 110px); }
+.ga-preuve__suite > div { grid-column: 2; }
+.ga-preuve .ga-lien { margin-top: 22px; }
+
+@media (max-width: 767px) {
+  .ga-preuve__suite { grid-template-columns: 1fr; }
+  .ga-preuve__suite > div { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga *, .ga *::before, .ga *::after { transition-duration: 0.15s !important; transition-property: opacity, color, background-color !important; animation: none !important; }
+}

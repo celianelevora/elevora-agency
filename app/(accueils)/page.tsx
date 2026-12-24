@@ -1,3 +1,5 @@
+import '@/components/agence-accueil/agence-accueil.css';
+import Preuve from '@/components/agence-accueil/Preuve';
 import WhyNow from '@/components/WhyNow';
 import ForWho from '@/components/ForWho';
 import EngagementsGrid from '@/components/EngagementsGrid';
@@ -82,10 +84,14 @@ export default function HomePage() {
         <span className="landing-dressing-grid" />
       </div>
 
+      <div className="ga">
+        <div id="constat" data-roman-section data-roman="02" data-roman-title="La preuve"><Preuve /></div>
+      </div>
+
       {/* Parties 2+3 — fond gris commun (Le constat + Pour qui) */}
       <div className="lp-group lp-group-intro">
         {/* 02 — Le constat */}
-        <div id="constat" data-roman-section data-roman="02" data-roman-title="Le constat"><WhyNow /></div>
+        
         {/* 03 — Pour qui */}
         <div id="pour-qui" data-roman-section data-roman="03" data-roman-title="Pour qui"><ForWho /></div>
       </div>

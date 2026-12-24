@@ -1,0 +1,36 @@
+'use client';
+
+import { useRef, type ReactNode } from 'react';
+import { calme, sansRelief, useApproche } from './outils';
+
+/** Une paroi de marbre : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
+export default function Paroi({ children, className = '', id, titre }: { children: ReactNode; className?: string; id?: string; titre: string }) {
+  const section = useRef<HTMLElement>(null);
+  const hote = useRef<HTMLDivElement>(null);
+  useApproche(section, async (el) => {
+    if (sansRelief()) return;
+    const { poserParoi } = await import('./moteur/gravure');
+    if (!hote.current) return;
+    const p = poserParoi({
+      section: el,
+      hote: hote.current,
+      suivre: !calme(),
+      joints: () => {
+        const o = el.getBoundingClientRect().top;
+        return [...el.querySelectorAll<HTMLElement>('[data-joint]')].map((e) => Math.round(e.getBoundingClientRect().top - o));
+      },
+      surPret: () => el.classList.add('est-gravee'),
+      surPerte: () => el.classList.remove('est-gravee'),
+    });
+    return () => {
+      el.classList.remove('est-gravee');
+      p?.detruire();
+    };
+  });
+  return (
+    <section ref={section} id={id} className={`ga-paroi ${className}`} aria-labelledby={titre}>
+      <div className="ga-paroi__pierre" ref={hote} aria-hidden="true" />
+      {children}
+    </section>
+  );
+}
