@@ -256,7 +256,7 @@
 .ga-socle__face { height: clamp(150px, 25vh, 290px); display: grid; place-items: center; background: #dedae3; box-shadow: 0 40px 60px -20px rgba(0, 0, 10, 0.75); }
 .ga-socle__face::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(#fff, rgba(255, 255, 255, 0) 3px), linear-gradient(90deg, rgba(13, 13, 26, 0.3), rgba(13, 13, 26, 0) 16%, rgba(13, 13, 26, 0) 84%, rgba(13, 13, 26, 0.3)), linear-gradient(rgba(13, 13, 26, 0) 55%, rgba(13, 13, 26, 0.34)); }
 .ga-socle__face .ga-paroi__pierre { z-index: -2; }
-.ga .ga-socle__nom, .ga-socle input { font-family: var(--ga-serif); font-weight: 300; font-size: min(10.5cqw, calc(172cqw / var(--n))); line-height: 1.3; letter-spacing: 0; text-align: center; white-space: pre; }
+.ga .ga-socle__nom, .ga-socle input { font-family: var(--ga-serif); font-weight: 300; font-size: min(10.5cqw, calc(84cqw / var(--n))); line-height: 1.3; letter-spacing: 0; text-align: center; white-space: pre; }
 .ga .ga-socle__nom { color: var(--ga-nuit); }
 .est-gravee .ga-socle__nom { color: transparent; }
 .ga-socle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: transparent; caret-color: var(--ga-framboise); cursor: text; }
@@ -271,9 +271,11 @@
 
 @media (max-width: 1023px) {
   .ga-questions__corps { max-width: none; }
-  .ga .ga-questions h2 { max-width: 58vw; min-height: 34vw; }
-  .ga-questions__statue { width: 36vw; top: 70px; }
-  .ga-questions__liste { position: relative; margin-top: 21vw; padding: 0 18px; margin-inline: -18px; background: rgba(233, 230, 237, 0.94); }
+  .ga .ga-questions h2 { max-width: 56vw; min-height: 44vw; display: flex; align-items: flex-end; }
+  .ga-questions__statue { width: 36vw; top: 84px; bottom: 0; aspect-ratio: auto; overflow: hidden; }
+  /* le buste s'arrête à la première ligne, comme posé derrière un rebord */
+  .ga-questions__liste { margin: 32px calc(var(--ga-marge) * -1) 0; padding: 0 var(--ga-marge); background: var(--ga-perle); }
+  .ga-questions__suite { margin: 0 calc(var(--ga-marge) * -1) !important; padding: 36px var(--ga-marge) 0; background: var(--ga-perle); }
   .ga-place__pied { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .ga-place__note { text-align: center; }
   .ga-place__faits { max-width: 34rem; }

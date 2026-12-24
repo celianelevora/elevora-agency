@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type CSSProperties } from 'react';
+import { useState, type ChangeEvent, type CSSProperties } from 'react';
 import Paroi from './Paroi';
+
+/** « Votre entreprise », en cadratins. */
+const LARGEUR_DEPART = 7.4;
 
 /**
  * 08, l'invitation : la place est prête, il ne manque qu'un nom. Le visiteur l'écrit, la pierre le grave.
@@ -10,7 +13,16 @@ import Paroi from './Paroi';
  */
 export default function Socle() {
   const [nom, setNom] = useState('');
+  const [largeur, setLargeur] = useState(LARGEUR_DEPART);
   const grave = nom.trim() ? nom : 'Votre entreprise';
+  // la vraie largeur du nom, en cadratins : « ATELIER » tient plus de place que « atelier »
+  const ecrire = (e: ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    const crayon = document.createElement('canvas').getContext('2d');
+    if (crayon) crayon.font = `300 100px ${getComputedStyle(e.target).fontFamily}`;
+    setLargeur(!value.trim() ? LARGEUR_DEPART : crayon ? crayon.measureText(value).width / 100 : value.length);
+    setNom(value);
+  };
   return (
     <section className="ga-place ga-sombre" id="projet" aria-labelledby="ga-place-titre">
       <div className="ga-place__nef" aria-hidden="true" />
@@ -18,7 +30,7 @@ export default function Socle() {
         <h2 id="ga-place-titre">La place est prête.</h2>
         <p className="ga-texte">Il ne manque que votre nom sur la pierre.</p>
       </div>
-      <div className="ga-socle" style={{ '--n': Math.max(9, grave.length) } as CSSProperties}>
+      <div className="ga-socle" style={{ '--n': Math.max(5, largeur) } as CSSProperties}>
         <span className="ga-socle__dessus" aria-hidden="true" />
         <Paroi balise="div" className="ga-socle__face" inscription={grave}>
           <p className="ga-socle__nom" data-grave="" aria-hidden="true">
@@ -32,7 +44,7 @@ export default function Socle() {
             autoComplete="off"
             spellCheck={false}
             aria-describedby="ga-socle-note"
-            onChange={(e) => setNom(e.target.value)}
+            onChange={ecrire}
           />
         </Paroi>
       </div>
