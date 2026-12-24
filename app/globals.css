@@ -576,7 +576,7 @@ section {
   padding: 13px 25px;
   margin-left: 10px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #3B79D4 0%, #235FA6 50%, #15487E 100%);
+  background: linear-gradient(135deg, #3B79D4 0%, #235FA6 50%, #15487E 100%) border-box;
   color: #fff;
   text-decoration: none;
   font-size: 15px;
@@ -587,7 +587,6 @@ section {
   border: 1px solid rgba(255,255,255,0.2);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.35),
-    inset 0 -1px 2px rgba(11,27,56,0.3),
     0 2px 5px rgba(11,27,56,0.22),
     0 10px 26px -8px rgba(27,79,138,0.55);
   transition: transform 0.4s var(--ease-spring), box-shadow 0.4s var(--ease), background 0.4s;
@@ -603,10 +602,9 @@ section {
 }
 .hdr-cta:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #4886E0 0%, #2B6CC4 50%, #1B4F8A 100%);
+  background: linear-gradient(135deg, #4886E0 0%, #2B6CC4 50%, #1B4F8A 100%) border-box;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.45),
-    inset 0 -1px 2px rgba(11,27,56,0.3),
     0 4px 9px rgba(11,27,56,0.26),
     0 16px 34px -8px rgba(27,79,138,0.7);
 }
@@ -6146,11 +6144,10 @@ html.cine-hero{
   font-family:var(--font-roboto), system-ui, sans-serif;
   font-size:15px; font-weight:600; letter-spacing:.015em;
   color:#fff; text-decoration:none;
-  background:linear-gradient(135deg,#3B79D4 0%,#235FA6 50%,#163F70 100%);
+  background:linear-gradient(135deg,#3B79D4 0%,#235FA6 50%,#163F70 100%) border-box;
   border:1px solid rgba(255,255,255,.2);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.35),
-    inset 0 -1px 2px rgba(11,27,56,.3),
     0 2px 6px rgba(11,27,56,.25),
     0 16px 40px -12px rgba(27,79,138,.65);
   transition:transform .42s var(--ease,cubic-bezier(.16,1,.3,1)), box-shadow .42s, background .42s;
@@ -6163,10 +6160,9 @@ html.cine-hero{
 }
 .cine2-cta:hover{
   transform:translateY(-2px);
-  background:linear-gradient(135deg,#4886E0 0%,#2B6CC4 50%,#1B4F8A 100%);
+  background:linear-gradient(135deg,#4886E0 0%,#2B6CC4 50%,#1B4F8A 100%) border-box;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 -1px 2px rgba(11,27,56,.3),
     0 4px 10px rgba(11,27,56,.28),
     0 24px 54px -12px rgba(27,79,138,.8);
 }
@@ -6615,4 +6611,13 @@ html.cine-hero{
 @media (min-width: 1171px) and (max-width: 1219px) {
   .hdr-nav .hdr-link { padding-left: 7px; padding-right: 7px; }
   .hdr-nav .hdr-link::after { left: 7px; right: 7px; }
+}
+
+/* Le bouton bleu du logiciel, une seule recette. Le dégradé est peint jusque SOUS la bordure (border-box) : posé sur l'intérieur,
+   il recommençait dans la bordure et y laissait un trait bleu nuit (retour de Célian du 24/12/2026). */
+:root {
+  --bouton-bleu: linear-gradient(135deg, #3b79d4 0%, #235fa6 50%, #163f70 100%) border-box;
+  --bouton-bleu-survol: linear-gradient(135deg, #4886e0 0%, #2b6cc4 50%, #1b4f8a 100%) border-box;
+  --bouton-bleu-ombre: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(27, 79, 138, 0.22), 0 16px 40px -12px rgba(27, 79, 138, 0.65);
+  --bouton-bleu-ombre-survol: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 10px rgba(27, 79, 138, 0.22), 0 24px 48px -14px rgba(27, 79, 138, 0.72);
 }

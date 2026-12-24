@@ -160,13 +160,9 @@
   font-size: 15px;
   letter-spacing: 0.015em;
   color: #fff;
-  background: linear-gradient(135deg, #3b79d4 0%, #235fa6 50%, #163f70 100%);
+  background: var(--bouton-bleu);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 2px rgba(11, 27, 56, 0.3),
-    0 2px 6px rgba(11, 27, 56, 0.25),
-    0 16px 40px -12px rgba(27, 79, 138, 0.65);
+  box-shadow: var(--bouton-bleu-ombre);
   transition:
     transform 0.42s var(--ease),
     background 0.42s;
@@ -176,7 +172,7 @@
 }
 .acc .cta:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #4886e0 0%, #2b6cc4 50%, #1b4f8a 100%);
+  background: var(--bouton-bleu-survol);
 }
 /* les deux mondes : même place, même composition */
 .acc .monde {
@@ -912,11 +908,8 @@
 }
 .acc .saas .porte {
   color: #fff;
-  background: linear-gradient(180deg, #2b4f93, #14285a 55%, #0f1c42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 6px rgba(11, 27, 56, 0.25),
-    0 18px 40px -14px rgba(20, 40, 90, 0.7);
+  background: var(--bouton-bleu);
+  box-shadow: var(--bouton-bleu-ombre);
 }
 .acc .porte svg {
   transition: transform 0.42s var(--ease);
