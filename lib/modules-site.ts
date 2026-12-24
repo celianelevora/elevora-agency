@@ -19,9 +19,9 @@
  * Ces textes remplacent ceux de l'instantané (`TEXTES_SITE`) ; l'instantané lui-même n'est pas modifié.
  *
  * 23/12/2026 (promesses vérifiées face au logiciel) : V4 ne fait signer aucun contrat ; la synchronisation avec
- * Google Agenda est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux.
+ * Google Agenda (et « agenda et Meet ») est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux.
  *
- * 24/12/2026 (textes des modules métiers, vérifiés dans le CRM 77b61fa5 avant l'annonce des 93 modules) : seules les
+ * 24/12/2026 (textes des modules métiers, vérifiés dans le CRM 77b61fa5, puis des modules généraux, vérifiés au lot 65) : seules les
  * phrases et les puces fausses sont remplacées ; le même texte reste à corriger dans config/modules.json du CRM.
  */
 import { IN_SERVICE } from './elevora-crm/copy';

@@ -19,6 +19,8 @@ export const PAGE_MODULES = {
   jourTexte: 'La journée d’un atelier de menuiserie, avec des modules que vous pouvez utiliser dès maintenant.',
   aussi: 'Et sans que vous y pensiez',
   aussiTexte: 'Disponibles aussi, ces modules travaillent en arrière-plan ou quand vous le demandez.',
+  aussiMetiers: 'Les modules de votre métier sont sur sa page.',
+  aussiMetiersLien: 'Voir les métiers',
   catalogueDebut: 'Trouvez ',
   catalogueFin: 'le vôtre',
   catalogueTexte: 'Tapez un mot de votre métier, ou choisissez une famille.',

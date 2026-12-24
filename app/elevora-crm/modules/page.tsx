@@ -36,7 +36,10 @@ const metierDe = (famille: string) => METIERS.find((m) => m.famille === famille)
 /** La journée ne montre que des modules en vente ; « Et sans que vous y pensiez » reprend les autres modules en vente. */
 const moments = MOMENTS.filter((m) => module_(m.modules[0])?.enVente).map((m) => ({ ...m, modules: m.modules.filter((c) => module_(c)?.enVente) }));
 const montres = new Set(moments.flatMap((m) => m.modules));
-const aussi = MODULES.filter((m) => m.enVente && !montres.has(m.code));
+const horsJournee = MODULES.filter((m) => m.enVente && !montres.has(m.code));
+/** « Disponibles aussi » ne liste que les familles générales : les modules d’un métier se lisent sur la page de ce métier. */
+const aussi = horsJournee.filter((m) => !metierDe(m.famille));
+const aussiMetiers = horsJournee.length > aussi.length;
 const minutes = moments.map((m) => m.minutes);
 
 export const metadata: Metadata = metaProduit(PATH, MODULES_PAGE.seoTitre, remplir(MODULES_PAGE.seoDescription, nombres));
@@ -139,6 +142,9 @@ export default function ModulesProduitPage() {
                 <div>
                   <h3 data-revele="lignes"><Mots texte={T.aussi} /></h3>
                   <p data-revele="monte">{T.aussiTexte}</p>
+                  {aussiMetiers && (
+                    <p data-revele="monte">{T.aussiMetiers} <Link href={PAGES_PRODUIT.metiers} className="cl-lien">{T.aussiMetiersLien}</Link></p>
+                  )}
                 </div>
                 <ul>
                   {aussi.map((m) => (
