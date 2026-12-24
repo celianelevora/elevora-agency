@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { reduit } from '@/lib/mouvement';
-import { couvert, estAccueil, marquerRetour, universDe } from './passage-registre';
+import { couvert, estAccueil, figerDefilement, marquerRetour, universDe } from './passage-registre';
 import './passage-commun.css';
 
 /** Au-delà, la page n'est pas prête : on ne retient plus l'affichage. */
@@ -78,6 +78,7 @@ export default function PassageCommun() {
       cours.current = c;
       dernier = c;
       marquerRetour(false);
+      figerDefilement();
       if (typeof document.startViewTransition !== 'function' || document.hidden) return changer();
       c.image = true;
       denommer();
@@ -172,6 +173,8 @@ export default function PassageCommun() {
     HTML().dataset.passageCommun = 'oui'; // l'ancien fondu d'entrée des pages (PageEnter) laisse la place
     const contenu = document.getElementById('main-content');
     if (c.origine === 'lien') {
+      // Next ne remonte pas quand le début du contenu est déjà à l'écran (sur l'accueil, il commence sous la scène).
+      if (!c.ancre) window.scrollTo({ top: 0, behavior: 'instant' });
       const vise = (c.ancre && document.getElementById(decodeURIComponent(c.ancre.slice(1)))) || contenu;
       if (vise) {
         if (!vise.hasAttribute('tabindex')) {

@@ -21,7 +21,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { NOM_PRODUIT } from '@/lib/produit';
 import { STATUE_SEUIL } from '@/lib/fonds';
 import { DUREE, gsap, preparerGsap, reduit, ScrollTrigger } from '@/lib/mouvement';
-import { couvert, definirBalayage, estAccueil, marquerArrivee, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
+import { couvert, definirBalayage, estAccueil, figerDefilement, marquerArrivee, memoriserUnivers, obtenirPrelude, universDe, type Univers } from './passage-registre';
 import './mouvement.css';
 import './passage.css';
 
@@ -51,7 +51,7 @@ export default function PassageUnivers() {
   const pathname = usePathname();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
-  const etat = useRef<{ phase: Phase; vers: Univers; cible: string; retour: boolean; limite: number; tl: gsap.core.Timeline | null }>({
+  const etat = useRef<{ phase: Phase; vers: Univers; cible: string; retour: false | 'passage' | 'navigateur'; limite: number; tl: gsap.core.Timeline | null }>({
     phase: 'repos', vers: 'produit', cible: '', retour: false, limite: 0, tl: null,
   });
   const cheminPrecedent = useRef<string | null>(null);
@@ -156,6 +156,7 @@ export default function PassageUnivers() {
     e.phase = 'couverture';
     e.vers = vers;
     e.cible = url.pathname;
+    figerDefilement();
     // La page d'arrivée se charge pendant que le pan monte : l'attente dessous reste courte.
     try { router.prefetch(url.pathname); } catch { /* préchargement facultatif */ }
     memoriserUnivers(vers);
@@ -234,11 +235,10 @@ export default function PassageUnivers() {
       e.vers = vers;
       e.cible = nouveau;
       // Page quittée par un lien ordinaire : le navigateur rend lui-même sa hauteur, on n'y touche pas.
-      const anous = window.history.scrollRestoration === 'manual';
-      e.retour = anous;
+      e.retour = window.history.scrollRestoration === 'manual' ? 'passage' : 'navigateur';
       hauteurs.current.set(ancien, window.scrollY);
       memoriserUnivers(vers);
-      if (anous) await fermer(vers);
+      if (e.retour === 'passage') await fermer(vers);
       else fermerInstantane(vers); // le navigateur a déjà bougé la page : on la couvre tout de suite
       if (etat.current.phase !== 'couverture') return;
       marquerArrivee(true);
@@ -305,7 +305,8 @@ export default function PassageUnivers() {
       return;
     }
     if (e.phase !== 'attente') return;
-    if (e.retour) {
+    if (!e.retour && !window.location.hash) allerA(0); // Next ne remonte pas si le début du contenu est déjà à l'écran
+    if (e.retour === 'passage') {
       const y = hauteurs.current.get(pathname) ?? 0;
       allerA(y);
       requestAnimationFrame(() => {

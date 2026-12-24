@@ -71,6 +71,9 @@ export const marquerRetour = (v: boolean) => {
 /** La scène telle qu'on l'avait quittée, seulement pendant un retour ou une avance du navigateur. */
 export const sceneAuRetour = () => (auRetour ? quittee : null);
 
+/** Au clic, un défilement encore en cours s'arrête : il se reporterait sur la page d'arrivée (ancre ou haut de page manqués). */
+export const figerDefilement = () => window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+
 /** L'écran est-il couvert par le balayage ? */
 export const couvert = () => document.documentElement.hasAttribute('data-passage');
 

@@ -9,6 +9,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { gsap, preparerGsap, reduit } from '@/lib/mouvement';
+import { figerDefilement } from '@/components/mouvement/passage-registre';
 import { econome } from '@/components/produit/decors/rythme';
 import { commencer } from '@/components/produit/decors/temps';
 import '@/components/produit/decors/decors.css';
@@ -41,6 +42,7 @@ export default function PassageMetier() {
     };
     const partir = (lien: HTMLAnchorElement) => {
       occupe = true;
+      figerDefilement(); // la case mesurée ci-dessous ne bouge plus
       const scene = lien.dataset.metier!, url = new URL(lien.href), calme = reduit();
       const haut = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0), L = window.innerWidth, H = window.innerHeight - haut;
       const b = lien.getBoundingClientRect(), r = { x: b.left, y: b.top - haut, w: b.width, h: b.height, voile: 0 }, plein = { x: 0, y: 0, w: L, h: H, voile: 1 };
