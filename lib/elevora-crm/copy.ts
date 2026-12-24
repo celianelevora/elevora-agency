@@ -127,6 +127,8 @@ export const OFFERS = {
   promotionsLabel: 'Promotions',
   promotions:
     'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise (code ou parrainage) est déjà en cours. Parrainez un confrère et gagnez des mois offerts : conditions dans le règlement du parrainage.',
+  // 24/12/2026 : vérifié dans le logiciel (inscription, « Composer mon CRM »).
+  aLaCarte: 'Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte.',
   moreBefore: 'Besoin de quelque chose en plus ? ',
   moreLink: 'Demandez un devis personnalisé',
   loading: 'Chargement des tarifs…', // À RELIRE

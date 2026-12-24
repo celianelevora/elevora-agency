@@ -2,13 +2,13 @@
 
 /**
  * Elevora CRM — l'état de la page : catalogue du serveur, périodicité, volume,
- * réponses du questionnaire. Assemble les offres, le tableau, le questionnaire et la
- * composition à la carte. Aucun prix n'est calculé ici : tout est lu dans le catalogue
+ * réponses du questionnaire. Assemble les offres, le tableau et le questionnaire. La composition à la carte
+ * (EcrmComposer, gardé dans le code) n'est plus sur la page depuis le 24/12/2026 : elle se fait à la création du compte. Aucun prix n'est calculé ici : tout est lu dans le catalogue
  * (`GET /public/site/catalog`) ou dans un devis signé (`GET /public/site/quote`).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
+import { OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
 import { PAGES_PRODUIT } from '@/lib/produit';
@@ -28,7 +28,6 @@ import {
 import type { Catalog } from '@/lib/elevora-crm/types';
 import type { ProfilTarifs } from './EcrmBascule';
 import EcrmCards from './EcrmCards';
-import EcrmComposer from './EcrmComposer';
 import EcrmEnterprise from './EcrmEnterprise';
 import EcrmQuestionnaire, { type QuoteState } from './EcrmQuestionnaire';
 import EcrmSlider from './EcrmSlider';
@@ -155,7 +154,6 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
   }, [catalog, answered, recommended, volume, code]);
 
   const enterprise = catalog ? enterpriseOffer(catalog) : null;
-  const showComposer = !!catalog && catalog.composition !== null && catalog.modules.length > 0;
   const chosen = choice ?? recommended;
 
   return (
@@ -221,6 +219,7 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
                 <strong>{OFFERS.bulleLabel}. </strong>
                 {texteAbonnementBulle()}
               </p>
+              <p>{OFFERS.aLaCarte}</p>
               <p>
                 {OFFERS.moreBefore}
                 <a href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.moreLink}</a>
@@ -264,18 +263,6 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
               movedTo={movedTo}
               base={carteConseillee ? cardPrice(carteConseillee, 'monthly') : null}
             />
-          </div>
-        </section>
-      )}
-
-      {!equipes && showComposer && catalog && (
-        <section className="cl-sec tf-compo" aria-labelledby="ecrm-compose-title">
-          <div className="container">
-            <div className="tf-compo__tete">
-              <h2 className="cl-titre cl-titre--moyen" id="ecrm-compose-title">{COMPOSER.title}</h2>
-              <p className="cl-chapo">{COMPOSER.intro}</p>
-            </div>
-            <EcrmComposer modules={catalog.modules} />
           </div>
         </section>
       )}

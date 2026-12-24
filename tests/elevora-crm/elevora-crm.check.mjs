@@ -813,5 +813,13 @@ ok(() => {
   assert.ok(explorer.includes('{!equipes && catalog && step && <EcrmCards') && explorer.includes('{equipes && catalog && enterprise && <EcrmEnterprise'), 'chaque page montre ses offres');
 }, 'deux pages de tarifs');
 
+// 24/12/2026 : la composition module par module n'est plus sur la page Tarifs, le composant reste dans le code.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  assert.ok(!read('components/elevora-crm/EcrmExplorer.tsx').includes('<EcrmComposer'), 'plus de composition sur la page');
+  assert.ok(existsSync(join(ROOT, 'components/elevora-crm/EcrmComposer.tsx')), 'composant gardé');
+  assert.ok(read('components/elevora-crm/EcrmExplorer.tsx').includes('{OFFERS.aLaCarte}'), 'la page dit où composer');
+}, 'composition retirée de la page');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

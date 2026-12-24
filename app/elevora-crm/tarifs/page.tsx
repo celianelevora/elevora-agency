@@ -25,7 +25,7 @@ export const metadata: Metadata = metaProduit(PATH, TARIFS.seoTitre, TARIFS.seoD
 
 /**
  * Tarifs du produit (consigne § 6.3, visuel S15) : réglages et facture de l'abonnement dès l'arrivée,
- * puis tableau comparatif, questionnaire et composition à la carte.
+ * puis tableau comparatif et questionnaire.
  * Aucun prix écrit ici : tout vient de /public/site/catalog et /public/site/quote.
  */
 export default async function TarifsProduitPage() {
