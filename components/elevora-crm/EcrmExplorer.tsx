@@ -2,18 +2,21 @@
 
 /**
  * Elevora CRM — l'état de la page : catalogue du serveur, périodicité, volume,
- * réponses du questionnaire. Assemble les offres, le tableau, le questionnaire et la
- * composition à la carte. Aucun prix n'est calculé ici : tout est lu dans le catalogue
+ * réponses du questionnaire. Assemble les offres, le tableau et le questionnaire. La composition à la carte
+ * (EcrmComposer, gardé dans le code) n'est plus sur la page depuis le 24/12/2026 : elle se fait à la création du compte. Aucun prix n'est calculé ici : tout est lu dans le catalogue
  * (`GET /public/site/catalog`) ou dans un devis signé (`GET /public/site/quote`).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
+import { OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
+import { PAGES_PRODUIT } from '@/lib/produit';
+import { TARIFS_PROFILS } from '@/lib/produit-textes';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
 import {
   answersCode as toCode,
+  cardPrice,
   enterpriseOffer,
   featuresOffer,
   individualOffers,
@@ -23,10 +26,11 @@ import {
   type Period,
 } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
+import type { ProfilTarifs } from './EcrmBascule';
 import EcrmCards from './EcrmCards';
-import EcrmComposer from './EcrmComposer';
 import EcrmEnterprise from './EcrmEnterprise';
 import EcrmQuestionnaire, { type QuoteState } from './EcrmQuestionnaire';
+import EcrmQuestionnaireLong from './EcrmQuestionnaireLong';
 import EcrmSlider from './EcrmSlider';
 import EcrmTable from './EcrmTable';
 
@@ -67,7 +71,10 @@ function Segmented<T extends string>({
  * S6 (20/12/2026) : sans catalogue du serveur, la grille v3 écrite dans le site (`CATALOGUE_REPLI`)
  * s'affiche à la place de « Réessayer » ; dès que le serveur répond, ses prix la remplacent.
  */
-export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog?: Catalog | null }) {
+export default function EcrmExplorer({ initialCatalog = null, vue = 'independants' }: { initialCatalog?: Catalog | null; vue?: ProfilTarifs }) {
+  // Deux pages (24/12/2026) : les trois offres à un profil ici, l'offre Entreprise et ses métiers sur la page sœur.
+  const equipes = vue === 'equipes';
+  const passage = TARIFS_PROFILS[equipes ? 'versIndependants' : 'versEquipes'];
   const [load, setLoad] = useState<Load>(
     initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'ready', catalog: CATALOGUE_REPLI, fallback: true },
   );
@@ -93,7 +100,6 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
   }, [attempt, initialCatalog]);
 
   const catalog = load.status === 'ready' ? load.catalog : null;
-  const fallback = load.status === 'ready' && load.fallback === true;
   const positions = catalog?.slider.positions ?? [];
   const volume = positions[index] ?? 0;
   const step = catalog ? stepFor(catalog, volume) : null;
@@ -104,6 +110,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
   // Offre recommandée : celle du volume, ou la plus haute entre fonctions et volume (lue dans le catalogue).
   const recommended = step ? (answered ? (step.recommended_by_features_offer[features] ?? step.proposed_offer) : step.proposed_offer) : '';
   const labelOf = (c: string) => catalog?.offers.find((o) => o.offer === c)?.label ?? c;
+  const carteConseillee = step?.offers.find((o) => o.offer === recommended);
 
   const onAnswer = useCallback(
     (i: number, value: boolean) => {
@@ -147,7 +154,6 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
   }, [catalog, answered, recommended, volume, code]);
 
   const enterprise = catalog ? enterpriseOffer(catalog) : null;
-  const showComposer = !!catalog && catalog.composition !== null && catalog.modules.length > 0;
   const chosen = choice ?? recommended;
 
   return (
@@ -155,8 +161,8 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       <section className="cl-sec tf-config" id="offres" aria-labelledby="ecrm-offers-title">
         <div className="container">
           <h2 className="ecrm-sr" id="ecrm-offers-title">{OFFERS.title}</h2>
-          <div className="tf-reglages">
-            {catalog && step && (
+          <div className={`tf-reglages${equipes ? ' tf-reglages--equipes' : ''}`}>
+            {!equipes && catalog && step && (
               <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); setChoice(null); }} />
             )}
             <div className="tf-rythme">
@@ -193,13 +199,17 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
             </div>
           )}
 
-          {catalog && step && <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />}
-          {catalog && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
+          {!equipes && catalog && step && <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />}
+          {equipes && catalog && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
+
+          <aside className="tf-passage">
+            <p><b>{passage.question}</b> {passage.texte}</p>
+            <Link href={equipes ? PAGES_PRODUIT.tarifs : PAGES_PRODUIT.tarifsEquipes} className="cl-btn cl-btn--verre cl-btn--petit">{passage.lien}</Link>
+          </aside>
 
           {catalog && (
             <div className="tf-sous">
               {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
-              {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>
                 {OFFERS.promotions}
@@ -208,6 +218,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
                 <strong>{OFFERS.bulleLabel}. </strong>
                 {texteAbonnementBulle()}
               </p>
+              <p>{OFFERS.aLaCarte}</p>
               <p>
                 {OFFERS.moreBefore}
                 <a href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.moreLink}</a>
@@ -217,7 +228,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </div>
       </section>
 
-      {catalog && (
+      {!equipes && catalog && (
         <section className="cl-sec tf-compare" aria-labelledby="ecrm-table-title">
           <div className="container">
             <h2 className="cl-titre cl-titre--moyen" id="ecrm-table-title">{TABLE.title}</h2>
@@ -231,7 +242,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </section>
       )}
 
-      {catalog && (
+      {!equipes && catalog && (
         <section className="cl-sec tf-quiz" aria-labelledby="ecrm-quiz-title">
           <div className="container">
             <div className="tf-quiz__tete">
@@ -249,22 +260,13 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
               answersCode={code}
               quote={quote}
               movedTo={movedTo}
+              base={carteConseillee ? cardPrice(carteConseillee, 'monthly') : null}
             />
           </div>
         </section>
       )}
 
-      {showComposer && catalog && (
-        <section className="cl-sec tf-compo" aria-labelledby="ecrm-compose-title">
-          <div className="container">
-            <div className="tf-compo__tete">
-              <h2 className="cl-titre cl-titre--moyen" id="ecrm-compose-title">{COMPOSER.title}</h2>
-              <p className="cl-chapo">{COMPOSER.intro}</p>
-            </div>
-            <EcrmComposer modules={catalog.modules} />
-          </div>
-        </section>
-      )}
+      {catalog && <EcrmQuestionnaireLong catalog={catalog} period={period} />}
     </>
   );
 }

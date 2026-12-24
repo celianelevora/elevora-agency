@@ -194,7 +194,7 @@ try {
         if (b['@type'] === 'SoftwareApplication' && b.offers) {
           for (const o of b.offers) {
             assert.equal(o.priceCurrency, 'EUR');
-            assert.ok(p.colle.includes(`${Number(o.price).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/\s/g, '')}€`), `${c} : prix balisé mais non affiché (${o.price} €)`);
+            assert.ok(p.colle.includes(`${Number(o.price).toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(Number(o.price)) ? 0 : 2, maximumFractionDigits: 2 }).replace(/\s/g, '')}€`), `${c} : prix balisé mais non affiché (${o.price} €)`);
           }
         }
       }

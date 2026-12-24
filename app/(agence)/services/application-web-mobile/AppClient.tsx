@@ -82,7 +82,6 @@ export default function AppClient() {
         theme="light"
         glow
         complementCrm
-        eyebrow="Application web & mobile"
         title={
           <>
             Votre métier,
@@ -99,7 +98,6 @@ export default function AppClient() {
       {/* 2 — POUR QUI (img-2 sombre) — rangées numérotées */}
       <SectionBg image={`${IMG}/img-2.webp`} scrim="dark-strong" parallax={65} py={146} glow="klein-pink">
         <div style={{ maxWidth: 660, marginBottom: 60 }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Pour qui</span></Reveal>
           <RevealText as="h2" text="Pour celles et ceux qui transforment une idée en produit." emphasis="produit" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,50px)') }} />
         </div>
         <div className="app-who">
@@ -118,7 +116,6 @@ export default function AppClient() {
       {/* 3 — CE QU'ON CONSTRUIT (img-3 rose, clair) — modules + crochets de focus */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="light-strong" parallax={50} py={146} glow="blush">
         <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 60px' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)', justifyContent: 'center' }}>Ce qu’on construit</span></Reveal>
           <RevealText as="h2" text="De l’idée au produit qui tourne." emphasis="tourne" style={{ margin: '22px 0 0', ...H2('clamp(30px,4vw,50px)') }} />
         </div>
         <div className="app-mods">
@@ -135,7 +132,6 @@ export default function AppClient() {
       {/* 4 — LE PARCOURS (img-4 sombre) — ligne de données animée */}
       <SectionBg image={`${IMG}/img-4.webp`} scrim="dark-strong" parallax={60} py={146} glow="pink-klein">
         <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 66px' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Le parcours</span></Reveal>
           <RevealText as="h2" text="Un parcours clair, sans effet tunnel." emphasis="tunnel" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,3.9vw,48px)') }} />
         </div>
         <div className="app-flow">
@@ -154,7 +150,6 @@ export default function AppClient() {
       <SectionBg image={`${IMG}/img-5.webp`} scrim="light-strong" parallax={45} py={146} glow="blush">
         <div className="app-price">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Tarif & délais</span></Reveal>
             <RevealText as="h2" text="Un produit sur mesure, un budget cadré." emphasis="cadré" style={{ margin: '20px 0 36px', ...H2('clamp(29px,3.7vw,46px)') }} />
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>Budget</div>
@@ -190,7 +185,6 @@ export default function AppClient() {
       {/* 6 — SOCLE TECHNIQUE + FAQ (img-6 sombre) */}
       <SectionBg image={`${IMG}/img-6.webp`} scrim="dark-strong" parallax={55} py={146} glow="klein-pink">
         <div style={{ maxWidth: 640, marginBottom: 52 }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)' }}>Sous le capot</span></Reveal>
           <RevealText as="h2" text="Un socle technique solide." emphasis="solide" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(28px,3.6vw,46px)') }} />
         </div>
         <div className="app-stack">
@@ -227,7 +221,6 @@ export default function AppClient() {
         bgImage={`${IMG}/img-7.webp`}
         noBleed
         theme="light"
-        eyebrow="On en parle ?"
         title={`Une idée d’application ?<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">Donnons-lui vie.</span>`}
         description="Premier échange gratuit. Dites-nous ce que vous voulez construire, on cadre le projet et on vous chiffre tout ça sous 5 jours."
         primaryLabel="Décrire mon projet"

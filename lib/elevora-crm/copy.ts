@@ -8,7 +8,7 @@
  * carte bancaire, sans débit »). Même jour : plus d'abonnement annuel affiché pour le CRM/ERP sur
  * mesure, « Transport et logistique » retiré des métiers, facture électronique « Bientôt disponible ».
  *
- * Les REMPLACEMENTS imposés par les décisions de Célian (prix en TTC, plus de prix ni de
+ * Les REMPLACEMENTS imposés par les décisions de Célian (prix hors taxes en grand et TTC en petit depuis le 24/12/2026, plus de prix ni de
  * quota d'avant le tarif par volume) viennent de la fiche 10, décisions D1 à D10, et
  * portent le commentaire `// À RELIRE`. Un texte absent du livret reste « À ÉCRIRE ».
  * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
@@ -32,7 +32,7 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 export const SEO = {
   // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
-  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryTtc} TTC/mois`,
+  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryHt} HT/mois`,
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
   titleFallback: `${NOM_PRODUIT} : devis, factures et suivi des clients`,
   description:
@@ -58,7 +58,7 @@ export const TRUST = {
   guarantees: [
     `Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire`,
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
-    'Prix affichés TTC, avec l\'équivalent hors taxes, sans frais de mise en service',
+    'Prix affichés hors taxes, avec le montant TTC à côté, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
     'Une équipe qui répond : nous visons une réponse sous 2 jours ouvrés',
   ],
@@ -97,7 +97,7 @@ export const OFFERS = {
   eyebrow: 'Les offres', // À RELIRE : petit intitulé de section
   title: 'Choisissez votre offre',
   // À RELIRE (D8) : le livret dit « Prix en euros, hors taxes. … ».
-  subtitle: 'Prix en euros, TTC, avec l\'équivalent hors taxes. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
+  subtitle: 'Prix en euros hors taxes, avec le montant TTC en dessous. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
   tabsLabel: 'Type d\'offre', // À RELIRE : nom accessible du choix d'onglet
   tabIndependent: 'Indépendant',
   tabEnterprise: 'Entreprise',
@@ -127,6 +127,8 @@ export const OFFERS = {
   promotionsLabel: 'Promotions',
   promotions:
     'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise (code ou parrainage) est déjà en cours. Parrainez un confrère et gagnez des mois offerts : conditions dans le règlement du parrainage.',
+  // 24/12/2026 : vérifié dans le logiciel (inscription, « Composer mon CRM »).
+  aLaCarte: 'Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte.',
   moreBefore: 'Besoin de quelque chose en plus ? ',
   moreLink: 'Demandez un devis personnalisé',
   loading: 'Chargement des tarifs…', // À RELIRE
@@ -139,10 +141,9 @@ export const OFFERS = {
   lost: 'Votre sélection n’a pas pu être transmise. Si vous continuez, l’inscription s’ouvrira sans {perte}.', // À RELIRE
   lostContinue: 'Continuer sans ma sélection', // À RELIRE
   // S6 (20/12/2026) : serveur injoignable, la grille v3 écrite dans le site s'affiche (lib/elevora-crm/grille-v3.ts).
-  fallbackNote: 'Grille tarifaire en vigueur. Le montant détaillé d’une sélection s’affiche dès que le service en ligne répond.',
   // Bulle (décisions des 17 et 20/12/2026) : abonnement à part, une seule offre ; le serveur ne publie pas son prix (monthly_ht_cents nul), il vient de la grille v3 du site (lib/elevora-crm/bulle.ts).
   bulleLabel: 'Bulle, l’assistant IA',
-  bulle: 'Abonnement à part : {prix} HT par mois, {questions} questions (offre « {offre} »). Paliers en option : {paliers} HT par mois. Ne s’ajoute pas au prix de la composition.',
+  bulle: 'Abonnement à part : {prix} HT par mois, {questions} questions (offre « {offre} »). Paliers en option : {paliers} HT par mois.',
 };
 
 export interface IndependentCardCopy {
@@ -229,7 +230,7 @@ export const ENTERPRISE = {
     'Tout le contenu de l\'offre Pilotage',
     'Rôles patron, manager et employé, avec droits réglables',
     'Un dossier, un client ou une tâche attribué à une personne',
-    'Un CRM adapté à votre métier, parmi dix',
+    'Un CRM adapté à votre métier, parmi neuf',
     // À RELIRE (D8) : le livret dit « 300 documents IA par mois et par licence, mis en commun ».
     '{docs} documents IA par mois et par licence, mis en commun',
   ],
@@ -304,12 +305,32 @@ export const TABLE = {
   ],
 };
 
+/** Le questionnaire détaillé (retour du 24/12/2026). Les questions et les phrases sont dans questionnaire-long.ts. À RELIRE. */
+export const QUIZ_LONG = {
+  titre: 'Un conseil plus précis',
+  intro: 'De 14 à 18 questions à cocher, environ 3 minutes. Aucune donnée personnelle demandée ; vos réponses restent dans cet onglet.',
+  ouvrir: 'Répondre au questionnaire détaillé',
+  avancement: 'Question {n} sur {total}',
+  precedent: 'Précédent',
+  suivant: 'Suivant',
+  voir: 'Voir mon offre',
+  modifier: 'Modifier mes réponses',
+  recommencer: 'Recommencer',
+  resultat: 'Votre résultat',
+  bulle: { conseillee: 'Bulle, l’assistant IA : conseillée pour vous', possible: 'Bulle, l’assistant IA : à ajouter si vous voulez' },
+  surMesure: 'Aucune offre ne couvre ceci : {quoi}. Un projet sur mesure avec l’agence le permet.',
+  site: 'Le site internet ou la boutique est un travail de l’agence, à part de l’abonnement.',
+  siteLien: 'Voir les tarifs de l’agence',
+  voirEntreprise: 'Voir l’offre Entreprise en détail',
+};
+
 export const QUIZ = {
   eyebrow: 'Quelle offre pour moi ?', // titre du livret, repris en intitulé
   title: 'Quelle offre pour moi ?',
   intro: 'Trois questions pour vous conseiller. C\'est un conseil : vous restez libre de choisir.',
   yes: 'Oui',
   no: 'Non',
+  conseil: 'Nous vous conseillons',
   questions: [
     'Je veux suivre mes prospects (pipeline, formulaire de contact, prise de rendez-vous en ligne)',
     'Je veux suivre mes dépenses, faire signer mes devis en ligne ou facturer en récurrence',
@@ -378,7 +399,7 @@ export const FAQ: FaqGroup[] = [
       // À RELIRE (D8) : remplace « Les prix sont-ils hors taxes ? ».
       {
         q: 'Les prix incluent-ils la TVA ?',
-        a: 'Oui. Les prix sont affichés toutes taxes comprises (TTC), avec l\'équivalent hors taxes (HT) à côté. Sur votre facture, la TVA figure sur une ligne séparée.',
+        a: 'Les prix sont affichés hors taxes (HT), avec le montant toutes taxes comprises (TTC) en plus petit à côté. La TVA s\'ajoute donc au prix HT : sur votre facture, elle figure sur une ligne séparée.',
       },
       { q: 'Y a-t-il des frais de mise en service ?', a: `Non. ${NOM_PRODUIT} n'a pas de frais de mise en service.` },
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.

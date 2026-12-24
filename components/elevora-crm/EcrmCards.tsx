@@ -21,7 +21,7 @@ import EcrmTrialLink from './EcrmTrialLink';
 /** « (3 au plus » et « cela » » ne se coupent pas en fin de ligne. */
 const insecable = (t: string) => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace('fais cela', 'fais\u00a0cela');
 
-/** Lignes montrées d'emblée ; le reste s'ouvre sur place et figure dans le tableau. */
+/** Lignes montrées d'emblée ; le reste est seulement compté (retour du 24/12/2026) et détaillé dans le tableau. */
 const LIGNES = 5;
 
 interface Props {
@@ -47,10 +47,10 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
         {cartes.map(({ card, nom, price }) => (
           <a key={card.offer} href={`#offre-${card.offer}`} className={card.offer === recommended ? 'est-reco' : ''}>
             <span>{nom}</span>
-            <b><Chiffres cents={price.ttc} /></b>
+            <b><Chiffres cents={price.ht} /></b>
           </a>
         ))}
-        <small>{`${OFFERS.ttc} ${unit}`}</small>
+        <small>{`${OFFERS.ht} ${unit}`}</small>
       </nav>
 
       <div className="tf-cartes">
@@ -88,12 +88,7 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
                   {points.slice(0, LIGNES).map((p) => <li key={p}><Icone nom="ok" />{insecable(p)}</li>)}
                   {note && <li><Icone nom="ok" />{`${CARTES.ia} ${note}`.replace('(3 au', '(3\u00a0au')}</li>}
                 </ul>
-                {points.length > LIGNES && (
-                  <details>
-                    <summary>{fill(CARTES.suite, { n: points.length - LIGNES })}</summary>
-                    <ul>{points.slice(LIGNES).map((p) => <li key={p}><Icone nom="ok" />{p}</li>)}</ul>
-                  </details>
-                )}
+                {points.length > LIGNES && <p className="tf-carte__suite">{fill(CARTES.suite, { n: points.length - LIGNES })}</p>}
               </div>
             </article>
           );

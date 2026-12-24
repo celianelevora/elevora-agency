@@ -746,7 +746,6 @@ export default function AgencePage() {
       <div className="agence-hero-origine">
         <section className="agence-hero">
         <div className="container">
-          <div className="agence-hero-eyebrow">L'agence</div>
           <h1>
             <StaggerText text="Trois personnes." />
             <br />
@@ -768,7 +767,6 @@ export default function AgencePage() {
         <div className="container">
           <div className="agence-origine-grid">
             <div className="agence-origine-left">
-              <span className="eyebrow">Notre histoire</span>
               <h2><StaggerText text="D'où vient" /><br /><span style={{ fontStyle: 'italic' }}><StaggerText text="Elevora." /></span></h2>
             </div>
             <div className="agence-origine-right">
@@ -793,7 +791,6 @@ export default function AgencePage() {
       <section className="agence-founders">
         <div className="container">
           <div className="agence-founders-head">
-            <div className="eyebrow-dark">L'équipe fondatrice</div>
             <h2>
               <StaggerText text="Ceux qui font" />
               <br />
@@ -844,7 +841,6 @@ export default function AgencePage() {
         <div className="container">
           <div className="agence-approche-head">
             <div className="agence-approche-head-left">
-              <span className="eyebrow">Notre approche</span>
               <h2>
                 <StaggerText text="Trois temps," /><br />
                 <span style={{ fontStyle: 'italic', color: 'var(--klein)' }}><StaggerText text="une exigence." /></span>
@@ -874,7 +870,6 @@ export default function AgencePage() {
       <section className="agence-concerns">
         <div className="container">
           <div className="agence-concerns-head">
-            <span className="eyebrow">Vos préoccupations</span>
             <h2>
               <StaggerText text="On a une réponse" /><br />
               <span style={{ fontStyle: 'italic', color: 'var(--klein)' }}><StaggerText text="à chacune." /></span>
@@ -906,7 +901,6 @@ export default function AgencePage() {
       <section className="agence-valeurs">
         <div className="container">
           <div className="agence-valeurs-head">
-            <span className="eyebrow">Ce qui nous tient</span>
             <h2>
               <StaggerText text="Trois valeurs" />
               <br />
@@ -935,10 +929,6 @@ export default function AgencePage() {
         <div className="container">
           <div className="eco-grid">
             <div className="eco-text">
-              <div className="eco-eyebrow">
-                <Icon name="leaf" />
-                Engagement environnemental
-              </div>
               <h2 className="eco-title">
                 <StaggerText text="Vos sites tournent sur" />
                 <br />

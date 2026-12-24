@@ -46,9 +46,6 @@ export default function MethodePage() {
         <div className="methode-hero-bg" aria-hidden="true" />
         <div className="methode-hero-inner">
           <div className="methode-hero-content">
-            <div className="methode-hero-meta">
-              <span className="methode-hero-meta-label">4 étapes · de l’audit à la mise en route</span>
-            </div>
             <h1 className="methode-hero-title">
               <StaggerText text="De l'idée à la mise en ligne," /><br />
               <StaggerText text="un chemin " />
@@ -76,10 +73,6 @@ export default function MethodePage() {
       {/* INTRO RAPIDE : pose le decor avant le scroll des etapes */}
       <section className="methode-intro">
         <div className="container methode-intro-inner">
-          <div className="methode-intro-tag">
-            <span className="methode-intro-tag-dot" />
-            Comment ça se passe
-          </div>
           <h2 className="methode-intro-title">
             <StaggerText text="Chaque étape a un " />
             <span className="italic"><StaggerText text="objectif" /></span>
@@ -114,11 +107,11 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-klein">01</span>
-                <span className="methode-step-tag">Audit et cadrage · ~ 1 semaine</span>
                 <h2 className="methode-step-title">
                   On comprend<br />
                   <span className="italic methode-italic-klein">avant</span> d'agir.
                 </h2>
+                <span className="methode-step-tag">Audit et cadrage · ~ 1 semaine</span>
                 <p className="methode-step-lead">
                   D'abord un audit de votre façon de travailler : votre métier,
                   vos clients, vos outils. Puis le cadrage : on définit les objectifs concrets et les
@@ -134,7 +127,7 @@ export default function MethodePage() {
               <div className="methode-step-right">
                 <div className="methode-deliverable">
                   <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow">Ce que vous repartez avec</span>
+                    <span className="methode-deliverable-eyebrow">Ce avec quoi vous repartez</span>
                   </div>
                   <ul className="methode-deliverable-list">
                     <li><span className="bullet bullet-klein" /> Une note de cadrage qui synthétise tout</li>
@@ -159,11 +152,11 @@ export default function MethodePage() {
             <div className="methode-step methode-step-dark">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">02</span>
-                <span className="methode-step-tag methode-step-tag-light">Conception · selon le projet</span>
                 <h2 className="methode-step-title methode-step-title-light">
                   On dessine.<br />
                   Vous <span className="italic methode-italic-pink">validez.</span>
                 </h2>
+                <span className="methode-step-tag methode-step-tag-light">Conception · selon le projet</span>
                 <p className="methode-step-lead methode-step-lead-light">
                   On monte vos pages en maquettes cliquables sur une URL privée.
                   Vous cliquez, vous naviguez, vous testez en conditions réelles. Deux
@@ -179,7 +172,7 @@ export default function MethodePage() {
               <div className="methode-step-right">
                 <div className="methode-deliverable methode-deliverable-dark">
                   <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-light">Ce que vous repartez avec</span>
+                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-light">Ce avec quoi vous repartez</span>
                   </div>
                   <ul className="methode-deliverable-list methode-deliverable-list-light">
                     <li><span className="bullet bullet-pink" /> Maquettes haute-fidélité cliquables des pages utiles</li>
@@ -204,11 +197,11 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink">03</span>
-                <span className="methode-step-tag">Construction · selon le projet</span>
                 <h2 className="methode-step-title">
                   Du code <span className="italic methode-italic-pink">propre.</span><br />
                   Pas de magie.
                 </h2>
+                <span className="methode-step-tag">Construction · selon le projet</span>
                 <p className="methode-step-lead">
                   Développement par sprints hebdomadaires. Vous voyez votre outil
                   ou votre site progresser semaine après semaine sur une URL privée. Aucune
@@ -224,7 +217,7 @@ export default function MethodePage() {
               <div className="methode-step-right">
                 <div className="methode-deliverable">
                   <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow">Ce que vous repartez avec</span>
+                    <span className="methode-deliverable-eyebrow">Ce avec quoi vous repartez</span>
                   </div>
                   <ul className="methode-deliverable-list">
                     <li><span className="bullet bullet-pink" /> Démos de progression chaque semaine</li>
@@ -249,11 +242,11 @@ export default function MethodePage() {
             <div className="methode-step">
               <div className="methode-step-left">
                 <span className="methode-step-num methode-step-num-pink-deep">04</span>
-                <span className="methode-step-tag methode-step-tag-pink">Mise en route · ~ 1 semaine + suivi 30j</span>
                 <h2 className="methode-step-title">
                   On vous <span className="italic methode-italic-pink-deep">forme.</span><br />
                   On reste là.
                 </h2>
+                <span className="methode-step-tag methode-step-tag-pink">Mise en route · ~ 1 semaine + suivi 30j</span>
                 <p className="methode-step-lead">
                   Mise en ligne, formation à l'administration, suivi 30 jours.
                   Vous êtes autonome avec votre outil, et on reste joignables sans
@@ -263,13 +256,13 @@ export default function MethodePage() {
                   <li>Mise en ligne sur votre nom de domaine</li>
                   <li>Formation à la prise en main (site : 1h30, vidéo offerte)</li>
                   <li>30 jours de suivi corrections inclus</li>
-                  <li>Site : maintenance en option</li>
+                  <li>Maintenance de votre site en option, après les 30 jours</li>
                 </ul>
               </div>
               <div className="methode-step-right">
                 <div className="methode-deliverable methode-deliverable-pink">
                   <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-pink">Ce que vous repartez avec</span>
+                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-pink">Ce avec quoi vous repartez</span>
                   </div>
                   <ul className="methode-deliverable-list">
                     <li><span className="bullet bullet-pink-deep" /> Outil ou site en ligne avec votre nom de domaine</li>
@@ -291,7 +284,6 @@ export default function MethodePage() {
       <div className="methode-banner">
         <div className="methode-banner-bg" aria-hidden="true" />
         <div className="methode-banner-content">
-          <span className="methode-banner-eyebrow">Notre méthode</span>
           <h2 className="methode-banner-title">
             <StaggerText text="Comprendre" /><br />
             <span className="methode-banner-em"><StaggerText text="avant d'agir," /></span><br />
@@ -343,7 +335,6 @@ export default function MethodePage() {
       {/* CTA — Demarrer un projet */}
       <section className="methode-cta">
         <div className="container methode-cta-inner">
-          <span className="methode-cta-eyebrow">Démarrer</span>
           <h2 className="methode-cta-title">
             <StaggerText text="Tout commence par" /><br />
             <StaggerText text="un " />

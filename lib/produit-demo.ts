@@ -327,7 +327,7 @@ export const CARTES = {
   comprend: 'L’offre comprend',
   plus: '{base}, et en plus',
   ia: 'Devis par IA',
-  suite: 'Et {n} autres points',
+  suite: '{n} autres points',
   tableau: 'Comparer ligne par ligne',
 };
 

@@ -28,14 +28,33 @@ export const ACCUEIL = {
 };
 
 export const TARIFS = {
-  seoTitre: `Tarifs ${NOM_PRODUIT} : offres, modules et essai gratuit`,
-  seoDescription: `Les offres ${DE_NOM_PRODUIT} pour indépendants et entreprises, la composition module par module et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  seoTitre: `Tarifs ${NOM_PRODUIT} pour les indépendants`,
+  seoDescription: `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes, et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   intitule: 'Tarifs',
-  titreDebut: 'Offres et ',
-  titreFin: 'tarifs',
-  intro: 'Réglez le volume de devis par IA, comparez les offres et, si vous le souhaitez, composez vos modules un par un.',
+  titreDebut: 'Tarifs pour les ',
+  titreFin: 'indépendants',
+  intro: 'Vous travaillez à votre compte : réglez le volume de devis par IA et comparez les trois offres.',
   questionsAvant: 'Une question sur les prix, l’essai ou la résiliation ? ',
   questionsLien: 'Voir les questions fréquentes',
+};
+
+/** La page sœur des tarifs : l'offre Entreprise et ses métiers (retour du 24/12/2026). */
+export const TARIFS_EQUIPES = {
+  seoTitre: `Tarifs ${NOM_PRODUIT} pour les équipes et les métiers`,
+  seoDescription: `L’offre Entreprise ${DE_NOM_PRODUIT} : un abonnement par licence, prix hors taxes, les métiers couverts et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours.`,
+  intitule: 'Équipes',
+  titreDebut: 'Tarifs pour les ',
+  titreFin: 'équipes',
+  intro: 'Vous êtes plusieurs : chaque personne a son profil et ses droits, et les dossiers sont partagés. Réglez le nombre de licences.',
+};
+
+/** Les deux pages de tarifs portent des noms de même rang, avec un passage de l'une à l'autre. */
+export const TARIFS_PROFILS = {
+  libelle: 'Choisir les tarifs selon votre profil',
+  independants: 'Indépendants',
+  equipes: 'Équipes',
+  versEquipes: { question: 'Vous êtes plusieurs à vous servir du CRM ?', texte: 'L’offre Entreprise donne à chacun son profil et ses droits.', lien: 'Voir les tarifs pour les équipes' },
+  versIndependants: { question: 'Vous travaillez seul ?', texte: 'Trois offres avec un profil de connexion, selon votre volume de devis.', lien: 'Voir les tarifs pour les indépendants' },
 };
 
 export const MODULES_PAGE = {
@@ -121,6 +140,7 @@ export const METIERS_PAGE = {
   compteBientot: 'Bientôt disponible',
   tousModules: 'Voir tous les modules',
   tarifs: 'Voir les tarifs',
+  tarifsEquipes: 'Tarifs pour les équipes',
   videoLien: 'Détail et vidéo',
   pageMetier: 'Page du métier',
 };

@@ -247,8 +247,8 @@ export default function PortfolioPage() {
                   <span className="tag">{p.year}</span>
 
                 </div>
-                <span className="reali-project-tagline" data-revele="monte">{p.tag}</span>
                 <h2 className="reali-project-name"><StaggerText text={p.name} /></h2>
+                <span className="reali-project-tagline" data-revele="monte">{p.tag}</span>
                 <BlurFade inView delay={0.08}>
                   <p className="reali-project-intro">{p.intro}</p>
                 </BlurFade>
@@ -279,7 +279,6 @@ export default function PortfolioPage() {
       <section className="inspirations-section">
         <div className="inspirations-bg" aria-hidden="true" />
         <div className="container inspirations-head">
-          <span className="eyebrow inspirations-eyebrow">Notre univers</span>
           <h2 className="inspirations-title">
             <StaggerText text="Inspirations &" /><br />
             <span className="italic"><StaggerText text="références." /></span>

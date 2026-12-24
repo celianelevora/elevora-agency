@@ -94,7 +94,6 @@ export default function LandingClient() {
         theme="dark"
         glow
         complementCrm
-        eyebrow="Landing page"
         title={
           <>
             Une page.
@@ -112,7 +111,6 @@ export default function LandingClient() {
       {/* 2 — LE PRINCIPE (img-2 blush) — manifeste centré */}
       <SectionBg image={`${IMG}/img-2.webp`} scrim="light-strong" parallax={50} py={150} glow="blush">
         <div style={{ maxWidth: 860, margin: '0 auto', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--pink)', justifyContent: 'center' }}>Le principe</span></Reveal>
           <RevealText as="h2" text="Un site disperse l’attention. Une landing page la concentre." emphasis="concentre." style={{ margin: '24px 0 28px', ...H2('clamp(31px,4.4vw,56px)') }} />
           <Reveal delay={0.2}>
             <p style={{ fontSize: 18, lineHeight: 1.75, color: 'var(--ink-soft)', maxWidth: 600, margin: '0 auto' }}>
@@ -125,7 +123,6 @@ export default function LandingClient() {
       {/* 3 — ANATOMIE (img-3 sombre) — frise verticale qui se dessine */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="dark-strong" parallax={65} py={150} glow="klein-pink">
         <div style={{ textAlign: 'center', maxWidth: 660, margin: '0 auto 62px' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Anatomie d’une landing</span></Reveal>
           <RevealText as="h2" text="Quatre étages, une seule direction." emphasis="seule" style={{ margin: '22px 0 0', color: '#EAE9EE', ...H2('clamp(30px,4vw,50px)') }} />
         </div>
         <AnatomieTimeline />
@@ -134,7 +131,6 @@ export default function LandingClient() {
       {/* 4 — POUR QUELS USAGES (img-4 blush) — colonnes éditoriales */}
       <SectionBg image={`${IMG}/img-4.webp`} scrim="light-strong" parallax={55} py={150} glow="blush">
         <div style={{ maxWidth: 620, margin: '0 auto 60px', textAlign: 'center' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'var(--pink)', justifyContent: 'center' }}>Pour quels usages</span></Reveal>
           <RevealText as="h2" text="Une page taillée pour chaque moment clé." emphasis="clé." style={{ margin: '22px 0 0', ...H2('clamp(30px,4vw,50px)') }} />
         </div>
         <div className="land-usages">
@@ -151,7 +147,6 @@ export default function LandingClient() {
       {/* 5 — CE QU'ON GARANTIT (img-5 sombre) — grand chiffre au dégradé animé */}
       <SectionBg image={`${IMG}/img-5.webp`} scrim="dark-strong" parallax={70} py={156} glow="pink-klein">
         <div style={{ textAlign: 'center', maxWidth: 760, margin: '0 auto' }}>
-          <Reveal><span className="svc-eyebrow" style={{ color: 'rgba(234,233,238,.72)', justifyContent: 'center' }}>Le délai</span></Reveal>
           <Reveal delay={0.1}>
             <div className="flow-text" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: 'clamp(58px,9.5vw,124px)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1, margin: '16px 0 8px' }}>
               2 à 4 semaines
@@ -170,7 +165,6 @@ export default function LandingClient() {
       <SectionBg image={`${IMG}/img-6.webp`} scrim="light-strong" parallax={45} py={150} glow="blush">
         <div className="land-price">
           <div>
-            <Reveal><span className="svc-eyebrow" style={{ color: 'var(--klein)' }}>Tarif & délais</span></Reveal>
             <RevealText as="h2" text="Un prix net, pour convertir vite." emphasis="net," style={{ margin: '20px 0 36px', ...H2('clamp(29px,3.8vw,46px)') }} />
             <Reveal delay={0.1}>
               <div style={{ fontSize: 13, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 600 }}>À partir de</div>
@@ -224,7 +218,6 @@ export default function LandingClient() {
       <CTASection
         bgImage={`${IMG}/img-7.webp`}
         noBleed
-        eyebrow="On lance ?"
         title={`Une campagne en vue ?<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 500;">Donnons-lui une page.</span>`}
         description="Premier échange gratuit. Dites-nous votre objectif, on vous propose la landing page qui convertit — et le devis sous 5 jours."
         primaryLabel="Créer ma landing page"

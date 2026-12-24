@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Espace produit (16/12/2026). Le seuil (/seuil) est une page d'aperçu non indexée : volontairement absent.
     { url: '/elevora-crm/modules', priority: 0.8, changeFrequency: 'monthly' as const },
     { url: '/elevora-crm/tarifs', priority: 0.9, changeFrequency: 'monthly' as const },
+    { url: '/elevora-crm/tarifs/equipes', priority: 0.8, changeFrequency: 'monthly' as const },
     { url: '/elevora-crm/metiers', priority: 0.8, changeFrequency: 'monthly' as const },
     ...METIERS.map((m) => ({ url: `/elevora-crm/metiers/${m.slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
     { url: '/elevora-crm/securite', priority: 0.6, changeFrequency: 'monthly' as const },

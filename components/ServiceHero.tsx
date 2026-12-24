@@ -23,7 +23,6 @@ type CTA = { label: string; href: string };
 interface ServiceHeroProps {
   image: string;
   theme: 'dark' | 'light';
-  eyebrow: string;
   title: ReactNode;
   lead: string;
   primary: CTA;
@@ -42,7 +41,6 @@ interface ServiceHeroProps {
 export default function ServiceHero({
   image,
   theme,
-  eyebrow,
   title,
   lead,
   primary,
@@ -66,7 +64,6 @@ export default function ServiceHero({
   const isDark = theme === 'dark';
   const ink = isDark ? '#EAE9EE' : 'var(--ink)';
   const leadCol = isDark ? 'rgba(234,233,238,.82)' : 'var(--ink-soft)';
-  const eyebrowCol = isDark ? 'rgba(234,233,238,.7)' : 'var(--klein)';
   const baseColor = isDark ? '#1A1A2E' : '#EAE9EE';
 
   const stagger = {
@@ -92,10 +89,6 @@ export default function ServiceHero({
       animate="visible"
     >
       {complementCrm && <LienCrmErp color={ink} />}
-      <motion.span variants={item} className="svc-eyebrow svc-hero-eyebrow" style={{ color: eyebrowCol, marginBottom: 22 }}>
-        {eyebrow}
-      </motion.span>
-
       <motion.h1 variants={item} style={{ margin: '18px 0 30px', maxWidth: 860, color: ink, lineHeight: 1.02 }}>
         {title}
       </motion.h1>

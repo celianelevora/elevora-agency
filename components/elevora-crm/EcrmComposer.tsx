@@ -86,7 +86,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
       </div>
 
       <aside className="tf-bon" id="tf-bon" data-total="" aria-busy={quote.status === 'loading'}>
-        <p className="ecrm-sr" aria-live="polite">{q ? `${QUIZ.summaryTtc} : ${formatEuros(q.ttc_cents)}` : ''}</p>
+        <p className="ecrm-sr" aria-live="polite">{q ? `${QUIZ.summaryHt} : ${formatEuros(q.ht_cents)}` : ''}</p>
         <p className="tf-bon__titre">{TARIFS_PAGE.bon}</p>
         {picked.length > 0 && (
           <ul className="tf-bon__choix">
@@ -130,9 +130,9 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
               </div>
             )}
             <dl className="tf-total">
-              <div><dt>{QUIZ.summaryHt}</dt><dd>{formatEuros(q.ht_cents)}</dd></div>
+              <div className="tf-total__grand"><dt>{QUIZ.summaryHt}</dt><dd><Chiffres cents={q.ht_cents} /></dd></div>
               <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>
-              <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd><Chiffres cents={q.ttc_cents} /></dd></div>
+              <div><dt>{QUIZ.summaryTtc}</dt><dd>{formatEuros(q.ttc_cents)}</dd></div>
             </dl>
             <EcrmTrialLink
               className="cl-btn"
@@ -151,7 +151,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
           zone="tf-composer"
           cible="tf-bon"
           nom={TARIFS_PAGE.bon}
-          prix={q ? `${formatEuros(q.ttc_cents)} TTC` : quote.status === 'error' ? TARIFS_PAGE.prixIndisponible : '…'}
+          prix={q ? `${formatEuros(q.ht_cents)} HT` : quote.status === 'error' ? TARIFS_PAGE.prixIndisponible : '…'}
           unite={picked.length === 1 ? TARIFS_PAGE.unModule : fill(TARIFS_PAGE.modules, { n: picked.length })}
         />
       )}

@@ -35,7 +35,7 @@ const URL_ABS = `https://elevora-agency.com${PATH}`;
 
 function titleFor(catalog: Catalog | null): string {
   const entry = catalog ? entryPrice(catalog) : null;
-  return entry ? fill(SEO.titleWithPrice, { entryTtc: formatEuros(entry.ttc) }) : SEO.titleFallback;
+  return entry ? fill(SEO.titleWithPrice, { entryHt: formatEuros(entry.ht) }) : SEO.titleFallback;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -86,7 +86,7 @@ export default async function ElevoraCrmPage() {
                       <>
                         {' '}
                         {ACCUEIL.prixAvant}
-                        <strong>{formatEuros(entry.ttc)} TTC</strong>
+                        <strong>{formatEuros(entry.ht)} HT</strong>
                         {ACCUEIL.prixApres}
                       </>
                     )}

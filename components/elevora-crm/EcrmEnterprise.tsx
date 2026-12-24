@@ -15,10 +15,14 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import { clampSeats, enterpriseExtraSeat, enterpriseTotal, readSeats, type Period } from '@/lib/elevora-crm/state';
 import type { CatalogOffer } from '@/lib/elevora-crm/types';
 import { OFFERS } from '@/lib/elevora-crm/copy';
+import { PAGES_PRODUIT } from '@/lib/produit';
 import { FACTURE } from '@/lib/produit-demo';
 import EcrmPrice from './EcrmPrice';
 import Icone from '@/components/produit/ciel/icones';
 import EcrmTrialLink from './EcrmTrialLink';
+
+/** La page de chaque métier de la liste, dans le même ordre (les trois métiers du bâtiment partagent la leur). */
+const PAGES_METIER = ['batiment', 'batiment', 'batiment', 'entretien', 'immobilier', 'camping-hebergement', 'traiteur-reception', 'dossiers-juridique', 'commerce'];
 
 interface Props {
   offer: CatalogOffer;
@@ -125,17 +129,21 @@ export default function EcrmEnterprise({ offer, period, vatBasisPoints }: Props)
         <div>
           <h4>{ENTERPRISE.tradesTitle}</h4>
           <ul>
-            {ENTERPRISE.trades.map((t) => (
-              <li key={t}>{t}</li>
+            {ENTERPRISE.trades.map((t, i) => (
+              <li key={t}>
+                <Link href={`${PAGES_PRODUIT.metiers}/${PAGES_METIER[i]}`}>{t}<span aria-hidden="true">→</span></Link>
+              </li>
             ))}
           </ul>
           <p>{ENTERPRISE.tradesOther}</p>
         </div>
-        <div>
-          <h4>{ENTERPRISE.custom.title}</h4>
-          <p>{ENTERPRISE.custom.text.replace(/ ([:?])/g, '\u00a0$1')}</p>
+        <div className="tf-mesure">
+          <div>
+            <h4>{ENTERPRISE.custom.title}</h4>
+            <p>{ENTERPRISE.custom.text.replace(/ ([:?])/g, '\u00a0$1')}</p>
+          </div>
           {/* Devis sur mesure : le formulaire « Démarrer un projet » du site (16/12/2026). */}
-          <Link className="cl-btn cl-btn--verre cl-btn--petit" href="/demarrer-un-projet">{ENTERPRISE.custom.button}</Link>
+          <Link className="cl-btn cl-btn--clair" href="/demarrer-un-projet">{ENTERPRISE.custom.button}</Link>
         </div>
       </div>
     </section>
