@@ -268,6 +268,13 @@ export const RECHERCHE_FAQ = {
 };
 
 export const CAPTURES = {
+  onglets: [
+    { nom: 'Vue d’ensemble', cle: 'vue', icone: 'grille' },
+    { nom: 'Prospects', cle: 'pip', icone: 'gens' },
+    { nom: 'Planning', cle: 'pla', icone: 'agenda' },
+    { nom: 'Factures', cle: 'fac', icone: 'facture' },
+  ],
+  note: 'Écrans du logiciel redessinés pour être essayés ici, avec des données fictives.',
   agrandir: 'Agrandir',
   fermer: 'Fermer',
   zoomPlus: 'Zoomer',
@@ -277,7 +284,7 @@ export const CAPTURES = {
   suivant: 'Écran suivant',
   aide: 'Glissez pour vous déplacer, molette ou double clic pour zoomer',
   aideDoigt: 'Glissez pour vous déplacer, pincez pour zoomer',
-};
+} as const;
 
 /**
  * Les modules expliqués par le besoin (retour du 23/12/2026 : « ça fait juste peur »). Rien ne s'achète ici : ni case,

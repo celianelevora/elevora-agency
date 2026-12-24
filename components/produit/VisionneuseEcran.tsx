@@ -1,15 +1,18 @@
 'use client';
 
 /**
- * Une capture en grand (retour du 23/12/2026) : on s'y déplace en la faisant glisser, on zoome à la molette, au
+ * Un écran en grand (retour du 23/12/2026) : on s'y déplace en la faisant glisser, on zoome à la molette, au
  * pincement, au double clic ou avec les boutons. Elle ne se ferme que par son bouton, par Échap ou par un clic à
  * côté de l'image : jamais parce que la souris est sortie du cadre.
  *
  * `<dialog>` modal : le navigateur garde le clavier à l'intérieur et rend la main au bouton d'ouverture.
  * Position et zoom suivent leur cible avec de l'inertie, sans passer par React : seul `transform` bouge.
+ * L'écran est vivant (EcranVivant) : ses boutons et ses cartes répondent, le reste sert à se déplacer. Dès qu'il ne bouge
+ * plus, il est calé sur les points de l'écran et redessiné à son zoom (classe `est-pose`) : le texte reste net.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import Icone from '@/components/produit/ciel/icones';
+import EcranVivant, { type CleEcran } from './EcranVivant';
 
 export interface TextesVisionneuse {
   fermer: string;
@@ -23,7 +26,9 @@ export interface TextesVisionneuse {
 }
 
 interface Props {
-  images: { src: string; legende: string }[];
+  images: { cle: CleEcran; src: string; legende: string }[];
+  /** Le moteur des écrans n'a pas pu se charger : on montre les captures. */
+  secours: boolean;
   actif: number;
   /** Le cadre d'où part l'image, pour l'ouverture et la fermeture. */
   origine: () => DOMRect | null;
@@ -36,9 +41,11 @@ const L = 1440;
 const H = 900;
 /** Zoom le plus fort, par rapport à la taille réelle de la capture. */
 const ZOOM_MAX = 1.9;
+/** Ce qui répond au clic ou se déplace dans l'écran lui-même. */
+const VIVANT = 'button, .aff, .ev, .jr > p';
 const COURBE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-export default function VisionneuseEcran({ images, actif, origine, onActif, onFermee, textes }: Props) {
+export default function VisionneuseEcran({ images, secours, actif, origine, onActif, onFermee, textes }: Props) {
   const boite = useRef<HTMLDialogElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const plan = useRef<HTMLDivElement>(null);
@@ -58,6 +65,22 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
     const mou = (v: number, m: number) => (Math.abs(v) <= m ? v : elastique ? Math.sign(v) * (m + (Math.abs(v) - m) * 0.28) : Math.sign(v) * m);
     c.x = mou(c.x, mx);
     c.y = mou(c.y, my);
+  }, []);
+
+  const poserPlan = useCallback((net: boolean) => {
+    const p = plan.current;
+    const s = scene.current;
+    if (!p || !s) return;
+    const { v, base } = e.current;
+    const z = base * v.z;
+    const g = window.devicePixelRatio || 1;
+    // immobile : le coin haut gauche tombe sur un point entier de l'écran
+    const cale = (d: number, cote: number, taille: number) => {
+      const bord = cote / 2 + d - (taille * z) / 2;
+      return net ? d + Math.round(bord * g) / g - bord : d;
+    };
+    p.style.transform = `translate(${cale(v.x, s.clientWidth, L).toFixed(3)}px, ${cale(v.y, s.clientHeight, H).toFixed(3)}px) scale(${z.toFixed(5)})`;
+    p.classList.toggle('est-pose', net);
   }, []);
 
   const suivre = useCallback(() => {
@@ -82,11 +105,12 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
         reste = Math.max(reste, Math.abs(r.c[a] - r.v[a]) * (a === 'z' ? 600 : 1));
       }
       if (reste < 0.12) Object.assign(r.v, r.c);
-      if (plan.current) plan.current.style.transform = `translate3d(${r.v.x.toFixed(2)}px, ${r.v.y.toFixed(2)}px, 0) scale(${(r.base * r.v.z).toFixed(4)})`;
+      const fini = reste < 0.12 && doigts.current.size === 0 && Math.abs(r.vx) + Math.abs(r.vy) <= 8;
+      poserPlan(fini);
       r.image = reste < 0.12 && doigts.current.size === 0 && Math.abs(r.vx) + Math.abs(r.vy) <= 8 ? 0 : requestAnimationFrame(pas);
     };
     r.image = requestAnimationFrame(pas);
-  }, [borner]);
+  }, [borner, poserPlan]);
 
   /** Zoome autour d'un point de l'écran (le centre par défaut). */
   const zoomer = useCallback(
@@ -125,7 +149,7 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
       const s = scene.current?.getBoundingClientRect();
       if (!p || !o || !s || e.current.calme) return null;
       const ici = p.style.transform;
-      const la = `translate3d(${o.left + o.width / 2 - s.left - s.width / 2}px, ${o.top + o.height / 2 - s.top - s.height / 2}px, 0) scale(${o.width / L})`;
+      const la = `translate(${o.left + o.width / 2 - s.left - s.width / 2}px, ${o.top + o.height / 2 - s.top - s.height / 2}px) scale(${o.width / L})`;
       return p.animate(sens === 1 ? [{ transform: la }, { transform: ici }] : [{ transform: ici }, { transform: la, opacity: 1, offset: 0.92 }, { transform: la, opacity: 0 }], { duration: sens === 1 ? 520 : 340, easing: COURBE });
     },
     [origine],
@@ -158,7 +182,7 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
       setDepart(Math.round(r.c.z * 100));
     }
     Object.assign(r.v, r.c);
-    plan.current!.style.transform = `translate3d(${r.v.x}px, ${r.v.y}px, 0) scale(${r.base * r.v.z})`;
+    poserPlan(true);
     depuisLeCadre(1);
     const taille = () => {
       mesurer();
@@ -195,6 +219,7 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
 
   const poser = (ev: PointerEvent<HTMLDivElement>) => {
     if (ev.pointerType === 'mouse' && ev.button) return;
+    if (!doigts.current.size && (ev.target as Element).closest(VIVANT)) return;
     ev.currentTarget.setPointerCapture(ev.pointerId);
     doigts.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const [a, b] = [...doigts.current.values()];
@@ -275,10 +300,14 @@ export default function VisionneuseEcran({ images, actif, origine, onActif, onFe
       }}
       onClose={onFermee}
     >
-      <div ref={scene} className="vz__scene" onPointerDown={poser} onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher} onDoubleClick={(ev) => surImage(ev.clientX, ev.clientY) && zoomer(e.current.c.z > 1.3 ? 1 : Math.min(e.current.max, 2), ev.clientX, ev.clientY)}>
+      <div ref={scene} className="vz__scene" onPointerDown={poser} onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher} onDoubleClick={(ev) => !(ev.target as Element).closest(VIVANT) && surImage(ev.clientX, ev.clientY) && zoomer(e.current.c.z > 1.3 ? 1 : Math.min(e.current.max, 2), ev.clientX, ev.clientY)}>
         <div ref={plan} className="vz__plan">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={actif} src={images[actif].src} width={L} height={H} alt={images[actif].legende} draggable={false} className="cl-fondu" />
+          {secours ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={actif} src={images[actif].src} width={L} height={H} alt={images[actif].legende} draggable={false} className="cl-fondu" />
+          ) : (
+            <EcranVivant cle={images[actif].cle} />
+          )}
         </div>
       </div>
       <button type="button" className="vz__fermer" onClick={fermer}>

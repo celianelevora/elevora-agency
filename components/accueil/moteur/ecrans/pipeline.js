@@ -1,7 +1,7 @@
 /** Écran 2 : le suivi des prospects. Les cartes se déplacent à la souris, au doigt et au clavier. */
 import gsap from 'gsap';
-import { $$, av, clamp, el, eur, ic, tete } from './dessin';
-export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, billet, toucher, saisir }) {
+import { $$, av, choix, clamp, el, eur, ic, tete } from './dessin';
+export function creerPipeline({ calme, tactile, occupe, annoncer, vit, compter, flip, billet, toucher, saisir, deuxVues }) {
   const COL = [
     ['contact', 'Contact pris', '#7a8294', 25],
     ['visite', 'Visite', '#2f6fd0', 45],
@@ -27,9 +27,16 @@ export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, b
     gagnee: ['cloisons'],
   };
   const x = el(`<section class="ecran pip" aria-label="Aperçu du pipeline, affaires fictives, cartes déplaçables">
-      <div class="fen couche" data-z="0"><div class="corps">${tete('Commercial', '#2fa37e', 'Pipeline', `<div class="outils"><span class="seg fixe"><i class="ici">${ic('pipe')}Colonnes</i><i>Liste</i></span><span class="pile">${av('CV')}${av('TL')}${av('NR')}</span><span class="noir">${ic('plus')}Nouvelle affaire</span></div>`)}
+      <div class="fen couche" data-z="0"><div class="corps">${tete('Commercial', '#2fa37e', 'Pipeline', `<div class="outils">${choix('Affichage', `${ic('pipe')}Colonnes`, `${ic('liste')}Liste`, 0)}<span class="pile">${av('CV')}${av('TL')}${av('NR')}</span><span class="noir">${ic('plus')}Nouvelle affaire</span></div>`)}
       <div class="kpis"><div class="kpi"><span>Affaires ouvertes</span><b data-k="n"></b></div><div class="kpi"><span>Montant ouvert</span><b data-k="o"></b></div><div class="kpi"><span>Montant probable</span><b data-k="p"></b></div><div class="kpi vert"><span>Gagné ce mois</span><b data-k="g"></b></div></div>
-      <div class="cols">${COL.map(([id, n, c]) => `<div class="col ${id}" data-c="${id}"><p class="col-t">${id === 'gagnee' ? `<i class="rg">${ic('ok')}</i>` : `<i class="d" style="background:${c}"></i>`}<span>${n}</span><b class="nb"></b></p><p class="mt">Montant <b></b></p><div class="pose"></div></div>`).join('')}</div></div></div>
+      <div class="cols">${COL.map(([id, n, c]) => `<div class="col ${id}" data-c="${id}"><p class="col-t">${id === 'gagnee' ? `<i class="rg">${ic('ok')}</i>` : `<i class="d" style="background:${c}"></i>`}<span>${n}</span><b class="nb"></b></p><p class="mt">Montant <b></b></p><div class="pose"></div></div>`).join('')}</div>
+      <div class="vl" role="table" aria-label="Les affaires, en liste"><div class="vl-t" role="row"><span role="columnheader">Affaire</span><span role="columnheader" class="vl-c">Client</span><span role="columnheader" aria-sort="ascending"><button type="button" data-tri="etape">Étape</button></span><span role="columnheader" aria-sort="none"><button type="button" data-tri="montant">Montant</button></span><span role="columnheader" class="vl-p">Probabilité</span><span role="columnheader" class="vl-d">Prévue le</span><span role="columnheader" class="vl-q">Suivi</span></div>
+      ${Object.entries(AFF)
+        .map(
+          ([id, [t, cl, m, , q, d]]) =>
+            `<div class="vl-l" role="row" data-l="${id}"><span role="cell"><b>${t}</b></span><span role="cell" class="vl-c">${cl}</span><span role="cell"><button type="button" class="vl-e"><i></i><span></span>${ic('fleche')}</button></span><span role="cell"><strong>${eur(m)}</strong></span><span role="cell" class="vl-p"><i class="prob"><i></i></i><small></small></span><span role="cell" class="vl-d">${d}</span><span role="cell" class="vl-q">${av(q)}</span></div>`,
+        )
+        .join('')}</div></div></div>
       <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez une carte de côté' : 'Déplacez une carte'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div></section>`);
   const o = { el: x, cadre: [872, 560], main: -1e9 };
   const cols = $$(x, '.col'),
@@ -70,12 +77,61 @@ export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, b
         c.setAttribute('aria-label', `${info(c)[0]}, ${info(c)[1]}, ${eur(info(c)[2])}, étape ${COL[rang(id)][1]}`);
       }
     }
+    if (o.vueB?.()) lister(true);
     x.querySelector('[data-k=n]').textContent = n;
     compter(x.querySelector('[data-k=o]'), ouv);
     compter(x.querySelector('[data-k=p]'), Math.round(pr));
     compter(x.querySelector('[data-k=g]'), g);
     o.suivi?.();
   };
+  // la vue liste : les mêmes affaires, triées ; un clic sur l'étape fait avancer l'affaire
+  const lignes = $$(x, '.vl-l'),
+    vl = x.querySelector('.vl');
+  let tri = 'etape',
+    sens = 1;
+  const lister = (doux = false) => {
+    const e = (l) => rang(ou(C[l.dataset.l])),
+      m = (l) => AFF[l.dataset.l][2];
+    for (const l of lignes) {
+      const i = e(l),
+        [, nom, coul, pc] = COL[i],
+        b = l.querySelector('.vl-e'),
+        fin = i === COL.length - 1;
+      l.classList.toggle('ok', fin);
+      b.querySelector('span').textContent = nom;
+      b.querySelector('i').style.background = coul;
+      b.disabled = fin;
+      b.setAttribute('aria-label', fin ? nom : `${AFF[l.dataset.l][0]} : ${nom}. Passer à « ${COL[i + 1][1]} »`);
+      l.querySelector('small').textContent = `${pc} %`;
+      gsap.to(l.querySelector('.prob i'), { scaleX: pc / 100, duration: vit(0.6), ease: 'power2.out' });
+    }
+    const ordre = () => {
+      vl.append(...[...lignes].sort((a, b) => sens * (tri === 'etape' ? e(a) - e(b) || m(b) - m(a) : m(a) - m(b))));
+    };
+    if (doux) flip(lignes, ordre, { d: 0.6 });
+    else ordre();
+    for (const b of $$(vl, '[data-tri]')) b.parentNode.setAttribute('aria-sort', b.dataset.tri !== tri ? 'none' : sens > 0 ? 'ascending' : 'descending');
+  };
+  for (const b of $$(vl, '[data-tri]'))
+    b.addEventListener('click', () => {
+      toucher(o);
+      sens = tri === b.dataset.tri ? -sens : b.dataset.tri === 'montant' ? -1 : 1;
+      tri = b.dataset.tri;
+      lister(true);
+      b.focus({ preventScroll: true });
+      annoncer(`Liste triée par ${tri === 'etape' ? 'étape' : 'montant'}`);
+    });
+  for (const l of lignes)
+    l.querySelector('.vl-e').addEventListener('click', (e) => {
+      toucher(o);
+      const c = C[l.dataset.l],
+        i = rang(ou(c));
+      if (i < COL.length - 1) poser(c, COL[i + 1][0]);
+      const b = e.currentTarget;
+      (b.disabled ? x.querySelector('[data-vue="1"]') : b).focus({ preventScroll: true });
+      if (!calme) gsap.fromTo(b, { scale: 0.94 }, { scale: 1, duration: 0.45, ease: 'back.out(2.4)', clearProps: 'transform' });
+    });
+  deuxVues(o, { vues: [x.querySelector('.cols'), vl], ligne: '.col, .vl-t, .vl-l', avant: (v) => v && lister(), dire: ['Affaires en colonnes', 'Affaires en liste'] });
   const poser = (c, col, avant = null, dire = true) => {
     const de = ou(c);
     flip(cartes, () => pose(col).insertBefore(c, avant));
@@ -208,6 +264,11 @@ export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, b
     });
   }
   o.raz = (doux) => {
+    if (!doux) {
+      o.voir(0, false);
+      tri = 'etape';
+      sens = 1;
+    }
     const f = () => {
       for (const [id] of COL) DEP[id].forEach((a) => pose(id).append(C[a]));
     };
@@ -225,6 +286,7 @@ export function creerPipeline({ tactile, occupe, annoncer, vit, compter, flip, b
   // sans personne aux commandes, la vitrine avance seule, puis une autre affaire
   const SUITE = [['vitrine', 'prop'], ['vitrine', 'devis'], ['comptoir', 'visite'], ['vitrine', 'gagnee'], ['reunion', 'devis'], ['raz']];
   o.auto = () => {
+    if (o.vueB()) return; // la liste, on la lit
     let k = SUITE[o.pas % SUITE.length];
     o.pas++;
     if (k[0] === 'raz') {

@@ -1,7 +1,7 @@
 /** Écran 3 : le planning. Un rendez-vous ne se pose jamais sur un créneau déjà pris. */
 import gsap from 'gsap';
-import { $$, av, clamp, el, ic, tete } from './dessin';
-export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, toucher, saisir }) {
+import { $$, av, choix, clamp, el, EQ, ic, tete } from './dessin';
+export function creerPlanning({ calme, tactile, occupe, annoncer, vit, flip, billet, toucher, saisir, deuxVues }) {
   const J = [
       ['lun.', 11],
       ['mar.', 12],
@@ -25,10 +25,14 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
     reception: ['Réception', 'Librairie Orvaline', 4, 13.5, 2, 'CV', 'livre'],
   };
   const hh = (v) => `${Math.floor(v)}\u00a0h${v % 1 ? '\u00a0' + String(Math.round((v % 1) * 60)).padStart(2, '0') : ''}`;
+  const LONG = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'],
+    QUI = ['CV', 'TL', 'NR'],
+    heures = () => `<div class="heures">${Array.from({ length: H1 - H0 }, (_, i) => `<small style="top:${(i / (H1 - H0)) * 100}%">${i + H0}\u00a0h</small>`).join('')}</div>`;
   const x = el(`<section class="ecran pla" aria-label="Aperçu du planning, rendez-vous fictifs, blocs déplaçables">
-      <div class="fen couche" data-z="0"><div class="corps">${tete('Pilotage', '#4b78c9', 'Planning', `<div class="outils"><span class="seg fixe"><i>Jour</i><i class="ici">Semaine</i></span><span class="noir">${ic('plus')}Nouvel élément</span></div>`)}
+      <div class="fen couche" data-z="0"><div class="corps">${tete('Pilotage', '#4b78c9', 'Planning', `<div class="outils">${choix('Affichage', 'Semaine', 'Jour', 0)}<span class="noir">${ic('plus')}Nouvel élément</span></div>`)}
       <div class="semaine"><b>11 au 15 janvier 2027</b><span class="charge">${['CV', 'TL', 'NR'].map((k) => `<span data-q="${k}">${av(k)}<i class="jauge"><i></i></i><small></small></span>`).join('')}</span></div>
-      <div class="gril"><div class="heures">${Array.from({ length: H1 - H0 }, (_, i) => `<small style="top:${(i / (H1 - H0)) * 100}%">${i + H0}\u00a0h</small>`).join('')}</div>${J.map(([n, d], i) => `<div class="jr${i === 3 ? ' auj' : ''}" data-j="${i}"><p><small>${n}</small><b>${d}</b></p><div class="pose"></div><small class="tps"></small></div>`).join('')}</div></div></div>
+      <div class="gril">${heures()}${J.map(([n, d], i) => `<div class="jr${i === 3 ? ' auj' : ''}" data-j="${i}"><p><small>${n}</small><b>${d}</b></p><div class="pose"></div><small class="tps"></small></div>`).join('')}</div>
+      <div class="vj"><div class="vj-j" role="group" aria-label="Le jour affiché">${J.map(([n, d], i) => `<button type="button" data-j2="${i}"><small>${n}</small><b>${d}</b><i></i></button>`).join('')}</div><div class="vj-g">${heures()}${QUI.map((q) => `<div class="vj-c" data-q2="${q}"><p>${av(q)}<b>${EQ[q][0]}</b><small></small></p><div class="vj-p"></div></div>`).join('')}</div></div></div></div>
       <p class="indice couche" data-z="40">${ic('main')}<span>${tactile ? 'Glissez un rendez-vous de côté' : 'Déplacez un rendez-vous'}</span></p><div class="billet couche" data-z="60" aria-hidden="true"></div></section>`);
   const o = { el: x, cadre: [872, 580], main: -1e9 };
   const jrs = $$(x, '.jr'),
@@ -55,6 +59,71 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
     h >= H0 &&
     h + S[id].d <= H1 &&
     !Object.entries(S).some(([k, s]) => k !== id && s.j === j && h < s.h + s.d - 0.01 && h + S[id].d > s.h + 0.01);
+  // la vue jour : la même journée, une colonne par personne
+  let jour = 3;
+  const vj = x.querySelector('.vj'),
+    titre = x.querySelector('.semaine > b');
+  const journee = (anime = false) => {
+    const f = () => {
+      for (const b of $$(vj, '[data-j2]')) {
+        const i = +b.dataset.j2,
+          n = Object.values(S).filter((s) => s.j === i).length;
+        b.setAttribute('aria-pressed', String(i === jour));
+        b.querySelector('i').textContent = n ? `${n} rdv` : 'libre';
+        b.setAttribute('aria-label', `${LONG[i]} ${J[i][1]} janvier, ${n ? `${n} rendez-vous` : 'libre'}`);
+      }
+      for (const c of $$(vj, '.vj-c')) {
+        const l = Object.entries(S)
+            .filter(([k, s]) => s.j === jour && EV[k][5] === c.dataset.q2)
+            .sort((a, b) => a[1].h - b[1].h),
+          t = l.reduce((a, [, s]) => a + s.d, 0);
+        c.querySelector('p small').textContent = t ? hh(t) : 'Libre';
+        c.querySelector('.vj-p').replaceChildren(
+          ...l.map(([k, s]) =>
+            el(
+              `<article class="ev ${EV[k][6]}${s.d <= 1 ? ' bref' : s.d < 2 ? ' moyen' : ''}" style="top:calc(${((s.h - H0) / (H1 - H0)) * 100}% + 0.015 * var(--U));height:calc(${(s.d / (H1 - H0)) * 100}% - 0.03 * var(--U))"><b>${EV[k][0]}</b><small class="cl">${EV[k][1]}</small><small class="h">${hh(s.h)} – ${hh(s.h + s.d)}</small></article>`,
+            ),
+          ),
+        );
+      }
+      if (o.vueB?.()) titre.textContent = `${LONG[jour]} ${J[jour][1]} janvier 2027`;
+      const l = $$(vj, '.ev');
+      if (anime) gsap.fromTo(l, { opacity: 0, y: calme ? 0 : 12 }, { opacity: 1, y: 0, duration: calme ? 0.15 : 0.4, stagger: calme ? 0 : 0.05, ease: 'power3.out', clearProps: 'opacity,transform' });
+    };
+    const l = $$(vj, '.ev');
+    gsap.killTweensOf(l);
+    if (anime && l.length) gsap.to(l, { opacity: 0, duration: 0.12, onComplete: f });
+    else f();
+  };
+  const allerJour = (i) => {
+    jour = i;
+    journee(true);
+    totaux();
+    annoncer(`${LONG[i]} ${J[i][1]} janvier`);
+  };
+  for (const b of $$(vj, '[data-j2]'))
+    b.addEventListener('click', () => {
+      toucher(o);
+      if (+b.dataset.j2 !== jour) allerJour(+b.dataset.j2);
+    });
+  // un clic sur l'en-tête d'un jour de la semaine l'ouvre aussi
+  jrs.forEach((r, i) =>
+    r.querySelector('p').addEventListener('click', () => {
+      toucher(o);
+      jour = i;
+      o.voir(1);
+    }),
+  );
+  deuxVues(o, {
+    vues: [x.querySelector('.gril'), vj],
+    ligne: '.jr, .vj-j, .vj-c',
+    avant: (v) => {
+      titre.textContent = '11 au 15 janvier 2027';
+      if (v) journee();
+      totaux();
+    },
+    dire: ['Planning de la semaine', 'Planning du jour'],
+  });
   const totaux = () => {
     jrs.forEach((r, i) => {
       const t = Object.values(S)
@@ -64,11 +133,11 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
     });
     for (const q of ['CV', 'TL', 'NR']) {
       const t = Object.entries(S)
-          .filter(([k, s]) => EV[k][5] === q && jrs[s.j].offsetParent !== null)
+          .filter(([k, s]) => EV[k][5] === q && (o.vueB() ? s.j === jour : jrs[s.j].offsetParent !== null))
           .reduce((a, [, s]) => a + s.d, 0),
         e = x.querySelector(`[data-q=${q}]`);
       e.querySelector('small').textContent = hh(t);
-      gsap.to(e.querySelector('.jauge i'), { scaleX: Math.min(1, t / 10), duration: vit(0.6), ease: 'power2.out' });
+      gsap.to(e.querySelector('.jauge i'), { scaleX: Math.min(1, t / (o.vueB() ? 7 : 10)), duration: vit(0.6), ease: 'power2.out' });
     }
     o.suivi?.();
   };
@@ -194,6 +263,10 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
     });
   }
   o.raz = (doux) => {
+    if (!doux) {
+      o.voir(0, false);
+      jour = 3;
+    }
     const f = () => {
       for (const [id, [, , j, h, d]] of Object.entries(EV)) {
         S[id] = { j, h, d };
@@ -213,6 +286,7 @@ export function creerPlanning({ tactile, occupe, annoncer, vit, flip, billet, to
   };
   const SUITE = [['suivi', 3, 15.5], ['metre', 2, 8.5], ['facade', 3, 10], ['reception', 4, 15], ['raz']];
   o.auto = () => {
+    if (o.vueB()) return; // la journée, on la lit
     const k = SUITE[o.pas % SUITE.length];
     o.pas++;
     if (k[0] === 'raz') {

@@ -53,6 +53,53 @@ export function creerGestes({ hote, calme, tactile, occupe }) {
       .fromTo(b, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: vit(0.4), ease: 'power3.out' })
       .to(b, { opacity: 0, y: -6, duration: vit(0.35) }, 3);
   };
+  /**
+   * Deux vues dans un même écran (Colonnes et Liste, Semaine et Jour) : la première s'efface, la seconde arrive par morceaux.
+   * @param {object} o vues : les deux éléments ; ligne : ce qui arrive un par un ; avant(v) : mettre la vue à jour
+   */
+  const deuxVues = (E, { vues, ligne, avant, dire }) => {
+    let vue = 0,
+      tl = null;
+    const B = $$(E.el, '[data-vue]'),
+      montrer = (v) => {
+        vues.forEach((e, i) => (e.hidden = i !== v));
+        E.el.classList.toggle('vue-b', v === 1);
+        gsap.set(vues, { clearProps: 'opacity,transform' });
+      };
+    E.vueB = () => vue === 1;
+    E.voir = (v, anime = true) => {
+      if (v === vue) return;
+      const de = vues[vue];
+      vue = v;
+      for (const b of B) {
+        b.classList.toggle('ici', +b.dataset.vue === v);
+        b.setAttribute('aria-pressed', String(+b.dataset.vue === v));
+      }
+      tl?.kill();
+      gsap.set($$(E.el, ligne), { clearProps: 'opacity,transform' });
+      if (!anime) {
+        montrer(v);
+        avant?.(v);
+        return;
+      }
+      tl = gsap
+        .timeline()
+        .to(de, { opacity: 0, y: calme ? 0 : -8, duration: 0.14, ease: 'power1.in' })
+        .call(() => {
+          montrer(v);
+          avant?.(v);
+          const l = $$(vues[v], ligne);
+          tl = gsap.fromTo(l, { opacity: 0, y: calme ? 0 : 14 }, { opacity: 1, y: 0, duration: calme ? 0.15 : 0.42, stagger: calme ? 0 : 0.035, ease: 'power3.out', clearProps: 'opacity,transform' });
+        });
+      if (dire) annoncer(dire[v]);
+    };
+    for (const b of B)
+      b.addEventListener('click', () => {
+        toucher(E);
+        E.voir(+b.dataset.vue);
+      });
+    vues[1].hidden = true;
+  };
   const toucher = (E) => {
     E.main = performance.now();
     if (!geste) {
@@ -120,5 +167,5 @@ export function creerGestes({ hote, calme, tactile, occupe }) {
     });
     e.addEventListener('dragstart', (v) => v.preventDefault());
   }
-  return { annoncer, vit, compter, flip, billet, toucher, saisir };
+  return { deuxVues, annoncer, vit, compter, flip, billet, toucher, saisir };
 }

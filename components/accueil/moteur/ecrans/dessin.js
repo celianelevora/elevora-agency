@@ -10,6 +10,7 @@ const P = {
   grille: 'M3 3h7v9H3z|M14 3h7v5h-7z|M14 12h7v9h-7z|M3 16h7v5H3z',
   coche: 'm9 11 3 3L22 4|M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
   agenda: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z|M16 2v4|M8 2v4|M3 10h18',
+  liste: 'M8 6h13|M8 12h13|M8 18h13|M3 6h.01|M3 12h.01|M3 18h.01',
   signe: 'M12 20h9|M16.4 3.6a2 2 0 0 1 3 3L7 19l-4 1 1-4Z',
   gens: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2|M13 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0|M22 21v-2a4 4 0 0 0-3-3.87|M16 3.13a4 4 0 0 1 0 7.75',
   cloche: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9|M10.3 21a1.94 1.94 0 0 0 3.4 0',
@@ -78,4 +79,7 @@ const barre = (actif, court) =>
         `<p class="grp"><i style="background:${c}"></i>${n}</p>${l.map(([i, t]) => `<p class="lien${t === actif ? ' ici' : ''}">${ic(i)}${t}</p>`).join('')}`,
     )
     .join('')}</aside>`;
-export { ic, eur, clamp, av, el, $$, tete, nuage, barre };
+/** Le choix entre les deux vues d'un écran : de vrais boutons, au clavier aussi. */
+const choix = (nom, a, b, sur) =>
+  `<span class="seg" role="group" aria-label="${nom}">${[a, b].map((t, i) => `<button type="button" data-vue="${i}" aria-pressed="${i === sur}"${i === sur ? ' class="ici"' : ''}>${t}</button>`).join('')}</span>`;
+export { choix, EQ, ic, eur, clamp, av, el, $$, tete, nuage, barre };

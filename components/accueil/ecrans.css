@@ -1147,7 +1147,7 @@
 }
 .acc .pla .pose {
   display: block;
-  background: repeating-linear-gradient(180deg, #e4eaf4 0 1px, transparent 1px 10%);
+  background: repeating-linear-gradient(180deg, #e4eaf4 0 1px, transparent 1px 11.111%);
 }
 .acc .ev {
   position: absolute;
@@ -1172,6 +1172,8 @@
   font-size: calc(0.117 * var(--U));
 }
 .acc .ev .cl {
+  color: inherit; /* « cl » est aussi la classe des pages du logiciel */
+  background: none;
   font-size: calc(0.102 * var(--U));
   opacity: 0.82;
   white-space: nowrap;
@@ -2557,4 +2559,405 @@
 }
 .acc .billet {
   white-space: nowrap;
+}
+
+/* ---------- Pipeline en liste, planning du jour (retour de Célian du 24/12/2026) ---------- */
+.acc .ecran [hidden] {
+  display: none !important;
+}
+.acc .seg button {
+  position: relative;
+}
+/* une zone de clic plus haute que le bouton dessiné */
+.acc .seg button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-0.1 * var(--U)) 0;
+}
+.acc .seg button:not(.ici):hover {
+  color: #14161f;
+  background: rgba(255, 255, 255, 0.55);
+}
+.acc .ecran button:focus-visible {
+  outline: calc(0.02 * var(--U)) solid #2f6fd0;
+  outline-offset: calc(0.015 * var(--U));
+}
+.acc .vl {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(0.05 * var(--U)) calc(0.08 * var(--U)) calc(0.06 * var(--U));
+  border-radius: calc(0.18 * var(--U));
+  background: #fff;
+  box-shadow: 0 calc(0.02 * var(--U)) calc(0.05 * var(--U)) rgba(38, 66, 125, 0.05);
+}
+.acc .vl-t,
+.acc .vl-l {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.82fr) minmax(0, 1.3fr) minmax(0, 1.16fr) minmax(0, 0.72fr) minmax(0, 0.86fr) minmax(0, 0.66fr)
+    minmax(0, 0.36fr);
+  align-items: center;
+  gap: calc(0.1 * var(--U));
+  padding: 0 calc(0.1 * var(--U));
+}
+.acc .vl-t {
+  flex: none;
+  height: calc(0.34 * var(--U));
+  font-size: calc(0.108 * var(--U));
+  font-weight: 500;
+  color: var(--gris);
+}
+.acc .vl-t button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.05 * var(--U));
+  margin: 0;
+  padding: calc(0.05 * var(--U)) calc(0.08 * var(--U));
+  margin-left: calc(-0.08 * var(--U));
+  border: 0;
+  border-radius: calc(0.08 * var(--U));
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.acc .vl-t button:hover {
+  background: #eef3fb;
+}
+.acc .vl-t button::after {
+  content: '';
+  width: calc(0.05 * var(--U));
+  height: calc(0.05 * var(--U));
+  border: solid currentColor;
+  border-width: 0 calc(0.013 * var(--U)) calc(0.013 * var(--U)) 0;
+  transform: translateY(-25%) rotate(45deg);
+  opacity: 0.35;
+  transition: transform 0.25s;
+}
+.acc .vl-t [aria-sort='ascending'] button,
+.acc .vl-t [aria-sort='descending'] button {
+  color: #14161f;
+}
+.acc .vl-t [aria-sort='ascending'] button::after,
+.acc .vl-t [aria-sort='descending'] button::after {
+  opacity: 1;
+}
+.acc .vl-t [aria-sort='descending'] button::after {
+  transform: translateY(25%) rotate(225deg);
+}
+.acc .vl-l {
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid #edf1f8;
+  font-size: calc(0.118 * var(--U));
+  background: #fff;
+  transition: background 0.2s;
+}
+.acc .vl-l:hover {
+  background: #f5f8fd;
+}
+.acc .vl-l b,
+.acc .vl-l .vl-c {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acc .vl-l b {
+  font-size: calc(0.124 * var(--U));
+}
+.acc .vl-l .vl-c,
+.acc .vl-l .vl-d {
+  color: var(--gris);
+}
+.acc .vl-l strong {
+  font-size: calc(0.13 * var(--U));
+  white-space: nowrap;
+}
+.acc .vl-e {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.055 * var(--U));
+  max-width: 100%;
+  margin: 0;
+  padding: calc(0.055 * var(--U)) calc(0.07 * var(--U)) calc(0.055 * var(--U)) calc(0.09 * var(--U));
+  border: 0;
+  border-radius: calc(9 * var(--U));
+  background: #eef2f9;
+  font: 500 calc(0.108 * var(--U))/1.2 var(--font-poppins), sans-serif;
+  color: #2a3350;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.acc .vl-e > i {
+  flex: none;
+  width: calc(0.065 * var(--U));
+  height: calc(0.065 * var(--U));
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+.acc .vl-e .ic {
+  width: calc(0.1 * var(--U));
+  height: calc(0.1 * var(--U));
+  opacity: 0.55;
+  transition: translate 0.25s;
+}
+.acc .vl-e:hover:not(:disabled) {
+  background: #dfe9fa;
+  box-shadow: inset 0 0 0 1px rgba(47, 111, 208, 0.28);
+}
+.acc .vl-e:hover:not(:disabled) .ic {
+  translate: calc(0.02 * var(--U)) 0;
+  opacity: 1;
+}
+.acc .vl-e:disabled {
+  background: #dcf5ea;
+  color: #0c6a46;
+  cursor: default;
+}
+.acc .vl-e:disabled .ic {
+  display: none;
+}
+.acc .vl-l .vl-p {
+  display: flex;
+  align-items: center;
+  gap: calc(0.07 * var(--U));
+}
+.acc .vl-l .vl-p small {
+  font-size: calc(0.106 * var(--U));
+  color: var(--gris);
+  min-width: calc(0.32 * var(--U));
+}
+.acc .vl-l .prob {
+  flex: 1;
+  margin: 0;
+}
+.acc .vl-l.ok .prob i {
+  background: linear-gradient(90deg, #7fdcb9, #1f9b6c);
+}
+.acc .vl-l .av {
+  width: calc(0.2 * var(--U));
+  height: calc(0.2 * var(--U));
+  font-size: calc(0.078 * var(--U));
+}
+.acc .vue-b .indice {
+  visibility: hidden;
+}
+.acc .jr > p {
+  cursor: pointer;
+}
+.acc .vj {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.09 * var(--U));
+}
+.acc .vj-j {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(0.05 * var(--U));
+  margin-left: calc(0.42 * var(--U));
+  padding: calc(0.05 * var(--U));
+  border-radius: calc(0.17 * var(--U));
+  background: rgba(250, 252, 255, 0.86);
+}
+.acc .vj-j button {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: calc(0.055 * var(--U));
+  margin: 0;
+  padding: calc(0.075 * var(--U)) calc(0.04 * var(--U));
+  border: 0;
+  border-radius: calc(0.12 * var(--U));
+  background: none;
+  font: 400 calc(0.106 * var(--U))/1.2 var(--font-poppins), sans-serif;
+  color: var(--gris);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.acc .vj-j button b {
+  font-size: calc(0.165 * var(--U));
+  color: #14161f;
+  transition: color 0.25s;
+}
+.acc .vj-j button:hover {
+  background: #fff;
+}
+.acc .vj-j button[aria-pressed='true'] {
+  background: #15161c;
+  color: #c5cbdb;
+}
+.acc .vj-j button[aria-pressed='true'] b {
+  color: #fff;
+}
+.acc .vj-g {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(0.34 * var(--U)) repeat(3, minmax(0, 1fr));
+  gap: calc(0.08 * var(--U));
+}
+.acc .vj-g .heures {
+  margin: calc(0.38 * var(--U)) 0 calc(0.08 * var(--U));
+}
+.acc .vj-c {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(0.08 * var(--U));
+  border-radius: calc(0.15 * var(--U));
+  background: rgba(250, 252, 255, 0.86);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+.acc .vj-c > p {
+  flex: none;
+  height: calc(0.38 * var(--U));
+  display: flex;
+  align-items: center;
+  gap: calc(0.07 * var(--U));
+  padding: 0 calc(0.12 * var(--U));
+  font-size: calc(0.125 * var(--U));
+}
+.acc .vj-c > p small {
+  margin-left: auto;
+  font-size: calc(0.106 * var(--U));
+  color: var(--gris);
+}
+.acc .vj-p {
+  position: relative;
+  flex: 1;
+  background: repeating-linear-gradient(180deg, #e4eaf4 0 1px, transparent 1px 11.111%);
+}
+.acc .vj .ev {
+  cursor: default;
+  gap: calc(0.015 * var(--U));
+  padding: calc(0.075 * var(--U)) calc(0.11 * var(--U));
+}
+.acc .vj .ev b {
+  font-size: calc(0.13 * var(--U));
+}
+.acc .vj .ev .cl {
+  display: block;
+  font-size: calc(0.112 * var(--U));
+}
+.acc .vj .ev .h {
+  margin-top: auto;
+  font-size: calc(0.108 * var(--U));
+}
+.acc .vj .ev.bref {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  padding-block: calc(0.03 * var(--U));
+}
+.acc .vj .ev.bref .cl {
+  display: none;
+}
+.acc .etroit :is(.pip, .pla) .outils {
+  display: flex;
+}
+.acc .etroit :is(.pip, .pla) .outils > :not(.seg) {
+  display: none;
+}
+.acc .etroit :is(.pip, .pla) .seg button {
+  padding: calc(0.095 * var(--U)) calc(0.11 * var(--U));
+}
+.acc .etroit .vl-t,
+.acc .etroit .vl-l {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 0.72fr);
+  gap: calc(0.06 * var(--U));
+  padding: 0 calc(0.04 * var(--U));
+}
+.acc .etroit .vl :is(.vl-c, .vl-p, .vl-d, .vl-q) {
+  display: none;
+}
+.acc .etroit .vl-l b {
+  white-space: normal;
+  line-height: 1.2;
+  font-size: calc(0.112 * var(--U));
+}
+.acc .etroit .vl-l strong {
+  font-size: calc(0.115 * var(--U));
+}
+.acc .etroit .vl-e {
+  font-size: calc(0.1 * var(--U));
+  padding: calc(0.07 * var(--U));
+}
+.acc .etroit .vj-j {
+  margin-left: 0;
+}
+.acc .etroit .vj-j button {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.acc .etroit .vj-j button i {
+  display: none;
+}
+.acc .etroit .vj-g {
+  grid-template-columns: calc(0.28 * var(--U)) repeat(3, minmax(0, 1fr));
+  gap: calc(0.05 * var(--U));
+}
+.acc .etroit .vj-g .heures {
+  margin-top: calc(0.38 * var(--U));
+}
+.acc .etroit .vj-c > p {
+  padding: 0 calc(0.06 * var(--U));
+  font-size: calc(0.108 * var(--U));
+}
+.acc .etroit .vj-c > p :is(.av, small) {
+  display: none;
+}
+.acc .etroit .vj .ev {
+  padding: calc(0.05 * var(--U)) calc(0.06 * var(--U));
+}
+.acc .etroit .vj .ev b {
+  font-size: calc(0.105 * var(--U));
+}
+.acc .etroit .vj .ev.moyen .cl {
+  display: none;
+}
+.acc .etroit .vj .ev .h {
+  font-size: calc(0.088 * var(--U));
+  letter-spacing: -0.02em;
+}
+.acc .etroit .vj .ev.bref {
+  display: flex;
+  justify-content: center;
+}
+.acc .etroit .vj .ev.bref .h {
+  display: none;
+}
+
+/* ---------- hors de la scène : un écran posé dans un cadre de la page (moteur/ecrans/vitrine.js) ---------- */
+.acc.ecran-vivant {
+  --font-poppins: var(--font-cl-poppins);
+  position: absolute;
+  inset: 0;
+  background: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.acc .ecrans.vitrine {
+  opacity: 1;
+  text-align: left;
+}
+.acc .vitrine .ecran {
+  will-change: auto;
+  opacity: 0;
+  font-size: calc(0.13 * var(--U));
+}
+.acc .vitrine .barre-logo {
+  filter: brightness(0) invert(1);
 }

@@ -220,51 +220,6 @@
 .pdt-texture { background: var(--cream) var(--fond-produit-fond-page) top center / 100% auto repeat-y; }
 .pdt-texture .pdt-module, .pdt-texture .pdt-lieux li { background: rgba(255, 255, 255, 0.62); border-color: rgba(255, 255, 255, 0.85); }
 
-/* ---------- « Écran par écran » (structure reprise de 21st.dev, « Features With Panel ») ---------- */
-.pdt-ecrans { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
-.pdt-ecrans__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.pdt-ecrans__choix {
-  width: 100%; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; gap: 4px 16px; min-height: 56px;
-  padding: 18px 18px 18px 0; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer;
-  font: inherit; color: var(--ink-soft); transition: color var(--m-court) var(--m-entree);
-}
-.pdt-ecrans__liste li:last-child .pdt-ecrans__choix { border-bottom: 1px solid var(--line); }
-.pdt-ecrans__num { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: 34px; line-height: 1; color: var(--line-strong); transition: color var(--m-court) var(--m-entree); font-variant-numeric: tabular-nums; }
-.pdt-ecrans__legende { font-size: 16px; line-height: 1.5; }
-.pdt-ecrans__choix:hover { color: var(--ink); }
-.pdt-ecrans__choix:hover .pdt-ecrans__num { color: var(--klein-bright); }
-.pdt-ecrans__choix[aria-selected="true"] { color: var(--ink); }
-.pdt-ecrans__choix[aria-selected="true"] .pdt-ecrans__num { color: var(--klein); }
-.pdt-ecrans__choix[aria-selected="true"] .pdt-ecrans__legende { font-weight: 600; }
-.pdt-ecrans__choix:focus-visible { outline: 2px solid var(--klein); outline-offset: 2px; border-radius: 8px; }
-.pdt-ecrans__scene { position: sticky; top: 96px; }
-.pdt-ecrans__cadre {
-  position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 1px 2px rgba(26, 26, 46, 0.06), 0 40px 80px -48px rgba(13, 43, 80, 0.55);
-}
-.pdt-ecrans__barre { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: rgba(234, 233, 238, 0.8); }
-.pdt-ecrans__barre span { width: 9px; height: 9px; border-radius: 50%; background: var(--night-tint); border: 1px solid var(--line-strong); }
-.pdt-ecrans__ecran {
-  position: relative; aspect-ratio: 16 / 10; display: grid; align-content: end; padding: clamp(20px, 3vw, 36px); overflow: hidden;
-  /* Grille d'interface très fine sur le marbre du fond de page : l'écran attend sa vraie capture. */
-  background:
-    linear-gradient(rgba(27, 79, 138, 0.06) 1px, transparent 1px) 0 0 / 100% 40px,
-    linear-gradient(90deg, rgba(27, 79, 138, 0.06) 1px, transparent 1px) 0 0 / 40px 100%,
-    linear-gradient(135deg, rgba(234, 233, 238, 0.4), rgba(227, 237, 248, 0.85)),
-    var(--fond-produit-fond-page) center / cover;
-}
-.pdt-ecrans__fantome { position: absolute; right: clamp(12px, 2vw, 28px); top: -0.08em; font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(140px, 16vw, 260px); line-height: 1; color: rgba(27, 79, 138, 0.1); pointer-events: none; font-variant-numeric: tabular-nums; }
-.pdt-ecrans__vide { position: relative; margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
-.pdt-ecrans__texte { position: relative; margin: 8px 0 0; font-family: var(--serif); font-weight: 300; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; color: var(--ink); max-width: 26ch; }
-.pdt-ecrans__ecran > * { animation: m-fondu var(--m-standard) var(--m-entree) both; }
-.pdt-ecrans__ecran:has(> img) { padding: 0; }
-.pdt-ecrans__note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
-@media (max-width: 900px) {
-  .pdt-ecrans { grid-template-columns: 1fr; }
-  .pdt-ecrans__scene { position: static; order: -1; }
-}
-
 /* ---------- Bandeau des modules en vente (comme le bandeau défilant de l'accueil agence) ---------- */
 .pdt-defile { overflow: hidden; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: 18px 0; background: rgba(234, 233, 238, 0.6); }
 .pdt-defile__piste { display: flex; width: max-content; animation: pdt-defile 70s linear infinite; }
