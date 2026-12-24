@@ -4,7 +4,7 @@
    (dépôt du CRM : docs/fiche-des-faits.md) : le site affiche un bandeau,
    ne dépose aucun cookie, et enregistre le choix dans le localStorage.
    Aucune validation juridique n'a eu lieu. Ne pas publier avant la
-   livraison finale du CRM, la relecture du juriste et l'accord de Célian.
+   livraison finale du CRM et l'accord de Célian.
    Mise à jour du 08/11/2026 (version 2.1) : cookie qui reconnaît un appareil
    (journal des connexions, limite d'appareils, alerte de nouvel appareil).
    Mise à jour du 21/12/2026 (version 2.3) : relue contre ce que le site dépose
