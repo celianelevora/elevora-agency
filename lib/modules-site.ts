@@ -126,6 +126,14 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Provision sur honoraires',
     ],
   },
+  CA5: {
+    nom: 'Ménage et maintenance',
+    phrase: 'Les départs du jour deviennent une liste de ménage.',
+    puces: [
+      'Liste de ménage, arrivées en tête',
+      'Problème signalé : tâche de maintenance créée',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
