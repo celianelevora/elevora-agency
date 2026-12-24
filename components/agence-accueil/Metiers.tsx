@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import reglages from './images.json';
+import { BANC, CIEL, TEMPLE } from './temple-images';
 
 const TVA = 1.2;
 const euros = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n).replace(/\u202f/g, '\u00a0') + '\u00a0€';
@@ -15,14 +17,14 @@ type Metier = {
 
 const METIERS: Metier[] = [
   {
-    cle: 'main',
+    cle: 'outils',
     nom: 'Outils de gestion',
     texte: 'CRM, facturation, suivi des clients, équipe, opérations. L’outil qui suit votre façon de travailler, sans fonction inutile.',
     prix: { ht: [2000, 17500] },
     liens: [{ href: '/services/crm-outil-de-gestion', texte: 'CRM/ERP sur mesure' }],
   },
   {
-    cle: 'oeil',
+    cle: 'sites',
     nom: 'Sites web',
     texte: 'Ce que vos clients voient de vous avant de vous appeler. Rapide, lisible, et pensé pour qu’ils vous écrivent.',
     prix: { avant: 'dès', ht: [500] },
@@ -33,14 +35,14 @@ const METIERS: Metier[] = [
     ],
   },
   {
-    cle: 'drape',
+    cle: 'applications',
     nom: 'Applications',
     texte: 'Web et mobile, quand aucun logiciel du marché ne fait ce que vous avez en tête.',
     prix: 'prix fixé après étude',
     liens: [{ href: '/services/application-web-mobile', texte: 'Application web et mobile' }],
   },
   {
-    cle: 'couronne',
+    cle: 'identite',
     nom: 'Identité visuelle',
     texte: 'Une image pensée pour votre métier, vos clients et votre ton. Elle accompagne l’outil ou le site que nous construisons.',
     prix: 'prix selon le projet',
@@ -60,78 +62,301 @@ function Prix({ prix }: { prix: Metier['prix'] }) {
   );
 }
 
-const DOSSIER = '/agence/temple';
-/** Les images calculées (scripts/rendu) en trois largeurs : la carte graphique ne reçoit pas plus que l'écran. */
-const images = (nom: string) => ({
-  src: `${DOSSIER}/${nom}.webp`,
-  srcSet: `${DOSSIER}/${nom}-1280.webp 1280w, ${DOSSIER}/${nom}-1920.webp 1920w, ${DOSSIER}/${nom}.webp 2560w`,
-});
-const borne = (x: number) => Math.min(1, Math.max(0, x));
+/* ---------- la caméra ----------
+   Une vue : zoom `s`, le point (u, v) de l'image du temple posé au point (x, y) de l'écran, et la nuit du ciel `n`
+   (1 la nuit, 0 le lever du jour). Colonnes à u = 0,228 · 0,408 · 0,592 · 0,772 ; leur pied à v = 0,57. */
+type Vue = { s: number; u: number; v: number; x: number; y: number; n: number };
+const MUR: Vue = { s: 15, u: 0.5, v: 0.149, x: 0.5, y: 0.5, n: 1 };
+const FACE: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.6, n: 1 };
+const MOMENTS: Vue[] = [
+  { s: 1.4, u: 0.228, v: 0.57, x: 0.74, y: 0.62, n: 0.94 },
+  { s: 1.16, u: 0.408, v: 0.57, x: 0.4, y: 0.49, n: 0.8 },
+  { s: 1.24, u: 0.592, v: 0.57, x: 0.62, y: 0.54, n: 0.08 },
+  { s: 1.42, u: 0.772, v: 0.57, x: 0.27, y: 0.62, n: 0 },
+];
+const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.6, n: 0 };
+/** Le défilement épinglé : où l'on est, à quel moment. */
+const CHEMIN: [number, Vue][] = [
+  [0, MUR], [0.13, FACE], [0.17, FACE], [0.23, MOMENTS[0]], [0.33, MOMENTS[0]], [0.39, MOMENTS[1]], [0.49, MOMENTS[1]],
+  [0.55, MOMENTS[2]], [0.65, MOMENTS[2]], [0.71, MOMENTS[3]], [0.81, MOMENTS[3]], [0.9, FIN], [1, FIN],
+];
+/** Début de chaque métier sur ce chemin, et sa fin. */
+const PARTS = [0.2, 0.36, 0.52, 0.68];
+/** Quand les mots d'un métier sont là : quand la caméra est posée sur sa colonne. */
+const TENUS = [[0.215, 0.35], [0.375, 0.51], [0.535, 0.67], [0.695, 0.83]];
 
-function Calque({ nom, className, style }: { nom: string; className: string; style?: CSSProperties }) {
-  const ciel = nom.startsWith('ciel');
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img {...(ciel ? { src: `${DOSSIER}/${nom}.webp` } : images(nom))} sizes={ciel ? undefined : '(min-aspect-ratio: 5/4) 180vh, 100vw'} alt="" className={className} style={style} loading="lazy" decoding="async" draggable={false} />;
+const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const doux = (x: number) => x * x * (3 - 2 * x);
+const entre = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function surLeChemin(p: number): Vue {
+  let i = 0;
+  while (i < CHEMIN.length - 2 && p > CHEMIN[i + 1][0]) i++;
+  const [pa, a] = CHEMIN[i];
+  const [pb, b] = CHEMIN[i + 1];
+  return versVue(a, b, doux(borne((p - pa) / (pb - pa))));
 }
 
+function versVue(a: Vue, b: Vue, t: number): Vue {
+  // le zoom avance par rapports égaux, et le point visé suit sans à-coup
+  const s = Math.exp(entre(Math.log(a.s), Math.log(b.s), t));
+  const k = a.s === b.s ? t : (1 / s - 1 / a.s) / (1 / b.s - 1 / a.s);
+  return { s, u: entre(a.u, b.u, k), v: entre(a.v, b.v, k), x: entre(a.x, b.x, k), y: entre(a.y, b.y, k), n: entre(a.n, b.n, t) };
+}
+
+type Mer = NonNullable<ReturnType<typeof import('@/components/produit/final/mer').creerMer>>;
+const TEINTES = { page: [0.8, 0.78, 0.8], bas: [0.05, 0.075, 0.17] };
+
 /**
- * 03, nos métiers : un temple au-dessus d'une mer de nuages, quatre colonnes sous un même toit, une par métier.
- * Sur grand écran la scène reste en place pendant qu'on descend : l'aube gagne une colonne après l'autre, et le métier
- * correspondant s'éclaire. Sans script, en mouvement réduit ou sur petit écran : tout est à l'aube et se lit à la suite.
+ * 03, nos métiers : un temple en ruine au-dessus d'une mer de nuages, une colonne par métier.
+ * Grand écran : le mur de la partie précédente devient l'architrave ; on recule, puis la caméra va d'une colonne à
+ * l'autre pendant que l'aube les gagne. Ailleurs (téléphone, mouvement réduit) : le même lieu, derrière les métiers,
+ * et la lumière avance d'un métier au suivant. Le ciel est la mer de nuages du logiciel (mer.js) ; la pierre et le
+ * banc de nuages à son pied sont calculés à l'avance (scripts/rendu).
  */
 export default function Metiers() {
   const piste = useRef<HTMLDivElement>(null);
-  const [actif, setActif] = useState(-1);
 
   useEffect(() => {
     const el = piste.current;
     if (!el) return;
-    const epingle = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
-    let attente = 0;
-    let vue = false;
-    let avant = -1;
+    const scene = el.querySelector<HTMLElement>('.ga-temple__scene')!;
+    const monde = el.querySelector<HTMLElement>('.ga-temple__monde')!;
+    const titre = el.querySelector<HTMLElement>('.ga-temple__titre')!;
+    const toile = el.querySelector<HTMLCanvasElement>('.ga-temple__mer')!;
+    const fiches = [...el.querySelectorAll<HTMLElement>('.ga-metier')];
+    const grand = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px)');
+    const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const eco = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const epingle = () => grand.matches && !calme.matches;
+
+    let vivant = true, vue = false, attente = 0;
+    let moment = -2, nuit = 1, cible = 1, horizon = 0.5, visee = 0.5;
+    let largeur = 0, hauteur = 0, W = 0, H = 0;
+    let avancee = 0;
+
+    const mesurer = () => {
+      largeur = scene.clientWidth;
+      // à la suite, la section est haute de plusieurs écrans : on cadre sur le fond, qui en fait un seul
+      hauteur = epingle() ? scene.clientHeight : el.querySelector<HTMLElement>('.ga-temple__fond')!.clientHeight;
+      // calé sur la hauteur : sur un écran très large, le ciel et le banc de nuages débordent le temple
+      if (grand.matches) { H = hauteur; W = (H * 16) / 9; }
+      else { H = Math.max(hauteur * 0.56, (largeur * 9) / 16); W = (H * 16) / 9; }
+      monde.style.width = `${W}px`;
+      monde.style.height = `${H}px`;
+      scene.style.setProperty('--titre', `${Math.min(H * 0.045, largeur * 0.034)}px`);
+    };
+
+    /** Pose la caméra sur une vue. */
+    const poser = (v: Vue) => {
+      const tx = v.x * largeur - v.u * W * v.s;
+      const ty = v.y * hauteur - v.v * H * v.s;
+      monde.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${v.s.toFixed(4)})`;
+      titre.style.setProperty('--tx', `${(tx + 0.5 * W * v.s).toFixed(1)}px`);
+      titre.style.setProperty('--ty', `${(ty + 0.149 * H * v.s).toFixed(1)}px`);
+      titre.style.setProperty('--ts', borne(1 + (v.s - 1) * 0.07, 1, 1.9).toFixed(3));
+      scene.style.setProperty('--pres', borne((v.s - 1.8) / 1.2).toFixed(3));
+      scene.style.setProperty('--mur', borne((v.s - 4) / 3).toFixed(3));
+      cible = v.n;
+      visee = borne((ty + 0.48 * H * v.s) / hauteur, 0.42, 0.6);
+      scene.style.setProperty('--nuit', v.n.toFixed(3));
+      mouvement = (v.u - 0.5) * -0.7;
+    };
+
+    const eclairer = (m: number, allumees: number) => {
+      scene.dataset.moment = String(m);
+      scene.dataset.aube = String(allumees);
+      if (m !== moment) {
+        moment = m;
+        fiches.forEach((f, i) => f.toggleAttribute('data-actif', i === m));
+      }
+    };
+
+    /* épinglé : le défilement conduit la caméra */
     const peindre = () => {
       attente = 0;
-      const scene = el.firstElementChild as HTMLElement;
+      if (!epingle()) return;
       const course = el.offsetHeight - scene.offsetHeight;
-      const p = borne(-el.getBoundingClientRect().top / Math.max(1, course));
-      // l'aube : une colonne après l'autre, puis le ciel entier
-      for (let i = 0; i < 4; i++) scene.style.setProperty(`--a${i}`, borne((p - 0.04 - i * 0.2) / 0.16).toFixed(3));
-      scene.style.setProperty('--ciel', borne(p / 0.82).toFixed(3));
-      scene.style.setProperty('--entre', borne((p - 0.8) / 0.2).toFixed(3));
-      scene.toggleAttribute('data-jour', p > 0.46);
-      const i = Math.min(3, Math.max(0, Math.floor((p - 0.04) / 0.2)));
-      if (i !== avant) setActif((avant = i));
+      avancee = borne(-el.getBoundingClientRect().top / Math.max(1, course));
+      const p = avancee;
+      poser(surLeChemin(p));
+      eclairer(TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
+      // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
+      const clair = borne(1 - p / 0.11);
+      scene.style.setProperty('--clair', clair.toFixed(3));
+      // le fondu finit exactement au bas de la partie précédente : jamais de fond nu entre les deux pierres
+      const joint = hauteur * 0.36;
+      scene.style.setProperty('--joint', `${borne(el.getBoundingClientRect().top + joint, 0, joint).toFixed(1)}px`);
+      scene.toggleAttribute('data-mur', p < 0.055);
     };
     const demander = () => {
-      if (vue && !attente) attente = requestAnimationFrame(peindre);
+      if (vue && !attente) attente = requestAnimationFrame(epingle() ? peindre : reculer);
+      reveiller();
     };
-    const oublier = () => {
-      const scene = el.firstElementChild as HTMLElement;
-      scene.removeAttribute('style');
-      scene.removeAttribute('data-jour');
-      setActif((avant = -1));
+
+    /* à la suite : chaque métier amène sa vue ; avec mouvement, on commence là aussi le nez sur le mur */
+    let recul = 1;
+    const vueTitre = (): Vue => ({ s: borne(largeur / (0.7 * W), 0.3, 1), u: 0.5, v: 0.57, x: 0.5, y: 0.57, n: 1 });
+    const DEBOUT: Vue[] = [0.228, 0.408, 0.592, 0.772].map((u, i) => ({ s: 1, u, v: 0.57, x: 0.5, y: i === 1 ? 0.35 : 0.42, n: MOMENTS[i].n }));
+    const allerA = (m: number) => {
+      if (epingle() || recul < 1) return;
+      // sans mouvement, le titre descend sous le fondu : le temple se pose plus bas pour ne pas le croiser
+      if (grand.matches) poser(m < 0 ? { ...FACE, y: 0.99 } : MOMENTS[m]);
+      else poser(m < 0 ? (calme.matches ? { ...vueTitre(), y: 0.82 } : vueTitre()) : m === 1 && hauteur < 700 ? { ...DEBOUT[m], y: 0.28 } : DEBOUT[m]);
+      eclairer(m, m + 1);
     };
+    let ici = -1;
+    // écran étroit : on recule depuis un chapiteau, pour qu'une colonne reste au milieu tout du long
+    const CHAPITEAU: Vue = { s: 6, u: 0.408, v: 0.149, x: 0.5, y: 0.2, n: 1 };
+    /** Le titre recule du mur jusqu'au temple entier, au fil du doigt. */
+    const reculer = () => {
+      attente = 0;
+      if (epingle() || calme.matches) return;
+      const haut = el.getBoundingClientRect().top;
+      const q = borne(-haut / (hauteur * 0.5));
+      const joint = hauteur * 0.36;
+      scene.style.setProperty('--joint', `${borne(haut + joint, 0, joint).toFixed(1)}px`);
+      scene.style.setProperty('--clair', (1 - q).toFixed(3));
+      if (q === 1 && recul === 1) return;
+      recul = q;
+      scene.toggleAttribute('data-recul', q < 1);
+      scene.toggleAttribute('data-mur', q < 0.45);
+      if (q < 1) { poser(versVue(grand.matches ? MUR : CHAPITEAU, vueTitre(), doux(q))); eclairer(-1, 0); }
+      else allerA(ici);
+    };
+    const lecteur = new IntersectionObserver(
+      (entrees) => {
+        for (const e of entrees) if (e.isIntersecting) { ici = Number((e.target as HTMLElement).dataset.i); allerA(ici); reveiller(); }
+      },
+      { rootMargin: '-55% 0px -40% 0px' },
+    );
+    el.querySelectorAll<HTMLElement>('[data-i]').forEach((x) => lecteur.observe(x));
+
+    /* ---------- la mer de nuages vivante (grands écrans) ---------- */
+    let mer: Mer | null = null, prete = false, boucle = 0, mouvement = 0;
+    let t = 24, avant = 0, somme = 0, nb = 0, qualite = 0.5, lentes = 0, dernier = 0;
+    const dessiner = (dt: number) => {
+      const k = calme.matches ? 1 : 1 - Math.exp(-dt * 0.004);
+      nuit += (cible - nuit) * k;
+      horizon += (visee - horizon) * k;
+      t += dt / 1000;
+      mer!.image({ t, p: 1, n: nuit, x: mouvement, y: 0, arrive: 1, titre: 0, haut: 0, texte: [9, 9, 0.01, 0.01], site: Math.atan(-(1 - 2 * horizon) * 0.46), voie: 1 });
+    };
+    const tourner = (h: number) => {
+      boucle = 0;
+      if (!vivant || !prete || !vue || document.hidden) return;
+      boucle = requestAnimationFrame(tourner);
+      const dt = avant ? Math.min(100, h - avant) : 16;
+      // au repos, les nuages dérivent à 15 images par seconde : la machine respire
+      const calmee = h - dernier > 1500 && Math.abs(cible - nuit) < 0.01;
+      if (avant && dt < (calmee ? 62 : 15)) return;
+      if (avant && !calmee) {
+        somme += dt;
+        if (++nb === 30) {
+          const moy = somme / nb;
+          lentes = moy > 24 ? lentes + 1 : 0;
+          if (lentes >= 2 && qualite > 0) { qualite = Math.max(0, qualite - 0.25); mer!.finesse(qualite); lentes = 0; }
+          nb = 0; somme = 0;
+        }
+      }
+      avant = h;
+      dessiner(dt);
+    };
+    const lancer = () => {
+      if (!prete || !vue || !vivant) return;
+      if (calme.matches) { let reste = 16; const pas = () => { dessiner(16); if (--reste > 0 && vivant) requestAnimationFrame(pas); }; pas(); return; }
+      if (!boucle) { avant = 0; boucle = requestAnimationFrame(tourner); }
+    };
+    function reveiller() {
+      dernier = performance.now();
+      if (prete && vue && !boucle) lancer();
+    }
+    let demandee = false;
+    const preparer = () => {
+      if (demandee || !reglages.cielVivant || !grand.matches || eco || typeof WebGL2RenderingContext === 'undefined') return;
+      demandee = true;
+      void import('@/components/produit/final/mer').then(async ({ creerMer }) => {
+        if (!vivant) return;
+        mer = creerMer(toile, TEINTES);
+        if (!mer) return;
+        mer.finesse(qualite);
+        if (!(await mer.preparer(() => vivant)) || !vivant || !mer) return;
+        prete = true;
+        nuit = cible;
+        horizon = visee;
+        dessiner(16);
+        scene.classList.add('a-la-mer');
+        lancer();
+      });
+    };
+    const perdu = (e: Event) => { e.preventDefault(); prete = false; mer = null; scene.classList.remove('a-la-mer'); };
+    toile.addEventListener('webglcontextlost', perdu);
+
+    // Le ciel vivant ne se prépare qu'à l'approche, après un premier défilement : au chargement, la page est encore courte
+    // (la scène du haut n'a pas sa hauteur) et un observateur le croyait déjà proche.
+    const approcher = () => {
+      if (scrollY <= 0 || el.getBoundingClientRect().top > innerHeight * 2.5) return;
+      removeEventListener('scroll', approcher);
+      preparer();
+    };
+    addEventListener('scroll', approcher, { passive: true });
+    approcher();
     const vigie = new IntersectionObserver(([e]) => {
-      vue = e.isIntersecting && epingle.matches;
-      demander();
-    }, { rootMargin: '50% 0px' });
-    const changer = () => {
-      vigie.unobserve(el);
-      if (!epingle.matches) oublier();
-      vigie.observe(el);
-    };
+      vue = e.isIntersecting;
+      if (vue) { demander(); lancer(); }
+    });
     vigie.observe(el);
-    epingle.addEventListener('change', changer);
+
+    const regler = () => {
+      mesurer();
+      scene.classList.add('est-pose');
+      if (epingle()) peindre();
+      else {
+        scene.removeAttribute('data-mur');
+        scene.removeAttribute('data-recul');
+        scene.style.setProperty('--clair', '0');
+        scene.style.setProperty('--joint', '0px');
+        recul = 1;
+        if (calme.matches) allerA(ici);
+        else { recul = 0; reculer(); }
+      }
+      if (prete) { mer!.taille(); reveiller(); }
+    };
+    regler();
+    const taille = new ResizeObserver(() => regler());
+    taille.observe(scene);
+    grand.addEventListener('change', regler);
+    calme.addEventListener('change', regler);
     window.addEventListener('scroll', demander, { passive: true });
-    window.addEventListener('resize', demander);
-    if (epingle.matches) peindre();
+    document.addEventListener('visibilitychange', lancer);
+
+    /* au clavier, le métier qui reçoit le focus vient se montrer */
+    const clavier = (e: FocusEvent) => {
+      const fiche = (e.target as HTMLElement).closest<HTMLElement>('.ga-metier');
+      if (!fiche || !epingle() || !(e.target as HTMLElement).matches(':focus-visible')) return;
+      const i = fiches.indexOf(fiche);
+      if (i === moment) return;
+      const p = (TENUS[i][0] + TENUS[i][1]) / 2;
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + p * (el.offsetHeight - scene.offsetHeight), behavior: 'instant' });
+    };
+    el.addEventListener('focusin', clavier);
+
     return () => {
-      vigie.disconnect();
+      vivant = false;
       cancelAnimationFrame(attente);
-      epingle.removeEventListener('change', changer);
+      cancelAnimationFrame(boucle);
+      lecteur.disconnect();
+      removeEventListener('scroll', approcher);
+      vigie.disconnect();
+      taille.disconnect();
+      grand.removeEventListener('change', regler);
+      calme.removeEventListener('change', regler);
       window.removeEventListener('scroll', demander);
-      window.removeEventListener('resize', demander);
+      document.removeEventListener('visibilitychange', lancer);
+      el.removeEventListener('focusin', clavier);
+      toile.removeEventListener('webglcontextlost', perdu);
+      mer?.detruire();
+      scene.classList.remove('a-la-mer', 'est-pose');
     };
   }, []);
 
@@ -139,47 +364,66 @@ export default function Metiers() {
     <section className="ga-temple ga-sombre" aria-labelledby="ga-metiers-titre">
       <div className="ga-temple__piste" ref={piste}>
         <div className="ga-temple__scene">
-          <div className="ga-temple__vue" aria-hidden="true">
-            <Calque nom="ciel-nuit" className="ga-temple__ciel" />
-            <Calque nom="ciel-aube" className="ga-temple__ciel ga-temple__ciel--aube" />
-            <div className="ga-temple__facade">
-              <Calque nom="temple-nuit" className="ga-temple__pierre" />
-              {[0, 1, 2, 3].map((i) => (
-                <Calque key={i} nom="temple-aube" className={`ga-temple__pierre ga-temple__aube ga-temple__aube--${i}`} style={{ opacity: `var(--a${i}, 1)` }} />
-              ))}
+          <div className="ga-temple__fond" aria-hidden="true">
+            <div className="ga-temple__cadre">
+              <picture className="ga-temple__ciel">
+                <source media="(max-aspect-ratio: 1/1)" srcSet={CIEL.nuitDebout} />
+                <img src={CIEL.nuit} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+              </picture>
+              <picture className="ga-temple__ciel ga-temple__ciel--aube">
+                <source media="(max-aspect-ratio: 1/1)" srcSet={CIEL.aubeDebout} />
+                <img src={CIEL.aube} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+              </picture>
+              <canvas className="ga-temple__mer" />
+              <span className="ga-temple__etoile" />
+              <div className="ga-temple__monde">
+                {/* eslint-disable @next/next/no-img-element */}
+                <img className="ga-temple__pierre" src={TEMPLE.nuit.src} srcSet={TEMPLE.nuit.srcSet} sizes="(min-aspect-ratio: 5/4) 160vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                {TEMPLE.aube.map((a, i) => (
+                  <img key={a.src} className="ga-temple__aube" data-colonne={i} style={{ left: a.gauche, width: a.largeur }} src={a.src} srcSet={a.srcSet} sizes="(min-aspect-ratio: 5/4) 56vw, 34vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                ))}
+                <img className="ga-temple__gros ga-temple__gros--pres" src={TEMPLE.pres} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__gros ga-temple__gros--mur" src={TEMPLE.mur} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__banc ga-temple__banc--nuit" src={BANC.nuit.src} srcSet={BANC.nuit.srcSet} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__banc ga-temple__banc--aube" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                {/* eslint-enable @next/next/no-img-element */}
+              </div>
             </div>
           </div>
-          <h2 id="ga-metiers-titre">
-            Quatre métiers, <br />
-            une même main.
-          </h2>
+          <div className="ga-temple__titre" data-i="-1">
+            <h2 id="ga-metiers-titre">
+              Quatre métiers, <br />
+              une même main.
+            </h2>
+          </div>
           <ul className="ga-temple__liste">
             {METIERS.map((m, i) => (
-              <li key={m.cle} className="ga-metier" data-actif={i === actif || undefined} style={{ '--i': i } as CSSProperties}>
-                <h3>{m.nom}</h3>
-                <Prix prix={m.prix} />
-                <p className="ga-metier__texte">{m.texte}</p>
-                <ul className="ga-metier__liens">
-                  {m.liens.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className="ga-lien">
-                        {l.texte}
-                      </Link>
-                      {l.ht && (
-                        <span>
-                          dès {euros(l.ht)} HT
-                          <small>dès {euros(l.ht * TVA)} TTC</small>
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+              <li key={m.cle} className={`ga-metier ga-metier--${m.cle}`} data-i={i} style={{ '--i': i } as CSSProperties}>
+                <div className="ga-metier__corps">
+                  <h3>{m.nom}</h3>
+                  <Prix prix={m.prix} />
+                  <p className="ga-metier__texte">{m.texte}</p>
+                  <ul className="ga-metier__liens">
+                    {m.liens.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="ga-lien">
+                          {l.texte}
+                        </Link>
+                        {l.ht && (
+                          <span>
+                            dès {euros(l.ht)} HT
+                            <small>dès {euros(l.ht * TVA)} TTC</small>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <div className="ga-temple__brume" aria-hidden="true" />
     </section>
   );
 }

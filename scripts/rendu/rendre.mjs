@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { deriver } from './derive.mjs';
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.join(ici, '..', '..');
@@ -23,16 +24,24 @@ function viser(pos, cible, fovV, rapport) {
   return { pos, avant, droite, haut, demi: [h * rapport, h] };
 }
 const CLOCHE = viser([0, 2.15, 8.1], [0, 1.0, 0], 26.4, 1);
-// façade vue de loin (verticales droites) : 27 m de large à l'aplomb des colonnes, le seuil à 60 % de la hauteur
-const TEMPLE = (rapport) => ({ pos: [0, 1.2, 40], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [13.5 / 40, 13.5 / 40 / rapport], decalage: [0, (1.52 - 1.2) / 40] });
+// le temple, vu de loin (verticales droites) : 30 m de large ; le pied des colonnes à 57 % de la hauteur
+const TEMPLE = { pos: [0, 1.5, 40], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [15 / 40, (15 / 40) * (9 / 16)], decalage: [0, -0.008] };
+/** Un morceau de la même vue (u, v depuis le haut à gauche, en fractions), pour le regarder de près sans le flouter. */
+function partie(c, u0, v0, du, dv) {
+  return { ...c, demi: [c.demi[0] * du, c.demi[1] * dv], decalage: [c.decalage[0] + (2 * (u0 + du / 2) - 1) * c.demi[0], c.decalage[1] + (1 - 2 * (v0 + dv / 2)) * c.demi[1]] };
+}
+const temple = (aube, exposition, reste) => ({ scene: 'temple', aube, exposition, echantillons: 48, debruit: 0.2, qualite: 84, ...reste });
 
 const TACHES = {
   cloche: { scene: 'cloche', exposition: 0.84, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-fiche.webp', qualite: 92 },
   verre: { scene: 'verre', largeur: 1500, hauteur: 1500, echantillons: 48, camera: CLOCHE, vers: 'components/produit/securite/cloche-verre.webp', qualite: 90 },
-  'temple-nuit': { scene: 'temple', aube: 0, exposition: 1.25, largeur: 2560, hauteur: 1440, echantillons: 36, debruit: 0.22, camera: TEMPLE(16 / 9), vers: 'public/agence/temple/temple-nuit.webp', qualite: 86 },
-  'temple-aube': { scene: 'temple', aube: 1, exposition: 0.72, largeur: 2560, hauteur: 1440, echantillons: 36, debruit: 0.22, camera: TEMPLE(16 / 9), vers: 'public/agence/temple/temple-aube.webp', qualite: 86 },
-  'ciel-nuit': { scene: 'ciel', aube: 0, exposition: 1.1, largeur: 1920, hauteur: 1080, echantillons: 12, camera: TEMPLE(16 / 9), vers: 'public/agence/temple/ciel-nuit.webp', qualite: 84 },
-  'ciel-aube': { scene: 'ciel', aube: 1, exposition: 0.85, largeur: 1920, hauteur: 1080, echantillons: 12, camera: TEMPLE(16 / 9), vers: 'public/agence/temple/ciel-aube.webp', qualite: 84 },
+  'temple-nuit': temple(0, 1.05, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-nuit.webp' }),
+  'temple-aube': temple(1, 0.6, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-aube.webp' }),
+  // les deux vues rapprochées de l'entrée : l'entablement, puis la seule pierre du titre
+  'temple-pres': temple(0, 1.05, { largeur: 2560, hauteur: 1440, camera: partie(TEMPLE, 0.33, 0, 0.34, 0.34), vers: 'public/agence/temple/temple-pres.webp' }),
+  'temple-mur': temple(0, 1.05, { largeur: 1920, hauteur: 1080, camera: partie(TEMPLE, 0.44, 0.089, 0.12, 0.12), vers: 'public/agence/temple/temple-mur.webp' }),
+  'banc-nuit': { scene: 'banc', aube: 0, exposition: 0.72, largeur: 3840, hauteur: 540, echantillons: 14, camera: partie(TEMPLE, -0.5, 0.5, 2, 0.5), vers: 'public/agence/temple/banc-nuit.webp', qualite: 82 },
+  'banc-aube': { scene: 'banc', aube: 1, exposition: 0.78, largeur: 3840, hauteur: 540, echantillons: 14, camera: partie(TEMPLE, -0.5, 0.5, 2, 0.5), vers: 'public/agence/temple/banc-aube.webp', qualite: 82 },
 };
 
 const noms = (process.argv[2] ?? '').split(',').filter((n) => TACHES[n]);
@@ -54,6 +63,7 @@ try {
     const fichier = apercu || sortie ? path.join(sortie ?? ici, n + '.webp') : path.join(racine, vers);
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
     await sharp(png).webp({ quality: qualite, alphaQuality: 92, effort: 5 }).toFile(fichier);
+    await deriver(n, fichier, qualite);
     console.log(n, t.largeur + 'x' + t.hauteur, t.echantillons, 'passages', Math.round((Date.now() - debut) / 1000) + ' s', Math.round(fs.statSync(fichier).size / 1024) + ' Ko', fichier);
   }
 } finally {
