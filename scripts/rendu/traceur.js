@@ -23,6 +23,12 @@ vec3 marbre(vec3 p, vec3 base){
   float veine=pow(1.-v,9.)*.55+pow(1.-abs(sin(dot(p,vec3(-.5,1.1,.3))*3.1+fbm(p*1.9)*6.)),14.)*.3;
   vec3 c=base*(.9+.2*fbm(p*2.6)); c=mix(c,base*vec3(.46,.49,.56),veine*smoothstep(.25,.7,fbm(p*.9+4.)));
   c*=.95+.1*bruit(p*38.); return c; }
+// noyer : des cernes étirés dans la longueur, déformés par un bruit lent, et une fibre serrée
+vec3 noyer(vec3 p){
+  float c=length(vec2(p.z+.42*fbm(p*vec3(.7,1.,1.3)+2.),p.y*2.+.8))*8.5+fbm(vec3(p.x*.8,p.y*2.,p.z*2.2)+5.)*3.2;
+  float f=fract(c), cerne=smoothstep(0.,.72,f)*(1.-smoothstep(.84,1.,f));
+  float fibre=bruit(vec3(p.x*5.,p.y*55.,p.z*85.))*.6+bruit(vec3(p.x*13.,p.y*120.,p.z*190.))*.4;
+  return mix(vec3(.290,.158,.080),vec3(.118,.058,.029),cerne)*(.70+.58*fibre); }
 vec3 disque(vec3 d, float ouverture){ float u=rnd(), v=rnd()*6.2831853; float c=mix(cos(ouverture),1.,u), s=sqrt(1.-c*c);
   vec3 a=normalize(abs(d.y)<.99?cross(vec3(0,1,0),d):cross(vec3(1,0,0),d)), b=cross(d,a); return normalize(a*cos(v)*s+b*sin(v)*s+d*c); }
 vec3 cosinus(vec3 n){ float u=rnd(), v=rnd()*6.2831853, s=sqrt(u);
@@ -54,13 +60,20 @@ float carte(vec3 p){ vec3 q=vec3(abs(p.x),abs(p.y),p.z); vec2 b=vec2(.694,.879);
   vec2 e=q.xy-b+r; float d2=length(max(e,0.))+min(max(e.x,e.y),0.)-r; vec2 w=vec2(d2,abs(p.z)-.012); return min(max(w.x,w.y),0.)+length(max(w,0.))-.003; }
 vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
 vec2 scene(vec3 p){
-  // socle de marbre à deux ressauts, filet bleu, fiche et deux fiches derrière elle
-  vec2 dCyl=vec2(length(p.xz)-1.54, abs(p.y+.14)-.11);
-  float socle=min(max(dCyl.x,dCyl.y),0.)+length(max(dCyl,0.))-.014;
-  vec2 dPied=vec2(length(p.xz)-1.64, abs(p.y+.235)-.022); socle=min(socle,min(max(dPied.x,dPied.y),0.)+length(max(dPied,0.))-.008);
+  // socle de noyer tourné : un plateau aux bords doux, une gorge, un pied ; un jonc de laiton où se pose la cloche
+  float rayon=length(p.xz);
+  vec2 dCyl=vec2(rayon-1.525, abs(p.y+.092)-.036);
+  float socle=min(max(dCyl.x,dCyl.y),0.)+length(max(dCyl,0.))-.036;
+  vec2 dGorge=vec2(rayon-1.50, abs(p.y+.185)-.03); socle=min(socle,min(max(dGorge.x,dGorge.y),0.)+length(max(dGorge,0.))-.004);
+  vec2 dPied=vec2(rayon-1.625, abs(p.y+.225)-.012); socle=min(socle,min(max(dPied.x,dPied.y),0.)+length(max(dPied,0.))-.024);
   vec2 r=vec2(socle,1.);
-  r=mini(r,vec2(length(vec2(length(p.xz)-1.30,p.y+.026))-.024,2.));
+  r=mini(r,vec2(length(vec2(rayon-1.30,p.y+.026))-.020,2.));
   vec3 q=transpose(tourne())*(p-FC);
+  // le porte-fiches de laiton, et un trombone sur la première fiche
+  r=mini(r,vec2(boite(q-vec3(.09,-.905,-.17),vec3(.47,.075,.235))-.014,2.));
+  { vec3 t=q-vec3(.47,.80,.0); vec2 a=abs(t.xy)-vec2(.0,.115); float grand=length(max(a,0.))+min(max(a.x,a.y),0.)-.052;
+    vec2 b=abs(t.xy+vec2(0.,.022))-vec2(.0,.095); float petit=length(max(b,0.))+min(max(b.x,b.y),0.)-.033;
+    float z=t.z-.024; r=mini(r,vec2(min(length(vec2(grand,z)),length(vec2(petit,z)))-.0068,2.)); }
   r=mini(r,vec2(carte(q),3.));
   r=mini(r,vec2(carte(q-vec3(.095,.050,-.17)),4.));
   r=mini(r,vec2(carte(q-vec3(.19,.100,-.34)),5.));
@@ -80,15 +93,18 @@ void main(){
     ecrire(vec3(.016,.030,.075)*(a*.5+s*.3)*fondu, (a*.5+s*.3)*fondu); return; }
   vec3 col=vec3(0), flux=vec3(1); vec3 p=o+d*t;
   for(int k=0;k<4;k++){
-    vec3 n=normale(p), alb; float brillant=0., rug=.3;
-    if(m<1.5){ alb=marbre(p*2.3,vec3(.74,.75,.80)); brillant=.06; rug=.10; }
-    else if(m<2.5){ alb=vec3(.045,.17,.55); brillant=.25; rug=.18; }
+    vec3 n=normale(p), alb, metal=vec3(1.); float brillant=0., rug=.3;
+    // le bois ciré renvoie un peu plus la lumière en vue rasante ; le laiton brossé la renvoie teintée
+    if(m<1.5){ alb=noyer(p); brillant=.05+.30*pow(1.-clamp(dot(-d,n),0.,1.),4.); rug=.16; }
+    else if(m<2.5){ alb=vec3(.52,.35,.15); metal=vec3(.96,.75,.44); brillant=.82; rug=.20; }
     else {
       vec3 q=transpose(tourne())*(p-FC) - (m<3.5?vec3(0):m<4.5?vec3(.095,.050,-.17):vec3(.19,.100,-.34));
       vec2 uv=vec2(q.x/1.3888+.5, q.y/1.7584+.5);
       vec3 img=pow(texture(uTex,vec2(uv.x,1.-uv.y)).rgb,vec3(2.2));
-      alb = q.z>0. ? img*(m<3.5?.86:m<4.5?.66:.50) : vec3(.62,.67,.78); }
-    if(rnd()<brillant){ d=disque(reflect(d,n),rug); }
+      alb = q.z>0. ? img*(m<3.5?.95:m<4.5?.74:.58) : vec3(.62,.67,.78);
+      // le papier est blanc : la lumière de la pièce le traverse un peu
+      if(q.z>0. && m<3.5) col+=flux*img*.30; }
+    if(rnd()<brillant){ d=disque(reflect(d,n),rug); flux*=metal; if(dot(d,n)<0.) d=reflect(d,n); }
     else {
       vec3 l=disque(SOL,.22); float nl=dot(n,l); float mm;
       if(nl>0. && marche(p+n*.0015,l,mm)<0.) col+=flux*alb*nl*vec3(.62,.58,.52);
@@ -101,7 +117,7 @@ void main(){
 
 const VERRE = COMMUN + STUDIO + `
 const float R=1.18;
-vec3 decor(vec3 p, vec3 r){ if(r.y<-.02){ float t=(-.02-p.y)/r.y; vec3 q=p+r*t; if(length(q.xz)<1.54) return vec3(.55,.60,.72); } return studio(r); }
+vec3 decor(vec3 p, vec3 r){ if(r.y<-.02){ float t=(-.02-p.y)/r.y; vec3 q=p+r*t; if(length(q.xz)<1.54) return noyer(q)*1.5+.02; } return studio(r); }
 void paroi(vec3 p, vec3 n, vec3 d, inout vec3 c, inout vec3 tr){
   if(dot(n,d)>0.) n=-n;
   float cv=clamp(dot(-d,n),0.,1.); float f=.04+.96*pow(1.-cv,5.); float rf=2.*f/(1.+f);
@@ -113,11 +129,10 @@ void paroi(vec3 p, vec3 n, vec3 d, inout vec3 c, inout vec3 tr){
 float bourrelet(vec3 p){ return length(vec2(length(p.xz)-R,p.y-.035))-.034; }
 void main(){
   demarrer(); vec3 o,d; rayon(o,d); vec3 c=vec3(0), tr=vec3(1);
-  // le bouton : une boule de verre pleine et son col
+  // le bouton : une boule de laiton poli
   vec3 C=vec3(0,2.50,0); float b=dot(o-C,d), disc=b*b-(dot(o-C,o-C)-.135*.135);
-  if(disc>0.){ vec3 p=o+d*(-b-sqrt(disc)); vec3 n=normalize(p-C); float f=.04+.96*pow(1.-clamp(dot(-d,n),0.,1.),5.);
-    vec3 d1=refract(d,n,1./1.5); vec3 p2=p+d1*(-2.*dot(p-C,d1)); vec3 n2=normalize(p2-C); vec3 d2=refract(d1,-n2,1.5); if(dot(d2,d2)<.1) d2=reflect(d1,-n2);
-    c=studio(reflect(d,n))*f*1.3+studio(d2)*(1.-f)*vec3(.72,.86,.95)*.8; ecrire(min(c,vec3(5)),.93); return; }
+  if(disc>0.){ vec3 p=o+d*(-b-sqrt(disc)); vec3 n=normalize(p-C); float f=pow(1.-clamp(dot(-d,n),0.,1.),5.);
+    c=studio(disque(reflect(d,n),.05))*mix(vec3(.80,.57,.28),vec3(1.),f)*.86; ecrire(min(c,vec3(5)),1.); return; }
   // cylindre puis calotte, dans l'ordre du rayon
   float t[4]; vec3 ns[4]; int nb=0;
   float A=dot(d.xz,d.xz), B=dot(o.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R);
@@ -314,7 +329,7 @@ void main(){
 
 const FRAGMENTS = { cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC };
 
-/** La fiche, dessinée à plat puis posée sur la carte (mêmes mots qu'avant). */
+/** La fiche, dessinée à plat puis posée sur la carte. */
 function fiche() {
   const c = document.createElement('canvas'); c.width = 900; c.height = 1140;
   const g = c.getContext('2d');
@@ -329,9 +344,13 @@ function fiche() {
   const l = [['Téléphone', '06 00 00 00 00'], ['E-mail', 'nadia@epis-dores.exemple'], ['Devis en cours', 'Façade de vitrine'], ['Dernier échange', 'Mardi, 16 h 20']];
   l.forEach(([a, b], i) => {
     const y = 300 + i * 150; g.fillStyle = '#d5deef'; g.fillRect(66, y - 44, 768, 3);
-    g.fillStyle = '#404763'; g.font = `500 32px ${sans}`; g.fillText(a, 66, y + 12); g.fillStyle = '#0b0d14'; g.font = `700 42px ${sans}`; g.fillText(b, 66, y + 68);
+    g.fillStyle = '#404763'; g.font = `500 32px ${sans}`; g.fillText(a, 66, y + 12); g.fillStyle = '#0b0d14'; g.font = `700 44px ${sans}`; g.fillText(b, 66, y + 70);
   });
-  g.fillStyle = '#d3f2e4'; g.beginPath(); g.roundRect(66, 950, 356, 90, 45); g.fill(); g.fillStyle = '#0a5c40'; g.font = `700 36px ${sans}`; g.fillText('Client fidèle', 124, 1008);
+  // en bas : qui suit cette cliente, et son étiquette
+  g.fillStyle = '#d5deef'; g.fillRect(66, 906, 768, 3);
+  g.fillStyle = '#14704f'; g.beginPath(); g.arc(114, 1002, 48, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 36px ${sans}`; g.textAlign = 'center'; g.fillText('SB', 114, 1015); g.textAlign = 'left';
+  g.fillStyle = '#404763'; g.font = `500 30px ${sans}`; g.fillText('Suivie par', 184, 988); g.fillStyle = '#0b0d14'; g.font = `600 35px ${sans}`; g.fillText('Sami Brossard', 184, 1032);
+  g.fillStyle = '#d3f2e4'; g.beginPath(); g.roundRect(560, 962, 274, 80, 40); g.fill(); g.fillStyle = '#0a5c40'; g.font = `700 33px ${sans}`; g.textAlign = 'center'; g.fillText('Client fidèle', 697, 1014); g.textAlign = 'left';
   return c;
 }
 
