@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useMouvementReduit } from "@/lib/use-mouvement-reduit";
 
 const ENGAGEMENTS = [
   {
@@ -82,6 +83,7 @@ interface EngagementsGridProps {
 export default function EngagementsGrid({ eyebrow = '04 — Pourquoi Elevora', title }: EngagementsGridProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
+  const reduit = useMouvementReduit();
 
   // Animation staggered des cards quand elles apparaissent dans le viewport
   useEffect(() => {
@@ -105,9 +107,11 @@ export default function EngagementsGrid({ eyebrow = '04 — Pourquoi Elevora', t
   // Boucle video personnalisee (RECAP-PROJET.md) :
   // joue 5.5s, fige sur la derniere image 5s, relance.
   // IntersectionObserver : ne tourne que quand la section est visible.
+  // Mouvements réduits ou économie de données : ni chargée ni jouée, l'image fixe (poster) reste.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    const reseau = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!v || reduit || reseau?.saveData) return;
 
     const PLAY_MS = 5500;
     const PAUSE_MS = 5000;
@@ -157,8 +161,9 @@ export default function EngagementsGrid({ eyebrow = '04 — Pourquoi Elevora', t
       approche.disconnect();
       obs.disconnect();
       if (timer) clearTimeout(timer);
+      v.pause();
     };
-  }, []);
+  }, [reduit]);
 
   return (
     <section id="engagements" className="eng-section">
