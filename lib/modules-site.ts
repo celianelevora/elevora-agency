@@ -134,6 +134,15 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Problème signalé : tâche de maintenance créée',
     ],
   },
+  V7: {
+    nom: 'Espace client',
+    phrase: 'Un portail où vos clients retrouvent leurs devis, factures et documents.',
+    puces: [
+      'Accès sécurisé par lien personnel',
+      'Factures à télécharger ; devis à signer avec « Contrats et signature électronique »',
+      'Messages et documents partagés',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
