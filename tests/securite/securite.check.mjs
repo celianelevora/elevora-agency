@@ -75,8 +75,8 @@ await ok(() => {
   const vide = { first_name: 'Test', last_name: ' ', email: 'essai@exemple.fr', message: 'Bonjour' };
   const manquants = champsManquants('contact_simple', (nom) => vide[nom]);
   assert.deepEqual(manquants.map(([nom]) => nom), ['last_name', 'subject']);
-  assert.equal(phraseManquants(manquants), 'Il manque 2 réponses : « Nom », « Objet de la demande ».');
-  assert.equal(phraseManquants(manquants.slice(0, 1)), 'Il manque une réponse : « Nom ».');
+  assert.equal(phraseManquants(manquants), 'Il manque 2 réponses\u00A0: «\u00A0Nom\u00A0», «\u00A0Objet de la demande\u00A0».');
+  assert.equal(phraseManquants(manquants.slice(0, 1)), 'Il manque une réponse\u00A0: «\u00A0Nom\u00A0».');
   assert.deepEqual(champsManquants('contact_simple', () => 'x'), []);
 }, 'champs oubliés nommés comme sur la page');
 
@@ -313,7 +313,7 @@ try {
     const meme = { 'x-forwarded-for': '203.0.113.20' };
     for (let i = 0; i < 6; i++) {
       const r = await json({ ...bon, last_name: '' }, meme);
-      assert.deepEqual([r.status, (await r.json()).error], [400, 'Il manque une réponse : « Nom ».']);
+      assert.deepEqual([r.status, (await r.json()).error], [400, 'Il manque une réponse\u00A0: «\u00A0Nom\u00A0».']);
     }
     assert.equal((await json(bon, meme)).status, 200, 'six oublis ne bloquent pas l’envoi complet');
     const statuts = [];

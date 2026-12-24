@@ -26,6 +26,6 @@ export function champsManquants(type: TypeDemande, lire: (nom: string) => unknow
 }
 
 export function phraseManquants(manquants: ReadonlyArray<readonly [string, string]>): string {
-  const noms = manquants.map(([, libelle]) => `« ${libelle} »`).join(', ');
-  return manquants.length > 1 ? `Il manque ${manquants.length} réponses : ${noms}.` : `Il manque une réponse : ${noms}.`;
+  const noms = manquants.map(([, libelle]) => `«\u00A0${libelle}\u00A0»`).join(', ');
+  return manquants.length > 1 ? `Il manque ${manquants.length} réponses\u00A0: ${noms}.` : `Il manque une réponse\u00A0: ${noms}.`;
 }

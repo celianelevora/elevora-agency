@@ -96,7 +96,7 @@ export default function StartProjectForm() {
         </p>
         {pieceRefusee && (
           <p style={{ color: 'var(--pink-deep)', fontSize: 15, lineHeight: 1.6, marginTop: 12 }}>
-            Votre pièce jointe n&apos;a pas été transmise : son format n&apos;est pas accepté (PDF, Word, PNG ou JPG).
+            Votre pièce jointe n&apos;a pas été transmise&nbsp;: son format n&apos;est pas accepté (PDF, Word, PNG ou JPG).
             Vous pouvez l&apos;envoyer à <a href="mailto:contact@elevora-agency.com">contact@elevora-agency.com</a>.
           </p>
         )}
