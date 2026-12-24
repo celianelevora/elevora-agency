@@ -21,6 +21,7 @@
    Mise à jour du 21/12/2026 (version 2.2, décision de Célian) : phrase de fait sur le stockage local et la requête de lecture
    des prix vers app.elevora-agency.com (sans cookie ; l'adresse IP y arrive).
    Mise à jour du 22/12/2026 (version 2.3) : troisième repère de stockage, l'écran d'ouverture déjà vu.
+   Mise à jour du 24/12/2026 (version 2.4) : le repère de session ne sert plus à l'accueil, seulement à la page d'aperçu /seuil.
    ============================================================================ */
 import type { Metadata } from 'next';
 import { metaPage } from '@/lib/seo';
@@ -57,8 +58,8 @@ export default function ConfidentialitePage() {
       fil={{ name: 'Confidentialité', path: '/confidentialite' }}
       title={`Politique de <span class="italic">confidentialité</span>`}
       intro="La société Elevora attache une importance particulière à la protection de votre vie privée et de vos données personnelles. La présente politique détaille la manière dont nous collectons, utilisons, partageons et protégeons vos données dans le respect du Règlement (UE) 2016/679 (RGPD) et de la loi Informatique et Libertés."
-      lastUpdate="22 décembre 2026"
-      version="2.3"
+      lastUpdate="24 décembre 2026"
+      version="2.4"
       toc={TOC}
     >
       <section id="responsable" className="legal-section">
@@ -103,7 +104,7 @@ export default function ConfidentialitePage() {
 
         <h3>2.3 Données techniques de connexion</h3>
         <p>Lors de votre navigation, des données techniques sont collectées par notre hébergeur dans le cadre de la sécurisation du site : adresse IP, type et version du navigateur, système d'exploitation, pages consultées, date et heure de connexion. Ces données sont conservées dans les journaux d'accès de l'hébergeur pour une durée limitée, qu'il fixe.</p>
-        <p>Le site ne dépose aucun cookie. Il garde seulement dans votre navigateur trois informations techniques (le dernier monde consulté et le fait d'avoir déjà vu l'écran d'ouverture, en stockage local, et un repère de session pour l'animation d'entrée de l'accueil), jamais envoyées à nos serveurs ; le détail est dans la <a href="/cookies">politique de cookies</a>. Les pages du monde produit (Elevora CRM) demandent par ailleurs à l'application (app.elevora-agency.com) les prix publics, par une simple requête de lecture, sans cookie ni identifiant : comme toute requête, elle fait parvenir à l'application votre adresse IP et le type de votre navigateur.</p>
+        <p>Le site ne dépose aucun cookie. Il garde seulement dans votre navigateur trois informations techniques (le dernier monde consulté et le fait d'avoir déjà vu l'écran d'ouverture, en stockage local, et un repère de session pour l'animation d'entrée de la page d'aperçu /seuil, si vous l'ouvrez), jamais envoyées à nos serveurs ; le détail est dans la <a href="/cookies">politique de cookies</a>. Les pages du monde produit (Elevora CRM) demandent par ailleurs à l'application (app.elevora-agency.com) les prix publics, par une simple requête de lecture, sans cookie ni identifiant : comme toute requête, elle fait parvenir à l'application votre adresse IP et le type de votre navigateur.</p>
 
         <h3>2.4 Données issues de notre activité et de notre outil de gestion (CRM)</h3>
         <p>Pour exercer notre activité, nous utilisons un outil de gestion (CRM) dans lequel nous enregistrons, selon votre relation avec nous :</p>

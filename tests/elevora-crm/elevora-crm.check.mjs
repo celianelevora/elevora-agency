@@ -607,7 +607,7 @@ ok(() => {
   assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
   assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
-  assert.ok(page.includes('version="2.6"') && page.includes('lastUpdate="22 décembre 2026"'), 'page Cookies : version et date de mise à jour');
+  assert.ok(page.includes('version="2.7"') && page.includes('lastUpdate="24 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
