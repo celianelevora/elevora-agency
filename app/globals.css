@@ -2552,6 +2552,15 @@ body:has(.home-with-cinematic-footer) {
 }
 @media (max-width: 760px) {
   .faq-bg { aspect-ratio: 1115 / 1300; }
+  /* Le cadre est alors plus haut que l'image, qui s'arrête à 1091/1300 de sa hauteur : fondu pour ne pas voir la coupe. */
+  .faq-bg::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: calc(16.07% - 1px);
+    height: 24%;
+    background: linear-gradient(to bottom, rgba(234,233,238,0), #EAE9EE);
+  }
   .faq-container { padding-top: 48%; }
 }
 
