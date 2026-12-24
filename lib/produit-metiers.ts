@@ -180,7 +180,7 @@ export const DONNEES_METIERS: Record<string, DonneesMetier> = {
     papier: 'Chemise de dossier',
     reperes: [
       { codes: ['JU1'], titre: 'La pièce qui manque', texte: 'Pièces, échéances et référent sont dans le dossier, avec un rappel avant chaque date.' },
-      { codes: ['JU2'], titre: 'Vingt minutes au téléphone', texte: 'Le temps noté se retrouve sur la facture : au forfait, au temps passé ou au résultat.' },
+      { codes: ['JU2'], titre: 'Vingt minutes au téléphone', texte: 'Le temps noté est chiffré, à reporter sur la facture : au forfait, au temps passé ou au résultat.' },
       { codes: ['JU3'], titre: 'Le tampon « confidentiel »', texte: 'L’accès se règle dossier par dossier, et chaque consultation est journalisée.' },
       { codes: ['JU4'], titre: 'Le nom de la partie adverse', texte: 'Avant d’accepter un dossier, une recherche dans tous les autres.' },
     ],

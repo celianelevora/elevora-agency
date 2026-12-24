@@ -117,6 +117,15 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
     nom: 'Contrats d\'entretien',
     phrase: 'Vos contrats récurrents bien suivis, et facturés tout seuls à la fréquence choisie.',
   },
+  JU2: {
+    nom: 'Temps passé et honoraires',
+    phrase: 'Chaque heure comptée et chiffrée, à reporter sur votre facture.',
+    puces: [
+      'Taux horaire noté sur chaque temps passé',
+      'Forfait, temps passé ou résultat',
+      'Provision sur honoraires',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
