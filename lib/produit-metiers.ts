@@ -153,7 +153,7 @@ export const DONNEES_METIERS: Record<string, DonneesMetier> = {
     reperes: [
       { codes: ['RE1'], titre: 'Une date, un lieu, un état', texte: 'Sous option ou confirmé, chaque événement a sa fiche pour l’équipe.' },
       { codes: ['RE2', 'RE5'], titre: '120 invités, puis 134', texte: 'Le devis se calcule par invité, puis s’ajuste au nombre définitif, avant la date limite.' },
-      { codes: ['RE6'], titre: 'Les allergies à ne pas oublier', texte: 'Les contraintes de chaque événement sont notées, et la cuisine reçoit l’alerte.' },
+      { codes: ['RE6'], titre: 'Les allergies à ne pas oublier', texte: 'Les contraintes de chaque événement sont notées, et la cuisine les retrouve dans ses alertes.' },
       { codes: ['RE7', 'RE4'], titre: 'Combien produire, avec qui', texte: 'Les quantités par plat et le nombre de serveurs partent du nombre d’invités.' },
     ],
     ecran: {
