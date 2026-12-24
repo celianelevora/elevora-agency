@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import PhoneInput from './PhoneInput';
+import { envoyerDemande, remonter } from '@/lib/contact-envoi';
 
 const PROJECT_TYPES = [
   'CRM/ERP sur mesure',
@@ -48,6 +49,7 @@ const BUDGETS = [
 export default function StartProjectForm() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [pieceRefusee, setPieceRefusee] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Vérification Astra (20/12/2026) : le formulaire était calé en haut de la fenêtre, sous le menu fixe, qui cachait la première ligne
   // de l'alerte. L'alerte elle-même est amenée sous le menu (scroll-margin-top de .form-error) puis reçoit le focus ; le compteur relance
@@ -71,32 +73,15 @@ export default function StartProjectForm() {
     setSubmitting(true);
     setError(null);
     const form = e.currentTarget;
-    const formData = new FormData(form);
-
-    // Consentement RGPD obligatoire (le form est en noValidate, donc on valide ici).
-    if (!formData.get('rgpd')) {
-      signaler('Merci de cocher la case d’acceptation de la politique de confidentialité pour envoyer votre demande.');
-      setSubmitting(false);
+    const envoi = await envoyerDemande(form, 'start_project');
+    setSubmitting(false);
+    if (!envoi.ok) {
+      signaler(envoi.erreur);
       return;
     }
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        body: formData,
-      });
-      if (res.ok) {
-        setSuccess(true);
-        form.reset();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        signaler('Une erreur est survenue lors de l’envoi. Merci de réessayer dans un instant.');
-      }
-    } catch {
-      signaler('Connexion impossible. Vérifiez votre réseau puis réessayez.');
-    } finally {
-      setSubmitting(false);
-    }
+    setPieceRefusee(envoi.pieceRefusee);
+    setSuccess(true);
+    remonter();
   }
 
   if (success) {
@@ -109,6 +94,12 @@ export default function StartProjectForm() {
           Nous étudions votre demande et vous recontactons sous 48h ouvrées
           avec une première proposition.
         </p>
+        {pieceRefusee && (
+          <p style={{ color: 'var(--pink-deep)', fontSize: 15, lineHeight: 1.6, marginTop: 12 }}>
+            Votre pièce jointe n&apos;a pas été transmise : son format n&apos;est pas accepté (PDF, Word, PNG ou JPG).
+            Vous pouvez l&apos;envoyer à <a href="mailto:contact@elevora-agency.com">contact@elevora-agency.com</a>.
+          </p>
+        )}
       </div>
     );
   }

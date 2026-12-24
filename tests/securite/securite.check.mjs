@@ -14,6 +14,7 @@ import {
   cleanLine, cleanText, contentKind, isAllowedOrigin, isValidEmail, mailtoHref, nameForThirdParty, normalise, safeAttachmentName,
   textForThirdParty,
 } from '../../lib/contact-securite.ts';
+import { champsManquants, phraseManquants } from '../../lib/contact-champs.ts';
 import { getClientIp, rateLimit } from '../../lib/rate-limit.ts';
 import { DEMO_CATALOG, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
@@ -69,6 +70,15 @@ await ok(() => {
   for (const v of ['x', ['', ''], 1, true, { a: 1 }]) assert.deepEqual(normalise([['confirm_field', v]]), { ok: true, bot: true }, JSON.stringify(v));
   assert.equal(normalise([['confirm_field', '']]).bot, false);
 }, 'champs attendus seulement');
+
+await ok(() => {
+  const vide = { first_name: 'Test', last_name: ' ', email: 'essai@exemple.fr', message: 'Bonjour' };
+  const manquants = champsManquants('contact_simple', (nom) => vide[nom]);
+  assert.deepEqual(manquants.map(([nom]) => nom), ['last_name', 'subject']);
+  assert.equal(phraseManquants(manquants), 'Il manque 2 réponses : « Nom », « Objet de la demande ».');
+  assert.equal(phraseManquants(manquants.slice(0, 1)), 'Il manque une réponse : « Nom ».');
+  assert.deepEqual(champsManquants('contact_simple', () => 'x'), []);
+}, 'champs oubliés nommés comme sur la page');
 
 await ok(() => {
   const pdf = new TextEncoder().encode('%PDF-1.7 essai');
@@ -298,6 +308,18 @@ try {
     for (let i = 0; i < 7; i++) statuts.push((await json(bon, { 'x-forwarded-for': `10.0.${i}.1, 203.0.113.9` })).status);
     assert.deepEqual(statuts, [200, 200, 200, 200, 200, 429, 429], 'adresse inventée en tête d\'en-tête');
   }, 'plafond par adresse');
+
+  await ok(async () => {
+    const meme = { 'x-forwarded-for': '203.0.113.20' };
+    for (let i = 0; i < 6; i++) {
+      const r = await json({ ...bon, last_name: '' }, meme);
+      assert.deepEqual([r.status, (await r.json()).error], [400, 'Il manque une réponse : « Nom ».']);
+    }
+    assert.equal((await json(bon, meme)).status, 200, 'six oublis ne bloquent pas l’envoi complet');
+    const statuts = [];
+    for (let i = 0; i < 31; i++) statuts.push((await json({ ...bon, last_name: '' }, { 'x-forwarded-for': '203.0.113.21' })).status);
+    assert.deepEqual([statuts[29], statuts[30]], [400, 429], 'les requêtes incomplètes restent plafonnées');
+  }, 'un champ oublié ne compte pas dans les cinq envois');
 
   await ok(async () => {
     for (const [attendu, reponse] of [

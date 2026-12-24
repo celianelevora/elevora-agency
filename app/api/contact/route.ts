@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { champsManquants, phraseManquants } from '@/lib/contact-champs';
 import {
   MAX_ATTACHMENT_BYTES, MAX_MULTIPART_BODY_BYTES, MAX_TEXT_BODY_BYTES, cleanLine, contentKind, isAllowedOrigin, isValidEmail, mailtoHref,
   nameForThirdParty, normalise, parseEntries, readBodyCapped, safeAttachmentName, textForThirdParty,
@@ -23,6 +24,10 @@ const FROM_CONTACT = 'Elevora <contact@elevora-agency.com>';
 // Les règles (origines, formats, longueurs, pièce jointe) sont dans lib/contact-securite.ts.
 // Plafonds d'envoi, tous visiteurs confondus : ils tiennent même si quelqu'un change d'adresse à chaque essai.
 const HOUR = 60 * 60_000;
+/** Par visiteur, sur dix minutes : demandes complètes, puis requêtes de toute sorte (un champ oublié ne compte que dans les secondes). */
+const VISITOR_WINDOW = 10 * 60_000;
+const MAX_SENDS_PER_VISITOR = 5;
+const MAX_REQUESTS_PER_VISITOR = 30;
 const MAX_NOTIFICATIONS_PER_HOUR = 60;
 const MAX_CONFIRMATIONS_PER_HOUR = 30;
 const MAX_CONFIRMATIONS_PER_RECIPIENT_PER_DAY = 3;
@@ -276,9 +281,11 @@ export async function POST(request: NextRequest) {
       return refuse('Origine non autorisée.', 403);
     }
 
-    // — Rate limiting par IP : 5 envois / 10 minutes —
-    const rl = rateLimit(`contact:${getClientIp(request)}`, { limit: 5, windowMs: 10 * 60_000 });
-    if (!rl.allowed) return tooMany(rl.retryAfter);
+    // — Plafond de requêtes par IP, avant toute lecture. Celui des envois (5) est compté plus bas, une fois la demande complète :
+    //   sinon un visiteur qui oublie un champ épuise ses essais sans avoir rien envoyé. —
+    const ip = getClientIp(request);
+    const requests = rateLimit(`contact-requetes:${ip}`, { limit: MAX_REQUESTS_PER_VISITOR, windowMs: VISITOR_WINDOW });
+    if (!requests.allowed) return tooMany(requests.retryAfter);
 
     // — Format et taille du corps, avant toute lecture en mémoire —
     const contentType = request.headers.get('content-type');
@@ -302,22 +309,16 @@ export async function POST(request: NextRequest) {
 
     const data: Record<string, any> = { ...form.data, features: form.features };
     const formType = data.form_type === 'start_project' ? 'start_project' : 'contact_simple';
-    const required =
-      formType === 'start_project'
-        ? ['first_name', 'last_name', 'email', 'project_type', 'description', 'objective']
-        : ['first_name', 'last_name', 'email', 'subject', 'message'];
-
-    for (const field of required) {
-      if (!data[field] || data[field].trim() === '') return refuse(`Le champ ${field} est requis.`, 400);
-    }
+    const manquants = champsManquants(formType, (nom) => data[nom]);
+    if (manquants.length > 0) return refuse(phraseManquants(manquants), 400);
 
     // Consentement RGPD obligatoire (defense en profondeur : la case est aussi
     // validee cote client, mais un POST direct ne doit pas pouvoir l'eluder).
     if (!['on', 'true', '1'].includes(data.rgpd)) {
-      return refuse('Le consentement au traitement des données (RGPD) est requis.', 400);
+      return refuse('Merci de cocher la case d’acceptation de la politique de confidentialité pour envoyer votre demande.', 400);
     }
 
-    if (!isValidEmail(data.email)) return refuse('Email invalide.', 400);
+    if (!isValidEmail(data.email)) return refuse('L’adresse email n’est pas valide.', 400);
 
     // Sans clé d'envoi, rien ne part : réponse propre (aucun détail de configuration côté visiteur), absence journalisée côté serveur.
     const resend = getResend();
@@ -337,6 +338,10 @@ export async function POST(request: NextRequest) {
       if (filename) attachments.push({ filename, content: buf });
       else data.attachment_note = `${cleanLine(form.file.name).slice(0, 100)} : format non accepté.`;
     }
+
+    // — Envois par visiteur : 5 / 10 minutes, demandes complètes seulement —
+    const sends = rateLimit(`contact:${ip}`, { limit: MAX_SENDS_PER_VISITOR, windowMs: VISITOR_WINDOW });
+    if (!sends.allowed) return tooMany(sends.retryAfter);
 
     const global = rateLimit('contact:notifications', { limit: MAX_NOTIFICATIONS_PER_HOUR, windowMs: HOUR, fixed: true });
     if (!global.allowed) {
@@ -381,7 +386,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ ok: true }, { status: 200 });
+    return NextResponse.json({ ok: true, ...(data.attachment_note ? { piece_refusee: true } : {}) }, { status: 200 });
   } catch (err) {
     console.error('Erreur API /api/contact :', err);
     return refuse('Erreur serveur. Merci de réessayer.', 500);

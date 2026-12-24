@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import PhoneInput from './PhoneInput';
+import { envoyerDemande, remonter } from '@/lib/contact-envoi';
 
 export default function ContactSimpleForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -29,32 +30,14 @@ export default function ContactSimpleForm() {
     setSubmitting(true);
     setError(null);
     const form = e.currentTarget;
-    const formData = new FormData(form);
-
-    // Consentement RGPD obligatoire (le form est en noValidate, donc on valide ici).
-    if (!formData.get('rgpd')) {
-      signaler('Merci de cocher la case d’acceptation de la politique de confidentialité pour envoyer votre message.');
-      setSubmitting(false);
+    const envoi = await envoyerDemande(form, 'contact_simple');
+    setSubmitting(false);
+    if (!envoi.ok) {
+      signaler(envoi.erreur);
       return;
     }
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        body: formData,
-      });
-      if (res.ok) {
-        setSuccess(true);
-        form.reset();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        signaler('Une erreur est survenue lors de l’envoi. Merci de réessayer dans un instant.');
-      }
-    } catch {
-      signaler('Connexion impossible. Vérifiez votre réseau puis réessayez.');
-    } finally {
-      setSubmitting(false);
-    }
+    setSuccess(true);
+    remonter();
   }
 
   if (success) {
