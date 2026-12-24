@@ -7,6 +7,7 @@ import Icone from '@/components/produit/ciel/icones';
 import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
 import MemeLogiciel from '@/components/produit/metiers/MemeLogiciel';
+import Decor from '@/components/produit/decors/Decor';
 import Papier from '@/components/produit/metiers/Papiers';
 import { SITE, breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
@@ -60,8 +61,9 @@ export default async function MetiersPage() {
       <noscript><style>{'.ml__choix{display:none!important}'}</style></noscript>
 
       <div className={`cl cl-ciel me ${poppinsEcran.variable}`}>
-        {/* 1. La table de travail : sept papiers, un par métier */}
+        {/* 1. La grande table vue de haut : sept chemises, une par métier, toutes visibles sans défiler */}
         <section className="me-table" aria-labelledby="pdt-metiers-page-titre">
+          <Decor scene="table" />
           <div className="me-table__grille">
             <Revele className="me-texte">
               <h1 className="cl-titre" id="pdt-metiers-page-titre" data-revele="lignes">
@@ -83,10 +85,12 @@ export default async function MetiersPage() {
                   <li key={m.slug} className={`me-p me-p--${m.slug}`} style={{ '--k': i } as React.CSSProperties}>
                     <Link href={`${PATH}/${m.slug}`}>
                       <span className="me-p__pose"><Papier metier={m.slug} vignette /></span>
-                      <span className="me-p__nom">{textes.nom}<Icone nom="fleche" /></span>
-                      <span className="me-p__texte">{textes.accroche}</span>
-                      <span className={`cl-puce ${n > 0 ? 'cl-puce--vert' : 'cl-puce--gris'}`}>
-                        {n === 0 ? METIERS_PAGE.compteBientot : n === 1 ? METIERS_PAGE.compteDisponible : remplir(METIERS_PAGE.compteDisponibles, { n })}
+                      <span className="me-p__poche">
+                        <span className="me-p__nom">{textes.nom}<Icone nom="fleche" /></span>
+                        <span className="me-p__texte">{textes.accroche}</span>
+                        <span className={`cl-puce ${n > 0 ? 'cl-puce--vert' : 'cl-puce--gris'}`}>
+                          {n === 0 ? METIERS_PAGE.compteBientot : n === 1 ? METIERS_PAGE.compteDisponible : remplir(METIERS_PAGE.compteDisponibles, { n })}
+                        </span>
                       </span>
                     </Link>
                   </li>
