@@ -113,6 +113,10 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
     nom: 'Annulations et avoirs',
     phrase: 'La retenue d’annulation calculée selon votre barème.',
   },
+  O4: {
+    nom: 'Contrats d\'entretien',
+    phrase: 'Vos contrats récurrents bien suivis, et facturés tout seuls à la fréquence choisie.',
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
