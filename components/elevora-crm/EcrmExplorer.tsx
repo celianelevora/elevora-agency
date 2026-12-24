@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { COMPOSER, OFFERS, QUIZ, TABLE } from '@/lib/elevora-crm/copy';
 import { CATALOGUE_REPLI, CRM_API_BASE, CRM_API_DEMO, loadCatalog, requestQuote } from '@/lib/elevora-crm/api';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
+import { PAGES_PRODUIT } from '@/lib/produit';
+import { TARIFS_PROFILS } from '@/lib/produit-textes';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
 import {
   answersCode as toCode,
@@ -24,6 +26,7 @@ import {
   type Period,
 } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
+import type { ProfilTarifs } from './EcrmBascule';
 import EcrmCards from './EcrmCards';
 import EcrmComposer from './EcrmComposer';
 import EcrmEnterprise from './EcrmEnterprise';
@@ -68,7 +71,10 @@ function Segmented<T extends string>({
  * S6 (20/12/2026) : sans catalogue du serveur, la grille v3 écrite dans le site (`CATALOGUE_REPLI`)
  * s'affiche à la place de « Réessayer » ; dès que le serveur répond, ses prix la remplacent.
  */
-export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog?: Catalog | null }) {
+export default function EcrmExplorer({ initialCatalog = null, vue = 'independants' }: { initialCatalog?: Catalog | null; vue?: ProfilTarifs }) {
+  // Deux pages (24/12/2026) : les trois offres à un profil ici, l'offre Entreprise et ses métiers sur la page sœur.
+  const equipes = vue === 'equipes';
+  const passage = TARIFS_PROFILS[equipes ? 'versIndependants' : 'versEquipes'];
   const [load, setLoad] = useState<Load>(
     initialCatalog ? { status: 'ready', catalog: initialCatalog } : { status: 'ready', catalog: CATALOGUE_REPLI, fallback: true },
   );
@@ -157,8 +163,8 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
       <section className="cl-sec tf-config" id="offres" aria-labelledby="ecrm-offers-title">
         <div className="container">
           <h2 className="ecrm-sr" id="ecrm-offers-title">{OFFERS.title}</h2>
-          <div className="tf-reglages">
-            {catalog && step && (
+          <div className={`tf-reglages${equipes ? ' tf-reglages--equipes' : ''}`}>
+            {!equipes && catalog && step && (
               <EcrmSlider positions={positions} index={index} onChange={(i) => { setIndex(i); setMovedTo(null); setChoice(null); }} />
             )}
             <div className="tf-rythme">
@@ -195,8 +201,13 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
             </div>
           )}
 
-          {catalog && step && <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />}
-          {catalog && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
+          {!equipes && catalog && step && <EcrmCards catalog={catalog} step={step} volume={volume} period={period} recommended={recommended} answers={code} />}
+          {equipes && catalog && enterprise && <EcrmEnterprise offer={enterprise} period={period} vatBasisPoints={catalog.vat_rate_basis_points} />}
+
+          <aside className="tf-passage">
+            <p><b>{passage.question}</b> {passage.texte}</p>
+            <Link href={equipes ? PAGES_PRODUIT.tarifs : PAGES_PRODUIT.tarifsEquipes} className="cl-btn cl-btn--verre cl-btn--petit">{passage.lien}</Link>
+          </aside>
 
           {catalog && (
             <div className="tf-sous">
@@ -219,7 +230,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </div>
       </section>
 
-      {catalog && (
+      {!equipes && catalog && (
         <section className="cl-sec tf-compare" aria-labelledby="ecrm-table-title">
           <div className="container">
             <h2 className="cl-titre cl-titre--moyen" id="ecrm-table-title">{TABLE.title}</h2>
@@ -233,7 +244,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </section>
       )}
 
-      {catalog && (
+      {!equipes && catalog && (
         <section className="cl-sec tf-quiz" aria-labelledby="ecrm-quiz-title">
           <div className="container">
             <div className="tf-quiz__tete">
@@ -257,7 +268,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
         </section>
       )}
 
-      {showComposer && catalog && (
+      {!equipes && showComposer && catalog && (
         <section className="cl-sec tf-compo" aria-labelledby="ecrm-compose-title">
           <div className="container">
             <div className="tf-compo__tete">

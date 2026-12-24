@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
+import EcrmBascule from '@/components/elevora-crm/EcrmBascule';
 import EcrmExplorer from '@/components/elevora-crm/EcrmExplorer';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { breadcrumbSchema } from '@/lib/seo';
@@ -39,7 +40,7 @@ export default async function TarifsProduitPage() {
             { name: TARIFS.intitule, path: PATH },
           ]),
           // Serveur muet : la page affiche la grille v3 du site, les données structurées la reprennent.
-          softwareSchema(catalog ?? CATALOGUE_REPLI, URL_ABS, TARIFS.seoDescription, catalog !== null),
+          softwareSchema(catalog ?? CATALOGUE_REPLI, URL_ABS, TARIFS.seoDescription, catalog !== null, 'independants'),
         ]}
       />
       <div className={`cl cl-ciel cl-ciel--court tf ${poppinsEcran.variable}`}>
@@ -49,12 +50,12 @@ export default async function TarifsProduitPage() {
             { forme: 'b', style: { right: '-6vw', top: '70px', width: 'min(520px, 60vw)' } },
           ]} />
           <div className="container">
-            <p className="tf-tete__marque">{NOM_PRODUIT}</p>
             <h1 className="cl-titre" id="pdt-tarifs-titre">
               {TARIFS.titreDebut}
               <em>{TARIFS.titreFin}</em>
             </h1>
             <p className="cl-chapo">{TARIFS.intro}</p>
+            <EcrmBascule actif="independants" />
           </div>
         </header>
 

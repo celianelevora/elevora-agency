@@ -89,6 +89,7 @@ export default async function MetierPage({ params }: Props) {
                   <div className="me-actions" data-revele="monte">
                     <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
                     <Link href={PAGES_PRODUIT.tarifs} className="cl-btn cl-btn--verre">{METIERS_PAGE.tarifs}</Link>
+                    <Link href={PAGES_PRODUIT.tarifsEquipes} className="cl-lien">{METIERS_PAGE.tarifsEquipes}</Link>
                   </div>
                   <p className="cl-petit" data-revele="monte">{HERO.belowButton}{aucun && ` ${METIERS_PAGE.essaiPortee}`}</p>
                 </Revele>

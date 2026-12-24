@@ -13,13 +13,21 @@ import type { Catalog } from './elevora-crm/types';
 const safeText = (s: string) => s.replace(/[<>&\u2028\u2029]/g, '').slice(0, 80);
 
 /** SoftwareApplication (consigne § 8) : prix mensuels publiés hors taxes (ceux que la page affiche en grand), jamais le prix du document supplémentaire. */
-export function softwareSchema(catalog: Catalog | null, urlAbs: string, description: string, serveurRepond = catalog !== null): Record<string, unknown> {
+export function softwareSchema(
+  catalog: Catalog | null,
+  urlAbs: string,
+  description: string,
+  serveurRepond = catalog !== null,
+  /** Page Tarifs : seules les offres qu'elle affiche sont balisées (deux pages depuis le 24/12/2026). */
+  portee: 'toutes' | 'independants' | 'equipes' = 'toutes',
+): Record<string, unknown> {
   const price = (cents: number) => (cents / 100).toFixed(2);
   // Entreprise : forfait pour un nombre minimal de licences, affiché dans un onglet. Sans réponse du serveur, la page ne l'écrit pas : non balisée.
-  const ent = catalog && serveurRepond ? enterpriseOffer(catalog) : null;
+  // Sur la page des équipes, le forfait est affiché d'emblée : balisé même d'après la grille du site.
+  const ent = catalog && portee !== 'independants' && (serveurRepond || portee === 'equipes') ? enterpriseOffer(catalog) : null;
   const offers = catalog
     ? [
-        ...individualOffers(catalog).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ht_cents, detail: '' })),
+        ...(portee === 'equipes' ? [] : individualOffers(catalog)).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ht_cents, detail: '' })),
         ...(ent ? [{ name: `${NOM_PRODUIT} Entreprise`, cents: ent.monthly_price_ht_cents, detail: `Forfait mensuel pour ${ent.min_seats} licences` }] : []),
       ].map((o) => ({
         '@type': 'Offer',

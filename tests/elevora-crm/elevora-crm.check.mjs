@@ -221,7 +221,7 @@ ok(() => {
   const read = (p) => readFileSync(join(ROOT, p), 'utf8');
   const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*') && !l.trim().startsWith('{/*')).join('\n');
   const nouveaux = [
-    'app/(accueils)/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx',
+    'app/(accueils)/elevora-crm/page.tsx', 'app/elevora-crm/layout.tsx', 'app/elevora-crm/modules/page.tsx', 'app/elevora-crm/tarifs/page.tsx', 'app/elevora-crm/tarifs/equipes/page.tsx', 'components/elevora-crm/EcrmBascule.tsx',
     'app/seuil/page.tsx', 'components/CommutateurUnivers.tsx', 'components/produit/ProduitHeader.tsx', 'components/Footer.tsx', 'components/elevora-crm/EcrmFinal.tsx',
     'components/produit/VideoModule.tsx', 'lib/produit-textes.ts', 'lib/produit-seo.ts',
     'app/elevora-crm/metiers/page.tsx', 'app/elevora-crm/metiers/[metier]/page.tsx', 'app/elevora-crm/securite/page.tsx',
@@ -801,6 +801,17 @@ ok(() => {
   assert.ok(!/<details|<summary/.test(cartes) && cartes.includes('<p className="tf-carte__suite">'), 'aucun volet à ouvrir sur les cartes');
   assert.ok(readFileSync(join(ROOT, 'lib/produit-demo.ts'), 'utf8').includes("suite: '{n} autres points',"), '« 4 autres points »');
 }, 'carte : autres points en texte simple');
+
+// 24/12/2026 : deux pages de tarifs de même rang, chacune avec son passage vers l'autre et ses seules offres balisées.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  assert.ok(read('app/elevora-crm/tarifs/page.tsx').includes('<EcrmBascule actif="independants" />'), 'indépendants : passage vers les équipes');
+  assert.ok(read('app/elevora-crm/tarifs/equipes/page.tsx').includes('<EcrmBascule actif="equipes" />'), 'équipes : passage vers les indépendants');
+  assert.ok(read('app/elevora-crm/tarifs/equipes/page.tsx').includes("catalog !== null, 'equipes')"), 'équipes : seule l’offre Entreprise est balisée');
+  assert.ok(read('app/sitemap.ts').includes("url: '/elevora-crm/tarifs/equipes'") && read('app/llms.txt/route.ts').includes('PAGES_PRODUIT.tarifsEquipes'), 'plan du site et llms.txt');
+  const explorer = read('components/elevora-crm/EcrmExplorer.tsx');
+  assert.ok(explorer.includes('{!equipes && catalog && step && <EcrmCards') && explorer.includes('{equipes && catalog && enterprise && <EcrmEnterprise'), 'chaque page montre ses offres');
+}, 'deux pages de tarifs');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

@@ -15,6 +15,9 @@ import { signupFallback } from '@/lib/elevora-crm/links';
 import { clampSeats, enterpriseExtraSeat, enterpriseTotal, readSeats, type Period } from '@/lib/elevora-crm/state';
 import type { CatalogOffer } from '@/lib/elevora-crm/types';
 import { OFFERS } from '@/lib/elevora-crm/copy';
+import { METIERS } from '@/lib/metiers-produit';
+import { PAGES_PRODUIT } from '@/lib/produit';
+import { METIERS_PAGE, METIERS_TEXTES } from '@/lib/produit-textes';
 import { FACTURE } from '@/lib/produit-demo';
 import EcrmPrice from './EcrmPrice';
 import Icone from '@/components/produit/ciel/icones';
@@ -130,6 +133,12 @@ export default function EcrmEnterprise({ offer, period, vatBasisPoints }: Props)
             ))}
           </ul>
           <p>{ENTERPRISE.tradesOther}</p>
+          <p className="tf-ent__metiers">
+            <b>{METIERS_PAGE.pagesParMetier}</b>
+            {METIERS.map((m) => (
+              <Link key={m.slug} href={`${PAGES_PRODUIT.metiers}/${m.slug}`} className="cl-lien">{METIERS_TEXTES[m.slug].nom}</Link>
+            ))}
+          </p>
         </div>
         <div>
           <h4>{ENTERPRISE.custom.title}</h4>
