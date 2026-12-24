@@ -166,6 +166,42 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
     nom: 'Automatisations',
     phrase: '« Quand ceci arrive, fais cela » : vous réglez vos règles vous-même.',
   },
+  IA2: {
+    nom: 'Rédaction, correction et synthèse',
+    phrase: 'Reformuler un texte, corriger une note, résumer le besoin d’un client.',
+    puces: [
+      'Correction et reformulation',
+      'Synthèse du besoin d’un client',
+      'Réponse à un e-mail préparée, avec « E-mails rattachés aux fiches »',
+    ],
+  },
+  IA4: {
+    nom: 'Transcriptions et comptes rendus',
+    phrase: 'Une réunion en visio intégrée devient un compte rendu et des tâches.',
+    puces: [
+      'Transcription d’une réunion en visio intégrée',
+      'Compte rendu rangé sur la fiche',
+      'Tâches proposées et attribuées',
+    ],
+  },
+  IA8: {
+    nom: 'Devis depuis un e-mail ou une photo',
+    phrase: 'Avec la « Boîte d’entrée IA », une demande par e-mail devient un brouillon de devis.',
+    puces: [
+      'Lecture de la demande',
+      'Mesures sur photo ou plan avec les modules de métrés du bâtiment',
+      'Montants inconnus laissés à compléter',
+    ],
+  },
+  IA10: {
+    nom: 'Planificateur automatique',
+    phrase: 'Les meilleurs créneaux proposés selon votre planning.',
+    puces: [
+      'Créneaux libres proposés au client',
+      'Jours fériés pris en compte, et les absences avec « Collaborateurs »',
+      'Rien n’est déplacé sans accord',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
