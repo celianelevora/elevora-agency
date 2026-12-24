@@ -10,7 +10,7 @@ in vec2 a; void main(){ gl_Position = vec4(a,0.,1.); }`;
 
 const OUTILS = `#version 300 es
 precision highp float;
-uniform vec4 zone; uniform float t,avance,haut,voile; uniform vec2 souris; out vec4 sortie;
+uniform vec4 zone; uniform float t,avance,haut,voile,zoom; uniform vec2 souris; out vec4 sortie;
 #define sat(x) clamp(x,0.,1.)
 const float PI=3.14159265;
 float al(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -35,7 +35,7 @@ float branche(vec2 p,float lon,float f,float g){ float s=0.; float v=sin(t*.55+g
 
 const FIN = `
 void main(){
-  vec2 u=(gl_FragCoord.xy-zone.xy)/zone.zw; float asp=zone.z/zone.w; vec2 p=(u-.5)*vec2(asp,1.);
+  vec2 u=(gl_FragCoord.xy-zone.xy)/zone.zw; float asp=zone.z/zone.w; u=(u-.5)/zoom+.5; vec2 p=(u-.5)*vec2(asp,1.);
   vec3 c=scene(u,p,asp);
   c+=(al(gl_FragCoord.xy)-.5)/190.;
   // le passage : la nouvelle scène entre par un bord souple, un peu irrégulier, qui monte
@@ -69,7 +69,7 @@ export function creerDecor(toile, scenes) {
       if (gl.isContextLost()) return false;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.info(`Décor ${nom} sans WebGL : ` + (gl.getAttachedShaders(p) || []).map((s) => gl.getShaderInfoLog(s) || '').join(' ')); return false; }
       const u = {};
-      for (const n of ['zone', 't', 'avance', 'haut', 'souris', 'voile']) u[n] = gl.getUniformLocation(p, n);
+      for (const n of ['zone', 't', 'avance', 'haut', 'souris', 'voile', 'zoom']) u[n] = gl.getUniformLocation(p, n);
       prets[nom] = { p, u };
       return true;
     })();
@@ -79,7 +79,7 @@ export function creerDecor(toile, scenes) {
   return {
     charger,
     pret: (nom) => Boolean(prets[nom]),
-    /** morceaux : [{ scene, x, y, w, h, avance, voile }]. voile 0 : sans la zone calme du texte. */
+    /** morceaux : [{ scene, x, y, w, h, avance, voile, zoom, t }]. voile 0 : sans la zone calme du texte. */
     peindre(morceaux, t, sx = 0, sy = 0) {
       if (gl.isContextLost()) return;
       gl.disable(gl.SCISSOR_TEST);
@@ -94,7 +94,8 @@ export function creerDecor(toile, scenes) {
         gl.scissor(Math.round(m.x), Math.round(y), Math.round(m.w), Math.round(m.h));
         gl.useProgram(g.p);
         gl.uniform4f(g.u.zone, m.x, y, m.w, m.h);
-        gl.uniform1f(g.u.t, t);
+        gl.uniform1f(g.u.t, m.t ?? t);
+        gl.uniform1f(g.u.zoom, m.zoom ?? 1);
         gl.uniform1f(g.u.avance, m.avance ?? 1);
         gl.uniform1f(g.u.haut, m.h);
         gl.uniform1f(g.u.voile, m.voile ?? 1);

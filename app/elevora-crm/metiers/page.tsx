@@ -83,7 +83,7 @@ export default async function MetiersPage() {
                 const n = modulesDuMetier(m.famille, MODULES).propres.filter((x) => estDisponible(x, catalog)).length;
                 return (
                   <li key={m.slug} className={`me-p me-p--${m.slug}`} style={{ '--k': i } as React.CSSProperties}>
-                    <Link href={`${PATH}/${m.slug}`}>
+                    <Link href={`${PATH}/${m.slug}`} data-metier={m.slug}>
                       <span className="me-p__pose"><Papier metier={m.slug} vignette /></span>
                       <span className="me-p__poche">
                         <span className="me-p__nom">{textes.nom}<Icone nom="fleche" /></span>

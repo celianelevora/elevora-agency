@@ -159,7 +159,7 @@ vec3 scene(vec2 u,vec2 p,float asp){
 
   // Commerce : le store d'une boutique, en plein soleil, et son ombre sur le mur.
   'commerce': `
-float toile(vec2 p,float asp,out float bx,out float vy){ float v=sin(t*.9+p.x*5.)*.0035+sin(t*1.7+p.x*11.)*.0016; float L=.118; bx=p.x/L; float fx=fract(bx)-.5; float bord=.232+v; vy=(p.y-bord)/(.5-bord); float fest=bord-.034*sqrt(max(0.,1.-4.*fx*fx)); return p.y-fest; }
+float toile(vec2 p,float asp,out float bx,out float vy){ float v=sin(t*.9+p.x*5.)*.0035+sin(t*1.7+p.x*11.)*.0016; float L=.118; bx=p.x/L; float fx=fract(bx)-.5; float bord=.232+.105*voile+v; vy=(p.y-bord)/(.5-bord); float fest=bord-.034*sqrt(max(0.,1.-4.*fx*fx)); return p.y-fest; }
 vec3 scene(vec2 u,vec2 p,float asp){
   p+=souris*.005; float px=1.2/haut, bx,vy;
   vec3 c=mix(vec3(.985,.950,.925),vec3(.965,.905,.895),u.x); c*=.975+.045*fbm(p*vec2(9.,10.));
