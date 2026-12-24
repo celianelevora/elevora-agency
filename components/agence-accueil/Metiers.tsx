@@ -75,17 +75,39 @@ const MOMENTS: Vue[] = [
   { s: 1.42, u: 0.772, v: 0.57, x: 0.27, y: 0.62, n: 0 },
 ];
 const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.6, n: 0 };
-/** Le défilement épinglé : où l'on est, à quel moment. */
-const CHEMIN: [number, Vue][] = [
-  [0, MUR], [0.13, FACE], [0.17, FACE], [0.23, MOMENTS[0]], [0.33, MOMENTS[0]], [0.39, MOMENTS[1]], [0.49, MOMENTS[1]],
-  [0.55, MOMENTS[2]], [0.65, MOMENTS[2]], [0.71, MOMENTS[3]], [0.81, MOMENTS[3]], [0.9, FIN], [1, FIN],
+/** Le défilement épinglé, en centièmes de hauteur d'écran (24/12 au soir : tout allait trop vite) : on recule du mur
+    pendant plus d'un écran, on regarde le temple, puis chaque colonne se tient, et le passage à la suivante a le temps
+    de se voir. La hauteur de la piste (feuille de style) vaut COURSE + un écran. */
+const RECUL = 130;
+const PAS: [number, Vue][] = [
+  [0, MUR], [RECUL, FACE], [45, FACE],
+  [60, MOMENTS[0]], [80, MOMENTS[0]], [60, MOMENTS[1]], [80, MOMENTS[1]], [60, MOMENTS[2]], [80, MOMENTS[2]], [60, MOMENTS[3]], [80, MOMENTS[3]],
+  [55, FIN], [40, FIN],
 ];
-/** Début de chaque métier sur ce chemin, et sa fin. */
-const PARTS = [0.2, 0.36, 0.52, 0.68];
-/** Quand les mots d'un métier sont là : quand la caméra est posée sur sa colonne. */
-const TENUS = [[0.215, 0.35], [0.375, 0.51], [0.535, 0.67], [0.695, 0.83]];
+const COURSE = PAS.reduce((somme, [d]) => somme + d, 0);
+const CHEMIN: [number, Vue][] = PAS.map(([, vue], i) => [PAS.slice(0, i + 1).reduce((somme, [d]) => somme + d, 0) / COURSE, vue]);
+/** Début et fin du passage vers chaque colonne (étape 3, 5, 7, 9), puis fin de l'arrêt devant elle. */
+const ALLERS = [3, 5, 7, 9].map((i) => ({ de: CHEMIN[i - 1][0], a: CHEMIN[i][0], fin: CHEMIN[i + 1][0], apres: CHEMIN[i + 2][0] }));
+/** L'aube gagne une colonne au milieu du passage qui y mène. */
+const PARTS = ALLERS.map((x) => x.de + 0.45 * (x.a - x.de));
+/** Quand les mots d'un métier sont là : quand la caméra arrive sur sa colonne, jusqu'au début du passage suivant. */
+const TENUS = ALLERS.map((x) => [x.de + 0.7 * (x.a - x.de), x.fin + 0.25 * (x.apres - x.fin)]);
+/* La caméra ne colle pas au défilement : elle le rejoint en douceur, jamais plus vite que VITESSE (en part de la course
+   par seconde). Même un grand geste de pavé tactile laisse voir le recul (1,3 s) et chaque colonne. La page, elle,
+   défile librement. */
+const VITESSE = 0.12;
+const SOUPLESSE = 180;
+/** Au téléphone et dans les fenêtres basses : le recul prend ce nombre d'écrans, et au moins 1,3 s. */
+const RECUL_ECRANS = 1.1;
+const RECUL_VITESSE = 1 / 1.3;
 
 const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+/** Un pas de `vu` vers `but` après `dt` millisecondes : en douceur, et jamais plus vite que `vitesse` par seconde. */
+function rejoindre(vu: number, but: number, dt: number, vitesse: number) {
+  const max = (vitesse * dt) / 1000;
+  const suivant = vu + borne((but - vu) * (1 - Math.exp(-dt / SOUPLESSE)), -max, max);
+  return Math.abs(but - suivant) < 0.0004 ? but : suivant;
+}
 const doux = (x: number) => x * x * (3 - 2 * x);
 const entre = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -133,7 +155,11 @@ export default function Metiers() {
     let vivant = true, vue = false, attente = 0;
     let moment = -2, nuit = 1, cible = 1, horizon = 0.5, visee = 0.5;
     let largeur = 0, hauteur = 0, W = 0, H = 0;
-    let avancee = 0;
+    // la caméra : où elle en est sur le chemin, et depuis quand. `net` : se poser sans glisser (arrivée, clavier)
+    let vu = 0, instant = 0, net = true;
+    const ouverture = performance.now();
+    /** Millisecondes depuis l'image précédente de la caméra (16 quand elle repart). */
+    const ecoule = (h: number) => { const dt = instant ? borne(h - instant, 0, 64) : 16; instant = h; return dt; };
 
     const mesurer = () => {
       largeur = scene.clientWidth;
@@ -172,22 +198,28 @@ export default function Metiers() {
       }
     };
 
-    /* épinglé : le défilement conduit la caméra */
-    const peindre = () => {
+    /* épinglé : le défilement demande, la caméra rejoint */
+    const peindre = (h = performance.now()) => {
       attente = 0;
       if (!epingle()) return;
       const course = el.offsetHeight - scene.offsetHeight;
-      avancee = borne(-el.getBoundingClientRect().top / Math.max(1, course));
-      const p = avancee;
+      const but = borne(-el.getBoundingClientRect().top / Math.max(1, course));
+      const dt = ecoule(h);
+      // à l'ouverture de la page (le navigateur rend la hauteur quittée), on est déjà arrivé
+      vu = net || h - ouverture < 1200 ? but : rejoindre(vu, but, dt, VITESSE);
+      net = false;
+      if (vu === but) instant = 0;
+      else if (vue) attente = requestAnimationFrame(peindre);
+      const p = vu;
       poser(surLeChemin(p));
       eclairer(TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
       // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
-      const clair = borne(1 - p / 0.11);
+      const clair = borne(1 - p / (0.85 * CHEMIN[1][0]));
       scene.style.setProperty('--clair', clair.toFixed(3));
       // le fondu finit exactement au bas de la partie précédente : jamais de fond nu entre les deux pierres
       const joint = hauteur * 0.36;
       scene.style.setProperty('--joint', `${borne(el.getBoundingClientRect().top + joint, 0, joint).toFixed(1)}px`);
-      scene.toggleAttribute('data-mur', p < 0.055);
+      scene.toggleAttribute('data-mur', p < 0.42 * CHEMIN[1][0]);
     };
     const demander = () => {
       if (vue && !attente) attente = requestAnimationFrame(epingle() ? peindre : reculer);
@@ -208,14 +240,19 @@ export default function Metiers() {
     let ici = -1;
     // écran étroit : on recule depuis un chapiteau, pour qu'une colonne reste au milieu tout du long
     const CHAPITEAU: Vue = { s: 6, u: 0.408, v: 0.149, x: 0.5, y: 0.2, n: 1 };
-    /** Le titre recule du mur jusqu'au temple entier, au fil du doigt. */
-    const reculer = () => {
+    /** Le titre recule du mur jusqu'au temple entier : le doigt demande, la caméra rejoint. */
+    const reculer = (h = performance.now()) => {
       attente = 0;
       if (epingle() || calme.matches) return;
       const haut = el.getBoundingClientRect().top;
-      const q = borne(-haut / (hauteur * 0.5));
+      const but = borne(-haut / (hauteur * RECUL_ECRANS));
       const joint = hauteur * 0.36;
       scene.style.setProperty('--joint', `${borne(haut + joint, 0, joint).toFixed(1)}px`);
+      const dt = ecoule(h);
+      const q = net || h - ouverture < 1200 ? but : rejoindre(recul, but, dt, RECUL_VITESSE);
+      net = false;
+      if (q === but) instant = 0;
+      else if (vue) attente = requestAnimationFrame(reculer);
       scene.style.setProperty('--clair', (1 - q).toFixed(3));
       if (q === 1 && recul === 1) return;
       recul = q;
@@ -303,11 +340,19 @@ export default function Metiers() {
     approcher();
     const vigie = new IntersectionObserver(([e]) => {
       vue = e.isIntersecting;
-      if (vue) { demander(); lancer(); }
+      if (vue) { demander(); lancer(); return; }
+      // hors de l'écran : la caméra attend au bout d'où l'on reviendra
+      const bout = e.boundingClientRect.top > 0 ? 0 : 1;
+      cancelAnimationFrame(attente);
+      attente = 0; instant = 0;
+      if (epingle()) vu = bout;
+      else { recul = bout; if (bout) { scene.removeAttribute('data-recul'); scene.removeAttribute('data-mur'); } }
     });
     vigie.observe(el);
 
     const regler = () => {
+      cancelAnimationFrame(attente);
+      attente = 0; instant = 0; net = true;
       mesurer();
       scene.classList.add('est-pose');
       if (epingle()) peindre();
@@ -337,6 +382,7 @@ export default function Metiers() {
       const i = fiches.indexOf(fiche);
       if (i === moment) return;
       const p = (TENUS[i][0] + TENUS[i][1]) / 2;
+      net = true;
       window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + p * (el.offsetHeight - scene.offsetHeight), behavior: 'instant' });
     };
     el.addEventListener('focusin', clavier);
