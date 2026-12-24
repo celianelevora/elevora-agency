@@ -84,7 +84,7 @@ export function creerVueEnsemble({ calme, vit, compter }) {
   const payer = (quand) =>
     gsap
       .timeline({ delay: vit(quand) })
-      .fromTo($$(x, '.paiement'), { opacity: 0, '--dy': '-26px' }, { opacity: 1, '--dy': '0px', duration: vit(0.9), ease: 'power3.out' })
+      .fromTo($$(x, '.paiement'), { opacity: 0, '--dy': '26px' }, { opacity: 1, '--dy': '0px', duration: vit(0.9), ease: 'power3.out' })
       .call(
         () => {
           o.paye = true;

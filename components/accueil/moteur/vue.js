@@ -16,7 +16,9 @@ import { MESURES as M } from './statue';
 
 const D2 = Math.PI / 180,
   F = M.f,
-  Y = new THREE.Vector3(0, 1, 0);
+  Y = new THREE.Vector3(0, 1, 0),
+  /** Le bas de l'en-tête posé sur la scène (26 + 85 px, entetes.css) et un peu d'air : la fenêtre du CRM commence dessous. */
+  SOUS_TETE = 118;
 const image = () => new Promise((f) => requestAnimationFrame(f));
 
 /**
@@ -155,11 +157,14 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     st.u.bas.value = portrait ? 1 : 0;
     fo.u.serre.value = portrait ? Math.min(1, 1060 / ((h / ech) * 0.8)) : 1;
     finesse();
-    // la taille des écrans : lisibles d'abord, puis la place laissée au texte
-    const U = portrait ? Math.min((w * 0.93) / 3.62, (h * 0.5) / 4.3) : Math.min((w * 0.56) / 8.72, (h * 0.69) / 5.7);
+    // la taille des écrans : lisibles d'abord, puis la place laissée au texte. Sur un écran bas (portable), la vue d'ensemble
+    // tient entre l'en-tête (SOUS_TETE) et l'accroche du bas : rien du CRM ne passe sous le bouton « Essayer gratuitement ».
+    // Mêmes formules dans scene.css (.repli-crm) pour l'image d'attente.
+    const U = portrait ? Math.min((w * 0.93) / 3.62, (h * 0.5) / 4.3) : Math.min((w * 0.56) / 8.72, (h * 0.69) / 5.7, Math.max((h - SOUS_TETE - 138) / 5.368, (h * 0.55) / 5.7)),
+      haut = Math.max(0.435, (SOUS_TETE + 2.464 * U) / h);
     etats.variable('--U', U.toFixed(2) + 'px');
     ecrans.etroit(portrait);
-    points = [devant(...(portrait ? [0.5, 0.33] : [0.695, 0.435]), REPOS / (portrait ? 0.8 : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
+    points = [devant(...(portrait ? [0.5, 0.33] : [0.695, haut]), REPOS / (portrait ? 0.8 : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
     placement.mesurer();
     part?.detruire();
     part = creerPartitions({ cadre, piv, points, etape });

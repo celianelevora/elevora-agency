@@ -129,11 +129,12 @@
 }
 .acc .repli-crm img {
   --m: var(--ns, 0);
-  --u: min(56cqw / 8.72, 69cqh / 5.7);
+  --u: min(56cqw / 8.72, 69cqh / 5.7, max((100cqh - 256px) / 5.368, 55cqh / 5.7));
   --um: min(41cqw / 7.92, 35.5cqh / 4.928, var(--u));
+  --y: max(43.5cqh, 118px + 2.464 * var(--u));
   position: absolute;
   left: calc((69.5 + 7.5 * var(--m)) * 1cqw);
-  top: calc((43.5 - 11 * var(--m)) * 1cqh);
+  top: calc(var(--y) + (32.5cqh - var(--y)) * var(--m));
   width: calc(10.12 * (var(--u) + (var(--um) - var(--u)) * var(--m)));
   height: auto;
   transform: translate(-50%, -50%);
