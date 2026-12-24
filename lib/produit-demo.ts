@@ -228,7 +228,6 @@ export const ECRANS = {
  * lib/produit.ts et la FAQ. Le rythme est donné en exemple, la page le dit.
  */
 export const ESSAI = {
-  intitule: 'Essai gratuit',
   titreDebut: 'Votre essai, ',
   titreFin: 'jour par jour',
   texte: 'Un exemple de premier mois. Vous avancez à votre rythme, et tout ce que vous créez reste à vous.',

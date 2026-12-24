@@ -101,7 +101,6 @@ export default async function ElevoraCrmPage() {
         <section className="cl-sec pr-ecrans" aria-labelledby="pdt-captures-titre" data-roman-section="" data-roman="03" data-roman-title="Écran par écran">
           <Revele className="container">
             <div className="pr-tete pr-tete--centre">
-              <p className="pr-marque" data-revele="monte">{ACCUEIL.capturesIntitule}</p>
               <h2 className="cl-titre cl-titre--moyen" id="pdt-captures-titre" data-revele="lignes"><Mots texte={ACCUEIL.capturesTitre} /></h2>
               <p className="cl-chapo" data-revele="monte">{ACCUEIL.capturesTexte}</p>
             </div>
@@ -122,7 +121,6 @@ export default async function ElevoraCrmPage() {
           <Nuages liste={[{ forme: 'c', style: { left: '-8vw', top: '4%', width: 'min(560px, 70vw)' } }]} />
           <div className="container">
             <Revele className="pr-tete pr-tete--centre">
-              <p className="pr-marque" data-revele="monte">{ACCUEIL.modulesIntitule}</p>
               <h2 className="cl-titre" id="pdt-modules-titre" data-revele="lignes"><Mots texte={BESOINS.titreDebut} /><em><Mots texte={BESOINS.titreFin} /></em></h2>
               <p className="cl-chapo" data-revele="monte">{BESOINS.texte}</p>
             </Revele>
@@ -135,7 +133,6 @@ export default async function ElevoraCrmPage() {
           <Nuages liste={[{ forme: 'b', style: { right: '-8vw', top: '-6vw', width: 'min(600px, 70vw)' } }]} />
           <div className="container">
             <Revele className="pr-tete">
-              <p className="pr-marque" data-revele="monte">{ACCUEIL.metiersIntitule}</p>
               <h2 className="cl-titre" id="pdt-metiers-titre" data-revele="lignes"><Mots texte={ENTERPRISE.tradesTitle} /></h2>
             </Revele>
             <Metiers />

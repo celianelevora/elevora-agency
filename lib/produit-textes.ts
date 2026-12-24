@@ -18,13 +18,10 @@ export const ENTETE_PRODUIT = {
 };
 
 export const ACCUEIL = {
-  capturesIntitule: 'Démonstration',
   capturesTitre: `${NOM_PRODUIT}, écran par écran`,
   capturesTexte: 'Les quatre écrans que vous ouvrirez le plus souvent.',
-  modulesIntitule: 'Modules',
   modulesTitre: 'Commencez simple, ajoutez des modules',
   modulesBouton: 'Voir tous les modules',
-  metiersIntitule: 'Métiers',
   metiersLien: 'Voir les modules par métier',
   prixAvant: 'Dès ', // suivi du prix d'entrée lu sur le serveur (texte du livret 2.1 : « dès … par mois »)
   prixApres: ' par mois.',

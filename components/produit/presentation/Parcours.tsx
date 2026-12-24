@@ -27,7 +27,6 @@ export default function Parcours({ titreId, suite }: { titreId: string; suite: R
   return (
     <div className="pc" ref={section}>
       <div className="pc__tete">
-        <p className="pc__marque">{HERO.eyebrow}</p>
         <h2 className="cl-titre pc__titre" id={titreId}>
           {HERO.titleStart}
           {DEMO.choix.map((c, i) => (

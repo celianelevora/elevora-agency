@@ -52,7 +52,6 @@ export function EtapesAgence() {
   return (
     <>
       <section className="etape droite-haut" data-etape="a1" data-de="agence" aria-label="La promesse">
-        <p className="surtitre">La promesse</p>
         <h2 className="etape__titre cache">
           Ce qu’on dit, <em>on le tient.</em>
         </h2>

@@ -61,7 +61,6 @@ export default function Essai() {
     <section className="cl-sec es" aria-labelledby="essai-titre">
       <div className="container">
         <Revele className="pr-tete">
-          <p className="pr-marque" data-revele="monte">{ESSAI.intitule}</p>
           <h2 className="cl-titre" id="essai-titre" data-revele="lignes"><Mots texte={ESSAI.titreDebut} /><em><Mots texte={ESSAI.titreFin} /></em></h2>
           <p className="cl-chapo" data-revele="monte">{ESSAI.texte}</p>
         </Revele>

@@ -5,7 +5,6 @@
 /* ---------- la suite de la scène, sans couture ---------- */
 .acc-piste.anime + .acc-suite .cl-ciel { background: linear-gradient(180deg, transparent 0, transparent 8vh, rgba(246, 248, 252, 0.6) 12vh, #eef4fd 6%, #dbe8fb 20%, #e9f1fd 36%, #f5f7fc 50%, #e4edfc 64%, #eeebf8 80%, #f4eef7 90%, #e4e5f6 100%); }
 
-.pr-marque { display: inline-block; margin: 0 0 16px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.7); border: 1px solid #fff; box-shadow: 0 8px 20px -14px rgba(27, 66, 140, 0.5); font-size: 13px; font-weight: 600; color: var(--cl-italique); }
 .pr-tete { max-width: 900px; margin: 0 0 clamp(36px, 4.5vw, 64px); }
 .pr-tete--centre { margin-inline: auto; text-align: center; }
 .pr-tete--centre .cl-chapo { margin-inline: auto; }
@@ -15,7 +14,6 @@
 /* ---------- 1. la phrase qui pilote l'écran ---------- */
 .pr-parcours { padding-top: clamp(56px, 9vh, 110px); }
 .pc__tete { text-align: center; max-width: 1080px; margin: 0 auto clamp(30px, 3.6vw, 52px); }
-.pc__marque { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--cl-italique); }
 .pc__titre { line-height: 1.22; }
 .pc__mot { display: inline-block; margin: 0 -0.04em; padding: 0 0.14em 0.06em; border: 0; border-radius: 0.34em; background: transparent; font: inherit; font-style: italic; letter-spacing: inherit; color: var(--cl-italique); cursor: pointer; box-shadow: inset 0 -0.08em 0 rgba(47, 111, 208, 0.24); transition: background-color 0.3s, box-shadow 0.3s, transform 0.3s; }
 .pc__groupe { white-space: nowrap; }
