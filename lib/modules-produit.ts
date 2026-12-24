@@ -682,7 +682,8 @@ export const MODULES: ModuleProduit[] = [
     ],
     "enVente": false,
     "requiert": [
-      "IA1"
+      "IA1",
+      "IA7"
     ]
   },
   {
