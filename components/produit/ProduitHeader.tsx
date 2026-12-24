@@ -64,7 +64,7 @@ export default function ProduitHeader() {
   const courant = (href: string): 'page' | 'true' | undefined => {
     if (href.includes('#')) return undefined;
     if (pathname === href) return 'page';
-    return href === PAGES_PRODUIT.metiers && pathname.startsWith(`${href}/`) ? 'true' : undefined;
+    return (href === PAGES_PRODUIT.metiers || href === PAGES_PRODUIT.tarifs) && pathname.startsWith(`${href}/`) ? 'true' : undefined;
   };
   const essai = signupFallback(CRM_API_BASE);
 
