@@ -47,7 +47,7 @@ const documentsAgence = [
 const contactInfo = [
   { icon: Mail, text: 'contact@elevora-agency.com', href: 'mailto:contact@elevora-agency.com' },
   { icon: Phone, text: '07 78 43 57 21', href: 'tel:+33778435721' },
-  { icon: MapPin, text: 'Nantes, France', href: '#', isAddress: true },
+  { icon: MapPin, text: 'Nantes, France', href: null },
 ];
 
 /**
@@ -141,16 +141,19 @@ export default function Footer() {
             <div className="site-footer-col">
               <p className="site-footer-col-title">Contact</p>
               <ul>
-                {contactInfo.map(({ icon: Icon, text, href, isAddress }) => (
+                {contactInfo.map(({ icon: Icon, text, href }) => (
                   <li key={text}>
-                    <a href={href} className="site-footer-contact">
-                      <Icon className="ic" size={15} />
-                      {isAddress ? (
-                        <address>{text}</address>
-                      ) : (
+                    {href ? (
+                      <a href={href} className="site-footer-contact">
+                        <Icon className="ic" size={15} />
                         <span>{text}</span>
-                      )}
-                    </a>
+                      </a>
+                    ) : (
+                      <address className="site-footer-contact">
+                        <Icon className="ic" size={15} />
+                        <span>{text}</span>
+                      </address>
+                    )}
                   </li>
                 ))}
                 <li>
