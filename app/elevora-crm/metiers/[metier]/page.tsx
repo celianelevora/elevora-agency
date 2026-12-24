@@ -85,7 +85,6 @@ export default async function MetierPage({ params }: Props) {
             <Annotations>
               <div className="pm__gauche">
                 <Revele className="pm__tete">
-                  <Link href={PAGES_PRODUIT.metiers} data-metier="table" className="cl-lien pm__retour" data-revele="monte">{METIERS_PAGE.retour}</Link>
                   <h1 className="cl-titre" data-revele="lignes" id="pdt-metier-titre">
                     <Mots texte={textes.titreDebut} />
                     <em><Mots texte={textes.titreFin} /></em>
@@ -96,6 +95,7 @@ export default async function MetierPage({ params }: Props) {
                     <Link href={PAGES_PRODUIT.tarifs} className="cl-btn cl-btn--verre">{METIERS_PAGE.tarifs}</Link>
                   </div>
                   <p className="cl-petit" data-revele="monte">{HERO.belowButton}{aucun && ` ${METIERS_PAGE.essaiPortee}`}</p>
+                  <Link href={PAGES_PRODUIT.metiers} data-metier="table" className="cl-lien pm__retour" data-revele="monte">{METIERS_PAGE.retour}</Link>
                 </Revele>
                 <ol className="pm__reperes">
                   {donnees.reperes.map((r, i) => (

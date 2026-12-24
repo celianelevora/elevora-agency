@@ -94,7 +94,6 @@ export default function ModulesProduitPage() {
         <section className="mj-sec" id="journee" aria-labelledby="mj-titre">
           <div className="container">
             <Revele className="mj-tete">
-              <p className="mj-etat" data-revele="monte">{T.jourMarque}</p>
               <h2 className="cl-titre" id="mj-titre" data-revele="lignes"><Mots texte={T.jourDebut} /><em><Mots texte={T.jourFin} /></em></h2>
               <p className="cl-chapo" data-revele="monte">{T.jourTexte}</p>
             </Revele>

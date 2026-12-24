@@ -62,8 +62,6 @@
 .mj-tete { max-width: 820px; margin: 0 auto; text-align: center; }
 .mj-tete .cl-titre em { display: block; }
 .mj-tete .cl-chapo { margin-inline: auto; }
-.mj-etat { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--cl-vert); }
-.mj-etat::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #2fa37e; box-shadow: 0 0 0 4px rgba(47, 163, 126, 0.18); }
 /* un monde par heure : la toile reste sous l'en-tête pendant toute la journée */
 .mj-monde { position: relative; z-index: 1; margin: clamp(36px, 4vw, 64px) 0 clamp(28px, 3vw, 48px); border-radius: clamp(24px, 2.6vw, 48px); overflow: clip; }
 .mj-monde__fond { position: absolute; inset: 0; }
