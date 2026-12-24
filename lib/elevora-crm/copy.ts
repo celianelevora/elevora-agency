@@ -141,10 +141,9 @@ export const OFFERS = {
   lost: 'Votre sélection n’a pas pu être transmise. Si vous continuez, l’inscription s’ouvrira sans {perte}.', // À RELIRE
   lostContinue: 'Continuer sans ma sélection', // À RELIRE
   // S6 (20/12/2026) : serveur injoignable, la grille v3 écrite dans le site s'affiche (lib/elevora-crm/grille-v3.ts).
-  fallbackNote: 'Grille tarifaire en vigueur. Le montant détaillé d’une sélection s’affiche dès que le service en ligne répond.',
   // Bulle (décisions des 17 et 20/12/2026) : abonnement à part, une seule offre ; le serveur ne publie pas son prix (monthly_ht_cents nul), il vient de la grille v3 du site (lib/elevora-crm/bulle.ts).
   bulleLabel: 'Bulle, l’assistant IA',
-  bulle: 'Abonnement à part : {prix} HT par mois, {questions} questions (offre « {offre} »). Paliers en option : {paliers} HT par mois. Ne s’ajoute pas au prix de la composition.',
+  bulle: 'Abonnement à part : {prix} HT par mois, {questions} questions (offre « {offre} »). Paliers en option : {paliers} HT par mois.',
 };
 
 export interface IndependentCardCopy {
@@ -231,7 +230,7 @@ export const ENTERPRISE = {
     'Tout le contenu de l\'offre Pilotage',
     'Rôles patron, manager et employé, avec droits réglables',
     'Un dossier, un client ou une tâche attribué à une personne',
-    'Un CRM adapté à votre métier, parmi dix',
+    'Un CRM adapté à votre métier, parmi neuf',
     // À RELIRE (D8) : le livret dit « 300 documents IA par mois et par licence, mis en commun ».
     '{docs} documents IA par mois et par licence, mis en commun',
   ],

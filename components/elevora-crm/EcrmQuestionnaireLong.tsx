@@ -50,6 +50,7 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
   const [etat, setEtat] = useState<Etat>(DEPART);
   const [lu, setLu] = useState(false);
   const titre = useRef<HTMLHeadingElement>(null);
+  const zone = useRef<HTMLDivElement>(null);
   const deplacer = useRef(false);
 
   // Reprise après rechargement. Lu après le premier rendu : le serveur et le navigateur affichent d'abord la même chose.
@@ -74,7 +75,10 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
     // Le titre de l'écran reçoit le focus après un geste du visiteur seulement (clavier et lecteurs d'écran).
     if (deplacer.current) {
       deplacer.current = false;
-      titre.current?.focus();
+      // Le haut de la carte doit rester sous le menu : on ne laisse pas le navigateur placer le titre lui-même.
+      titre.current?.focus({ preventScroll: true });
+      const haut = zone.current?.getBoundingClientRect().top ?? 0;
+      if (haut < 96 || haut > window.innerHeight / 2) zone.current?.scrollIntoView({ block: 'start' });
     }
   }, [etat, lu]);
 
@@ -128,6 +132,7 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
           )}
         </div>
 
+        <div className="tf-long__zone" ref={zone}>
         {etat.ouvert && !conseil && (
           <form className="tf-long__carte" onSubmit={suivant} noValidate>
             <p className="tf-long__pas">{fill(QUIZ_LONG.avancement, { n: etat.i + 1, total: liste.length })}</p>
@@ -205,6 +210,7 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
             </div>
           </div>
         )}
+        </div>
       </div>
     </section>
   );

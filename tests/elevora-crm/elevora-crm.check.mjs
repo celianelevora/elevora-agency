@@ -512,7 +512,7 @@ ok(() => {
   const b = GRILLE_V3.bulle;
   const palier = (p) => `${p.questions >= 1000 ? '1\u202F000' : p.questions} questions ${formatEuros(p.mensuelHtCents)}`;
   const texte = gabarit.replace('{prix}', formatEuros(b.mensuelHtCents)).replace('{questions}', String(b.questionsParMois)).replace('{offre}', b.offre).replace('{paliers}', b.paliers.map(palier).join(', '));
-  assert.equal(texte.replace(/[\u00A0\u202F]/g, ' '), 'Abonnement à part : 19 € HT par mois, 200 questions (offre « Lire et agir »). Paliers en option : 400 questions 25 €, 500 questions 28 €, 750 questions 34 €, 1 000 questions 40 € HT par mois. Ne s’ajoute pas au prix de la composition.');
+  assert.equal(texte.replace(/[\u00A0\u202F]/g, ' '), 'Abonnement à part : 19 € HT par mois, 200 questions (offre « Lire et agir »). Paliers en option : 400 questions 25 €, 500 questions 28 €, 750 questions 34 €, 1 000 questions 40 € HT par mois.');
   assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmExplorer.tsx'), 'utf8').includes('{texteAbonnementBulle()}'), 'la page Tarifs affiche le texte de Bulle');
   assert.ok(/subscription/.test(readFileSync(join(ROOT, 'components/elevora-crm/EcrmComposer.tsx'), 'utf8')), 'la composition distingue l’abonnement de Bulle');
   assert.deepEqual(R.composition.discounts.map((d) => d.rate_percent), ['0', '10', '15', '25', '30']);
@@ -929,6 +929,9 @@ ok(() => {
     assert.equal(hors.bulle, 'conseillee');
     // Une réponse d'une question devenue cachée ne compte plus.
     assert.equal(conseiller({ ...a, argent: ['encaisse'], compta: ['export'] }, ctx).offre, 'croissance');
+    // Offre qui comprend plus que demandé : dit comme une marge.
+    const marge = conseiller({ ...a, ia: ['souvent'], volume: ['v25'], argent: ['previsionnel'] }, ctx).phrases.join(' ');
+    assert.ok(marge.includes('Pilotage comprend déjà 50 documents par mois : vous avez de la marge.'), marge);
     assert.equal(liste(['a', 'b', 'c']), 'a, b et c');
     assert.equal(estRepondue(QUESTIONS.find((q) => q.id === 'personnes'), { personnes: ['1'] }), false);
     assert.deepEqual(reponsesUtiles({ activite: ['inconnue'], equipe: 'seul', autre: ['x'] }), {}, 'stockage modifié : rien n’est repris');
@@ -956,6 +959,18 @@ ok(() => {
   assert.equal(methode.split('Ce avec quoi vous repartez').length - 1, 4, 'les quatre encadrés de la méthode');
   assert.ok(methode.includes('Maintenance de votre site en option, après les 30 jours') && !methode.includes('Ce que vous repartez'));
 }, 'petits titres retirés');
+
+// 24/12/2026 : finitions de la page Équipes et des textes visibles.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r/g, '');
+  const ent = read('components/elevora-crm/EcrmEnterprise.tsx');
+  const pages = [...ent.match(/const PAGES_METIER = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const copie = read('lib/elevora-crm/copy.ts');
+  assert.equal(pages.length, [...copie.match(/ {2}trades: \[\n([\s\S]*?)\n {2}\],/)[1].matchAll(/'[^\n]+',/g)].length, 'une page par métier');
+  assert.deepEqual([...new Set(pages)].sort(), metiers.METIERS.map((m) => m.slug).sort(), 'les sept pages métier sont liées');
+  assert.ok(copie.includes('parmi neuf') && !copie.includes('parmi dix'));
+  assert.ok(!copie.includes('dès que le service en ligne répond') && !read('components/elevora-crm/EcrmExplorer.tsx').includes('fallbackNote'), 'pas de phrase technique');
+}, 'page Équipes et textes visibles');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

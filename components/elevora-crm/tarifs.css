@@ -12,12 +12,12 @@
 .tf-passage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 24px 0 0; padding: 18px 26px; border-radius: 22px; background: #fff; box-shadow: var(--cl-ombre); }
 .tf-passage p { margin: 0; font-size: 15.5px; line-height: 1.6; }
 .tf-passage b { display: block; font-size: 17px; }
-.tf-reglages.tf-reglages--equipes { grid-template-columns: minmax(0, 1fr); justify-items: center; width: fit-content; max-width: 100%; margin-inline: auto; text-align: center; }
-.tf-ent__suite .tf-ent__metiers { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
-.tf-ent__metiers b { flex-basis: 100%; font-weight: 600; color: var(--cl-encre); }
-.tf-ent__metiers a { display: inline-flex; align-items: center; min-height: 32px; }
+/* Page Équipes : le réglage Mensuel / Annuel sans carte à lui, juste au-dessus de l'offre. */
+.tf-reglages.tf-reglages--equipes { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0; border: 0; background: none; box-shadow: none; }
+.tf-reglages--equipes .tf-rythme { max-width: 640px; }
+.tf-reglages--equipes ~ .tf-entreprise { margin-top: 16px; }
 .tf-tete .cl-titre { font-size: clamp(36px, 3.8vw, 58px); }
-.tf-tete .cl-chapo { margin: 4px auto 0; max-width: 100ch; font-size: 15.5px; }
+.tf-tete .cl-chapo { margin: 18px auto 0; max-width: 100ch; font-size: 15.5px; }
 .tf-config { padding: 20px 0 clamp(48px, 6vw, 88px); scroll-margin-top: 80px; }
 .tf-config > .container { max-width: 1400px; }
 
@@ -128,11 +128,11 @@
 .tf-ent .tf-prix__cote { color: #c7d2ef; }
 .tf-ent__prix .cl-btn { margin-top: auto; }
 .tf-ent__prix > p:last-of-type { margin-bottom: 20px; }
-.tf-ent__suite { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.tf-ent__suite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
 .tf-ent__suite > div { padding: clamp(22px, 2.2vw, 34px); border-radius: 26px; background: rgba(255, 255, 255, 0.78); border: 1px solid #fff; box-shadow: 0 20px 44px -34px rgba(27, 66, 140, 0.6); }
 .tf-ent__suite h4 { margin: 0 0 10px; font: 500 24px/1.25 var(--serif); }
 .tf-ent__suite p { margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: var(--cl-doux); }
-.tf-ent__suite > div:first-child p { margin-bottom: 0; }
+.tf-ent__suite > div:first-child p { margin: 14px 0 0; }
 .tf-ent__suite ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 24px; margin: 0 0 10px; padding: 0; font-size: 15px; line-height: 1.6; }
 .tf-licences__pas { display: flex; align-items: center; gap: 8px; }
 .tf-licences__pas button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--cl-trait); background: #fff; font: 500 24px/1 var(--sans); color: var(--cl-italique); cursor: pointer; box-shadow: 0 8px 16px -10px rgba(27, 66, 140, 0.6); }
@@ -192,10 +192,24 @@
 .tf-question .tf-seg { flex-shrink: 0; flex-wrap: nowrap; }
 .tf-conseil { position: sticky; top: 96px; display: grid; gap: 12px; justify-items: start; padding: 30px; border-radius: 26px; border: 1px dashed #aebbdc; transition: background 0.4s; }
 .tf-conseil.est-la { border: 1px solid #fff; background: #fff; box-shadow: var(--cl-ombre); }
+/* Métiers cliquables et mise en avant du sur mesure (page Équipes) */
+.tf-ent__suite ul { gap: 10px; }
+.tf-ent__suite > div:first-child h4 { margin-bottom: 18px; }
+@media (min-width: 1000px) { .tf-ent__suite ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tf-ent__suite ul li a { height: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid #c5d0ea; border-radius: 14px; background: #fff; color: var(--cl-encre); font-weight: 600; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
+.tf-ent__suite ul li a span { color: var(--cl-italique); }
+.tf-ent__suite ul li a:hover { border-color: var(--cl-italique); background: #eef3fd; }
+.tf-ent__suite > div.tf-mesure { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding: clamp(26px, 3vw, 46px); border: 0; color: #fff; background: linear-gradient(120deg, #1b4f8a, #14205a 70%); }
+.tf-mesure > div { flex: 1 1 320px; }
+.tf-ent__suite .tf-mesure h4 { margin: 0 0 8px; color: #fff; font-size: clamp(28px, 2.8vw, 40px); }
+.tf-ent__suite .tf-mesure p { margin: 0; max-width: 56ch; color: #dbe4fb; font-size: 17px; }
+
 /* Questionnaire détaillé */
 .tf-long { padding-top: 24px; }
 .tf-long__tete { text-align: center; margin-bottom: 32px; }
 .tf-long__tete .cl-chapo { margin-inline: auto; }
+.tf-long__tete .cl-btn { margin-top: 26px; }
+.tf-long__zone { scroll-margin-top: 96px; }
 .tf-long__carte { max-width: 760px; margin-inline: auto; display: grid; gap: 18px; padding: clamp(20px, 3.5vw, 40px); border-radius: 26px; background: #fff; box-shadow: var(--cl-ombre); text-align: left; }
 .tf-long__pas { margin: 0; font: 600 14px/1.4 var(--sans); color: #35405c; font-variant-numeric: tabular-nums; }
 .tf-long__carte progress { width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; background: #e9effb; accent-color: var(--cl-italique); }

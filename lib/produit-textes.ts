@@ -144,7 +144,6 @@ export const METIERS_PAGE = {
   tousModules: 'Voir tous les modules',
   tarifs: 'Voir les tarifs',
   tarifsEquipes: 'Tarifs pour les équipes',
-  pagesParMetier: 'Voir la page de votre métier :',
   videoLien: 'Détail et vidéo',
   pageMetier: 'Page du métier',
 };

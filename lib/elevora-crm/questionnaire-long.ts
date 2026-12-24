@@ -403,8 +403,11 @@ export function conseiller(brutes: Reponses, ctx: Contexte): Conseil {
   } else if (un('ia') === 'parfois') {
     phrases.push(`Sur vos ${demande.texte} par mois, l’IA en préparera une partie : ${volume} documents par mois, que vous pouvez augmenter, et le reste à la main sans limite.`);
   } else {
-    const aide = un('ia') === 'correction' ? ', avec au plus trois corrections par devis' : '';
-    phrases.push(`Avec ${demande.texte} par mois préparés par l’IA, nous retenons ${volume} documents par mois${aide}.`);
+    const corrige = un('ia') === 'correction';
+    // Quand l'offre comprend plus que la demande, on le dit comme une marge.
+    phrases.push(volume > demande.valeur
+      ? `Pour vos ${demande.texte} par mois avec l’IA, ${NOMS[offre]} comprend déjà ${volume} documents par mois : vous avez de la marge.${corrige ? ' L’IA vous aide à corriger chaque devis trois fois au plus.' : ''}`
+      : `Avec ${demande.texte} par mois préparés par l’IA, nous retenons ${volume} documents par mois${corrige ? ', avec au plus trois corrections par devis' : ''}.`);
   }
 
   // 5. D'où vous partez.

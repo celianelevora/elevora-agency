@@ -100,7 +100,6 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
   }, [attempt, initialCatalog]);
 
   const catalog = load.status === 'ready' ? load.catalog : null;
-  const fallback = load.status === 'ready' && load.fallback === true;
   const positions = catalog?.slider.positions ?? [];
   const volume = positions[index] ?? 0;
   const step = catalog ? stepFor(catalog, volume) : null;
@@ -211,7 +210,6 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
           {catalog && (
             <div className="tf-sous">
               {CRM_API_DEMO && <p className="tf-note">{OFFERS.demoBanner}</p>}
-              {fallback && !CRM_API_DEMO && <p className="tf-note" role="note">{OFFERS.fallbackNote}</p>}
               <p>
                 <strong>{OFFERS.promotionsLabel} : </strong>
                 {OFFERS.promotions}
