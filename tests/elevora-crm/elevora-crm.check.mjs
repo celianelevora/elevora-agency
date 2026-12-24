@@ -782,5 +782,11 @@ ok(() => {
   assert.ok(!/rapproch[ée]e? (tout )?seule?/i.test(scene) && scene.includes('<small>Virement validé par vous</small>'), 'aucun rapprochement « seul »');
 }, 'rapprochement validé par l’abonné');
 
+// 24/12/2026 : l'ancien catalogue posait une image de nuit sous la famille IA ; aucune feuille commune ne vise plus une famille.
+ok(() => {
+  const css = readFileSync(join(ROOT, 'app/elevora-crm/produit.css'), 'utf8');
+  assert.ok(!/#famille-/.test(css), 'produit.css ne vise aucune famille du catalogue');
+}, 'catalogue : texte sombre sur fond clair');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');
