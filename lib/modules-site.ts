@@ -20,6 +20,9 @@
  *
  * 23/12/2026 (promesses vérifiées face au logiciel) : V4 ne fait signer aucun contrat ; la synchronisation avec
  * Google Agenda est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux.
+ *
+ * 24/12/2026 (textes des modules métiers, vérifiés dans le CRM 77b61fa5 avant l'annonce des 93 modules) : seules les
+ * phrases et les puces fausses sont remplacées ; le même texte reste à corriger dans config/modules.json du CRM.
  */
 import { IN_SERVICE } from './elevora-crm/copy';
 import { DATE_CATALOGUE, FAMILLES, MODULES as CATALOGUE } from './modules-produit';
@@ -63,6 +66,14 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Réception de vos factures fournisseurs chez SUPER PDP, si vous n’avez pas déjà de plateforme',
       'État de chaque facture en clair : envoyée, reçue, refusée avec le motif, encaissée',
     ],
+  },
+  BA4: {
+    nom: 'Bibliothèque d\'ouvrages et métrés',
+    phrase: 'Vos ouvrages types enregistrés une fois, chiffrés en quelques secondes : mur, dalle, enduit…',
+  },
+  BA10: {
+    nom: 'Dépannage et astreinte',
+    phrase: 'Les urgences en tête de liste, vos tarifs d’astreinte sous la main.',
   },
 };
 
