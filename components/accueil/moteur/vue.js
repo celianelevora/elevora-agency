@@ -60,6 +60,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     cancelAnimationFrame(demande);
     arret.abort();
     vigie?.disconnect();
+    scene.removeAttribute('data-hors-vue');
     nav?.detruire();
     part?.detruire();
     fragments?.detruire();
@@ -406,10 +407,15 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     durees = [];
     demande = requestAnimationFrame(boucle);
   };
-  vigie = new IntersectionObserver(([e]) => {
-    aLEcran = e.isIntersecting;
-    relancer();
-  });
+  // Un pixel de marge : collée au bord de l'écran sans être vue (une ancre mène là), la scène comptait encore comme visible.
+  vigie = new IntersectionObserver(
+    ([e]) => {
+      aLEcran = e.isIntersecting;
+      scene.toggleAttribute('data-hors-vue', !aLEcran);
+      relancer();
+    },
+    { rootMargin: '-1px 0px' },
+  );
 
   // mouvement réduit : pas de voyage, chaque étape apparaît par un court fondu
   let etapeVue = 0;

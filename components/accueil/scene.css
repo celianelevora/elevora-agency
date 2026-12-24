@@ -1144,3 +1144,6 @@
       linear-gradient(0deg, rgba(6, 7, 16, 0.94) 18%, rgba(6, 7, 16, 0.55) 44%, rgba(6, 7, 16, 0) 66%);
   }
 }
+
+/* scène hors de l'écran : ses animations attendent, elles reprennent où elles en étaient (moteur/vue.js) */
+.acc .scene[data-hors-vue] * { animation-play-state: paused !important; }
