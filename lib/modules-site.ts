@@ -109,6 +109,10 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Acquéreurs inactifs relancés',
     ],
   },
+  CA8: {
+    nom: 'Annulations et avoirs',
+    phrase: 'La retenue d’annulation calculée selon votre barème.',
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
