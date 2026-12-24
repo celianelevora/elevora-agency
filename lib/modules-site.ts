@@ -153,6 +153,19 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Aucun paiement ni virement lancé depuis le CRM/ERP',
     ],
   },
+  O1: {
+    nom: 'Planning des ressources',
+    phrase: 'Interventions, réservations, visites ou missions sur un même calendrier.',
+    puces: [
+      'Vue par personne, véhicule ou matériel',
+      'Conflits signalés',
+      'Jours fériés pris en compte, et les absences avec « Collaborateurs »',
+    ],
+  },
+  O6: {
+    nom: 'Automatisations',
+    phrase: '« Quand ceci arrive, fais cela » : vous réglez vos règles vous-même.',
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
