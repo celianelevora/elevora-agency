@@ -18,16 +18,16 @@ export function softwareSchema(
   urlAbs: string,
   description: string,
   serveurRepond = catalog !== null,
-  /** Page Tarifs : seules les offres qu'elle affiche sont balisées (deux pages depuis le 24/12/2026). */
-  portee: 'toutes' | 'independants' | 'equipes' = 'toutes',
+  /** Seules les offres que la page affiche sont balisées : deux pages Tarifs, et « entree » pour la Présentation, qui n'écrit que le premier prix. */
+  portee: 'toutes' | 'independants' | 'equipes' | 'entree' = 'toutes',
 ): Record<string, unknown> {
   const price = (cents: number) => (cents / 100).toFixed(2);
   // Entreprise : forfait pour un nombre minimal de licences, affiché dans un onglet. Sans réponse du serveur, la page ne l'écrit pas : non balisée.
   // Sur la page des équipes, le forfait est affiché d'emblée : balisé même d'après la grille du site.
-  const ent = catalog && portee !== 'independants' && (serveurRepond || portee === 'equipes') ? enterpriseOffer(catalog) : null;
+  const ent = catalog && portee !== 'independants' && portee !== 'entree' && (serveurRepond || portee === 'equipes') ? enterpriseOffer(catalog) : null;
   const offers = catalog
     ? [
-        ...(portee === 'equipes' ? [] : individualOffers(catalog)).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ht_cents, detail: '' })),
+        ...(portee === 'equipes' ? [] : individualOffers(catalog)).slice(0, portee === 'entree' ? 1 : undefined).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ht_cents, detail: '' })),
         ...(ent ? [{ name: `${NOM_PRODUIT} Entreprise`, cents: ent.monthly_price_ht_cents, detail: `Forfait mensuel pour ${ent.min_seats} licences` }] : []),
       ].map((o) => ({
         '@type': 'Offer',

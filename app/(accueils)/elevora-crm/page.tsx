@@ -60,7 +60,7 @@ export default async function ElevoraCrmPage() {
             { name: NOM_PRODUIT, path: PATH },
           ]),
           faqSchema(FAQ.flatMap((g) => g.items.map((i) => ({ question: i.q, answer: i.a })))),
-          softwareSchema(catalog, URL_ABS, SEO.description),
+          softwareSchema(catalog, URL_ABS, SEO.description, catalog !== null, 'entree'),
         ]}
       />
       <div className={`cl cl-ciel ${poppinsEcran.variable}`}>
