@@ -75,6 +75,14 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
     nom: 'Dépannage et astreinte',
     phrase: 'Les urgences en tête de liste, vos tarifs d’astreinte sous la main.',
   },
+  EN4: {
+    nom: 'Révision annuelle des prix',
+    phrase: 'La révision de prix de chaque contrat calculée, avec le message au client.',
+    puces: [
+      'Nouveau prix calculé d’après votre indice et votre taux',
+      'Message préparé',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({

@@ -69,7 +69,7 @@ export const DONNEES_METIERS: Record<string, DonneesMetier> = {
     reperes: [
       { codes: ['EN1'], titre: 'Chaque prestation à sa saison', texte: 'La tonte revient au printemps, le ramassage à l’automne. Le calendrier suit la fréquence du contrat.' },
       { codes: ['EN2'], titre: 'La note laissée après le passage', texte: 'Le client reçoit le compte rendu. Une haie à reprendre devient une proposition de travaux.' },
-      { codes: ['EN4'], titre: 'Le prix de l’an prochain', texte: 'Chaque contrat a sa règle de révision, et le message au client se prépare.' },
+      { codes: ['EN4'], titre: 'Le prix de l’an prochain', texte: 'Le nouveau prix se calcule avec votre indice et votre taux, et le message au client se prépare.' },
       { codes: ['EN3'], titre: 'L’attestation de fin d’année', texte: 'Les sommes payées par chaque client sont réunies pour les services à la personne.' },
     ],
     ecran: {
