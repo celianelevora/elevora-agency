@@ -120,7 +120,8 @@ export default function EcransProduit({ legendes, vide, images, note, textes }: 
         )}
       </div>
       <div className="pdt-ecrans__pied">
-        <p className="pdt-ecrans__note">{secours ? note : textes.note}</p>
+        <p className={`pdt-ecrans__note${secours ? '' : ' pdt-ecrans__note--vivant'}`}>{secours ? note : textes.note}</p>
+        {note && !secours && <noscript><p className="pdt-ecrans__note">{note}</p></noscript>}
         <button ref={loupe} type="button" className="pdt-ecrans__loupe" aria-haspopup="dialog" onClick={() => setOuverte(true)}>
           <Icone nom="agrandir" />
           {textes.agrandir}

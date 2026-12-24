@@ -23,7 +23,7 @@ export default function BlocSurMesure() {
         </div>
         <div className="sme__texte">
           <h2 id="pdt-sur-mesure-titre" data-revele="lignes"><Mots texte={ENTERPRISE.custom.title} /></h2>
-          <p data-revele="monte">{ENTERPRISE.custom.text}</p>
+          <p data-revele="monte">{ENTERPRISE.custom.text.replace(/ ([?:])/g, '\u00a0$1')}</p>
         </div>
         <div className="sme__action" data-revele="monte">
           <Link href="/demarrer-un-projet" className="sme__bouton">

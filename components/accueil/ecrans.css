@@ -2925,7 +2925,7 @@
 .acc .etroit .vj .ev b {
   font-size: calc(0.105 * var(--U));
 }
-.acc .etroit .vj .ev.moyen .cl {
+.acc .vj .ev.moyen .cl {
   display: none;
 }
 .acc .etroit .vj .ev .h {
