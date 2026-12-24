@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { QUESTIONS } from './donnees';
 
-/* U+2060 après les traits d'union : « faut-il » ne se coupe pas en fin de ligne. */
+/* Les mots à trait d'union sont dans un <span> insécable : « faut-il » ne se coupe pas en fin de ligne. */
 /** 07, questions : la statue de droite reste, une lueur passe sur son marbre. Les réponses sont toujours dans la page. */
 export default function Questions() {
   const statue = useRef<HTMLDivElement>(null);
@@ -26,7 +26,9 @@ export default function Questions() {
           {QUESTIONS.map((q, i) => (
             <details key={q.question} name="questions-accueil" open={i === 0}>
               <summary>
-                <h3>{q.question.replace(/-/g, '-\u2060')}</h3>
+                <h3>
+                  {q.question.split(/(\S+-\S+)/).map((mot, n) => (n % 2 ? <span key={n}>{mot}</span> : mot))}
+                </h3>
                 <i aria-hidden="true" />
               </summary>
               <p className="ga-texte">{q.answer}</p>

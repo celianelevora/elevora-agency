@@ -224,6 +224,7 @@
 .ga-questions summary { display: flex; align-items: baseline; justify-content: space-between; gap: 28px; padding: clamp(18px, 2.5vh, 28px) 0; cursor: pointer; list-style: none; }
 .ga-questions summary::-webkit-details-marker { display: none; }
 .ga .ga-questions h3 { font-size: clamp(22px, 1.5vw, 34px); line-height: 1.25; font-weight: 400; transition: color 0.25s; }
+.ga-questions h3 span { white-space: nowrap; }
 .ga .ga-questions summary:hover h3 { color: var(--ga-bleu); }
 .ga-questions summary:focus-visible { outline: 3px solid var(--ga-bleu); outline-offset: 4px; }
 .ga-questions summary i { position: relative; flex: none; width: 18px; height: 18px; align-self: center; }
