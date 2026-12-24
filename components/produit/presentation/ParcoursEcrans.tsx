@@ -113,7 +113,7 @@ function EcranClients({ versDevis }: { versDevis?: () => void }) {
             {erreur && <p className="cl-erreur" role="alert">{erreur}</p>}
           </div>
           <div className="cl-carte">
-            <p className="cl-carte__t">{E.taches} <span className="pc-compte">{fill(E.fait, { n: faites, total: c.taches.length })}</span></p>
+            <p className="cl-carte__t">{E.taches} <span key={faites} className="pc-compte cl-fondu">{fill(E.fait, { n: faites, total: c.taches.length })}</span></p>
             {c.taches.map((t) => (
               <label key={t} className="pc-tache">
                 <input type="checkbox" checked={!!fait[`${c.id}-${t}`]} onChange={(e) => setFait((f) => ({ ...f, [`${c.id}-${t}`]: e.target.checked }))} />
@@ -277,7 +277,7 @@ function EcranFactures() {
                   <span><b>{x.client}</b><small>{x.numero} · {fill(E.echeance, { date: x.echeance })}</small></span>
                   <span className="pc-suivi__droite">
                     <span className="pc-montant">{formatEuros(x.ttcCents)}</span>
-                    <span className={`cl-puce cl-puce--${x.etat === 'payee' ? 'vert' : x.etat === 'retard' ? 'rouge' : 'gris'}`}>{E.etats[x.etat]}</span>
+                    <span key={x.etat} className={`cl-fondu cl-puce cl-puce--${x.etat === 'payee' ? 'vert' : x.etat === 'retard' ? 'rouge' : 'gris'}`}>{E.etats[x.etat]}</span>
                   </span>
                 </button>
               </li>
@@ -287,7 +287,7 @@ function EcranFactures() {
             <button type="button" className="cl-blanc" disabled={f.etat !== 'retard' || n >= 3} onClick={() => setRelances((r) => ({ ...r, [f.numero]: n + 1 }))}>{E.relancer}</button>
             <button type="button" className="cl-noir" disabled={f.etat === 'payee'} onClick={() => setListe((l) => l.map((x) => (x.numero === f.numero ? { ...x, etat: 'payee' as const } : x)))}><Icone nom="ok" />{E.encaisser}</button>
           </div>
-          <p className="pc-journal" role="status">{f.etat === 'payee' ? E.payeeLe : n ? E.relances[n - 1] : ''}</p>
+          <p className="pc-journal" role="status"><span key={`${f.numero}-${f.etat}-${n}`} className="cl-fondu">{f.etat === 'payee' ? E.payeeLe : n ? E.relances[n - 1] : ''}</span></p>
         </div>
         <div className="pc-papier cl-arrive" key={f.numero}>
           <div className={`pc-papier__tete${eclaire('numero')}`}><b>{DEMO.societe}</b><span><em>{E.facture}</em><small>{f.numero}</small></span></div>

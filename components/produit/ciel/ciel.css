@@ -46,7 +46,7 @@
   background: var(--bouton-bleu); color: #fff;
   font: 600 15px/1.2 var(--sans); letter-spacing: 0.015em; text-align: center; text-decoration: none; cursor: pointer;
   box-shadow: var(--bouton-bleu-ombre);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, background 0.3s;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s, background 0.3s;
 }
 .cl-btn:hover { transform: translateY(-2px); background: var(--bouton-bleu-survol); box-shadow: var(--bouton-bleu-ombre-survol); }
 .cl-btn:active { transform: translateY(0); }
@@ -91,7 +91,7 @@ button.cl-barre__lien:hover { background: rgba(255, 255, 255, 0.09); color: #fff
 .cl-puce--vert { background: var(--cl-vert-fond); color: var(--cl-vert); }
 .cl-puce--rouge { background: #fde6ee; color: #a8144f; }
 .cl-puce--gris { background: #eef0f5; color: #545b72; }
-.cl-noir, .cl-blanc { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 15px; border-radius: 999px; font: 500 12.5px/1.2 var(--cl-ecran); cursor: pointer; transition: transform 0.2s, background 0.2s, box-shadow 0.2s; }
+.cl-noir, .cl-blanc { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 15px; border-radius: 999px; font: 500 12.5px/1.2 var(--cl-ecran); cursor: pointer; transition: transform 0.2s, scale 0.2s, background 0.2s, box-shadow 0.2s; }
 .cl-noir { border: 1px solid #15161c; background: #15161c; color: #fff; box-shadow: 0 8px 18px -10px rgba(10, 12, 24, 0.75); }
 .cl-noir:hover { background: #2a2c38; transform: translateY(-1px); }
 .cl-blanc { border: 1px solid var(--cl-trait); background: #fff; color: var(--cl-encre); }
@@ -101,6 +101,16 @@ button.cl-barre__lien:hover { background: rgba(255, 255, 255, 0.09); color: #fff
 .cl-champ[aria-invalid='true'] { border-color: #c2185b; }
 .cl-erreur { margin: 6px 0 0; font-size: 12px; color: #a8144f; font-weight: 500; }
 .cl-vide { margin: 0; padding: 18px 8px; text-align: center; color: #59607a; font-size: 12.5px; }
+
+/* ---------- tout clic répond (retour du 24/12/2026) ---------- */
+/* l'appui : la commande s'enfonce un peu (les écrans vivants ont leurs propres gestes) */
+.cl :is(button, .cl-btn, label[for]):active:not(:disabled, :where(.ecran-vivant *)) { scale: 0.97; }
+/* les blocs repliés s'ouvrent et se referment en hauteur ; sinon (navigateur ancien), comme avant */
+@supports (interpolate-size: allow-keywords) {
+  .cl details { interpolate-size: allow-keywords; }
+  .cl details::details-content { height: 0; opacity: 0; overflow: clip; overflow-clip-margin: 8px; transition: height 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.28s, content-visibility 0.4s allow-discrete; }
+  .cl details[open]::details-content { height: auto; opacity: 1; }
+}
 
 /* un écran qui arrive */
 .cl-arrive { animation: cl-arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -121,6 +131,8 @@ button.cl-barre__lien:hover { background: rgba(255, 255, 255, 0.09); color: #fff
   .cl-nuage { animation: none; }
   .cl-arrive { animation: cl-fondu 0.15s linear both; }
   .cl-btn, .cl-btn svg, .cl-noir, .cl-blanc, .cl-lien { transition-duration: 0.15s; }
+  .cl :is(button, .cl-btn, label[for]):active { scale: none !important; }
+  .cl details::details-content { transition: opacity 0.15s, content-visibility 0.15s allow-discrete; }
   .cl-btn:hover, .cl-btn:hover svg, .cl-noir:hover, .cl-blanc:hover { transform: none; }
 }
 

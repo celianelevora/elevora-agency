@@ -78,7 +78,8 @@
 .pc-compte { margin-left: 6px; font-weight: 500; font-size: 11.5px; color: #59607a; }
 .pc-tache { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
 .pc-tache input { width: 17px; height: 17px; accent-color: #2f6fd0; flex-shrink: 0; }
-.pc-tache input:checked + span { color: #6b7280; text-decoration: line-through; }
+.pc-tache span { background: linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat; transition: background-size 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), color 0.25s; }
+.pc-tache input:checked + span { color: #6b7280; background-size: 100% 1px; }
 
 .pc-demande { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; }
 .pc-demande .cl-erreur { grid-column: 1 / -1; }
@@ -380,7 +381,6 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 .fq summary:hover { color: var(--cl-italique); }
 .fq details[open] summary svg { transform: rotate(45deg); }
 .fq details p { margin: 0 0 20px; max-width: 70ch; font-size: 15px; line-height: 1.75; color: var(--cl-doux); }
-.fq details[open] > p { animation: cl-arrive 0.35s ease both; }
 .fq__vide { margin-top: 30px; display: grid; justify-items: start; gap: 12px; }
 .fq__vide p { margin: 0; color: var(--cl-doux); }
 
@@ -451,7 +451,8 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 @media (prefers-reduced-motion: reduce) {
   .pc__mot, .bs__choix label, .mt__ligne label, .es__chemin i, .es__chemin::after, .es__acquis li span, .pc-tampon { transition-duration: 0.01ms !important; }
   .pc__mot:hover, .bs__choix label:hover, .es__chemin button:hover i { transform: none; }
-  .bs__feuille > *, .es__recit, .pc-ecran:not([hidden]), .mt__ligne input:checked ~ .mt__feuille, .fq details[open] > p { animation: cl-fondu 0.15s linear both; }
+  .bs__feuille > *, .es__recit, .pc-ecran:not([hidden]), .mt__ligne input:checked ~ .mt__feuille { animation: cl-fondu 0.15s linear both !important; }
+  .fq summary svg, .pc-tache span { transition: none; }
   .pc-signature.est-signe path { transition: none; }
   .pc-attente i { animation: none; }
 }

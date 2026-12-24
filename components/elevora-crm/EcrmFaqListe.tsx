@@ -10,6 +10,7 @@ const plat = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export default function EcrmFaqListe({ groupes }: { groupes: FaqGroup[] }) {
   const [mot, setMot] = useState('');
   const [famille, setFamille] = useState('');
+  const [filtree, setFiltree] = useState(false); // la première fois, rien ne bouge : la liste est déjà là
   const q = plat(mot.trim());
   const garde = (g: FaqGroup, i: { q: string; a: string }) => (!famille || g.title === famille) && (!q || plat(`${i.q} ${i.a}`).includes(q));
   const total = groupes.reduce((n, g) => n + g.items.filter((i) => garde(g, i)).length, 0);
@@ -21,7 +22,7 @@ export default function EcrmFaqListe({ groupes }: { groupes: FaqGroup[] }) {
         <input id="fq-mot" type="search" value={mot} onChange={(e) => setMot(e.target.value)} placeholder={RECHERCHE_FAQ.exemple} autoComplete="off" />
         <div className="fq__familles" role="group" aria-label={RECHERCHE_FAQ.familles}>
           {['', ...groupes.map((g) => g.title)].map((t) => (
-            <button key={t || 'toutes'} type="button" aria-pressed={famille === t} onClick={() => setFamille(t)}>{t || RECHERCHE_FAQ.toutes}</button>
+            <button key={t || 'toutes'} type="button" aria-pressed={famille === t} onClick={() => { setFamille(t); setFiltree(true); }}>{t || RECHERCHE_FAQ.toutes}</button>
           ))}
         </div>
         <p className="cl-sr" role="status">{total} {RECHERCHE_FAQ.resultats}</p>
@@ -33,7 +34,7 @@ export default function EcrmFaqListe({ groupes }: { groupes: FaqGroup[] }) {
         </div>
       )}
       {groupes.map((g) => (
-        <div key={g.title} className="fq__groupe" hidden={!g.items.some((i) => garde(g, i))}>
+        <div key={`${g.title}-${famille}`} className={`fq__groupe${filtree ? ' cl-arrive' : ''}`} hidden={!g.items.some((i) => garde(g, i))}>
           <h3>{g.title}</h3>
           {g.items.map((i) => (
             <details key={i.q} hidden={!garde(g, i)}>
