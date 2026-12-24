@@ -200,7 +200,7 @@ export const CARDS: IndependentCardCopy[] = [
       'Objectifs commerciaux par personne',
       'Relances commerciales et réactivation des anciens clients',
       'Sécurité renforcée : connexions et appareils',
-      // I1 : l'import Excel ou CSV est « à venir » ; la reprise se fait sur étude (formulation honnête, à ne pas promettre davantage).
+      // I1 : import CSV ouvert dès l'ouverture ; la reprise offerte par Elevora reste sur étude (ne pas promettre davantage).
       'Reprise de vos données offerte, sur étude',
       '{volumeLine}',
     ],
@@ -293,7 +293,7 @@ export const TABLE = {
     ['Objectifs commerciaux par personne, réalisé et écart', 'Non', 'Non', 'Oui'],
     ['Relances commerciales et réactivation des anciens clients', 'Non', 'Non', 'Oui'],
     ['Sécurité renforcée : consulter les connexions, limiter les sessions par membre', 'Non', 'Non', 'Oui'],
-    ['Reprise de vos données offerte, sur étude (import Excel ou CSV : à venir)', 'Non', 'Non', 'Oui'],
+    ['Reprise de vos données offerte, sur étude', 'Non', 'Non', 'Oui'],
   ] as Cell[][],
   notes: [
     'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',

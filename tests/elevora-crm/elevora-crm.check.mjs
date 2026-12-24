@@ -759,5 +759,16 @@ ok(() => {
   assert.ok(read('app/elevora-crm/modules/page.tsx').includes('horsJournee.filter((m) => !metierDe(m.famille))'), '« Disponibles aussi » : familles générales seulement');
 }, 'textes et bloc du 24/12');
 
+// 24/12/2026 : l'import est ouvert dès l'ouverture (décision de Célian). Rien ne le dit plus « à venir », et le .xlsx n'est pas promis.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const textes = ['lib/modules-site.ts', 'lib/elevora-crm/copy.ts', 'lib/produit-demo.ts'].map(read).join('\n');
+  assert.ok(!/import[^'\n]{0,40}(indisponible|à venir)|quand l’import|dès l’ouverture de l’import/i.test(textes), 'plus d’import « à venir »');
+  const site = read('lib/modules-site.ts');
+  assert.ok(site.includes("phrase: 'Importez vos fiches clients depuis Excel ou un autre outil, avec un fichier CSV.'"), 'I1 : import par fichier CSV');
+  assert.ok(site.includes('Jusqu’à 2 000 lignes par fichier (750 Ko au plus)'), 'I1 : limites du logiciel');
+  assert.ok(site.includes('Rapprochement avec vos factures : proposé, puis validé par vous') && site.includes('Aucun paiement ni virement lancé depuis le CRM/ERP'), 'F5 : validé par l’abonné, aucun paiement');
+}, 'import ouvert à l’ouverture');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

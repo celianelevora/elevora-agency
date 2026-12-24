@@ -145,12 +145,24 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
   },
   F5: {
     nom: 'Banque et trésorerie',
-    phrase: 'Rapprochement et trésorerie : disponibles quand l’import des relevés ouvrira.',
+    phrase: 'Importez vos relevés bancaires et rapprochez chaque paiement de sa facture.',
     puces: [
-      'Import de relevés indisponible à l’ouverture',
-      'Rapprochement des factures dès l’ouverture de l’import',
-      'Prévision de trésorerie dès l’ouverture de l’import',
+      'Relevés au format CSV, OFX ou CAMT.053, jusqu’à 2 000 lignes par fichier',
+      'Rapprochement avec vos factures : proposé, puis validé par vous',
+      'Trésorerie des semaines à venir',
       'Aucun paiement ni virement lancé depuis le CRM/ERP',
+    ],
+  },
+  // 24/12/2026 : l'import est ouvert dès l'ouverture, avec antivirus (décision de Célian). Fiches clients en CSV
+  // seulement (le .xlsx n'est pas lu) : 2 000 lignes, 750 Ko et 30 colonnes au plus, doublons signalés avant import.
+  I1: {
+    nom: 'Reprise de vos données',
+    phrase: 'Importez vos fiches clients depuis Excel ou un autre outil, avec un fichier CSV.',
+    puces: [
+      'Colonnes reconnues : nom, e-mail, téléphone, adresse, SIREN',
+      'Aperçu avant import : les doublons sont signalés, vous choisissez',
+      'Jusqu’à 2 000 lignes par fichier (750 Ko au plus)',
+      'Autre format ou reprise complète : étude avec le support',
     ],
   },
   O1: {
