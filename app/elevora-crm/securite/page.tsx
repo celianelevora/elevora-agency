@@ -4,7 +4,7 @@ import StructuredData from '@/components/StructuredData';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
-import Coffre from '@/components/produit/securite/Coffre';
+import Cloche from '@/components/produit/securite/Cloche';
 import Droits from '@/components/produit/securite/Droits';
 import Masquage from '@/components/produit/securite/Masquage';
 import Preuves from '@/components/produit/securite/Preuves';
@@ -53,7 +53,7 @@ function Detail({ points }: { points: string[] }) {
 }
 
 /**
- * Sécurité, données et conformité (refonte du 23/12/2026, direction : « la chambre forte », 24/12). Six questions simples, puis une
+ * Sécurité, données et conformité (refonte du 23/12/2026, direction : « sous verre », reprise le 24/12 au soir). Six questions simples, puis une
  * section par sujet : une démonstration, et le détail exact, inchangé. Chaque fait vient des documents du SaaS : les
  * sources sont notées à côté des textes (lib/produit-textes.ts, SECURITE). Rien à ajouter ici.
  */
@@ -75,9 +75,9 @@ export default function SecuritePage() {
       <noscript><style>{'.se-demo{display:none!important}.dr__c,.ma textarea{pointer-events:none}'}</style></noscript>
 
       <div className={`cl cl-ciel se ${poppinsEcran.variable}`}>
-        {/* 1. La porte de la chambre forte, et la fiche derrière son hublot */}
+        {/* 1. La fiche sous sa cloche de verre */}
         <section className="se-hero" aria-labelledby="pdt-securite-titre">
-          <Coffre />
+          <Nuages liste={[{ forme: 'a', style: { right: '-16vw', bottom: '-3vw', width: 'min(900px, 90vw)' } }]} />
           <div className="container se-hero__grille">
             <Revele>
               <h1 className="cl-titre" id="pdt-securite-titre" data-revele="lignes">
@@ -90,10 +90,11 @@ export default function SecuritePage() {
               </div>
               <p className="cl-petit" data-revele="monte">{HERO.belowButton}</p>
             </Revele>
+            <Cloche />
           </div>
         </section>
 
-        {/* 2. Six questions que tout le monde se pose : six casiers dans le mur du coffre */}
+        {/* 2. Six questions que tout le monde se pose : six casiers */}
         <nav className="se-questions" aria-labelledby="se-questions-titre">
           <Revele className="container">
             <h2 className="cl-titre cl-titre--moyen" id="se-questions-titre" data-revele="lignes"><Mots texte={T.questionsTitre} /></h2>

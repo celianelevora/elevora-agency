@@ -165,7 +165,7 @@ void main(){
 }`;
 
 const TABLEAU = TETE + CAMERA + CIEL + `
-uniform sampler2D N0,N1,TI,M; uniform vec2 R,r; uniform float p,arrive,titre,haut; uniform vec4 texte; uniform vec3 page,bas;
+uniform sampler2D N0,N1,TI,M; uniform vec2 R,r; uniform float p,arrive,titre,haut,voie; uniform vec4 texte; uniform vec3 page,bas;
 out vec4 o;
 vec4 doux(sampler2D s,vec2 u){ // agrandissement sans marches
   vec2 q=u*r-.5,f=fract(q); q-=f; vec2 f2=f*f,f3=f2*f;
@@ -185,6 +185,9 @@ void main(){
   // les étoiles
   if(nuit>.25&&d.y>0.){ vec2 q=vec2(atan(d.x,d.z),asin(d.y))*170.; vec2 id=floor(q); float h=al(id); vec2 e=fract(q)-.5-(vec2(al(id+3.1),al(id+7.7))-.5)*.7; float g=smoothstep(.955,1.,h);
     float sc=.35+.65*sin(t*(.5+h*1.3)+h*90.)*.5+.32; fond+=vec3(.80,.88,1.)*g*g*exp(-dot(e,e)*62.)*1.25*sc*smoothstep(.45,1.,nuit)*smoothstep(.02,.30,d.y); }
+  // une voie lactée discrète, seulement pour qui la demande (voie, nulle par défaut)
+  if(voie>0.&&nuit>.25&&d.y>0.){ float k=dot(d,normalize(vec3(.45,.85,-.27))); float bande=exp(-k*k*46.); vec2 q=vec2(atan(d.x,d.z),asin(d.y)); float g=textureLod(M,q*.9+.31,0.).b*.62+textureLod(M,q*3.3,0.).b*.38;
+    fond+=mix(vec3(.20,.27,.55),vec3(.55,.52,.66),smoothstep(.55,.8,g))*bande*smoothstep(.34,.72,g)*voie*.20*smoothstep(.45,1.,nuit)*smoothstep(.02,.20,d.y); }
   // le soleil : ce qu'on en voit derrière les nuages, son halo, puis ses rayons
   vec3 sl=transpose(rep)*sol; vec2 su=sl.xy/sl.z/ouv*.5+.5; float vu=0.;
   for(int i=0;i<8;i++){ float a=float(i)*.785; vu+=textureLod(N0,su+vec2(cos(a),sin(a)*ouv.x/ouv.y)*.012,0.).a; } vu/=8.;
@@ -237,7 +240,8 @@ function pose(e, w, h) {
   const m = lisse(0, 1, p);
   const alt = 0.26 + 1.79 * Math.pow(m, 1.2) + 1.6 * n;
   // l'inclinaison place l'horizon : bas dans l'image de jour, presque au pied la nuit
-  const site = (haut ? 0.2 : 0.195) + (1 - m) * 0.2 + n * (haut ? 0.13 : 0.125) + y * 0.012;
+  // `site` imposé : une autre scène (le temple de l'agence) place l'horizon où sa composition le demande
+  const site = e.site ?? (haut ? 0.2 : 0.195) + (1 - m) * 0.2 + n * (haut ? 0.13 : 0.125) + y * 0.012;
   const lacet = x * 0.022;
   const cs = Math.cos(site), ss = Math.sin(site), cl = Math.cos(lacet), sl = Math.sin(lacet);
   // colonnes : droite, haut, avant
@@ -438,6 +442,7 @@ export function creerMer(toile, teintes) {
       gl.uniform1f(g.u('arrive'), e.arrive);
       gl.uniform1f(g.u('titre'), e.titre);
       gl.uniform1f(g.u('haut'), e.haut || 0);
+      gl.uniform1f(g.u('voie'), e.voie || 0);
       gl.uniform4fv(g.u('texte'), e.texte || [0.5, 0.5, 0.3, 0.12]);
       gl.uniform3fv(g.u('page'), teintes.page);
       gl.uniform3fv(g.u('bas'), teintes.bas);

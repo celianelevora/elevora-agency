@@ -15,11 +15,10 @@ const TAILLES = {
 
 /** @param {{ lieu: HTMLElement, calme: boolean, tactile: boolean, logo: string }} o */
 export function creerVitrine({ lieu, calme, tactile, logo }) {
-  const ecrans = creerEcrans({ calme, tactile, logo, occupe: () => {} }),
+  const ecrans = creerEcrans({ calme, tactile, logo, occupe: () => {}, modules: false }),
     { E, hote } = ecrans;
   hote.classList.add('vitrine');
   delete hote.dataset.de;
-  E.mod.el.remove();
   lieu.append(hote);
   let ici = null,
     etroit = null,
@@ -34,15 +33,20 @@ export function creerVitrine({ lieu, calme, tactile, logo }) {
       etroit = l / h < 1;
       ecrans.etroit(etroit);
     }
-    for (const [k, t] of Object.entries(TAILLES)) {
-      const e = E[k].el,
-        U = Math.min((l * 0.93) / t[etroit ? 2 : 0], (h * 0.93) / t[etroit ? 3 : 1]);
-      e.style.setProperty('--U', U.toFixed(3) + 'px');
-      const s = getComputedStyle(e),
-        q = +s.zoom || 1,
-        cale = (v) => (Math.round(v * g) / g / q).toFixed(4) + 'px';
-      e.style.left = cale((l - parseFloat(s.width) * q) / 2);
-      e.style.top = cale((h - parseFloat(s.height) * q) / 2);
+    // tout écrire, puis tout lire, puis tout poser : la page n'est recalculée qu'une fois
+    const poses = Object.entries(TAILLES).map(([k, t]) => {
+      const e = E[k].el;
+      e.style.setProperty('--U', Math.min((l * 0.93) / t[etroit ? 2 : 0], (h * 0.93) / t[etroit ? 3 : 1]).toFixed(3) + 'px');
+      return e;
+    });
+    const lues = poses.map((e) => {
+      const s = getComputedStyle(e);
+      return { e, q: +s.zoom || 1, w: parseFloat(s.width), h: parseFloat(s.height) };
+    });
+    for (const x of lues) {
+      const cale = (v) => (Math.round(v * g) / g / x.q).toFixed(4) + 'px';
+      x.e.style.left = cale((l - x.w * x.q) / 2);
+      x.e.style.top = cale((h - x.h * x.q) / 2);
     }
   };
   const taille = new ResizeObserver(placer);

@@ -1,41 +1,38 @@
 'use client';
 
 /**
- * La cloche de verre : une image fixe (tirée de la même scène), remplacée par la scène dès qu'elle est prête. Un seul
- * geste, la cloche se soulève puis se repose sur la fiche ; ensuite les reflets suivent la souris. On ne peint que
- * lorsqu'une valeur change. Sans WebGL, sans script, ou en mouvement réduit : l'image suffit.
+ * La fiche sous sa cloche de verre : deux images calculées à l'avance (scripts/rendu), la fiche sur son socle puis le
+ * verre seul. Un seul geste, à l'arrivée : la cloche se soulève et se repose ; au survol elle se soulève un peu. Aucune
+ * 3D en direct. Sans script ou en mouvement réduit : les deux images, immobiles.
  */
 import { useEffect, useRef } from 'react';
-import { apresPreloader, apresRideau, gsap, preparerGsap, reduit } from '@/lib/mouvement';
-import image from './cloche.webp';
+import { apresPreloader, apresRideau, reduit } from '@/lib/mouvement';
+import fiche from './cloche-fiche.webp';
+import fichePetite from './cloche-fiche-petite.webp';
+import verre from './cloche-verre.webp';
+import verrePetit from './cloche-verre-petit.webp';
+
+const TAILLES = '(max-width: 1000px) 560px, 46vw';
 
 export default function Cloche() {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const cv = ref.current;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (!cv || reduit() || nav.connection?.saveData) return;
-    let vivant = true, scene: ReturnType<typeof import('./verre').creerCloche> | null = null, attente = 0;
-    const e = { leve: 0, x: 0, y: 0 };
-    const peindre = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; scene?.image(e); }); };
-    const taille = () => { scene?.taille(); peindre(); };
-    const bouger = (ev: PointerEvent) => { if (ev.pointerType === 'mouse' && window.scrollY < window.innerHeight) gsap.to(e, { x: (ev.clientX / window.innerWidth) * 2 - 1, y: (ev.clientY / window.innerHeight) * 2 - 1, duration: 1.4, ease: 'power3.out', overwrite: 'auto', onUpdate: peindre }); };
-    void Promise.all([import('./verre'), document.fonts.ready, apresPreloader(), apresRideau()]).then(([m]) => {
-      if (!vivant) return;
-      try { scene = m.creerCloche(cv); } catch { return; }
-      preparerGsap();
-      taille();
-      cv.parentElement?.classList.add('est-vive');
-      if (window.scrollY < 80) gsap.timeline({ delay: 0.35, onUpdate: peindre }).to(e, { leve: 0.32, duration: 1.3, ease: 'power2.inOut' }).to(e, { leve: 0, duration: 1.7, ease: 'power3.inOut' });
-      window.addEventListener('resize', taille); window.addEventListener('pointermove', bouger, { passive: true });
+    const el = ref.current;
+    if (!el || reduit() || window.scrollY > 80) return;
+    let vivant = true;
+    void Promise.all([apresPreloader(), apresRideau()]).then(() => {
+      if (vivant) el.classList.add('cv--leve');
     });
-    return () => { vivant = false; cancelAnimationFrame(attente); gsap.killTweensOf(e); window.removeEventListener('resize', taille); window.removeEventListener('pointermove', bouger); scene?.detruire(); };
+    return () => {
+      vivant = false;
+    };
   }, []);
   return (
-    <div className="cv" aria-hidden="true">
+    <div className="cv" ref={ref} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} width={image.width} height={image.height} alt="" fetchPriority="high" />
-      <canvas ref={ref} />
+      <img src={fiche.src} srcSet={`${fichePetite.src} 750w, ${fiche.src} 1500w`} sizes={TAILLES} width={1500} height={1500} alt="" fetchPriority="high" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="cv__verre" src={verre.src} srcSet={`${verrePetit.src} 750w, ${verre.src} 1500w`} sizes={TAILLES} width={1500} height={1500} alt="" />
     </div>
   );
 }

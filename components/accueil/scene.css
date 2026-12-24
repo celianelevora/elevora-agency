@@ -694,6 +694,11 @@
 .acc[data-monde='agence']:not(.anime, .sans3d, .lame) :is(.repli-jour, .repli-crm) {
   visibility: hidden;
 }
+/* Adresse ouverte sur une ancre, scène pas encore à sa place : on y va d'un coup. Avec le défilement doux, le navigateur
+   finissait son trajet après le changement de hauteur et arrivait à côté (/?sans3d#engagements). */
+html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
+  scroll-behavior: auto;
+}
 /* sans 3D : tout se lit à la suite, sur les images d'origine */
 .acc.sans3d .etapes {
   position: relative;
@@ -981,6 +986,9 @@
     --pres: var(--pd, 0);
     color: #12264f;
     padding-right: clamp(18px, 1.6vw, 40px);
+    /* à droite, l'écran du CRM descend jusqu'à 54 % de la hauteur : le nom se pose sous lui (58 %), à côté du titre */
+    padding-top: 16vh;
+    padding-bottom: 0;
   }
   .acc.scinde .bord::before {
     transform: scaleX(calc(0.6 + var(--pres) * 1.4));

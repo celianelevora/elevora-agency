@@ -1,5 +1,6 @@
 /** Écran 2 : le suivi des prospects. Les cartes se déplacent à la souris, au doigt et au clavier. */
 import gsap from 'gsap';
+import { effacer } from './gestes';
 import { $$, av, choix, clamp, el, eur, ic, tete } from './dessin';
 export function creerPipeline({ calme, tactile, occupe, annoncer, vit, compter, flip, billet, toucher, saisir, deuxVues }) {
   const COL = [
@@ -275,7 +276,7 @@ export function creerPipeline({ calme, tactile, occupe, annoncer, vit, compter, 
     if (doux) flip(cartes, f, { d: 0.9, e: 'power2.inOut' });
     else {
       gsap.killTweensOf(cartes);
-      gsap.set(cartes, { clearProps: 'transform' });
+      effacer(cartes, 'transform');
       f();
     }
     o.derniere = 'vitrine';

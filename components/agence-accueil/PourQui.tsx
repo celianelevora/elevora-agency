@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Paroi from './Paroi';
+import reglages from './images.json';
 import { useMouvementReduit } from '@/lib/use-mouvement-reduit';
 
 const LECTURE = 5500;
@@ -65,7 +66,7 @@ export default function PourQui() {
     <section className="ga-qui" aria-labelledby="ga-qui-titre">
       <div className="ga-qui__scene" aria-hidden="true">
         <video ref={video} muted playsInline preload="none" poster="/agence/statue-vivante.webp" width={1624} height={1540} tabIndex={-1}>
-          <source src="/agence/statue-vivante.mp4" type="video/mp4" />
+          {reglages.statueAnimee && <source src="/agence/statue-vivante.mp4" type="video/mp4" />}
         </video>
       </div>
       <h2 id="ga-qui-titre">
