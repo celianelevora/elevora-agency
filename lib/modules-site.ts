@@ -19,7 +19,7 @@
  * Ces textes remplacent ceux de l'instantané (`TEXTES_SITE`) ; l'instantané lui-même n'est pas modifié.
  *
  * 23/12/2026 (promesses vérifiées face au logiciel) : V4 ne fait signer aucun contrat ; la synchronisation avec
- * Google Agenda (et « agenda et Meet ») est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux.
+ * Google Agenda est marquée « (bientôt) » tant que `IN_SERVICE.googleAgenda` est faux (« agenda et Meet » : `googleMeet`).
  *
  * 24/12/2026 (textes des modules métiers, vérifiés dans le CRM 77b61fa5, puis des modules généraux, vérifiés au lot 65) : seules les
  * phrases et les puces fausses sont remplacées ; le même texte reste à corriger dans config/modules.json du CRM.
@@ -36,7 +36,7 @@ export const F3_EN_SERVICE = false;
 export const MODULES_BIENTOT: readonly string[] = F3_EN_SERVICE ? [] : ['F3'];
 const PUCES_NON_PROMISES = [/paiement en ligne/i];
 const selonService = (puce: string): string =>
-  !IN_SERVICE.googleAgenda && /Google Agenda|agenda et Meet/.test(puce) ? `${puce} (bientôt)` : puce;
+  (!IN_SERVICE.googleAgenda && puce.includes('Google Agenda')) || (!IN_SERVICE.googleMeet && puce.includes('agenda et Meet')) ? `${puce} (bientôt)` : puce;
 
 /** Nom, phrase et puces affichés par le site à la place de ceux de l'instantané (décisions ci-dessus). Sans `puces` : celles de l'instantané. */
 export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'phrase'> & Partial<Pick<ModuleProduit, 'puces'>>>> = {

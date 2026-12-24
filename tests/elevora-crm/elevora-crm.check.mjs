@@ -752,5 +752,12 @@ ok(() => {
   assert.ok(site.includes('!IN_SERVICE.googleAgenda && puce.includes(') && site.includes('.map(selonService)'), 'Google Agenda : « bientôt » selon le réglage');
 }, 'promesses vérifiées du 23/12');
 
+// 24/12/2026 : avant l’annonce des 93 modules.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  assert.ok(read('lib/modules-site.ts').includes("!IN_SERVICE.googleMeet && puce.includes('agenda et Meet')"), 'Google Meet : « bientôt » selon le réglage');
+  assert.ok(read('app/elevora-crm/modules/page.tsx').includes('horsJournee.filter((m) => !metierDe(m.famille))'), '« Disponibles aussi » : familles générales seulement');
+}, 'textes et bloc du 24/12');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');
