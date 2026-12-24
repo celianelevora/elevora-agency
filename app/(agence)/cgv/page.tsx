@@ -1,14 +1,13 @@
 /* ============================================================================
-   À RELIRE PAR UN JURISTE AVANT TOUT USAGE COMMERCIAL.
    Aligné le 28/10/2026 sur les décisions de Célian (docs/decisions-a-valider.md,
    dépôt du CRM) : paiement à 15 jours, échéancier du devis (30 % / 70 % en
    standard), retours de phase sous 5 jours ouvrés et recette finale sous 7 jours
    ouvrés, plafond de responsabilité = sommes versées au titre du contrat.
-   Non publié : part avec la livraison du Brief 7, après relecture juridique.
+   Non publié : part avec la livraison du Brief 7.
    29/10/2026 (version 2.1) : ajout de l'article 10 (projet CRM, abonnement annuel,
    définition d'un utilisateur) et de l'article 11 (remise des accès à l'arrêt de
    l'abonnement, continuité si Elevora cesse son activité). Les crochets [ ] sont
-   des points non tranchés. Vérifier avec le juriste : clauses de résiliation en cas
+   des points non tranchés. À vérifier sur les textes officiels : clauses de résiliation en cas
    de procédure collective (art. L. 622-13 du Code de commerce).
    ============================================================================ */
 import type { Metadata } from 'next';

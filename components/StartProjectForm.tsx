@@ -160,7 +160,7 @@ export default function StartProjectForm() {
           <input className="form-input" id="sp-email" type="email" name="email" maxLength={200} autoComplete="email" required />
         </div>
 
-        <PhoneInput name="phone" required label="Numéro de téléphone *" />
+        <PhoneInput name="phone" label="Numéro de téléphone" />
       </div>
 
       {/* SECTION 2 — Votre activité */}

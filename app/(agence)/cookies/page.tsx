@@ -1,5 +1,4 @@
 /* ============================================================================
-   À RELIRE PAR UN JURISTE AVANT TOUT USAGE COMMERCIAL.
    Texte mis à jour le 28/10/2026 d'après la fiche des faits du CRM
    (dépôt du CRM : docs/fiche-des-faits.md) : le site affiche un bandeau,
    ne dépose aucun cookie, et enregistre le choix dans le localStorage.

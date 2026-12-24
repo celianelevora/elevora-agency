@@ -14,7 +14,7 @@ export const metadata: Metadata = metaPage({
 
 export default function ContactPage() {
   return (
-    <main className="form-page form-page-contact">
+    <div className="form-page form-page-contact">
       <StructuredData data={breadcrumbSchema([{ name: 'Accueil', path: '/' }, { name: 'Contact', path: '/contact' }])} />
       {/* Fond decoratif Fond_Contact.jpg */}
       <div className="form-page-bg" aria-hidden="true" />
@@ -36,6 +36,6 @@ export default function ContactPage() {
 
         <ContactSimpleForm />
       </div>
-    </main>
+    </div>
   );
 }

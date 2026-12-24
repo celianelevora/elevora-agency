@@ -382,6 +382,19 @@ try {
     assert.equal(courriers().filter((c) => c.to !== 'contact@elevora-agency.com').length, 3, 'confirmations au même destinataire');
     assert.equal(courriers().filter((c) => c.to === 'contact@elevora-agency.com').length, 6, 'les demandes arrivent toutes');
   }, 'pas de bombardement d\'un tiers');
+
+  await ok(async () => {
+    const projet = { form_type: 'start_project', first_name: 'Test', last_name: 'Essai', email: 'projet@exemple.fr', project_type: 'Site vitrine', description: 'Essai', objective: 'Essai', rgpd: 'on' };
+    for (const sansNumero of [{}, { phone: '', phone_country_code: '33', phone_full: '+33 ' }]) {
+      vider();
+      assert.equal((await json({ ...projet, ...sansNumero })).status, 200, 'projet accepté sans téléphone');
+      assert.ok(!courriers()[0].html.includes('>Téléphone</div>'), 'aucun faux numéro dans le mail');
+    }
+    vider();
+    assert.equal((await json({ ...projet, phone: '600000000', phone_full: '+33 600000000' })).status, 200);
+    assert.ok(courriers()[0].html.includes('>Téléphone</div>') && courriers()[0].html.includes('+33 600000000'), 'numéro saisi transmis');
+    assert.ok(!readFileSync(join(ROOT, 'components', 'StartProjectForm.tsx'), 'utf8').includes('<PhoneInput name="phone" required'), 'téléphone facultatif sur la page');
+  }, 'téléphone facultatif');
 } finally {
   arreter();
   rmSync(dossier, { recursive: true, force: true });

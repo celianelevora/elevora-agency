@@ -1,5 +1,4 @@
 /* ============================================================================
-   À RELIRE PAR UN JURISTE AVANT TOUT USAGE COMMERCIAL.
    Texte mis à jour le 28/10/2026 d'après la fiche des faits du CRM
    (dépôt du CRM : docs/fiche-des-faits.md). Il décrit ce que le CRM et le site
    font réellement. Aucune validation juridique n'a eu lieu. Ne pas publier
@@ -11,11 +10,11 @@
    Mise à jour du 08/11/2026 (version 2.1) : données de connexion (12 mois), résumé IA
    des fiches de candidat et d'agent (fonction coupée par défaut), import de fichiers,
    suivi de la vente additionnelle. Décisions de Célian du 08/11/2026 : ni copie des fichiers
-   vers la Suisse, ni Brevo, ni Swiss Backup pour le moment (absents de cette page). Bases légales à confirmer par le juriste : journal des
+   vers la Suisse, ni Brevo, ni Swiss Backup pour le moment (absents de cette page). Bases légales à confirmer : journal des
    connexions, résumé IA des fiches, vente additionnelle, import de fichiers (trace de
    5 ans ; durée d'un prospect importé sans contact comptée depuis la date d'import).
    Pastilles de nouveautés du menu (date de dernière visite par rubrique) : à mentionner
-   seulement si le juriste le juge utile. Les lignes sur l'import et la vente
+   seulement si cela se révèle utile. Les lignes sur l'import et la vente
    additionnelle valent après la livraison finale du CRM. Mode réel de la purge :
    confirmé par Célian le 27/10/2026 (à revérifier dans Paramètres).
    Mise à jour du 21/12/2026 (version 2.2, décision de Célian) : phrase de fait sur le stockage local et la requête de lecture

@@ -132,7 +132,8 @@ function fieldList(items: Array<[string, string, boolean?]>): string {
 // ---- Mail INTERNE (reçu par Elevora) ----
 function internalEmail(formType: string, d: Record<string, any>): { subject: string; html: string } {
   const fullName = `${d.first_name} ${d.last_name}`.trim();
-  const phone = d.phone_full || d.phone;
+  // Téléphone facultatif : un indicatif seul (« +33 » sans numéro) ne s'écrit pas dans le mail.
+  const phone = /^\+\d+\s*$/.test(d.phone_full ?? '') ? d.phone : d.phone_full || d.phone;
   const features = Array.isArray(d.features) ? d.features.join(', ') : d.features;
   const reply = esc(mailtoHref(d.email));
   const mail = `<a href="${reply}" style="color:${GOLD};text-decoration:none;font-weight:600;">${esc(d.email)}</a>`;

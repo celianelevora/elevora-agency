@@ -14,7 +14,7 @@ export const metadata: Metadata = metaPage({
 
 export default function StartProjectPage() {
   return (
-    <main className="form-page">
+    <div className="form-page">
       <StructuredData data={breadcrumbSchema([{ name: 'Accueil', path: '/' }, { name: 'Démarrer un projet', path: '/demarrer-un-projet' }])} />
       <div className="container">
         <header className="form-page-head">
@@ -35,6 +35,6 @@ export default function StartProjectPage() {
 
         <StartProjectForm />
       </div>
-    </main>
+    </div>
   );
 }

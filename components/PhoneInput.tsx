@@ -89,7 +89,7 @@ export default function PhoneInput({
           // l'indicatif est joint via le hidden ci-dessous.
         />
         <input type="hidden" name={`${name}_country_code`} value={code} />
-        <input type="hidden" name={`${name}_full`} value={`+${code} ${phone}`} />
+        <input type="hidden" name={`${name}_full`} value={phone.trim() ? `+${code} ${phone}` : ''} />
 
         {open && (
           <div className="phone-dropdown" role="listbox">
