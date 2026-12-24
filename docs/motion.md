@@ -45,7 +45,10 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
   utiliser pour animer le contenu des pages.
 - **Ouvertures et changements** (sans script, `mouvement.css`) : `animation: m-ouvre` (accordéon, onglet,
   carte qui arrive) ou `m-fondu` (texte remplacé) ; en mouvement réduit, fondu seul.
-- **Le passage** (`components/mouvement/PassageUnivers.tsx`, monté une fois dans `app/layout.tsx`) : tout lien
+- **Le passage commun** (24/12/2026, `components/mouvement/PassageCommun.tsx` et `passage-commun.css`, monté une fois dans
+  `app/layout.tsx`) : tout lien interne ordinaire, agence et logiciel. Rien à ajouter sur un nouveau lien. Voir la section
+  « Le passage d'une page à l'autre » plus bas.
+- **Le passage entre les deux univers** (`components/mouvement/PassageUnivers.tsx`, monté une fois dans `app/layout.tsx`) : tout lien
   `a[data-passage="agence|produit"]` qui change de monde joue un balayage vers le haut, comme une page que l'on
   recharge : un pan aux couleurs du monde d'arrivée couvre l'écran (0,33 s), la page change dessous, puis il
   s'en va (0,35 s). Le défilement n'est jamais montré en train de remonter ; le retour du navigateur joue le même
@@ -65,6 +68,32 @@ en haut de `components/accueil/moteur/bascule.js` : `BORDS` (7 % et 94 % de la l
 la bascule. La 3D se charge après le premier affichage ; images immobiles d'ici là et sans WebGL (`?sans3d`) ;
 « réduire les animations » : courts fondus. `SEUIL_SUR_ACCUEIL` est à `false` : le seuil ci-dessus ne s'affiche
 plus sur l'accueil (il reste sur `/seuil`). En essai, `?essai` expose `window.__essai`.
+
+## Le passage d'une page à l'autre (24/12/2026)
+
+La page s'efface en 140 ms, la suivante arrive en 320 ms en montant de quelques pixels (départ à 110 ms), l'en-tête reste en
+place. Le navigateur anime une image de l'ancienne page (View Transitions) : la nouvelle est déjà là et répond aux clics.
+
+- **Qui fait quoi.** Lien ordinaire : `PassageCommun`. Bascule vers l'autre univers (`data-passage`) : `PassageUnivers`. D'un
+  métier à l'autre (`data-metier`) : `PassageMetier`. Laissés au navigateur : ancre de la même page, fichier, autre site,
+  Ctrl+clic, clic milieu, `target`, `download`. Ce que les passages se partagent est dans `passage-registre.ts`.
+- **Page pas prête en 250 ms** (`ATTENTE`) : l'ancienne reste vivante, la nouvelle apparaît en fondu à son arrivée. Même fondu
+  sans View Transitions. Sans JavaScript : liens ordinaires.
+- **L'en-tête** garde sa place entre deux pages d'un même univers. Vers un accueil, ou posé à même sa scène, il suit sa page.
+- **La couleur traversée** est celle de la page d'arrivée, lue au bord de l'écran. Une scène en image ou en 3D annonce la sienne :
+  `--passage-teinte` (`components/accueil/scene.css`), une couleur ou un dégradé.
+- **Où l'on arrive.** Un lien mène en haut, ou à son ancre. Au clic, `figerDefilement()` arrête un défilement doux en cours : sans
+  cela il se reporte sur la page d'arrivée. Tout nouveau passage doit l'appeler avant de changer de page.
+- **Retour et avance du navigateur** : la page revient tout de suite, à la hauteur quittée, en fondu. Le défilement doux est coupé
+  500 ms. Sur les accueils, `data-retour` rend sa hauteur à la scène avant qu'elle ne s'ouvre : toute règle CSS qui change la
+  hauteur de la piste avec `.anime` doit s'écrire `:is(.anime, [data-retour='anime'])`. Une scène qui change de hauteur après
+  l'affichage passe par `sansBouger()` (`components/accueil/moteur/etats.js`).
+- **Après un lien**, le focus va au contenu ou à l'ancre visée ; le titre de la page est annoncé par Next.
+- **« Réduire les animations »** : fondu de 150 ms, rien ne se déplace.
+
+En local, sans `NEXT_PUBLIC_CRM_API_DEMO=1`, `/elevora-crm/tarifs` écrit « ERR_NAME_NOT_RESOLVED » dans la console : la page demande
+ses prix à `app.elevora-agency.com`, adresse qui n'existe pas encore (24/12/2026). Rien à voir avec les passages ; elle affiche
+alors la grille écrite dans le site (`lib/elevora-crm/grille-v3.ts`).
 
 ## Ce qui est animé (16/12/2026, deuxième passe)
 
