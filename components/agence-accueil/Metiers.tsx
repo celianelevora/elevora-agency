@@ -37,14 +37,14 @@ const METIERS: Metier[] = [
     cle: 'drape',
     nom: 'Applications',
     texte: 'Web et mobile, quand aucun logiciel du marché ne fait ce que vous avez en tête.',
-    prix: 'sur devis, après étude',
+    prix: 'prix fixé après étude',
     liens: [{ href: '/services/application-web-mobile', texte: 'Application web et mobile' }],
   },
   {
     cle: 'couronne',
     nom: 'Identité visuelle',
     texte: 'Une image pensée pour votre métier, vos clients et votre ton. Elle accompagne l’outil ou le site que nous construisons.',
-    prix: 'sur devis',
+    prix: 'prix selon le projet',
     liens: [{ href: '/tarifs', texte: 'Tous les tarifs' }],
   },
 ];

@@ -70,7 +70,7 @@ export default function Methode() {
             Un projet se bâtit <br />
             comme une colonne.
           </h2>
-          <p className="ga-texte">Quatre étapes, dans l’ordre, et vous validez chacune. Descendez : elle se construit sous vos yeux.</p>
+          <p className="ga-texte">Quatre étapes, dans l’ordre, et vous validez chacune.<span className="ga-methode__invite"> Descendez : elle se construit sous vos yeux.</span></p>
         </div>
         <ol ref={liste} className="ga-methode__etapes">
           {ETAPES.map((e) => (

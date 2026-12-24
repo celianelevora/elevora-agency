@@ -182,7 +182,15 @@
 /* la dernière étape reste lisible pendant que la colonnade s'éclaire */
 .ga-methode__etapes li:last-child { min-height: 175vh; align-items: flex-start; padding-top: 32vh; }
 .ga-methode__etapes li:last-child > div { position: sticky; top: 30vh; }
-.est-peinte .ga-methode__scene { background: url('/agence/colonnade.webp') 100% 50% / cover no-repeat; }
+.est-peinte .ga-methode__scene { background: url('/agence/colonnade.webp') 70% 50% / cover no-repeat; } /* la colonne, à 70 % de la largeur, se cale à 70 % de l'écran */
+@media (max-width: 1023px) { /* le texte passe devant l'image : on la garde dans l'ombre */
+  .est-peinte .ga-methode__scene { background-image: linear-gradient(rgba(13, 13, 26, 0.6), rgba(13, 13, 26, 0.6)), url('/agence/colonnade.webp'); }
+}
+.est-peinte .ga-methode__invite { display: none; }
+@media (scripting: none) {
+  .ga-methode__scene { background: url('/agence/colonnade.webp') 70% 50% / cover no-repeat; }
+  .ga-methode__invite { display: none; }
+}
 .ga .ga-methode h3 { font-size: clamp(34px, 3.5vw, 78px); line-height: 1.1; }
 .ga-methode h3::before { content: counter(etape); display: block; margin-bottom: 0.18em; font-size: 0.62em; font-style: italic; color: #c4c3d2; font-variant-numeric: lining-nums; }
 .ga-methode li .ga-texte { margin-top: 22px; color: #dddce6; }
@@ -289,6 +297,7 @@
   .ga-bouton { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ga-methode__invite { display: none; }
   .ga-questions__statue span { display: none; }
   .ga-questions details::details-content { transition: opacity 0.15s; }
   .ga-questions summary i::after, .ga-bouton { transition: none; }
