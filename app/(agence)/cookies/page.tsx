@@ -18,6 +18,7 @@
    90 jours, stockage local) est remise au point 4, d'après docs/textes-retires-2026-12-21.md. Le renvoi vers l'application reste.
    Mise à jour du 22/12/2026 (version 2.6) : troisième clé de stockage, « elevora-ouverture » (écran d'ouverture montré une seule fois).
    Mise à jour du 24/12/2026 (version 2.7) : « elevora-seuil-vu » n'est plus écrite par l'accueil, seulement par la page d'aperçu /seuil.
+   Mise à jour du 24/12/2026 (version 2.8) : clé de session « elevora-questionnaire » (questionnaire détaillé des Tarifs).
    ============================================================================ */
 import type { Metadata } from 'next';
 import { metaPage } from '@/lib/seo';
@@ -51,7 +52,7 @@ export default function CookiesPage() {
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
       lastUpdate="24 décembre 2026"
-      version="2.7"
+      version="2.8"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -68,7 +69,7 @@ export default function CookiesPage() {
         <p>À la date de la dernière mise à jour de la présente politique, <strong>le site elevora-agency.com ne dépose aucun cookie sur votre appareil</strong>. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
 
         <h3>2.1 Information enregistrée sur votre appareil</h3>
-        <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur trois informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), un repère qui évite de vous montrer à nouveau l'écran d'ouverture (clé « elevora-ouverture », stockage local, même durée), et un repère de session, écrit seulement si vous ouvrez la page d'aperçu elevora-agency.com/seuil, qui sert à y rejouer en plus court l'animation d'entrée (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet).</p>
+        <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur quatre informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), un repère qui évite de vous montrer à nouveau l'écran d'ouverture (clé « elevora-ouverture », stockage local, même durée), et un repère de session, écrit seulement si vous ouvrez la page d'aperçu elevora-agency.com/seuil, qui sert à y rejouer en plus court l'animation d'entrée (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet). La quatrième n'est écrite que si vous ouvrez le questionnaire détaillé de la page Tarifs : vos choix cochés, pour le reprendre après un rechargement de la page (clé « elevora-questionnaire », stockage de session, jusqu'à la fermeture de l'onglet).</p>
         <p>Avant le 21 décembre 2026, le site affichait un bandeau et enregistrait votre choix (clé « elevora-cookie-consent »). Le bandeau est retiré : le site n'écrit plus cette clé et ne la lit plus. Si elle subsiste sur votre appareil, vous pouvez l'effacer avec les données du site.</p>
         <p>Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur). Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
         <table>
@@ -79,6 +80,7 @@ export default function CookiesPage() {
             <tr><td>Clé « elevora-univers » (stockage local)</td><td>Proposer en premier le dernier monde choisi</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-ouverture » (stockage local)</td><td>Ne montrer l'écran d'ouverture qu'à la première visite</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-seuil-vu » (stockage de session)</td><td>Rejouer en plus court l'animation d'entrée déjà vue, sur la page d'aperçu /seuil seulement</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-questionnaire » (stockage de session)</td><td>Reprendre le questionnaire détaillé de la page Tarifs après un rechargement</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
           </tbody>
         </table>
 

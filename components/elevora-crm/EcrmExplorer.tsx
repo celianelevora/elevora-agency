@@ -30,6 +30,7 @@ import type { ProfilTarifs } from './EcrmBascule';
 import EcrmCards from './EcrmCards';
 import EcrmEnterprise from './EcrmEnterprise';
 import EcrmQuestionnaire, { type QuoteState } from './EcrmQuestionnaire';
+import EcrmQuestionnaireLong from './EcrmQuestionnaireLong';
 import EcrmSlider from './EcrmSlider';
 import EcrmTable from './EcrmTable';
 
@@ -266,6 +267,8 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
           </div>
         </section>
       )}
+
+      {catalog && <EcrmQuestionnaireLong catalog={catalog} period={period} />}
     </>
   );
 }

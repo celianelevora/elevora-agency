@@ -306,6 +306,25 @@ export const TABLE = {
   ],
 };
 
+/** Le questionnaire détaillé (retour du 24/12/2026). Les questions et les phrases sont dans questionnaire-long.ts. À RELIRE. */
+export const QUIZ_LONG = {
+  titre: 'Un conseil plus précis',
+  intro: 'De 14 à 18 questions à cocher, environ 3 minutes. Aucune donnée personnelle demandée ; vos réponses restent dans cet onglet.',
+  ouvrir: 'Répondre au questionnaire détaillé',
+  avancement: 'Question {n} sur {total}',
+  precedent: 'Précédent',
+  suivant: 'Suivant',
+  voir: 'Voir mon offre',
+  modifier: 'Modifier mes réponses',
+  recommencer: 'Recommencer',
+  resultat: 'Votre résultat',
+  bulle: { conseillee: 'Bulle, l’assistant IA : conseillée pour vous', possible: 'Bulle, l’assistant IA : à ajouter si vous voulez' },
+  surMesure: 'Aucune offre ne couvre ceci : {quoi}. Un projet sur mesure avec l’agence le permet.',
+  site: 'Le site internet ou la boutique est un travail de l’agence, à part de l’abonnement.',
+  siteLien: 'Voir les tarifs de l’agence',
+  voirEntreprise: 'Voir l’offre Entreprise en détail',
+};
+
 export const QUIZ = {
   eyebrow: 'Quelle offre pour moi ?', // titre du livret, repris en intitulé
   title: 'Quelle offre pour moi ?',

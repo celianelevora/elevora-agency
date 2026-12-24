@@ -19,6 +19,7 @@ import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
 import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseAnnuelHtCents, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI } from '../../lib/produit.ts';
+import { BESOINS, QUESTIONS, besoinsDe, choixVisibles, conseiller, estRepondue, liste, reponsesUtiles } from '../../lib/elevora-crm/questionnaire-long.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -585,9 +586,10 @@ ok(() => {
   }
   const keys = new Set();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]+|'[^']+')/g)) keys.add(m[1]);
-  assert.deepEqual([...keys].sort(), ['CLE_UNIVERS', 'OUVERTURE', 'VU', "'elevora-ouverture'", "'elevora-univers'"].sort(), 'clés de stockage utilisées (trois clés : plus de clé du bandeau)');
+  assert.deepEqual([...keys].sort(), ['CLE_QUESTIONNAIRE', 'CLE_UNIVERS', 'OUVERTURE', 'VU', "'elevora-ouverture'", "'elevora-univers'"].sort(), 'clés de stockage utilisées (quatre clés : plus de clé du bandeau)');
+  assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmQuestionnaireLong.tsx'), 'utf8').includes("const CLE_QUESTIONNAIRE = 'elevora-questionnaire';"));
   const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
-  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu', 'elevora-questionnaire']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
   assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
   assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
   assert.ok(readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('const OUVERTURE = "elevora-ouverture"'));
@@ -607,7 +609,7 @@ ok(() => {
   assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
   assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
-  assert.ok(page.includes('version="2.7"') && page.includes('lastUpdate="24 décembre 2026"'), 'page Cookies : version et date de mise à jour');
+  assert.ok(page.includes('version="2.8"') && page.includes('lastUpdate="24 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
@@ -834,6 +836,111 @@ ok(() => {
     assert.equal(`${phrase}La suite.`.replace(debut, ''), 'La suite.');
   }
 }, 'conseil lisible');
+
+// 24/12/2026 : le questionnaire détaillé. Des parcours tirés au sort (graine fixe) et quelques parcours écrits.
+{
+  const baseDe = (c) => C.offers.find((o) => o.offer === c).ai_volume;
+  const ctx = {
+    bases: { essentiel: baseDe('essentiel'), croissance: baseDe('croissance'), pilotage: baseDe('pilotage') },
+    offrePour: (v, min) => stepFor(C, v).recommended_by_features_offer[min] ?? min,
+    documentsParLicence: enterpriseOffer(C).ai_documents_per_license,
+  };
+  let graine = 20261224;
+  const hasard = (k) => { graine = (graine * 48271) % 2147483647; return graine % k; };
+  const tirer = (fixes = {}) => {
+    const r = {};
+    for (const q of QUESTIONS) {
+      if (q.si && !q.si(r)) continue;
+      if (fixes[q.id]) { r[q.id] = fixes[q.id]; continue; }
+      if (q.type === 'nombre') { r[q.id] = [String(2 + hasard(49))]; continue; }
+      const choix = choixVisibles(q, r);
+      if (q.type === 'unique') { r[q.id] = [choix[hasard(choix.length)].v]; continue; }
+      const pris = choix.filter((c) => !c.seul && hasard(3) === 0).map((c) => c.v);
+      r[q.id] = pris.length ? pris : [choix[choix.length - 1].v];
+    }
+    return r;
+  };
+
+  ok(() => {
+    assert.equal(QUESTIONS.length, 18);
+    assert.equal(QUESTIONS.filter((q) => !q.si).length, 14, 'au moins 14 questions posées à chacun');
+    assert.ok(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8').includes("intro: 'De 14 à 18 questions à cocher, environ 3 minutes."), 'nombre et durée annoncés');
+    for (const q of QUESTIONS) assert.ok(q.type === 'nombre' || q.choix.length >= 3, `plusieurs réponses : ${q.id}`);
+  }, 'questionnaire détaillé : nombre de questions');
+
+  const niveau = { essentiel: 0, croissance: 1, pilotage: 2 };
+  const parcours = Array.from({ length: 6000 }, (_, i) => tirer(i % 2 ? { equipe: ['seul'] } : {}));
+  // Une partie des parcours est très sobre, pour atteindre les petites offres.
+  const sobre = { signature: ['papier'], facturation: ['ponctuel'], contact: ['bouche'], commerce: ['rien'], argent: ['encaisse'], perso: ['rien'], securite: ['rien'] };
+  for (let i = 0; i < 300; i++) parcours.push(tirer({ ...sobre, equipe: ['seul'] }));
+
+  ok(() => {
+    const atteintes = new Set();
+    for (const r of parcours) {
+      const c = conseiller(r, ctx);
+      atteintes.add(c.offre);
+      const equipe = r.equipe[0] !== 'seul';
+      assert.equal(c.offre === 'entreprise', equipe, 'à partir de deux personnes, Entreprise ; jamais pour une personne seule');
+      if (!equipe) for (const b of besoinsDe(r)) assert.ok(niveau[BESOINS[b].offre] <= niveau[c.offre], `${c.offre} ne couvre pas « ${b} »`);
+      assert.ok(c.phrases.length >= 4 && c.phrases.length <= 6, `4 à 6 phrases : ${c.phrases.length}`);
+      for (const p of c.phrases) assert.ok(!/undefined|NaN|—|€|Jarvis|banque|bancaire|Google|Meet|WhatsApp|SMS/.test(p), `phrase interdite : ${p}`);
+      if (c.offre === 'essentiel') for (const p of c.phrases) assert.ok(!/signature en ligne|signer vos devis en ligne|rendez-vous en ligne|formulaire|prospect|dépenses|récurrent|prévoir|comptable prêt|automatiquement|rapports|objectifs/.test(p.split('Rien à changer')[0]), `Essentiel ne promet pas : ${p}`);
+      if (c.offre === 'croissance') for (const p of c.phrases) assert.ok(!/prévoir|export pour|automatiquement|rapports chiffrés|objectifs|anciens clients|reprendre|statuts/.test(p), `Croissance ne promet pas : ${p}`);
+    }
+    assert.deepEqual([...atteintes].sort(), ['croissance', 'entreprise', 'essentiel', 'pilotage'], 'chaque offre est atteignable');
+  }, 'questionnaire détaillé : règles obligatoires sur 6 300 parcours');
+
+  ok(() => {
+    // Les besoins disent l'offre du tableau comparatif.
+    const lignes = { signature: 'signature électronique', recurrent: 'factures récurrentes', pipeline: 'Pipeline', precompta: 'Pré-comptabilité', automatisations: 'Automatisations', rapports: 'Rapports d', objectifs: 'Objectifs commerciaux', journal: 'Journal des connexions', reprise: 'Reprise de vos données', statuts: 'Statuts et étapes', vocabulaire: 'vocabulaire renommables', a2f: 'double authentification', relances: 'Relances de paiement', relancesClients: 'Relances commerciales', corrections: 'corrections IA' };
+    const col = { essentiel: 0, croissance: 1, pilotage: 2 };
+    const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8').replace(/\r/g, '');
+    for (const [b, mot] of Object.entries(lignes)) {
+      const ligne = copie.split('\n').map((l) => l.trim()).find((l) => l.startsWith('[') && l.includes(mot));
+      assert.ok(ligne, `ligne du tableau : ${mot}`);
+      const cases = [...ligne.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]).slice(-3);
+      const premiere = ['essentiel', 'croissance', 'pilotage'].find((o) => cases[col[o]] !== 'Non');
+      assert.equal(BESOINS[b].offre, premiere, `offre de « ${b} » différente du tableau`);
+    }
+  }, 'questionnaire détaillé : besoins d’après le tableau comparatif');
+
+  ok(() => {
+    const a = { activite: ['batiment'], equipe: ['seul'], clients: ['papier'], volume: ['v10'], ia: ['non'], signature: ['enligne'], facturation: ['ponctuel'], contact: ['bouche'], commerce: ['rien'], argent: ['encaisse'], perso: ['rien'], securite: ['rien'], ailleurs: ['rien'], assistant: ['non'] };
+    const b = { ...a, activite: ['commerce'], signature: ['papier'], facturation: ['recurrent'], clients: ['demarrage'] };
+    const ra = conseiller(a, ctx);
+    const rb = conseiller(b, ctx);
+    assert.equal(ra.offre, 'croissance');
+    assert.equal(rb.offre, 'croissance');
+    assert.notDeepEqual(ra.phrases, rb.phrases, 'même offre, textes différents');
+    // Une seule réponse change, à chaque question qui se raconte : le texte change.
+    for (const [id, autre] of [['activite', ['immobilier']], ['clients', ['demarrage']], ['volume', ['v25']], ['signature', ['sans']]]) {
+      const base = { ...a, signature: ['papier'], contact: ['rdv'] };
+      assert.notDeepEqual(conseiller(base, ctx).phrases, conseiller({ ...base, [id]: autre }, ctx).phrases, `réponse changée sans effet : ${id}`);
+    }
+    // Équipe : licences bornées, documents par licence ; au-delà de 50, pas de nombre de licences.
+    const eq = conseiller({ ...a, equipe: ['equipe'], personnes: ['7'] }, ctx);
+    assert.equal(eq.sieges, 7);
+    assert.equal(eq.volume, 700);
+    assert.equal(conseiller({ ...a, equipe: ['plus50'] }, ctx).depasse50, true);
+    // Sur mesure, Bulle, site.
+    const hors = conseiller({ ...a, ailleurs: ['stock', 'salaries', 'site'], assistant: ['souvent'] }, ctx);
+    assert.equal(hors.surMesure.length, 2);
+    assert.equal(hors.site, true);
+    assert.equal(hors.bulle, 'conseillee');
+    // Une réponse d'une question devenue cachée ne compte plus.
+    assert.equal(conseiller({ ...a, argent: ['encaisse'], compta: ['export'] }, ctx).offre, 'croissance');
+    assert.equal(liste(['a', 'b', 'c']), 'a, b et c');
+    assert.equal(estRepondue(QUESTIONS.find((q) => q.id === 'personnes'), { personnes: ['1'] }), false);
+    assert.deepEqual(reponsesUtiles({ activite: ['inconnue'], equipe: 'seul', autre: ['x'] }), {}, 'stockage modifié : rien n’est repris');
+  }, 'questionnaire détaillé : textes, équipe, sur mesure');
+
+  ok(() => {
+    const code = readFileSync(join(ROOT, 'components/elevora-crm/EcrmQuestionnaireLong.tsx'), 'utf8');
+    assert.ok(code.includes('window.sessionStorage.setItem(CLE_QUESTIONNAIRE') && !/localStorage/.test(code), 'reprise : stockage de session seulement');
+    assert.ok(!/type="(email|tel|text)"/.test(code), 'aucune donnée personnelle demandée');
+    assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmExplorer.tsx'), 'utf8').includes('<EcrmQuestionnaireLong catalog={catalog} period={period} />'));
+  }, 'questionnaire détaillé : reprise et place dans la page');
+}
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

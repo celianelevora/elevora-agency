@@ -192,6 +192,37 @@
 .tf-question .tf-seg { flex-shrink: 0; flex-wrap: nowrap; }
 .tf-conseil { position: sticky; top: 96px; display: grid; gap: 12px; justify-items: start; padding: 30px; border-radius: 26px; border: 1px dashed #aebbdc; transition: background 0.4s; }
 .tf-conseil.est-la { border: 1px solid #fff; background: #fff; box-shadow: var(--cl-ombre); }
+/* Questionnaire détaillé */
+.tf-long { padding-top: 24px; }
+.tf-long__tete { text-align: center; margin-bottom: 32px; }
+.tf-long__tete .cl-chapo { margin-inline: auto; }
+.tf-long__carte { max-width: 760px; margin-inline: auto; display: grid; gap: 18px; padding: clamp(20px, 3.5vw, 40px); border-radius: 26px; background: #fff; box-shadow: var(--cl-ombre); text-align: left; }
+.tf-long__pas { margin: 0; font: 600 14px/1.4 var(--sans); color: #35405c; font-variant-numeric: tabular-nums; }
+.tf-long__carte progress { width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; background: #e9effb; accent-color: var(--cl-italique); }
+.tf-long__carte progress::-webkit-progress-bar { background: #e9effb; }
+.tf-long__carte progress::-webkit-progress-value { background: var(--cl-italique); transition: width 0.3s; }
+.tf-long__carte progress::-moz-progress-bar { background: var(--cl-italique); }
+.tf-long__carte fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.tf-long__carte legend { padding: 0; }
+.tf-long__carte legend h3 { margin: 0 0 14px; font: 600 clamp(20px, 2.2vw, 26px)/1.35 var(--sans); color: var(--cl-encre); }
+.tf-long__aide { margin: 0 0 12px; font: 500 14.5px/1.5 var(--sans); color: #35405c; }
+.tf-long__choix { display: grid; gap: 10px; }
+.tf-long__choix label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid #c5d0ea; border-radius: 14px; cursor: pointer; font: 500 16px/1.4 var(--sans); color: var(--cl-encre); transition: border-color 0.2s, background 0.2s; }
+.tf-long__choix label:hover { border-color: var(--cl-italique); }
+.tf-long__choix label.est-coche { border-color: var(--cl-italique); background: #eef3fd; }
+.tf-long__choix label:focus-within { outline: 3px solid var(--cl-italique); outline-offset: 2px; }
+.tf-long__choix input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--cl-italique); }
+.tf-long__nombre { width: 140px; min-height: 52px; padding: 8px 14px; border: 1px solid #c5d0ea; border-radius: 14px; font: 600 24px var(--sans); color: var(--cl-encre); }
+.tf-long__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.tf-long__actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.tf-long__actions button[type='submit'] { margin-left: auto; }
+.tf-long__resultat > a.cl-btn { justify-self: start; }
+.tf-long__resultat > a.cl-lien { justify-self: start; }
+.tf-long__resultat p.tf-long__aide .cl-lien { display: inline; min-height: 0; font-size: inherit; }
+.tf-long__encart { padding: 16px 18px; border-radius: 16px; background: #eef3fd; }
+.tf-long__encart h4 { margin: 0 0 6px; font: 700 16px/1.4 var(--sans); color: var(--cl-encre); }
+.tf-long__encart p { margin: 0; font: 500 14.5px/1.6 var(--sans); color: #35405c; }
+
 .tf-conseil__nom { margin: 0 0 8px; }
 .tf-conseil__nom span { display: block; font: 600 15px/1.4 var(--sans); color: #35405c; }
 .tf-conseil__nom strong { display: block; font: 700 clamp(38px, 3.6vw, 52px)/1.1 var(--sans); letter-spacing: -0.02em; color: var(--cl-italique); }
