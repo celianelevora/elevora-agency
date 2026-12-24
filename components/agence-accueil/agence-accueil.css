@@ -84,45 +84,74 @@
 
 /* ---------- 03, nos métiers ---------- */
 .ga-sombre { background: var(--ga-nuit-f); color: #fff; }
-.ga-metiers { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(48px, 7vw, 190px); padding: clamp(96px, 15vh, 190px) var(--ga-marge); }
-.ga-metiers__liste { list-style: none; margin: clamp(40px, 7vh, 84px) 0 0; padding: 0; }
-.ga-metier {
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 90px); row-gap: 10px; grid-template-rows: auto 1fr; align-items: start;
-  padding: clamp(24px, 3.6vh, 40px) 0;
-  background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)) 0 0 / 100% 1px no-repeat, linear-gradient(#fff, #fff) 0 0 / 0 1px no-repeat;
-  transition: background-size 0.9s var(--ga-doux);
-}
-.ga-metier[data-actif] { background-size: 100% 1px, 100% 1px; }
-.ga .ga-metier h3 { font-size: clamp(32px, 3vw, 66px); line-height: 1.1; color: #c4c3d2; transition: color 0.4s; }
-.ga .ga-metier[data-actif] h3 { color: #fff; }
-.ga-metier__prix { grid-column: 1; font-family: var(--ga-serif); font-weight: 400; font-size: clamp(20px, 1.15vw, 27px); font-variant-numeric: lining-nums; }
-.ga-metier__prix small { display: block; margin-top: 4px; font-family: var(--ga-sans); font-size: 14px; font-weight: 500; color: #c4c3d2; }
-.ga-metier__texte { grid-column: 2; grid-row: 1 / span 2; padding-top: clamp(8px, 0.7vw, 18px); color: #dddce6; }
-.ga-metier__liens { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 10px 0 0; padding: 0; list-style: none; }
-.ga-metier__liens span { display: block; margin-top: 8px; font-size: 16px; font-weight: 600; color: #fff; }
-.ga-metier__liens small { display: block; font-size: 14px; font-weight: 500; color: #c4c3d2; }
-.ga-metier__liens .ga-lien { font-size: clamp(16px, 0.3vw + 12px, 19px); color: #fff; }
-.ga-metier__vignette { display: none; }
-/* une image de 760 points : jamais plus large que sa finesse sur l'écran de Célian (125 %) */
-.ga-metiers__tableau > div { position: sticky; top: max(110px, calc(50vh - min(41vh, 416px))); width: min(608px, 27vw, 59.9vh); aspect-ratio: 760 / 1040; overflow: hidden; background: #07070f; }
-.ga-metiers__tableau img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); z-index: 0; transition: clip-path 0s 0.9s; }
-.ga-metiers__tableau img[data-actif] { clip-path: inset(0); z-index: 1; transition: clip-path 0.9s var(--ga-doux); }
+/* le temple : sur petit écran (et sans épingle), la façade à l'aube puis les quatre métiers à la suite */
+.ga .ga-temple { padding: 0; }
+.ga-temple__scene { position: relative; isolation: isolate; overflow: clip; }
+.ga-temple__vue { position: relative; aspect-ratio: 4 / 3; overflow: hidden; z-index: -1; }
+.ga-temple__vue img { position: absolute; display: block; user-select: none; }
+.ga-temple__ciel { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.ga-temple__ciel--aube { opacity: var(--ciel, 1); }
+.ga-temple__facade { position: absolute; top: 4%; left: 50%; height: 100%; aspect-ratio: 16 / 9; transform: translate3d(-50%, 0, 0); }
+.ga-temple__vue .ga-temple__pierre { inset: 0; width: 100%; height: 100%; max-width: none; }
+.ga-temple__aube { --d: 0%; --f: 100%; -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--d) - 4%), #000 calc(var(--d) + 4%), #000 calc(var(--f) - 4%), transparent calc(var(--f) + 4%)); mask-image: linear-gradient(90deg, transparent calc(var(--d) - 4%), #000 calc(var(--d) + 4%), #000 calc(var(--f) - 4%), transparent calc(var(--f) + 4%)); }
+.ga-temple__aube--0 { --d: -10%; --f: 30%; }
+.ga-temple__aube--1 { --d: 30%; --f: 50%; }
+.ga-temple__aube--2 { --d: 50%; --f: 70%; }
+.ga-temple__aube--3 { --d: 70%; --f: 110%; }
+.ga .ga-temple h2 { padding: 40px var(--ga-marge) 0; font-size: clamp(36px, 7vw, 64px); line-height: 1.1; }
+.ga-temple__liste { list-style: none; margin: 0; padding: 36px var(--ga-marge) 0; display: grid; gap: 44px 40px; }
+.ga-metier { display: flex; flex-direction: column; text-shadow: 0 1px 8px rgba(8, 6, 22, 0.75); padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+.ga .ga-metier h3 { font-size: clamp(30px, 2.1vw, 42px); line-height: 1.12; color: #fff; }
+.ga-metier__prix { margin-top: 8px !important; font-family: var(--ga-serif); font-weight: 400; font-size: clamp(19px, 1.05vw, 24px); font-variant-numeric: lining-nums; }
+.ga-metier__prix small { display: block; margin-top: 2px; font-family: var(--ga-sans); font-size: 13.5px; font-weight: 500; color: #cfcbe0; }
+.ga-metier__texte { margin-top: 12px !important; font-size: clamp(15px, 0.35vw + 10px, 18px); line-height: 1.55; font-weight: 500; color: #e4e1ee; }
+.ga-metier__liens { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ga-metier__liens li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.ga-metier__liens span { font-size: 14px; font-weight: 600; color: #fff; }
+.ga-metier__liens small { display: inline; margin-left: 6px; font-size: 13px; font-weight: 500; color: #cfcbe0; }
+.ga-metier__liens .ga-lien { font-size: clamp(15px, 0.3vw + 11px, 18px); color: #fff; }
+/* en bas on descend dans la mer de nuages, qui s'éclaircit jusqu'au mur de la statue ; en haut, le voile chevauche le
+   mur précédent : aucun bord net */
+.ga-temple__brume { height: clamp(220px, 58vh, 640px); background: linear-gradient(#0d0d1a 0, rgba(13, 13, 26, 0.45) 16%, rgba(13, 13, 26, 0) 38%, rgba(206, 200, 205, 0) 56%, rgba(206, 200, 205, 0.7) 78%, #cec8cd 96%), url('/agence/temple/ciel-aube.webp') 50% 96% / cover no-repeat, #6a5578; }
+.ga-temple::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: clamp(-240px, -22vh, -110px); height: clamp(230px, 46vh, 500px); background: linear-gradient(rgba(218, 214, 224, 0), rgba(218, 214, 224, 0.82) 34%, #d9d5e2 48%, rgba(217, 213, 226, 0.6) 66%, rgba(217, 213, 226, 0)); pointer-events: none; }
+@media (min-width: 640px) { .ga-temple__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-@media (max-width: 1023px) {
-  .ga-metiers { grid-template-columns: 1fr; }
-  .ga-metiers__tableau { display: none; }
-  .ga-metier { grid-template-columns: 1fr; padding: 0 0 52px; background: none; }
-  .ga .ga-metier h3 { color: #fff; font-size: 40px; margin-top: 20px; }
-  .ga-metier__texte { grid-column: 1; grid-row: auto; margin-top: 6px; }
-  .ga-metier__vignette { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+/* grand écran : la façade tient la vue, chaque métier sous sa colonne */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) {
+  .ga-temple__scene { --h: max(100svh, 640px); --l: calc(var(--h) * 1.7778); height: var(--h); }
+  .ga-temple__vue { position: absolute; inset: 0; aspect-ratio: auto; }
+  .ga-temple__facade { top: calc(var(--h) * 0.066); width: var(--l); height: var(--h); transform-origin: 50% 62%; transform: translate3d(-50%, 0, 0) scale(calc(1 + var(--entre, 0) * 0.07)); }
+  /* l'ombre du seuil, où se lisent les métiers */
+  .ga-temple__vue::after { content: ''; position: absolute; inset: 44% 0 0; background: linear-gradient(rgba(13, 13, 26, 0), rgba(13, 13, 26, 0.6) 24%, rgba(13, 13, 26, 0.76) 55%, rgba(13, 13, 26, 0.86) 80%, #0d0d1a); }
+  .ga .ga-temple h2 { position: absolute; top: max(calc(var(--h) * 0.173), 134px); left: 0; right: 0; padding: 0; transform: translateY(-50%); text-align: center; white-space: nowrap; font-size: min(calc(var(--h) * 0.046), 3.4vw); line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(8, 6, 24, 0.85), 0 0 18px rgba(8, 6, 24, 0.55); transition: color 0.5s, text-shadow 0.5s; }
+  .ga .ga-temple h2 br { display: none; }
+  .ga .ga-temple__scene[data-jour] h2, .ga .ga-temple__scene:not([style]) h2 { color: #1c142e; text-shadow: 0 1px 0 rgba(255, 244, 232, 0.8), 0 0 14px rgba(255, 236, 216, 0.6); }
+  .ga-temple__liste { position: absolute; inset: auto 0 0; top: 55%; display: block; padding: 0; }
+  .ga-temple__liste > .ga-metier { position: absolute; top: 0; bottom: 0; --x: calc((var(--i) * 0.2013 - 0.302) * var(--l)); --w: min(calc(var(--l) * 0.185), 23vw, 380px); width: var(--w); left: clamp(calc(var(--w) / 2 + 12px), calc(50% + var(--x)), calc(100% - var(--w) / 2 - 12px)); transform: translateX(-50%); border: 0; padding-top: clamp(12px, 2.4vh, 30px); }
+  .ga-metier::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffd2a1 30%, #ffd2a1 70%, transparent); opacity: 0; transition: opacity 0.5s; }
+  .ga-metier[data-actif]::before, .ga-metier:focus-within::before, .ga-metier:hover::before { opacity: 1; }
 }
-@media (min-width: 640px) and (max-width: 1023px) {
-  .ga-metier { grid-template-columns: 260px minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .ga-metier > * { grid-column: 2 !important; grid-row: auto; }
-  .ga-metier { grid-template-rows: auto auto 1fr; }
-  .ga-metier > .ga-metier__vignette { grid-column: 1 !important; grid-row: 1 / span 3; aspect-ratio: 760 / 1040; }
-  .ga .ga-metier h3 { margin-top: 0; }
+/* écrans bas (1280 x 720, 1366 x 768) : les métiers montent et se resserrent, rien ne sort de la vue */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (max-height: 860px) {
+  .ga-temple__vue::after { inset: 36% 0 0; }
+  .ga-temple__liste { top: 46%; }
+  .ga .ga-temple__liste h3 { font-size: clamp(24px, 3.6vh, 30px); }
+  .ga-temple__liste .ga-metier__prix { margin-top: 4px !important; font-size: 18px; }
+  .ga-temple__liste .ga-metier__prix small { font-size: 12.5px; }
+  .ga-temple__liste .ga-metier__texte { margin-top: 8px !important; font-size: 14px; line-height: 1.45; }
+  .ga-temple__liste .ga-metier__liens { gap: 0; margin-top: 4px; }
+  .ga-temple__liste .ga-metier__liens .ga-lien { padding: 5px 0 3px; font-size: 14.5px; }
+  .ga-temple__liste .ga-metier__liens span { font-size: 13px; }
+  .ga-temple__liste .ga-metier__liens small { font-size: 12px; }
 }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .ga-temple__piste { height: max(330svh, 2100px); }
+  .ga-temple__scene { position: sticky; top: 0; }
+}
+@media (max-width: 1023px), (max-aspect-ratio: 5/4), (max-height: 659px) {
+  .ga-temple__vue { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+}
+@media (forced-colors: active) { .ga-temple__vue { display: none; } }
 
 /* ---------- 04, pour qui ----------
    La vidéo fait 1624 x 1540 ; le muret commence à 47 % de sa hauteur et s'arrête à 47,8 % de sa largeur :

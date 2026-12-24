@@ -1,8 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 const TVA = 1.2;
 const euros = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n).replace(/\u202f/g, '\u00a0') + '\u00a0€';
@@ -61,24 +60,105 @@ function Prix({ prix }: { prix: Metier['prix'] }) {
   );
 }
 
-/** 03, nos métiers : quatre lignes à lire, et le détail de la statue qui répond à celle qu'on regarde. */
+const DOSSIER = '/agence/temple';
+/** Les images calculées (scripts/rendu) en trois largeurs : la carte graphique ne reçoit pas plus que l'écran. */
+const images = (nom: string) => ({
+  src: `${DOSSIER}/${nom}.webp`,
+  srcSet: `${DOSSIER}/${nom}-1280.webp 1280w, ${DOSSIER}/${nom}-1920.webp 1920w, ${DOSSIER}/${nom}.webp 2560w`,
+});
+const borne = (x: number) => Math.min(1, Math.max(0, x));
+
+function Calque({ nom, className, style }: { nom: string; className: string; style?: CSSProperties }) {
+  const ciel = nom.startsWith('ciel');
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img {...(ciel ? { src: `${DOSSIER}/${nom}.webp` } : images(nom))} sizes={ciel ? undefined : '(min-aspect-ratio: 5/4) 180vh, 100vw'} alt="" className={className} style={style} loading="lazy" decoding="async" draggable={false} />;
+}
+
+/**
+ * 03, nos métiers : un temple au-dessus d'une mer de nuages, quatre colonnes sous un même toit, une par métier.
+ * Sur grand écran la scène reste en place pendant qu'on descend : l'aube gagne une colonne après l'autre, et le métier
+ * correspondant s'éclaire. Sans script, en mouvement réduit ou sur petit écran : tout est à l'aube et se lit à la suite.
+ */
 export default function Metiers() {
-  const [actif, setActif] = useState(0);
+  const piste = useRef<HTMLDivElement>(null);
+  const [actif, setActif] = useState(-1);
+
+  useEffect(() => {
+    const el = piste.current;
+    if (!el) return;
+    const epingle = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
+    let attente = 0;
+    let vue = false;
+    let avant = -1;
+    const peindre = () => {
+      attente = 0;
+      const scene = el.firstElementChild as HTMLElement;
+      const course = el.offsetHeight - scene.offsetHeight;
+      const p = borne(-el.getBoundingClientRect().top / Math.max(1, course));
+      // l'aube : une colonne après l'autre, puis le ciel entier
+      for (let i = 0; i < 4; i++) scene.style.setProperty(`--a${i}`, borne((p - 0.04 - i * 0.2) / 0.16).toFixed(3));
+      scene.style.setProperty('--ciel', borne(p / 0.82).toFixed(3));
+      scene.style.setProperty('--entre', borne((p - 0.8) / 0.2).toFixed(3));
+      scene.toggleAttribute('data-jour', p > 0.46);
+      const i = Math.min(3, Math.max(0, Math.floor((p - 0.04) / 0.2)));
+      if (i !== avant) setActif((avant = i));
+    };
+    const demander = () => {
+      if (vue && !attente) attente = requestAnimationFrame(peindre);
+    };
+    const oublier = () => {
+      const scene = el.firstElementChild as HTMLElement;
+      scene.removeAttribute('style');
+      scene.removeAttribute('data-jour');
+      setActif((avant = -1));
+    };
+    const vigie = new IntersectionObserver(([e]) => {
+      vue = e.isIntersecting && epingle.matches;
+      demander();
+    }, { rootMargin: '50% 0px' });
+    const changer = () => {
+      vigie.unobserve(el);
+      if (!epingle.matches) oublier();
+      vigie.observe(el);
+    };
+    vigie.observe(el);
+    epingle.addEventListener('change', changer);
+    window.addEventListener('scroll', demander, { passive: true });
+    window.addEventListener('resize', demander);
+    if (epingle.matches) peindre();
+    return () => {
+      vigie.disconnect();
+      cancelAnimationFrame(attente);
+      epingle.removeEventListener('change', changer);
+      window.removeEventListener('scroll', demander);
+      window.removeEventListener('resize', demander);
+    };
+  }, []);
+
   return (
-    <section className="ga-metiers ga-sombre" aria-labelledby="ga-metiers-titre">
-      <div className="ga-metiers__corps">
-        <h2 id="ga-metiers-titre">
-          Quatre métiers, <br />
-          une même main.
-        </h2>
-        <ul className="ga-metiers__liste">
-          {METIERS.map((m, i) => (
-            <li key={m.cle} className="ga-metier" data-actif={i === actif || undefined} onPointerEnter={() => setActif(i)} onFocus={() => setActif(i)}>
-              <Image className="ga-metier__vignette" src={`/agence/statue-${m.cle}.webp`} alt="" width={760} height={1040} sizes="(max-width: 1023px) 100vw, 1px" loading="lazy" />
-              <h3>{m.nom}</h3>
-              <Prix prix={m.prix} />
-              <div className="ga-metier__texte">
-                <p className="ga-texte">{m.texte}</p>
+    <section className="ga-temple ga-sombre" aria-labelledby="ga-metiers-titre">
+      <div className="ga-temple__piste" ref={piste}>
+        <div className="ga-temple__scene">
+          <div className="ga-temple__vue" aria-hidden="true">
+            <Calque nom="ciel-nuit" className="ga-temple__ciel" />
+            <Calque nom="ciel-aube" className="ga-temple__ciel ga-temple__ciel--aube" />
+            <div className="ga-temple__facade">
+              <Calque nom="temple-nuit" className="ga-temple__pierre" />
+              {[0, 1, 2, 3].map((i) => (
+                <Calque key={i} nom="temple-aube" className={`ga-temple__pierre ga-temple__aube ga-temple__aube--${i}`} style={{ opacity: `var(--a${i}, 1)` }} />
+              ))}
+            </div>
+          </div>
+          <h2 id="ga-metiers-titre">
+            Quatre métiers, <br />
+            une même main.
+          </h2>
+          <ul className="ga-temple__liste">
+            {METIERS.map((m, i) => (
+              <li key={m.cle} className="ga-metier" data-actif={i === actif || undefined} style={{ '--i': i } as CSSProperties}>
+                <h3>{m.nom}</h3>
+                <Prix prix={m.prix} />
+                <p className="ga-metier__texte">{m.texte}</p>
                 <ul className="ga-metier__liens">
                   {m.liens.map((l) => (
                     <li key={l.href}>
@@ -94,18 +174,12 @@ export default function Metiers() {
                     </li>
                   ))}
                 </ul>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="ga-metiers__tableau" aria-hidden="true">
-        <div>
-          {METIERS.map((m, i) => (
-            <Image key={m.cle} src={`/agence/statue-${m.cle}.webp`} alt="" width={760} height={1040} sizes="(max-width: 1023px) 1px, 608px" loading="lazy" data-actif={i === actif || undefined} />
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+      <div className="ga-temple__brume" aria-hidden="true" />
     </section>
   );
 }
