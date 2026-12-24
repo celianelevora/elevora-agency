@@ -20,7 +20,21 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
   const [famille, setFamille] = useState(familles[0].code);
   const [mot, setMot] = useState('');
   const [dispo, setDispo] = useState(false);
+  const [coche, setCoche] = useState(false); // l'interrupteur répond tout de suite, la liste juste après
   const [n, setN] = useState(0);
+  const [part, setPart] = useState(false);
+  const sortie = useRef(0);
+  const vise = useRef<{ el: HTMLElement; block: ScrollLogicalPosition } | null>(null);
+  const [tour, setTour] = useState(0);
+
+  // Ce qui est affiché s'efface (140 ms), puis la suite arrive. Un second clic pendant l'effacement prend la place du premier.
+  const passer = useCallback((suite: () => void) => {
+    window.clearTimeout(sortie.current);
+    setPart(true);
+    sortie.current = window.setTimeout(() => { suite(); setPart(false); }, 140);
+  }, []);
+  useEffect(() => () => window.clearTimeout(sortie.current), []);
+  useEffect(() => { setCoche(dispo); }, [dispo]);
 
   // Adresse avec une ancre : la bonne famille s'ouvre, le module demandé se déplie.
   useEffect(() => {
@@ -35,8 +49,9 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
       setFamille(section.dataset.famille!);
       const detail = genre === 'module' ? cible.closest('details') : null;
       if (detail) detail.open = true;
-      // Deux images plus tard, la famille est affichée : on peut viser juste.
-      requestAnimationFrame(() => requestAnimationFrame(() => (detail ?? section).scrollIntoView({ block: genre === 'module' ? 'center' : 'start' })));
+      // On vise une fois la liste filtrée (effet suivant) : avant, la page est bien plus longue et la visée tombe à côté.
+      vise.current = { el: detail ?? section, block: detail ? 'center' : 'start' };
+      setTour((t) => t + 1);
     };
     setPret(true);
     lire();
@@ -57,20 +72,21 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
         const texte = `${nom} ${plat(m.textContent ?? '')}`;
         const ok = enVue && (!dispo || m.dataset.dispo === '1') && mots.every((x) => texte.includes(x));
         m.hidden = !ok;
-        if (ok) vus += 1;
+        if (ok) { m.style.setProperty('--rang', String(Math.min(vus, 9))); vus += 1; }
       });
       s.hidden = vus === 0;
       total += vus;
     });
     setN(total);
-  }, [mot, dispo, famille, pret]);
+    const but = vise.current;
+    vise.current = null;
+    if (but) requestAnimationFrame(() => but.el.scrollIntoView({ block: but.block }));
+  }, [mot, dispo, famille, pret, tour]);
 
   const choisir = useCallback((code: string) => {
-    setMot('');
-    setDispo(false);
-    setFamille(code);
+    passer(() => { setMot(''); setDispo(false); setFamille(code); });
     window.history.replaceState(window.history.state, '', `#famille-${code}`);
-  }, []);
+  }, [passer]);
 
   const libre = !mot.trim() && !dispo;
   const groupes = [
@@ -79,7 +95,7 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
   ];
 
   return (
-    <div className={`ct${pret ? ' ct--vif' : ''}`}>
+    <div className={`ct${pret ? ' ct--vif' : ''}${part ? ' ct--part' : ''}`}>
       <div className="ct-outils">
         <label className="ct-champ">
           <span className="cl-sr">{T.champ}</span>
@@ -87,7 +103,7 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
           <input type="search" value={mot} placeholder={T.exemple} onChange={(e) => setMot(e.target.value)} autoComplete="off" />
         </label>
         <label className="ct-dispo">
-          <input type="checkbox" checked={dispo} onChange={(e) => setDispo(e.target.checked)} />
+          <input type="checkbox" checked={coche} onChange={(e) => { const oui = e.target.checked; setCoche(oui); passer(() => setDispo(oui)); }} />
           <span className="ct-dispo__rail" aria-hidden="true" />
           {T.dispo}
         </label>
@@ -126,7 +142,7 @@ export default function Catalogue({ familles, children }: { familles: FamilleCat
           {pret && n === 0 && (
             <div className="ct-aucun">
               <p>{T.aucun}</p>
-              <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => { setMot(''); setDispo(false); }}>{T.tout}</button>
+              <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => passer(() => { setMot(''); setDispo(false); })}>{T.tout}</button>
             </div>
           )}
         </div>

@@ -60,10 +60,10 @@
 .se-detail { margin-top: 26px; border-top: 1px solid #bccbe7; }
 .se-detail summary { display: flex; align-items: center; gap: 14px; list-style: none; padding: 18px 0; font-weight: 600; font-size: 16px; color: var(--cl-italique); cursor: pointer; }
 .se-detail summary::-webkit-details-marker { display: none; }
-.se-detail summary::after { content: ''; width: 9px; height: 9px; margin-top: -5px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.25s; }
+.se-detail summary::after { content: ''; width: 9px; height: 9px; margin-top: -5px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), margin 0.45s; }
 .se-detail[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
 .se-detail summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-.se-detail ul { margin: 0; padding: 0 0 10px 20px; }
+.se-detail ul { margin: 0; padding: 0 0 0 20px; }
 .se-detail li { padding: 6px 0; font-size: 16px; line-height: 1.65; color: #414a62; }
 .dr.cl-fen { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 12px; }
 .dr__regle { padding: 20px 22px; }

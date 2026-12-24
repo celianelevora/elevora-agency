@@ -1,0 +1,32 @@
+/**
+ * Les lignes qui s'ouvrent (« details.volet ») : catalogue des modules, modules d'un métier, détails de Sécurité.
+ * La hauteur suit l'ouverture ET la fermeture, sans script : clavier, recherche dans la page et lecteurs d'écran gardent
+ * le comportement natif. Le contenu doit tenir dans un seul enfant après <summary>. Navigateur sans ::details-content :
+ * l'ouverture reste animée par « volet-entre ».
+ */
+.volet > :not(summary) { min-height: 0; overflow: hidden; }
+@supports selector(::details-content) {
+  .volet::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.42s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.26s ease, content-visibility 0.42s allow-discrete; }
+  .volet[open]::details-content { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease 0.06s, content-visibility 0.55s allow-discrete; }
+}
+@supports not selector(::details-content) {
+  .volet[open] > :not(summary) { animation: volet-entre 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes volet-entre { from { opacity: 0; transform: translateY(-10px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+
+/* ce que la ligne contient arrive l'un après l'autre */
+.volet[open] > :not(summary) :is(li, p, .cl-lien) { animation: volet-ligne 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.volet[open] li:nth-child(1) { animation-delay: 0.08s; }
+.volet[open] li:nth-child(2) { animation-delay: 0.13s; }
+.volet[open] li:nth-child(3) { animation-delay: 0.18s; }
+.volet[open] li:nth-child(4) { animation-delay: 0.23s; }
+.volet[open] li:nth-child(n + 5) { animation-delay: 0.28s; }
+.volet[open] > :not(summary) > :is(p, a) { animation-delay: 0.3s; }
+@keyframes volet-ligne { from { opacity: 0; transform: translate3d(-10px, 0, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .volet::details-content, .volet[open]::details-content { transition: opacity 0.15s linear, content-visibility 0.15s allow-discrete; }
+  .volet::details-content { grid-template-rows: 1fr; }
+  .volet[open] > :not(summary) { animation: none; }
+  .volet[open] > :not(summary) :is(li, p, .cl-lien) { animation: none; }
+}

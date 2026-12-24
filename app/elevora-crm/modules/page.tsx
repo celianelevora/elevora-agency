@@ -26,6 +26,7 @@ import { METIERS_PAGE, METIERS_TEXTES, MODULES_PAGE, remplir } from '@/lib/produ
 import { VIDEOS_MODULES } from '@/lib/videos-modules';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/modules/modules.css';
+import '@/components/produit/volets.css';
 
 const PATH = PAGES_PRODUIT.modules;
 const enVente = MODULES.filter((m) => m.enVente).length;
@@ -189,7 +190,7 @@ export default function ModulesProduitPage() {
                       const moment = moments.find((x) => x.modules.includes(m.code));
                       return (
                         <li key={m.code} className="ct-module" data-dispo={m.enVente ? '1' : '0'}>
-                          <details>
+                          <details className="volet">
                             <summary>
                               <span className="ct-module__nom">
                                 <h4 id={`module-${m.code}`}>{m.nom}</h4>

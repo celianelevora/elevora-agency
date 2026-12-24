@@ -27,6 +27,7 @@ import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/metiers/metiers.css';
+import '@/components/produit/volets.css';
 
 export const revalidate = 3600;
 export const dynamicParams = false;

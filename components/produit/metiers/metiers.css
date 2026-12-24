@@ -235,7 +235,8 @@
 .lm .cl-puce { padding: 5px 13px; font-size: 13px; }
 .lm__signe { width: 22px; height: 22px; color: var(--cl-italique); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 .lm[open] .lm__signe { transform: rotate(45deg); }
-.lm__detail { padding: 0 2px 18px; animation: cl-arrive 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.lm__detail { padding: 0 2px; }
+.lm__detail::after { content: ''; display: block; height: 18px; }
 .lm__detail ul { margin: 0 0 8px; padding: 18px 22px 18px 40px; border-radius: 18px; background: #f1f5fd; list-style: disc; }
 .lm__detail li { padding: 3px 0; line-height: 1.6; font-size: 16px; }
 .lm__detail li::marker { color: var(--cl-bleu); }
@@ -325,5 +326,4 @@
   .me-p > a:is(:hover, :focus-visible) .me-p__pose { transform: rotate(var(--r, -1.5deg)); }
   .pa-z::before { transform: none; opacity: 0; transition: opacity 0.15s; }
   .pa-z.est-lu::before { opacity: 0.85; }
-  .lm__detail { animation: cl-fondu 0.15s linear; }
 }

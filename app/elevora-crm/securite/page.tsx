@@ -22,6 +22,7 @@ import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/securite/securite.css';
+import '@/components/produit/volets.css';
 
 const PATH = PAGES_PRODUIT.securite;
 
@@ -44,7 +45,7 @@ function Prestataires({ titre, liste }: { titre: string; liste: { nom: string; r
 
 function Detail({ points }: { points: string[] }) {
   return (
-    <details className="se-detail" data-revele="monte">
+    <details className="se-detail volet" data-revele="monte">
       <summary>{T.detail}</summary>
       <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
     </details>

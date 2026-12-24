@@ -10,7 +10,7 @@ import { METIERS_PAGE, MODULES_PAGE } from '@/lib/produit-textes';
 
 export default function CarteModule({ module: m, disponible }: { module: ModuleProduit; disponible: boolean }) {
   return (
-    <details className="lm" id={`module-${m.code}`}>
+    <details className="lm volet" id={`module-${m.code}`}>
       <summary>
         <span className="lm__nom">
           <h3>{m.nom}</h3>
