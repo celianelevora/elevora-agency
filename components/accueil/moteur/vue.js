@@ -43,7 +43,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.NoToneMapping;
   const petit = Math.min(window.innerWidth, window.innerHeight) < 600;
-  let ratio = Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75),
+  const pleine = Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75); // la finesse visée
+  let ratio = pleine,
     vivant = true,
     dec = null,
     ecrans = null,
@@ -118,14 +119,26 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   const etape = (nom) => scene.querySelector(`[data-etape="${nom}"]`);
   const course = () => Math.max(1, hauteur - cadre.h);
 
+  /** Tout ce qui dépend du nombre de points dessinés, et rien d'autre : changer de finesse en route ne touche pas au voyage. */
+  function finesse() {
+    const { w, h, ech, cx, cy, portrait } = cadre;
+    r.setPixelRatio(ratio);
+    r.setSize(w, h, false);
+    for (const o of tous) o.u.ecran.value.set(w * ratio, h * ratio);
+    po.u.taille.value = et.u.taille.value = gr.u.taille.value = ratio * Math.max(ech, 0.7);
+    const k = 1 / (ech * ratio);
+    fo.u.repere.value.set(k, k, cx - w / 2 / ech, portrait ? 0 : 540 - h / 2 / ech);
+    if (portrait) fo.u.repere.value.set(k * 0.8, k * 0.8, 60, 0);
+    vo.u.repere.value.copy(fo.u.repere.value);
+    if (portrait) vo.u.repere.value.set(k * 0.9, k * 0.9, 1010, 0);
+    etats.classe('leger', ratio < pleine * 0.8);
+  }
   function taille() {
     const w = scene.clientWidth,
       h = scene.clientHeight;
     cadre = creerCadrage(w, h, F);
     const { ech, cx, cy, portrait, devant } = cadre;
     hauteur = piste.offsetHeight;
-    r.setPixelRatio(ratio);
-    r.setSize(w, h, false);
     cam.aspect = w / h;
     cam.fov = (2 * Math.atan(h / 2 / (F * ech))) / D2;
     cam.updateProjectionMatrix();
@@ -134,15 +147,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     pr[9] = (-(cy - 540) * ech) / (h / 2);
     repos8 = pr[8];
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    for (const o of tous) o.u.ecran.value.set(w * ratio, h * ratio);
     st.u.bas.value = portrait ? 1 : 0;
-    po.u.taille.value = et.u.taille.value = gr.u.taille.value = ratio * Math.max(ech, 0.7);
-    const k = 1 / (ech * ratio);
-    fo.u.repere.value.set(k, k, cx - w / 2 / ech, portrait ? 0 : 540 - h / 2 / ech);
-    if (portrait) fo.u.repere.value.set(k * 0.8, k * 0.8, 60, 0);
     fo.u.serre.value = portrait ? Math.min(1, 1060 / ((h / ech) * 0.8)) : 1;
-    vo.u.repere.value.copy(fo.u.repere.value);
-    if (portrait) vo.u.repere.value.set(k * 0.9, k * 0.9, 1010, 0);
+    finesse();
     // la taille des écrans : lisibles d'abord, puis la place laissée au texte
     const U = portrait ? Math.min((w * 0.93) / 3.62, (h * 0.5) / 4.3) : Math.min((w * 0.56) / 8.72, (h * 0.69) / 5.7);
     etats.variable('--U', U.toFixed(2) + 'px');
@@ -336,11 +343,44 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     r.render(sc, cam);
   }
 
-  // ---------- cadence : si la carte graphique peine, on baisse la finesse plutôt que la fluidité ----------
+  // ---------- cadence : si la machine peine longtemps, on baisse un peu la finesse, puis on la rend ----------
+  // (24/12/2026, retour de Célian « tout est flou » : l'ancienne règle divisait la finesse par deux dès que le PC était
+  // occupé quelques secondes, et ne la rendait jamais.) Un à-coup ne compte pas : on juge sur l'image du milieu, pas sur
+  // la moyenne. Plancher net ; on ne descend plus bas que sur une machine vraiment trop lente. Dès que c'est fluide, on remonte.
+  const NET = pleine * 0.85,
+    BAS = Math.min(pleine, 0.7);
   let der = 0,
-    nb = 0,
-    somme = 0,
+    durees = [],
+    lentes = 0,
+    fluides = 0,
+    patience = 2, // séries fluides à attendre avant de remonter ; double quand une remontée n'a pas tenu
+    remonte = 0,
     aLEcran = true;
+  const juger = () => {
+    const milieu = durees.sort((a, b) => a - b)[durees.length >> 1];
+    durees = [];
+    if (milieu > 22) {
+      fluides = 0;
+      lentes++;
+      const but = ratio > NET + 0.001 ? NET : milieu > 33 && lentes >= 5 ? Math.max(BAS, ratio * 0.85) : ratio;
+      if (lentes >= 3 && but < ratio - 0.001) {
+        if (remonte && performance.now() - remonte < 15000) patience = Math.min(32, patience * 2);
+        ratio = but;
+        lentes = 0;
+        finesse();
+      }
+    } else {
+      lentes = 0;
+      fluides = milieu < 18 ? fluides + 1 : 0;
+      if (ratio < pleine && fluides >= patience) {
+        ratio = Math.min(pleine, ratio / 0.85);
+        if (ratio > pleine * 0.99) ratio = pleine;
+        fluides = 0;
+        remonte = performance.now();
+        finesse();
+      }
+    }
+  };
   const boucle = (t) => {
     demande = 0;
     if (!vivant || !aLEcran) return;
@@ -349,25 +389,15 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       der = 0;
       return;
     }
-    if (der) {
-      somme += t - der;
-      if (++nb === 90) {
-        if (somme / nb > 21 && ratio > 0.62) {
-          ratio = Math.max(0.62, ratio * 0.82);
-          etats.classe('leger', true);
-          taille();
-        }
-        nb = 0;
-        somme = 0;
-      }
-    }
+    if (der && durees.push(t - der) === 60) juger();
     der = t;
     lire(t / 1000);
     dessiner();
   };
   const relancer = () => {
     if (calme || demande || !vivant || !aLEcran || prepare) return;
-    der = nb = somme = 0;
+    der = 0;
+    durees = [];
     demande = requestAnimationFrame(boucle);
   };
   vigie = new IntersectionObserver(([e]) => {

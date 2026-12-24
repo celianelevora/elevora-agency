@@ -58,9 +58,10 @@ export default function CielFinal() {
     const eco = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let mer: Mer | null = null, prete = false, vivant = true, vue = false, demande = 0, suite = 0;
     let p = calme ? 1 : 0, n = calme ? 0.24 : 0, brume = calme ? 1 : 0, x = 0, y = 0, sx = 0, sy = 0, t = 24;
-    let avant = 0, somme = 0, nb = 0, qualite = 1, texte = [0.5, 0.5, 0.3, 0.12];
+    let avant = 0, somme = 0, nb = 0, qualite = 1, lentes = 0, fluides = 0, patience = 4, texte = [0.5, 0.5, 0.3, 0.12];
     if (window.matchMedia('(pointer: coarse)').matches) qualite = 0.45;
     else if ((navigator.hardwareConcurrency || 8) <= 4) qualite = 0.5;
+    const visee = qualite;
     if (!calme) section.classList.add('fin--vive');
 
     /** Écrans parcourus depuis que la scène occupe un peu moins de la moitié de la fenêtre. */
@@ -86,7 +87,12 @@ export default function CielFinal() {
       if (avant && prete) {
         somme += h - avant;
         if (++nb === 45) {
-          if (somme / nb > 18.4 && qualite > 0) { qualite = Math.max(0, qualite - (somme / nb > 26 ? 0.5 : 0.25)); mer!.finesse(qualite); }
+          // Un ralentissement passager ne rend plus la scène floue pour de bon : deux séries lentes pour baisser, puis on remonte dès que c'est fluide.
+          const moy = somme / nb;
+          lentes = moy > 18.4 ? lentes + 1 : 0;
+          fluides = moy < 15.5 ? fluides + 1 : 0;
+          if (lentes >= 2 && qualite > 0) { qualite = Math.max(0, qualite - (moy > 26 ? 0.5 : 0.25)); lentes = 0; patience = Math.min(64, patience * 2); mer!.finesse(qualite); }
+          else if (fluides >= patience && qualite < visee) { qualite = Math.min(visee, qualite + 0.25); fluides = 0; mer!.finesse(qualite); }
           nb = 0; somme = 0;
         }
       }

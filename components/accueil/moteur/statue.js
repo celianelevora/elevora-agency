@@ -146,6 +146,9 @@ vec3 lampes(vec3 n, vec3 a, vec3 b, vec3 ca, vec3 cb, vec2 vis, float occ, float
 //NUEE
 void main(){
   vec4 c=texture2D(tC,v); float a=c.a; if(a<.004) discard;
+  // netteté : l'image de départ fait 1 080 points de haut ; agrandie sur un grand écran, le détail du marbre est rendu plus franc
+  { vec2 q=1./vec2(textureSize(tC,0)); vec4 g=texture2D(tC,v-vec2(q.x,0.)), d=texture2D(tC,v+vec2(q.x,0.)), h=texture2D(tC,v-vec2(0.,q.y)), b=texture2D(tC,v+vec2(0.,q.y));
+    float dedans=min(min(g.a,d.a),min(h.a,b.a))*a; vec3 fin=c.rgb*4.-g.rgb-d.rgb-h.rgb-b.rgb; c.rgb=clamp(c.rgb+clamp(fin*NETTETE*dedans,-.09,.09),0.,1.); }
   vec3 I=pow(c.rgb,vec3(2.2)); vec4 nn=texture2D(tN,v); vec3 n=vec3(nn.xy*2.-1.,0.); n.z=-sqrt(max(1.-dot(n.xy,n.xy),.0004)); vec4 L=texture2D(tL,v); float or=step(.5,nn.b); float occ=L.b;
   vec3 E0=lampes(n,dA0,dB0,cA0,cB0,L.rg,occ,or); vec2 vis=L.rg;
   if(bouge>.001){ float k=min(bouge*4.,3.9999), e=floor(k); vis=mix(visible(e),visible(e+1.),k-e); }
@@ -169,7 +172,7 @@ void main(){
   a*=1.-smoothstep(.925,.995,v.x)*step(.5,cadre.x/600.)*step(cadre.x,400.);
   a*=present*(1.-nuee(gl_FragCoord.xy/ecran));
   gl_FragColor=vec4(o+(hasard(gl_FragCoord.yx+7.)-.5)/255.,a);
-}`.replace('//NUEE', NUEE),
+}`.replace('//NUEE', NUEE).replace('NETTETE', '.45'),
   });
   const mesh = new THREE.Mesh(g, m);
   mesh.frustumCulled = false;

@@ -319,7 +319,7 @@ export function creerMer(toile, teintes) {
   };
   const jeter = () => cibles?.forEach((c) => { gl.deleteFramebuffer(c.f); c.tx.forEach((x) => gl.deleteTexture(x)); });
   const taille = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((k < 0.3 ? 1.1e6 : 2.6e6) / Math.max(1, toile.clientWidth * toile.clientHeight)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((k < 0.3 ? 1.1e6 : k < 0.45 ? 2.6e6 : 5.2e6) / Math.max(1, toile.clientWidth * toile.clientHeight)));
     const L = Math.max(2, Math.round(toile.clientWidth * dpr)), H = Math.max(2, Math.round(toile.clientHeight * dpr));
     if (toile.width !== L || toile.height !== H) { toile.width = L; toile.height = H; }
     const nw = Math.max(16, Math.round(toile.clientWidth * k)), nh = Math.max(16, Math.round(toile.clientHeight * k));
