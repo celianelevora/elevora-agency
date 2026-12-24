@@ -6,8 +6,16 @@
 .mo > section:first-of-type, .mo .ct-famille { padding: 0; }
 .mv { position: relative; height: 170vh; margin-top: -69px; }
 .mv__fixe { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: clip; display: flex; align-items: center; }
+.mv__ciel, .mv__ciel canvas { position: absolute; inset: 0; }
+.mv__ciel { overflow: hidden; background: linear-gradient(180deg, #a9c8f3 0, #c0d8f8 26%, #d8e7fb 52%, rgba(233, 241, 253, 0) 100%); }
+.mv__ciel canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.mv__dessines { position: absolute; inset: 0; transition: opacity 1.2s ease; }
+.mv__fixe--vif .mv__ciel canvas { opacity: 1; }
+.mv__fixe--vif .mv__dessines { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
+.mv__devant { position: absolute; left: 42%; bottom: 0; z-index: 1; width: 58%; height: 40%; pointer-events: none; }
 .mv__grille { position: relative; display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); align-items: center; gap: 24px; padding-top: 60px; }
 .mv__texte { position: relative; z-index: 2; }
+.mv__texte .cl-chapo { color: #2f3a58; }
 .mv__texte .cl-titre { font-size: clamp(38px, 4.5vw, 72px); }
 .mv__texte .cl-titre em { display: block; }
 .mv__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
@@ -289,11 +297,13 @@
 }
 @media (max-width: 1000px) {
   .mv { height: auto; }
-  .mv__fixe { position: relative; height: auto; min-height: 0; padding-top: 112px; overflow: clip; }
+  .mv__fixe { position: relative; height: auto; min-height: 0; padding: 112px 0 48px; overflow: clip; }
   .mv__grille { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
   .mv__scene { height: 560px; perspective: 1700px; }
   .mv__plan { left: 50%; right: auto; top: 50%; margin: -260px 0 0 -380px; zoom: 0.8; }
-  .mv__nom { font-size: 20px; padding: 9px 18px; top: -24px; }
+  .mv__nom { font-size: 16px; padding: 8px 15px; top: -21px; }
+  .mv__socle .cl-barre { display: flex; }
+  .mv__devant { display: none; }
   .mj { display: block; }
   .mj-cadre { display: none; }
   .mj__moment { display: block; margin-top: 56px; }
