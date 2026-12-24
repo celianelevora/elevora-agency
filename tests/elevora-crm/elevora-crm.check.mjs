@@ -821,5 +821,19 @@ ok(() => {
   assert.ok(read('components/elevora-crm/EcrmExplorer.tsx').includes('{OFFERS.aLaCarte}'), 'la page dit où composer');
 }, 'composition retirée de la page');
 
+// 24/12/2026 : le nom de l'offre conseillée ressort, et la phrase qui suit reste entière.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  assert.ok(read('components/elevora-crm/EcrmQuestionnaire.tsx').includes('<EcrmNomConseille nom={recommendedLabel} />'), 'nom mis en avant');
+  assert.ok(read('components/elevora-crm/tarifs.css').includes('.tf-conseil__nom strong { display: block; font: 700'), 'nom en gras');
+  const debut = /^[^.]*\. /;
+  const copie = read('lib/elevora-crm/copy.ts');
+  for (const nom of ['Essentiel', 'Croissance', 'Pilotage']) {
+    const phrase = `Nous vous conseillons ${nom}. `;
+    assert.ok(copie.includes(phrase), `phrase de ${nom}`);
+    assert.equal(`${phrase}La suite.`.replace(debut, ''), 'La suite.');
+  }
+}, 'conseil lisible');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

@@ -312,6 +312,7 @@ export const QUIZ = {
   intro: 'Trois questions pour vous conseiller. C\'est un conseil : vous restez libre de choisir.',
   yes: 'Oui',
   no: 'Non',
+  conseil: 'Nous vous conseillons',
   questions: [
     'Je veux suivre mes prospects (pipeline, formulaire de contact, prise de rendez-vous en ligne)',
     'Je veux suivre mes dépenses, faire signer mes devis en ligne ou facturer en récurrence',

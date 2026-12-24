@@ -14,6 +14,7 @@ import type { Answer } from '@/lib/elevora-crm/state';
 import type { Quote } from '@/lib/elevora-crm/types';
 import { TARIFS_PAGE } from '@/lib/produit-demo';
 import Chiffres from './Chiffres';
+import EcrmNomConseille from './EcrmNomConseille';
 import EcrmTrialLink from './EcrmTrialLink';
 
 export type QuoteState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; quote: Quote };
@@ -35,6 +36,8 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
   const answered = answers.some((a) => a !== null);
   const q = quote.status === 'ready' ? quote.quote : null;
   const montant = q ? { ht: q.ht_cents, ttc: q.ttc_cents } : base;
+  // La phrase du livret commence par « Nous vous conseillons X. » : le nom est montré à part, la suite dessous.
+  const suite = (QUIZ.phrases[recommended] ?? '').replace(/^[^.]*\. /, '');
   return (
     <div className="tf-questions">
       <div>
@@ -60,7 +63,12 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
       <div className={`tf-conseil${answered ? ' est-la' : ''}`}>
         {/* Zone annoncée : présente dès le départ, remplie à la première réponse. */}
         <div aria-live="polite">
-          {answered ? <p key={recommended} className="tf-conseil__phrase cl-arrive">{QUIZ.phrases[recommended] ?? ''}</p> : <p className="tf-conseil__attente">{TARIFS_PAGE.attente}</p>}
+          {answered ? (
+            <div key={recommended} className="cl-arrive">
+              <EcrmNomConseille nom={recommendedLabel} />
+              <p className="tf-conseil__phrase">{suite}</p>
+            </div>
+          ) : <p className="tf-conseil__attente">{TARIFS_PAGE.attente}</p>}
           {answered && movedTo !== null && <p className="cl-petit">{fill(QUIZ.volumeMoved, { volume: movedTo })}</p>}
         </div>
         {answered && (
