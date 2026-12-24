@@ -175,7 +175,8 @@
 .fc__barre { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; }
 .fc__barre span { display: flex; align-items: center; min-height: 84px; padding: 14px 26px; font-weight: 600; font-size: 17px; line-height: 1.35; }
 .fc__barre span:first-child { border-radius: 42px 14px 14px 42px; color: #fff; background: linear-gradient(135deg, #3b79d4, #1b4f8a); }
-.fc__barre span:last-child { border-radius: 14px 42px 42px 14px; color: #26345c; background: linear-gradient(90deg, #c4d8f8, rgba(255, 255, 255, 0.75)); }
+/* pleine jusqu'au bout : la fin se voit sur le fond clair ; blanc sur framboise, 5,5:1 au moins */
+.fc__barre span:last-child { border-radius: 14px 42px 42px 14px; color: #fff; background: linear-gradient(135deg, #a8447a, #86305d); }
 .fc ol { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; }
 .fc li { font-size: 16px; line-height: 1.5; color: #414a62; }
 .fc li b { display: block; font: 500 clamp(26px, 2.4vw, 38px)/1.2 var(--serif); color: var(--cl-encre); }
