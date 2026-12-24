@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { reduit } from '@/lib/mouvement';
-import { couvert, estAccueil, universDe } from './passage-registre';
+import { couvert, estAccueil, marquerRetour, universDe } from './passage-registre';
 import './passage-commun.css';
 
 /** Au-delà, la page n'est pas prête : on ne retient plus l'affichage. */
@@ -77,6 +77,7 @@ export default function PassageCommun() {
       const c = { origine: 'lien' as Origine, ancre, image: false, posee: () => {} };
       cours.current = c;
       dernier = c;
+      marquerRetour(false);
       if (typeof document.startViewTransition !== 'function' || document.hidden) return changer();
       c.image = true;
       denommer();
@@ -118,9 +119,18 @@ export default function PassageCommun() {
 
     // Retour et avance : Next change la page pendant l'évènement même, puis le navigateur rend sa hauteur de lecture. S'intercaler
     // fausserait cette hauteur : la page revient donc tout de suite, en fondu. D'un univers à l'autre : PassageUnivers.
+    let glisse = 0;
     const retour = (ev: PopStateEvent) => {
       const ancien = precedent.current, nouveau = window.location.pathname;
-      if (ancien === nouveau || universDe(ancien) !== universDe(nouveau) || couvert()) return;
+      if (ancien === nouveau) return;
+      marquerRetour(true);
+      // La hauteur est rendue d'un coup : le défilement doux du site ferait passer toute la page sous les yeux.
+      const html = HTML();
+      html.style.scrollBehavior = 'auto';
+      html.getClientRects(); // Chrome ne voit le réglage qu'après un calcul de la page
+      window.clearTimeout(glisse);
+      glisse = window.setTimeout(() => html.style.removeProperty('scroll-behavior'), 500);
+      if (universDe(ancien) !== universDe(nouveau) || couvert()) return;
       if ((ev as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) return; // geste déjà animé par le navigateur
       dernier = cours.current = { origine: 'retour', ancre: '', image: false, posee: () => {} };
     };
@@ -145,6 +155,8 @@ export default function PassageCommun() {
       document.removeEventListener('pointerover', intention);
       document.removeEventListener('touchstart', intention);
       document.removeEventListener('focusin', intention);
+      window.clearTimeout(glisse);
+      HTML().style.removeProperty('scroll-behavior');
       denommer();
     };
   }, [router]);
@@ -153,6 +165,7 @@ export default function PassageCommun() {
   useLayoutEffect(() => {
     if (precedent.current === pathname) return;
     precedent.current = pathname;
+    marquerRetour(false);
     const c = cours.current;
     cours.current = null;
     if (!c) return;

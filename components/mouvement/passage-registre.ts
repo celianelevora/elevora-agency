@@ -55,6 +55,22 @@ export function definirBalayage(b: Balayage): () => void {
 }
 export const obtenirBalayage = () => balayage;
 
+/**
+ * Retour et avance du navigateur. Un accueil quitté scène ouverte prend plusieurs écrans de plus qu'à son arrivée : il
+ * retrouve cette place d'emblée (CoquilleAccueil), sinon la hauteur de lecture rendue par le navigateur tombe à côté.
+ */
+export type SceneQuittee = { scene: 'anime' | 'sans3d' | ''; haut: number; y: number; adresse: string };
+let quittee: SceneQuittee | null = null;
+let auRetour = false;
+export const noterScene = (s: SceneQuittee) => {
+  quittee = s;
+};
+export const marquerRetour = (v: boolean) => {
+  auRetour = v;
+};
+/** La scène telle qu'on l'avait quittée, seulement pendant un retour ou une avance du navigateur. */
+export const sceneAuRetour = () => (auRetour ? quittee : null);
+
 /** L'écran est-il couvert par le balayage ? */
 export const couvert = () => document.documentElement.hasAttribute('data-passage');
 

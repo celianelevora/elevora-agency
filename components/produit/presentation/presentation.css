@@ -3,7 +3,7 @@
    es- et co- (essai, confiance), fq- (questions). */
 
 /* ---------- la suite de la scène, sans couture ---------- */
-.acc-piste.anime + .acc-suite .cl-ciel { background: linear-gradient(180deg, transparent 0, transparent 8vh, rgba(246, 248, 252, 0.6) 12vh, #eef4fd 6%, #dbe8fb 20%, #e9f1fd 36%, #f5f7fc 50%, #e4edfc 64%, #eeebf8 80%, #f4eef7 90%, #e4e5f6 100%); }
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .cl-ciel { background: linear-gradient(180deg, transparent 0, transparent 8vh, rgba(246, 248, 252, 0.6) 12vh, #eef4fd 6%, #dbe8fb 20%, #e9f1fd 36%, #f5f7fc 50%, #e4edfc 64%, #eeebf8 80%, #f4eef7 90%, #e4e5f6 100%); }
 
 .pr-tete { max-width: 900px; margin: 0 0 clamp(36px, 4.5vw, 64px); }
 .pr-tete--centre { margin-inline: auto; text-align: center; }

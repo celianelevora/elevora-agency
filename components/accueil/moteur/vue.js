@@ -10,6 +10,7 @@ import { creerCadrage, creerPartitions, ARRETS, OU, REPOS } from './partitions';
 import { creerEcrans } from './ecrans/index';
 import { creerFragments } from './ecrans/fragments';
 import { creerPlacement } from './ecrans-places';
+import { rendrePlace, sansBouger } from './etats';
 import { creerNavigation, defiler } from './navigation';
 import { MESURES as M } from './statue';
 
@@ -531,13 +532,11 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   }
 
   // ---------- la scène s'ouvre : la piste prend sa hauteur, la suite de la page garde sa place sous les yeux ----------
-  {
-    const y = window.scrollY,
-      avant = piste.offsetHeight + parseFloat(getComputedStyle(piste.nextElementSibling ?? piste).marginTop || '0');
+  // (au retour du navigateur, elle a déjà cette hauteur : rien ne bouge)
+  sansBouger(piste, () => {
     etats.classe('anime', true);
-    const apres = piste.offsetHeight + parseFloat(getComputedStyle(piste.nextElementSibling ?? piste).marginTop || '0');
-    if (y > window.innerHeight * 0.5 && apres > avant) defiler(y + apres - avant);
-  }
+    rendrePlace(piste);
+  });
   prepare = false;
   monde = bascule.monde();
   if (monde === 'saas') racontable = true;

@@ -23,3 +23,19 @@ export function creerEtats(...cibles) {
     },
   };
 }
+
+/** La piste change de hauteur (`changer`) ; la suite de la page garde sa place sous les yeux. */
+export function sansBouger(piste, changer) {
+  const place = () => piste.offsetHeight + parseFloat(getComputedStyle(piste.nextElementSibling ?? piste).marginTop || '0'),
+    y = window.scrollY,
+    avant = place();
+  changer();
+  const apres = place();
+  if (y > window.innerHeight * 0.5 && apres !== avant) window.scrollTo({ top: y + apres - avant, behavior: 'instant' });
+}
+
+/** La place gardée au retour du navigateur (CoquilleAccueil) est rendue : la scène a pris la sienne. */
+export function rendrePlace(piste) {
+  delete piste.dataset.retour;
+  piste.style.removeProperty('min-height');
+}

@@ -21,11 +21,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import RomanRail from '@/components/RomanRail';
 import ProduitHeader from '@/components/produit/ProduitHeader';
-import { arriveeChoisie, couvert, marquerArrivee, memoriserUnivers, obtenirBalayage, universDe } from '@/components/mouvement/passage-registre';
+import {
+  arriveeChoisie, couvert, marquerArrivee, memoriserUnivers, noterScene, obtenirBalayage, sceneAuRetour, universDe, type SceneQuittee,
+} from '@/components/mouvement/passage-registre';
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import logoBlanc from './donnees/logo-blanc.webp';
 import { creerBascule } from './moteur/bascule';
-import { creerEtats } from './moteur/etats';
+import { creerEtats, rendrePlace, sansBouger } from './moteur/etats';
 import PassagePerle from './PassagePerle';
 import SceneAccueil, { type Monde } from './SceneAccueil';
 import './entetes.css';
@@ -58,6 +60,12 @@ function quandLibre(f: () => void): () => void {
   };
 }
 
+/** Le navigateur ramène plus bas que l'ouverture : l'écran scindé n'y a pas sa place. */
+const revientPlusBas = (chemin: string) => {
+  const q = sceneAuRetour();
+  return !!q && q.adresse === chemin && q.y > window.innerHeight * 0.12;
+};
+
 export default function CoquilleAccueil({
   children,
   pied,
@@ -76,7 +84,7 @@ export default function CoquilleAccueil({
   const adresse = mondeDe(pathname);
   const [depart] = useState<Monde>(adresse);
   const [monde, setMonde] = useState<Monde>(adresse);
-  const [scinde] = useState(() => adresse === 'agence' && !(typeof window !== 'undefined' && arriveeChoisie()));
+  const [scinde] = useState(() => adresse === 'agence' && !(typeof window !== 'undefined' && (arriveeChoisie() || revientPlusBas(pathname))));
   const [complet, setComplet] = useState(false);
   const [surScene, setSurScene] = useState(true);
 
@@ -90,6 +98,22 @@ export default function CoquilleAccueil({
   const encoreScinde = useRef(scinde);
   const moteur = useRef<Moteur | null>(null);
   const adresseVue = useRef(adresse);
+  const dejaSans3D = useRef(false);
+
+  // Retour ou avance du navigateur : la scène a tout de suite la place qu'elle avait, avant que la hauteur soit rendue.
+  useLayoutEffect(() => {
+    const p = piste.current!;
+    const q = sceneAuRetour();
+    if (q?.scene) {
+      p.dataset.retour = q.scene;
+      dejaSans3D.current = q.scene === 'sans3d'; // la 3D n'a pas voulu tout à l'heure : on n'essaie pas de nouveau
+      if (dejaSans3D.current) p.style.minHeight = q.haut + 'px';
+    }
+    return () => {
+      const scene = p.dataset.retour ?? ['anime', 'sans3d'].find((c) => p.classList.contains(c)) ?? '';
+      noterScene({ scene: scene as SceneQuittee['scene'], haut: p.offsetHeight, y: window.scrollY, adresse: ADRESSE[adresseVue.current] });
+    };
+  }, []);
 
   // L'autre univers est posé juste après l'affichage : la bascule est possible avant même l'arrivée de la 3D.
   useEffect(() => {
@@ -138,19 +162,24 @@ export default function CoquilleAccueil({
     let repli: { detruire: () => void } | null = null;
     const logo = logoBlanc.src;
     const sansCiel = async () => {
-      etats.classe('pret', false);
-      etats.classe('anime', false);
-      etats.classe('descend', false);
-      etats.classe('clair', false);
-      etats.classe('sans3d', true);
+      const p = piste.current!;
+      sansBouger(p, () => {
+        for (const c of ['pret', 'anime', 'descend', 'clair']) etats.classe(c, false);
+        etats.classe('sans3d', true);
+        if (p.dataset.retour === 'anime') rendrePlace(p);
+      });
       moteur.current = null;
       b.brancher(null);
       const { poserEcrans } = await import('./moteur/repli');
-      if (!abandon.signal.aborted && scene.current) repli = poserEcrans({ scene: scene.current, etats, tactile, logo });
+      if (!abandon.signal.aborted && scene.current)
+        sansBouger(p, () => {
+          repli = poserEcrans({ scene: scene.current!, etats, tactile, logo });
+          rendrePlace(p);
+        });
       b.inertes();
     };
     let annuler = () => {};
-    if (sans3D()) void sansCiel();
+    if (sans3D() || dejaSans3D.current) void sansCiel();
     else
       annuler = quandLibre(async () => {
         try {

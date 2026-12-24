@@ -38,10 +38,11 @@
 .acc-piste {
   position: relative;
 }
-.acc.anime {
+/* data-retour : au retour du navigateur, la piste a d'emblée la hauteur de la scène ouverte (CoquilleAccueil) */
+.acc:is(.anime, [data-retour='anime']) {
   height: 660vh;
 }
-.acc.anime[data-choix='saas'] {
+.acc:is(.anime, [data-retour='anime'])[data-choix='saas'] {
   height: 860vh;
 }
 .acc .scene {
@@ -50,7 +51,7 @@
   height: 100dvh;
   overflow: hidden;
 }
-.acc.anime .scene {
+.acc:is(.anime, [data-retour='anime']) .scene {
   position: sticky;
   top: 0;
 }

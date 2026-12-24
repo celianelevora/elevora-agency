@@ -214,21 +214,21 @@
 .acc-suite { position: relative; }
 .acc-suite:focus { outline: none; }
 /* la suite monte de la brume au lieu d'attendre un écran vide : elle chevauche le bas de la scène, sans fond */
-.acc-piste.anime + .acc-suite { margin-top: -34vh; pointer-events: none; }
-.acc-piste.anime + .acc-suite > * > * { pointer-events: auto; }
-.acc-piste.anime[data-choix='saas'] + .acc-suite { margin-top: -8vh; }
-.acc-piste.anime + .acc-suite .pdt--suite {
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite { margin-top: -34vh; pointer-events: none; }
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite > * > * { pointer-events: auto; }
+.acc-piste:is(.anime, [data-retour='anime'])[data-choix='saas'] + .acc-suite { margin-top: -8vh; }
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .pdt--suite {
   background: linear-gradient(transparent 8vh, #f6f8fc 8vh, var(--cream) calc(8vh + 320px));
 }
-.acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil { background-color: transparent; }
-.acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil::before {
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .pdt--suite .pdt-entete--accueil { background-color: transparent; }
+.acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .pdt--suite .pdt-entete--accueil::before {
   -webkit-mask-image: linear-gradient(transparent 8vh, #000 calc(8vh + 160px));
   mask-image: linear-gradient(transparent 8vh, #000 calc(8vh + 160px));
 }
 @media (max-aspect-ratio: 4/5) {
-  .acc-piste.anime[data-choix='saas'] + .acc-suite { margin-top: 0; }
-  .acc-piste.anime + .acc-suite .pdt--suite { background: linear-gradient(#f6f8fc, var(--cream) 320px); }
-  .acc-piste.anime + .acc-suite .pdt--suite .pdt-entete--accueil::before {
+  .acc-piste:is(.anime, [data-retour='anime'])[data-choix='saas'] + .acc-suite { margin-top: 0; }
+  .acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .pdt--suite { background: linear-gradient(#f6f8fc, var(--cream) 320px); }
+  .acc-piste:is(.anime, [data-retour='anime']) + .acc-suite .pdt--suite .pdt-entete--accueil::before {
     -webkit-mask-image: linear-gradient(transparent, #000 160px);
     mask-image: linear-gradient(transparent, #000 160px);
   }

@@ -233,10 +233,12 @@ export default function PassageUnivers() {
       e.phase = 'couverture';
       e.vers = vers;
       e.cible = nouveau;
-      e.retour = true;
+      // Page quittée par un lien ordinaire : le navigateur rend lui-même sa hauteur, on n'y touche pas.
+      const anous = window.history.scrollRestoration === 'manual';
+      e.retour = anous;
       hauteurs.current.set(ancien, window.scrollY);
       memoriserUnivers(vers);
-      if (window.history.scrollRestoration === 'manual') await fermer(vers);
+      if (anous) await fermer(vers);
       else fermerInstantane(vers); // le navigateur a déjà bougé la page : on la couvre tout de suite
       if (etat.current.phase !== 'couverture') return;
       marquerArrivee(true);
