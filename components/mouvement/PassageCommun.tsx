@@ -17,7 +17,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { reduit } from '@/lib/mouvement';
-import { couvert, estAccueil, figerDefilement, marquerRetour, universDe } from './passage-registre';
+import { couvert, estAccueil, figerDefilement, marquerArrivee, marquerRetour, universDe } from './passage-registre';
 import './passage-commun.css';
 
 /** Au-delà, la page n'est pas prête : on ne retient plus l'affichage. */
@@ -39,14 +39,16 @@ function lienDe(ev: Event): { lien: HTMLAnchorElement; url: URL } | null {
   return { lien, url };
 }
 
-/** L'en-tête affiché (l'accueil en porte deux). */
+/** L'en-tête affiché (l'accueil en porte deux), sauf posé à même la scène d'un accueil : là, il est ailleurs et suit sa page. */
 const entete = () =>
-  Array.from(document.querySelectorAll<HTMLElement>('.hdr, .pdt-hdr')).find((h) => h.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? h.offsetParent !== null) ?? null;
+  Array.from(document.querySelectorAll<HTMLElement>(':is(.hdr, .pdt-hdr):not(.acc-tete.sur-scene *)')).find((h) => h.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? h.offsetParent !== null) ?? null;
 
-/** La couleur au centre de l'écran : le fond du passage, pour ne jamais traverser un éclair clair entre deux pages de nuit. */
+/** Le fond du passage, pour ne traverser ni éclair clair entre deux pages de nuit, ni l'inverse : la teinte qu'une scène annonce
+ *  (--passage-teinte, accueil/scene.css), sinon la couleur au bord de l'écran (au centre, on tomberait sur une carte). */
 function fondDeLaPage(): string {
-  for (const el of document.elementsFromPoint(window.innerWidth / 2, window.innerHeight / 2)) {
-    const c = getComputedStyle(el).backgroundColor;
+  for (const el of document.elementsFromPoint(window.innerWidth * 0.015, window.innerHeight / 2)) {
+    const style = getComputedStyle(el), teinte = style.getPropertyValue('--passage-teinte'), c = style.backgroundColor;
+    if (teinte) return teinte;
     const [, , , alpha = '1'] = c.match(/[\d.]+/g) ?? [];
     if (c !== 'transparent' && Number(alpha) > 0.9) return c;
   }
@@ -73,7 +75,7 @@ export default function PassageCommun() {
       nommes = [];
     };
 
-    const passer = (ancre: string, memeUnivers: boolean, changer: () => void) => {
+    const passer = (ancre: string, garderEntete: boolean, changer: () => void) => {
       const c = { origine: 'lien' as Origine, ancre, image: false, posee: () => {} };
       cours.current = c;
       dernier = c;
@@ -82,7 +84,8 @@ export default function PassageCommun() {
       if (typeof document.startViewTransition !== 'function' || document.hidden) return changer();
       c.image = true;
       denommer();
-      if (memeUnivers) nommer(entete());
+      const barre = garderEntete ? entete() : null;
+      nommer(barre);
       const html = HTML();
       html.dataset.change = 'page';
       const vt = document.startViewTransition(async () => {
@@ -96,7 +99,7 @@ export default function PassageCommun() {
           return;
         }
         denommer();
-        if (memeUnivers) nommer(entete());
+        if (barre) nommer(entete());
         html.style.setProperty('--passage-fond', fondDeLaPage());
       });
       vt.ready.catch(() => { /* passage sauté : la page est là, sans mouvement */ });
@@ -115,7 +118,9 @@ export default function PassageCommun() {
       if (!t) return;
       ev.preventDefault(); // le lien de Next voit l'évènement déjà traité et ne navigue pas lui-même
       const { url } = t;
-      passer(url.hash, universDe(url.pathname) === universDe(window.location.pathname), () => router.push(url.pathname + url.search + url.hash));
+      const accueil = estAccueil(url.pathname);
+      if (accueil && url.hash) marquerArrivee(true); // on arrive sous la scène : elle n'a pas à se présenter scindée
+      passer(url.hash, !accueil && universDe(url.pathname) === universDe(window.location.pathname), () => router.push(url.pathname + url.search + url.hash));
     };
 
     // Retour et avance : Next change la page pendant l'évènement même, puis le navigateur rend sa hauteur de lecture. S'intercaler

@@ -38,6 +38,22 @@
 .acc-piste {
   position: relative;
 }
+/* La teinte du passage entre deux pages quand on arrive sur la scène (mouvement/PassageCommun.tsx) : la nuit, le jour, ou les
+   deux de part et d'autre de la lame. Le fond de .acc est toujours nuit : seul, il assombrirait l'arrivée sur le jour. */
+.acc-piste {
+  --passage-teinte: #04050c;
+}
+.acc-piste[data-choix='saas'] {
+  --passage-teinte: #e6ecf6;
+}
+.acc-piste.scinde {
+  --passage-teinte: linear-gradient(calc(90deg + atan2(13vw, 100vh)), #04050c 50%, #e6ecf6 50%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .acc-piste.scinde {
+    --passage-teinte: linear-gradient(calc(180deg - atan2(6vh, 100vw)), #04050c 50%, #e6ecf6 50%);
+  }
+}
 /* data-retour : au retour du navigateur, la piste a d'emblée la hauteur de la scène ouverte (CoquilleAccueil) */
 .acc:is(.anime, [data-retour='anime']) {
   height: 660vh;
