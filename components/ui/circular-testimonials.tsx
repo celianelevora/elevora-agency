@@ -8,7 +8,8 @@ import React, {
 } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { useMouvementReduit } from "@/lib/use-mouvement-reduit";
 
 interface Testimonial {
   quote: string;
@@ -63,6 +64,8 @@ export const CircularTestimonials = ({
   const fontSizeDesignation = fontSizes.designation ?? "0.925rem";
   const fontSizeQuote = fontSizes.quote ?? "1.125rem";
 
+  // Mouvements réduits : aucun changement automatique, et les flèches passent d'un avis à l'autre sans déplacement.
+  const reduit = useMouvementReduit();
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoverPrev, setHoverPrev] = useState(false);
   const [hoverNext, setHoverNext] = useState(false);
@@ -98,7 +101,7 @@ export const CircularTestimonials = ({
   }, [testimonialsLength]);
 
   useEffect(() => {
-    if (autoplay) {
+    if (autoplay && !reduit) {
       autoplayIntervalRef.current = setInterval(() => {
         setActiveIndex((prev) => (prev + 1) % testimonialsLength);
       }, 5000);
@@ -106,7 +109,7 @@ export const CircularTestimonials = ({
     return () => {
       if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
     };
-  }, [autoplay, testimonialsLength]);
+  }, [autoplay, reduit, testimonialsLength]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -186,6 +189,7 @@ export const CircularTestimonials = ({
                 borderRadius: "1.5rem",
                 boxShadow: "0 10px 30px rgba(0, 0, 0, 0.2)",
                 ...getImageStyle(index),
+                ...(reduit ? { transition: "none" } : {}),
               }}
             />
           ))}
@@ -204,6 +208,7 @@ export const CircularTestimonials = ({
               </p>
             </div>
           ))}
+          <MotionConfig reducedMotion={reduit ? "always" : "never"}>
           <AnimatePresence mode="wait">
             <motion.div
               key={activeIndex}
@@ -234,6 +239,7 @@ export const CircularTestimonials = ({
               </motion.p>
             </motion.div>
           </AnimatePresence>
+          </MotionConfig>
           </div>
           <div className="arrow-buttons">
             <button
