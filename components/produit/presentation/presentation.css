@@ -23,6 +23,12 @@
 .pc__zone { max-width: 1180px; margin: 0 auto; min-height: 560px; }
 .pc__capture { margin: 0; border-radius: 22px; overflow: hidden; border: 10px solid #e9eef9; box-shadow: var(--cl-ombre); background: #fff; }
 .pc__capture img { display: block; width: 100%; height: auto; }
+/* En pleine largeur, la capture prend la place exacte de l'écran manipulable qui la remplace : la suite de la page ne
+   bouge pas. Sans script, la capture reste entière. */
+@media (scripting: enabled) and (min-width: 1200px) {
+  .pc__capture { height: 625.4px; }
+  .pc__capture img { height: 100%; object-fit: cover; object-position: top; }
+}
 .pc__outils { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; max-width: 1180px; margin: 14px auto 0; padding: 0 6px; }
 .pc__raz { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; font: 600 14px var(--sans); color: var(--cl-italique); cursor: pointer; }
 .pc__raz:hover { background: rgba(255, 255, 255, 0.75); }

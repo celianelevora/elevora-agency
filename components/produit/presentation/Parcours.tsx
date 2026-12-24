@@ -10,13 +10,18 @@ import { DEMO, type Vue } from '@/lib/produit-demo';
 import { HERO, TRUST } from '@/lib/elevora-crm/copy';
 import { useApproche, useRemiseAZero } from '@/components/produit/ciel/use-approche';
 import Icone from '@/components/produit/ciel/icones';
+import type EcransParcours from './ParcoursEcrans';
+
+/** Déjà chargés pendant la visite : au retour du navigateur, ils sont là dès le premier affichage, à leur hauteur. */
+let charges: typeof EcransParcours | null = null;
+const chargerEcrans = () => import('./ParcoursEcrans').then((m) => ((charges = m.default), m));
 
 export default function Parcours({ titreId, suite }: { titreId: string; suite: ReactNode }) {
   const [vue, setVue] = useState<Vue>('clients');
   const [tour, setTour] = useState(0);
   const section = useRef<HTMLDivElement>(null);
   const zone = useId();
-  const Ecrans = useApproche(section, () => import('./ParcoursEcrans'));
+  const Ecrans = useApproche(section, chargerEcrans) ?? charges;
   const recommencer = () => {
     setVue('clients');
     setTour((t) => t + 1);
