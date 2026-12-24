@@ -35,6 +35,19 @@ export const PAGE_SECURITE = {
     fiches: 'Dans vos fiches : Nadia Courtil, Les Épis Dorés.',
     alerte: 'Karim n’est dans aucune fiche : ce nom part tel quel.',
     exemple: 'Démonstration simplifiée dans votre navigateur : rien n’est envoyé.',
+    // Les quatre engagements (SECURITE.ia.points) : la phrase de chacun composée en grand. Elle doit y figurer telle quelle.
+    grands: [
+      'Si ce masquage échoue, rien n’est envoyé.',
+      'un nom que vous écrivez vous-même et qui ne correspond à aucune fiche part tel quel.',
+      'Vos données de clients ne servent pas à entraîner un modèle.',
+      'L’IA propose, vous décidez :',
+    ],
+    masques: [['Nadia Courtil', 'PERSONNE 1'], ['Les Épis Dorés', 'SOCIÉTÉ 1'], ['nadia@epis-dores.exemple', 'E-MAIL'], ['06 00 00 00 00', 'TÉLÉPHONE']],
+    durees: [
+      { jours: 30, quoi: 'Demandes envoyées à l’IA et réponses' },
+      { jours: 90, quoi: 'Historique de vos conversations' },
+    ],
+    accord: { titre: 'Relance préparée par l’IA', avant: 'En attente de votre accord', bouton: 'Confirmer', apres: 'Confirmée par vous', reprendre: 'Recommencer' },
   },
   sauvegardes: { jours: '30 copies quotidiennes', joursTexte: 'Une par jour, chiffrée.', mois: '3 copies mensuelles', moisTexte: 'Gardées à part.', recente: 'La plus récente' },
   depart: [

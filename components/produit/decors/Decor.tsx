@@ -43,9 +43,10 @@ export default function Decor({ scene, className = '' }: { scene: string; classN
     const pret = () => window.dispatchEvent(new CustomEvent('decor-pret', { detail: scene }));
     const perdu = (e: Event) => { e.preventDefault(); rythme?.arreter(); el.classList.remove('decor--peint'); };
 
-    void Promise.all([import('./moteur'), import('./scenes-metiers')]).then(async ([{ creerDecor }, { SCENES_METIERS }]) => {
+    const scenes: Promise<Record<string, string>> = scene === 'relief' ? import('./scenes-securite').then((m) => m.SCENES_SECURITE) : import('./scenes-metiers').then((m) => m.SCENES_METIERS);
+    void Promise.all([import('./moteur'), scenes]).then(async ([{ creerDecor }, jeu]) => {
       if (!vivant) return;
-      decor = creerDecor(cv, SCENES_METIERS);
+      decor = creerDecor(cv, jeu);
       if (!decor || !(await decor.charger(scene)) || !vivant) { pret(); return; }
       rythme = rythmer(el, { image, finesse: (v) => { q = v; taille(); } }, { cadence: 15 });
       image(0);
