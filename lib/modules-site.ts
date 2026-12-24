@@ -36,7 +36,7 @@ export const F3_EN_SERVICE = false;
 export const MODULES_BIENTOT: readonly string[] = F3_EN_SERVICE ? [] : ['F3'];
 const PUCES_NON_PROMISES = [/paiement en ligne/i];
 const selonService = (puce: string): string =>
-  !IN_SERVICE.googleAgenda && puce.includes('Google Agenda') ? `${puce} (bientôt)` : puce;
+  !IN_SERVICE.googleAgenda && /Google Agenda|agenda et Meet/.test(puce) ? `${puce} (bientôt)` : puce;
 
 /** Nom, phrase et puces affichés par le site à la place de ceux de l'instantané (décisions ci-dessus). Sans `puces` : celles de l'instantané. */
 export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'phrase'> & Partial<Pick<ModuleProduit, 'puces'>>>> = {
