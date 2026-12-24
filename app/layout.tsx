@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Noto_Serif_Display, Montserrat } from "next/font/google";
 import Preloader from "@/components/Preloader";
 import StructuredData from "@/components/StructuredData";
+import PassageCommun from "@/components/mouvement/PassageCommun";
 import PassageUnivers from "@/components/mouvement/PassageUnivers";
 import { organizationSchema, websiteSchema, localBusinessSchema } from "@/lib/seo";
 
@@ -108,6 +109,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="post-footer-slot" />
         {/* Le passage d'un monde à l'autre (transition signature, 16/12/2026) : invisible au repos. */}
         <PassageUnivers />
+        {/* D'une page à l'autre, partout ailleurs : un passage court (24/12/2026). */}
+        <PassageCommun />
       </body>
     </html>
   );
