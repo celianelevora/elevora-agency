@@ -69,7 +69,7 @@ void main(){
     for(int i=1;i<12;i++){ float t=float(i)*float(i)*.42*u_ech; float libre=creux(p+dir*t).x*1.05; if(libre<prof-t*monte) voile=min(voile,.35+.65*clamp(1.-(prof-t*monte-libre)/(3.*u_ech),0.,1.)); } }
   float halo=1./(1.+mix(.012,.055,u_nuit)*loin*loin);
   // l'ombre d'une colonnade, posée en biais sur la paroi
-  float x=(p.x+p.y*.42)/u_ecran.x*3.1+u_ombre; float b=abs(fract(x)-.5); float flou=.035+.05*(p.y/u_ecran.y);
+  float x=(p.x+p.y*.42)/max(u_ecran.x,1150.*u_ech)*3.1+u_ombre; float b=abs(fract(x)-.5); float flou=.035+.05*(p.y/u_ecran.y);
   float ombre=smoothstep(.17-flou,.17+flou,b);
   vec3 pierre=m.rgb;
   vec3 pigment=mix(u_encre,u_accent,cr.y);
@@ -203,7 +203,7 @@ const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
  * Pose la paroi dans `section` : la toile couvre `hote`, les textes gravés sont les `[data-grave]` de la section.
  * `nuit` : marbre sombre. `suivre` : la lumière suit la souris (faux en mouvement réduit).
  */
-export function poserParoi({ section, hote, suivre = true, nuit = false, joints = () => [], surPret = () => {}, surPerte = () => {} }) {
+export function poserParoi({ section, hote, suivre = true, nuit = false, joints = () => /** @type {number[]} */ ([]), surPret = () => {}, surPerte = () => {} }) {
   const toile = document.createElement('canvas');
   toile.setAttribute('aria-hidden', 'true');
   const gl = toile.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
@@ -284,7 +284,14 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, joints 
     const moi = ++serie,
       encore = () => vivant && moi === serie;
     const els = [...section.querySelectorAll('[data-grave]')];
-    if (!els.length) return;
+    if (!els.length) {
+      // une pierre sans inscription : la matière et la lumière suffisent
+      const neuve = !pret;
+      pret = true;
+      dessiner();
+      if (neuve) surPret();
+      return;
+    }
     await Promise.all(els.map((e) => { const s = getComputedStyle(e); return document.fonts.load(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, e.textContent); }));
     if (!encore()) return;
     const o = hote.getBoundingClientRect(),

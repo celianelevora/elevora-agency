@@ -1,4 +1,6 @@
 import '@/components/agence-accueil/agence-accueil.css';
+import Metiers from '@/components/agence-accueil/Metiers';
+import PourQui from '@/components/agence-accueil/PourQui';
 import Preuve from '@/components/agence-accueil/Preuve';
 import WhyNow from '@/components/WhyNow';
 import ForWho from '@/components/ForWho';
@@ -86,6 +88,8 @@ export default function HomePage() {
 
       <div className="ga">
         <div id="constat" data-roman-section data-roman="02" data-roman-title="La preuve"><Preuve /></div>
+        <div id="metiers" data-roman-section data-roman="03" data-roman-title="Nos métiers" data-roman-tone="dark"><Metiers /></div>
+        <div id="pour-qui" data-roman-section data-roman="04" data-roman-title="Pour qui"><PourQui /></div>
       </div>
 
       {/* Parties 2+3 — fond gris commun (Le constat + Pour qui) */}
@@ -93,7 +97,7 @@ export default function HomePage() {
         {/* 02 — Le constat */}
         
         {/* 03 — Pour qui */}
-        <div id="pour-qui" data-roman-section data-roman="03" data-roman-title="Pour qui"><ForWho /></div>
+        
       </div>
 
       {/* 04 — Pourquoi Elevora (engagements) — vidéo brumeuse, transitions fondues */}

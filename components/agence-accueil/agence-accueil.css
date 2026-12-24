@@ -23,7 +23,7 @@
   background: var(--ga-perle);
 }
 .ga section { position: relative; margin: 0; }
-.ga h2, .ga h3 { font-family: var(--ga-serif); font-weight: 300; letter-spacing: 0; margin: 0; text-wrap: balance; }
+.ga h2, .ga h3 { font-family: var(--ga-serif); font-weight: 300; letter-spacing: 0; margin: 0; color: inherit; text-wrap: balance; }
 .ga h2 { font-size: clamp(38px, 4.9vw, 104px); line-height: 1.08; }
 .ga p { margin: 0; }
 .ga-texte { font-size: clamp(17px, 0.42vw + 13px, 22px); line-height: 1.62; font-weight: 500; text-wrap: pretty; }
@@ -74,9 +74,95 @@
 .ga-preuve .ga-lien { margin-top: 22px; }
 
 @media (max-width: 767px) {
+  .ga .ga-preuve h2 { font-size: 11.2vw; line-height: 1.06; }
   .ga-preuve__suite { grid-template-columns: 1fr; }
   .ga-preuve__suite > div { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ga *, .ga *::before, .ga *::after { transition-duration: 0.15s !important; transition-property: opacity, color, background-color !important; animation: none !important; }
 }
+
+/* ---------- 03, nos métiers ---------- */
+.ga-sombre { background: var(--ga-nuit-f); color: #fff; }
+.ga-metiers { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(48px, 7vw, 190px); padding: clamp(96px, 15vh, 190px) var(--ga-marge); }
+.ga-metiers__liste { list-style: none; margin: clamp(40px, 7vh, 84px) 0 0; padding: 0; }
+.ga-metier {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 90px); row-gap: 10px; grid-template-rows: auto 1fr; align-items: start;
+  padding: clamp(24px, 3.6vh, 40px) 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)) 0 0 / 100% 1px no-repeat, linear-gradient(#fff, #fff) 0 0 / 0 1px no-repeat;
+  transition: background-size 0.9s var(--ga-doux);
+}
+.ga-metier[data-actif] { background-size: 100% 1px, 100% 1px; }
+.ga .ga-metier h3 { font-size: clamp(32px, 3vw, 66px); line-height: 1.1; color: #c4c3d2; transition: color 0.4s; }
+.ga .ga-metier[data-actif] h3 { color: #fff; }
+.ga-metier__prix { grid-column: 1; font-family: var(--ga-serif); font-weight: 400; font-size: clamp(20px, 1.15vw, 27px); font-variant-numeric: lining-nums; }
+.ga-metier__prix small { display: block; margin-top: 4px; font-family: var(--ga-sans); font-size: 14px; font-weight: 500; color: #c4c3d2; }
+.ga-metier__texte { grid-column: 2; grid-row: 1 / span 2; padding-top: clamp(8px, 0.7vw, 18px); color: #dddce6; }
+.ga-metier__liens { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ga-metier__liens span { display: block; margin-top: 8px; font-size: 16px; font-weight: 600; color: #fff; }
+.ga-metier__liens small { display: block; font-size: 14px; font-weight: 500; color: #c4c3d2; }
+.ga-metier__liens .ga-lien { font-size: clamp(16px, 0.3vw + 12px, 19px); color: #fff; }
+.ga-metier__vignette { display: none; }
+/* une image de 760 points : jamais plus large que sa finesse sur l'écran de Célian (125 %) */
+.ga-metiers__tableau > div { position: sticky; top: max(110px, calc(50vh - min(41vh, 416px))); width: min(608px, 27vw, 59.9vh); aspect-ratio: 760 / 1040; overflow: hidden; background: #07070f; }
+.ga-metiers__tableau img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); z-index: 0; transition: clip-path 0s 0.9s; }
+.ga-metiers__tableau img[data-actif] { clip-path: inset(0); z-index: 1; transition: clip-path 0.9s var(--ga-doux); }
+
+@media (max-width: 1023px) {
+  .ga-metiers { grid-template-columns: 1fr; }
+  .ga-metiers__tableau { display: none; }
+  .ga-metier { grid-template-columns: 1fr; padding: 0 0 52px; background: none; }
+  .ga .ga-metier h3 { color: #fff; font-size: 40px; margin-top: 20px; }
+  .ga-metier__texte { grid-column: 1; grid-row: auto; margin-top: 6px; }
+  .ga-metier__vignette { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ga-metier { grid-template-columns: 260px minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  .ga-metier > * { grid-column: 2 !important; grid-row: auto; }
+  .ga-metier { grid-template-rows: auto auto 1fr; }
+  .ga-metier > .ga-metier__vignette { grid-column: 1 !important; grid-row: 1 / span 3; aspect-ratio: 760 / 1040; }
+  .ga .ga-metier h3 { margin-top: 0; }
+}
+
+/* ---------- 04, pour qui ----------
+   La vidéo fait 1624 x 1540 ; le muret commence à 47 % de sa hauteur et s'arrête à 47,8 % de sa largeur :
+   c'est là que le buste passe derrière lui. --h : hauteur de la vidéo. */
+.ga .ga-qui {
+  --h: clamp(760px, 104vh, 1232px);
+  --l: calc(var(--h) * 1.05455);
+  height: var(--h); padding: 0; overflow: hidden; color: var(--ga-nuit);
+  background: linear-gradient(#cec8cd, #d1cbd0 18%, #d9d2d8 36%, #dad3d9 47%);
+}
+.ga-qui__scene { position: absolute; top: 0; right: clamp(0px, 5vw, 170px); width: var(--l); height: var(--h); }
+.ga-qui__scene video { display: block; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 88%, transparent); }
+/* derrière la vidéo, à droite : le même mur, le même sol */
+.ga-qui::after { content: ''; position: absolute; z-index: -1; inset: 0 0 0 56%; -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); background: linear-gradient(#cec8cd, #bcb6bb 20%, #c1bbc0 60%, #c4bec3 80%, #d9ccd5 82%, #ecdde6 90%, #dcc3d3); }
+.ga-qui { isolation: isolate; }
+.ga .ga-qui h2 { position: absolute; left: var(--ga-marge); bottom: calc(53% + clamp(36px, 6vh, 72px)); z-index: 2; font-size: clamp(34px, min(4.3vw, calc((100vw - clamp(0px, 5vw, 170px) - var(--l) * 0.64 - var(--ga-marge) - 20px) / 10.7)), 104px); }
+.ga-qui__muret {
+  position: absolute; z-index: 1; left: 0; bottom: 0; top: 46.9%;
+  right: calc(clamp(0px, 5vw, 170px) + var(--l) * 0.5222);
+  padding: clamp(36px, 6vh, 72px) clamp(36px, 5vw, 110px) 0 var(--ga-marge);
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 4.4vw, 110px); align-content: start;
+  overflow: visible; background: #dedae3;
+  box-shadow: 14px 0 34px -10px rgba(46, 46, 74, 0.38);
+}
+/* l'arête du dessus prend la lumière */
+.ga-qui__muret::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 16px; background: linear-gradient(#fbfafc, #f1eff4 12px, #cfcad6 13px, rgba(207, 202, 214, 0)); }
+.ga-qui__muret .ga-paroi__pierre { z-index: -2; }
+.ga-qui__texte { display: grid; gap: 1.1em; font-size: clamp(18px, 0.55vw + 12px, 25px); line-height: 1.55; font-weight: 500; }
+.ga-qui__signature { font-size: clamp(16px, 0.3vw + 12px, 19px); line-height: 1.55; font-weight: 500; }
+.ga .ga-qui__nom { font-family: var(--ga-serif); font-style: italic; font-weight: 400; font-size: clamp(26px, 1.6vw, 38px); line-height: 1.2; margin-bottom: 12px; }
+.ga-qui__signature .ga-lien { margin-top: 12px; }
+
+@media (max-width: 1180px) {
+  .ga .ga-qui { --l: max(118vw, 600px); height: auto; display: flex; flex-direction: column; background: linear-gradient(#cec8cd, #d1cbd0 50%, #d9d2d8); }
+  .ga-qui::after { content: none; }
+  .ga .ga-qui h2 { position: static; order: 0; padding: clamp(110px, 14vh, 170px) var(--ga-marge) 8px; font-size: clamp(34px, 6.2vw, 72px); }
+  .ga-qui__scene { position: relative; order: 1; right: auto; width: 100%; height: calc(var(--l) * 0.4455); overflow: hidden; }
+  .ga-qui__scene video { position: absolute; top: 0; left: calc(50vw - var(--l) * 0.56); width: var(--l); height: calc(var(--l) * 0.9483); max-width: none;
+    -webkit-mask: linear-gradient(transparent, #000 9%); mask: linear-gradient(transparent, #000 9%); }
+  .ga-qui__muret { position: relative; order: 2; top: auto; right: auto; bottom: auto; left: auto; padding: 48px var(--ga-marge) 72px; box-shadow: 0 -10px 30px -8px rgba(46, 46, 74, 0.35); }
+}
+@media (max-width: 767px) { .ga-qui__muret { grid-template-columns: 1fr; } }

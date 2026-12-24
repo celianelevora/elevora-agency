@@ -4,8 +4,8 @@ import { useRef, type ReactNode } from 'react';
 import { calme, sansRelief, useApproche } from './outils';
 
 /** Une paroi de marbre : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
-export default function Paroi({ children, className = '', id, titre }: { children: ReactNode; className?: string; id?: string; titre: string }) {
-  const section = useRef<HTMLElement>(null);
+export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section' }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div' }) {
+  const section = useRef<HTMLElement & HTMLDivElement>(null);
   const hote = useRef<HTMLDivElement>(null);
   useApproche(section, async (el) => {
     if (sansRelief()) return;
@@ -28,9 +28,9 @@ export default function Paroi({ children, className = '', id, titre }: { childre
     };
   });
   return (
-    <section ref={section} id={id} className={`ga-paroi ${className}`} aria-labelledby={titre}>
+    <Balise ref={section} id={id} className={`ga-paroi ${className}`} aria-labelledby={titre}>
       <div className="ga-paroi__pierre" ref={hote} aria-hidden="true" />
       {children}
-    </section>
+    </Balise>
   );
 }
