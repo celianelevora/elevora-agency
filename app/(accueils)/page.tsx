@@ -1,4 +1,5 @@
 import '@/components/agence-accueil/agence-accueil.css';
+import Methode from '@/components/agence-accueil/Methode';
 import Metiers from '@/components/agence-accueil/Metiers';
 import PourQui from '@/components/agence-accueil/PourQui';
 import Preuve from '@/components/agence-accueil/Preuve';
@@ -90,6 +91,7 @@ export default function HomePage() {
         <div id="constat" data-roman-section data-roman="02" data-roman-title="La preuve"><Preuve /></div>
         <div id="metiers" data-roman-section data-roman="03" data-roman-title="Nos métiers" data-roman-tone="dark"><Metiers /></div>
         <div id="pour-qui" data-roman-section data-roman="04" data-roman-title="Pour qui"><PourQui /></div>
+        <div id="methode" data-roman-section data-roman="05" data-roman-title="Notre méthode" data-roman-tone="dark"><Methode /></div>
       </div>
 
       {/* Parties 2+3 — fond gris commun (Le constat + Pour qui) */}
@@ -110,9 +112,6 @@ export default function HomePage() {
         {/* 06 — Réalisations */}
         <div id="realisations" data-roman-section data-roman="06" data-roman-title="Portfolio" className="sec-warm"><ProjectShowcase /></div>
       </div>
-
-      {/* 07 — Méthode (sombre) */}
-      <div id="methode" data-roman-section data-roman="07" data-roman-title="Notre méthode" data-roman-tone="dark" className="sec-night"><MethodSteps /></div>
 
       {/* 08 — FAQ */}
       <div id="faq" data-roman-section data-roman="08" data-roman-title="FAQ" className="sec-white"><FaqsSection /></div>
