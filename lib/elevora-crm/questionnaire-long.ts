@@ -7,6 +7,9 @@
  * Ce qu'aucune offre ne fait (stock, salariés, liaison avec d'autres logiciels) mène vers le CRM/ERP sur mesure.
  * Aucun module hors vente n'est cité, aucun montant n'est écrit ici : les prix sont lus dans le catalogue par la page.
  *
+ * Le nombre de questions est fixe (retour du 24/12/2026 au soir) : une question qui dépend d'une réponse est une précision
+ * (`sous`), ouverte dans la même étape, sous la question d'où elle vient. Le compteur ne bouge donc jamais.
+ *
  * Fichier sans import d'exécution : il est aussi chargé par `node` dans les contrôles.
  */
 
@@ -62,6 +65,8 @@ export interface Question {
   type: 'unique' | 'multiple' | 'nombre';
   choix?: readonly Choix[];
   si?: (r: Reponses) => boolean;
+  /** Précision : posée dans la même étape que cette question, juste dessous. */
+  sous?: string;
 }
 
 const a = (r: Reponses, id: string, v: string): boolean => (r[id] ?? []).includes(v);
@@ -71,7 +76,7 @@ export const PERSONNES = { min: 2, max: 50 } as const;
 
 export const QUESTIONS: readonly Question[] = [
   {
-    id: 'activite', titre: 'Quelle est votre activité ?', type: 'unique',
+    id: 'activite', titre: 'Quelle est votre activité ?', type: 'multiple', aide: 'Plusieurs réponses possibles.',
     choix: [
       { v: 'batiment', t: 'Bâtiment et travaux' },
       { v: 'entretien', t: 'Entretien et espaces verts' },
@@ -92,18 +97,18 @@ export const QUESTIONS: readonly Question[] = [
       { v: 'plus50', t: 'Plus de 50 personnes' },
     ],
   },
-  { id: 'personnes', titre: 'Combien de personnes se connecteront ?', type: 'nombre', si: (r) => a(r, 'equipe', 'equipe') },
+  { id: 'personnes', sous: 'equipe', titre: 'Combien de personnes se connecteront ?', type: 'nombre', aide: 'De 2 à 50 personnes.', si: (r) => a(r, 'equipe', 'equipe') },
   {
-    id: 'clients', titre: 'Aujourd’hui, où sont vos clients ?', type: 'unique',
+    id: 'clients', titre: 'Aujourd’hui, où sont vos clients ?', type: 'multiple', aide: 'Plusieurs réponses possibles.',
     choix: [
       { v: 'papier', t: 'Sur papier ou dans ma tête' },
       { v: 'tableur', t: 'Dans un tableur' },
       { v: 'logiciel', t: 'Dans un autre logiciel' },
-      { v: 'demarrage', t: 'Je démarre mon activité' },
+      { v: 'demarrage', t: 'Je démarre mon activité', seul: true },
     ],
   },
   {
-    id: 'reprise', titre: 'Voulez-vous reprendre ces données ?', type: 'unique', si: (r) => a(r, 'clients', 'tableur') || a(r, 'clients', 'logiciel'),
+    id: 'reprise', sous: 'clients', titre: 'Voulez-vous reprendre ces données ?', type: 'unique', si: (r) => a(r, 'clients', 'tableur') || a(r, 'clients', 'logiciel'),
     choix: [
       { v: 'moi', t: 'Oui, je m’en occupe' },
       { v: 'aide', t: 'Oui, avec l’aide d’Elevora' },
@@ -130,11 +135,11 @@ export const QUESTIONS: readonly Question[] = [
     ],
   },
   {
-    id: 'signature', titre: 'Comment vos clients disent-ils oui à un devis ?', type: 'unique',
+    id: 'signature', titre: 'Comment vos clients disent-ils oui à un devis ?', type: 'multiple', aide: 'Plusieurs réponses possibles.',
     choix: [
       { v: 'papier', t: 'Sur papier, et cela me convient' },
       { v: 'enligne', t: 'Je veux la signature en ligne' },
-      { v: 'sans', t: 'Ils ne signent pas' },
+      { v: 'sans', t: 'Ils ne signent pas', seul: true },
     ],
   },
   {
@@ -173,7 +178,7 @@ export const QUESTIONS: readonly Question[] = [
     ],
   },
   {
-    id: 'compta', titre: 'Qui tient votre comptabilité ?', type: 'unique',
+    id: 'compta', sous: 'argent', titre: 'Qui tient votre comptabilité ?', type: 'unique',
     si: (r) => a(r, 'argent', 'depenses') || a(r, 'argent', 'previsionnel') || a(r, 'argent', 'rapports'),
     choix: [
       { v: 'moi', t: 'Moi-même' },
@@ -191,7 +196,7 @@ export const QUESTIONS: readonly Question[] = [
     ],
   },
   {
-    id: 'champs', titre: 'Combien d’informations en plus par fiche ?', type: 'unique', si: (r) => a(r, 'perso', 'champs'),
+    id: 'champs', sous: 'perso', titre: 'Combien d’informations en plus par fiche ?', type: 'unique', si: (r) => a(r, 'perso', 'champs'),
     choix: [
       { v: 'dix', t: 'Jusqu’à 10' },
       { v: 'trente', t: 'De 11 à 30' },
@@ -226,7 +231,10 @@ export const QUESTIONS: readonly Question[] = [
   },
 ];
 
-export const questionsVisibles = (r: Reponses): Question[] => QUESTIONS.filter((q) => !q.si || q.si(r));
+/** Les étapes du questionnaire : toujours les mêmes, quelles que soient les réponses. */
+export const ETAPES: readonly Question[] = QUESTIONS.filter((q) => !q.sous);
+/** La précision à ouvrir sous une question, s'il y en a une pour ces réponses. */
+export const precisionDe = (q: Question, r: Reponses): Question | undefined => QUESTIONS.find((p) => p.sous === q.id && (!p.si || p.si(r)));
 export const choixVisibles = (q: Question, r: Reponses): readonly Choix[] => (q.choix ?? []).filter((c) => !c.si || c.si(r));
 
 /** Une réponse est complète : au moins un choix connu, ou un nombre entier dans les bornes. */
@@ -234,17 +242,35 @@ export function estRepondue(q: Question, r: Reponses): boolean {
   const v = r[q.id] ?? [];
   if (q.type === 'nombre') return v.length === 1 && /^\d+$/.test(v[0]) && Number(v[0]) >= PERSONNES.min && Number(v[0]) <= PERSONNES.max;
   const connus = choixVisibles(q, r).map((c) => c.v);
-  return v.length > 0 && (q.type === 'multiple' || v.length === 1) && v.every((x) => connus.includes(x));
+  const seuls = v.some((x) => q.choix?.find((c) => c.v === x)?.seul);
+  return v.length > 0 && (v.length === 1 || (q.type === 'multiple' && !seuls)) && v.every((x) => connus.includes(x));
 }
 
-/** Les réponses qui comptent : questions visibles seulement, valeurs connues seulement (réponses reprises après rechargement comprises). */
+/** L'étape entière : la question, et sa précision quand elle est ouverte. */
+export function etapeComplete(q: Question, r: Reponses): boolean {
+  const p = precisionDe(q, r);
+  return estRepondue(q, r) && (!p || estRepondue(p, r));
+}
+
+/** Rang de la première étape à remplir, ou -1 quand tout est répondu. */
+export const premiereIncomplete = (r: Reponses): number => ETAPES.findIndex((q) => !etapeComplete(q, r));
+
+/**
+ * Les réponses qui comptent : questions visibles seulement, valeurs connues seulement (réponses reprises après rechargement
+ * comprises). Rangées dans l'ordre des choix : l'ordre des clics ne change pas le conseil. Un choix « seul » cède aux autres.
+ */
 export function reponsesUtiles(r: Reponses): Reponses {
   const out: Reponses = {};
   for (const q of QUESTIONS) {
     if (q.si && !q.si(out)) continue;
     const v = Array.isArray(r[q.id]) ? r[q.id].filter((x) => typeof x === 'string') : [];
-    const garde = q.type === 'nombre' ? v.slice(0, 1) : v.filter((x) => choixVisibles(q, out).some((c) => c.v === x));
-    if (garde.length) out[q.id] = garde;
+    if (q.type === 'nombre') {
+      if (v.length) out[q.id] = v.slice(0, 1);
+      continue;
+    }
+    const pris = choixVisibles(q, out).filter((c) => v.includes(c.v));
+    const garde = pris.length > 1 ? pris.filter((c) => !c.seul) : pris;
+    if (garde.length) out[q.id] = garde.map((c) => c.v);
   }
   return out;
 }
@@ -323,6 +349,13 @@ const DANS: Record<string, string> = {
   autre: 'dans votre activité',
 };
 
+/** « dans le bâtiment », « dans le bâtiment et dans l'immobilier » ; au-delà de trois, on ne récite pas la liste. */
+function metiers(activites: readonly string[]): string {
+  if (activites.length > 3) return 'dans plusieurs activités';
+  const connues = activites.filter((x) => x in DANS);
+  return liste(connues.map((x) => (x === 'autre' && connues.length > 1 ? 'dans une autre activité' : DANS[x]))) || DANS.autre;
+}
+
 /** « a », « a et b », « a, b et c ». */
 export function liste(mots: readonly string[]): string {
   if (mots.length < 2) return mots.join('');
@@ -354,7 +387,7 @@ export function conseiller(brutes: Reponses, ctx: Contexte): Conseil {
   }
 
   const phrases: string[] = [];
-  const dans = DANS[un('activite')] ?? DANS.autre;
+  const dans = metiers(r.activite ?? []);
 
   // 1. Qui vous êtes : la règle d'équipe et de métier.
   if (depasse50) {
@@ -411,22 +444,26 @@ export function conseiller(brutes: Reponses, ctx: Contexte): Conseil {
   }
 
   // 5. D'où vous partez.
-  const depart = un('clients');
+  const papier = a(r, 'clients', 'papier'), tableur = a(r, 'clients', 'tableur'), logiciel = a(r, 'clients', 'logiciel');
+  /** Les endroits d'où l'on part, dans les mots de la phrase. */
+  const departs = (p: string, t: string, l: string) => liste([papier ? p : '', tableur ? t : '', logiciel ? l : ''].filter(Boolean));
   if (un('reprise') === 'aide') {
-    phrases.push(`Pour reprendre ${depart === 'tableur' ? 'vos tableurs' : 'les données de votre logiciel'}, notre aide est offerte avec ${equipe ? 'Entreprise' : NOMS[offre]}, sur étude de vos fichiers.`);
-  } else if (depart === 'papier') {
+    phrases.push(`Pour reprendre ${liste([tableur ? 'vos tableurs' : '', logiciel ? 'les données de votre logiciel' : ''].filter(Boolean))}, notre aide est offerte avec ${equipe ? 'Entreprise' : NOMS[offre]}, sur étude de vos fichiers.${papier ? ' Ce qui est sur papier se ressaisit vite : la fiche d’un client professionnel se remplit à partir de son SIREN.' : ''}`);
+  } else if (papier && !tableur && !logiciel) {
     phrases.push('Vous partez du papier : la fiche d’un client professionnel se remplit à partir de son SIREN.');
-  } else if (depart === 'demarrage') {
+  } else if (a(r, 'clients', 'demarrage')) {
     phrases.push('Vous démarrez : la vue du jour et les rappels du matin vous montrent quoi faire en premier.');
   } else if (un('reprise') === 'neuf') {
-    phrases.push(`Vous quittez ${depart === 'tableur' ? 'le tableur' : 'votre logiciel'} et repartez de zéro : chaque client professionnel se remplit à partir de son SIREN.`);
+    phrases.push(`Vous quittez ${departs('le papier', 'le tableur', 'votre logiciel')} et repartez de zéro : chaque client professionnel se remplit à partir de son SIREN.`);
   } else {
-    phrases.push(`Vous venez ${depart === 'tableur' ? 'd’un tableur' : 'd’un autre logiciel'} : en rassemblant vos fiches, les doublons vous sont signalés.`);
+    phrases.push(`Vous venez ${departs('du papier', 'd’un tableur', 'd’un autre logiciel')} : en rassemblant vos fiches, les doublons vous sont signalés.`);
   }
 
   // 6. Ce qui ne change pas.
+  const surPapier = a(r, 'signature', 'papier');
   const habitudes = [
-    un('signature') === 'papier' ? 'vos clients signent sur papier' : un('signature') === 'sans' ? 'vos devis partent sans signature' : '',
+    // Papier et en ligne à la fois : la signature en ligne s'ajoute, elle ne remplace rien.
+    surPapier && a(r, 'signature', 'enligne') ? 'ceux de vos clients qui signent sur papier peuvent continuer' : surPapier ? 'vos clients signent sur papier' : a(r, 'signature', 'sans') ? 'vos devis partent sans signature' : '',
     un('compta') === 'moi' ? 'vous tenez vous-même vos comptes' : un('compta') === 'comptable' ? 'votre comptable garde la main' : '',
     a(r, 'contact', 'bouche') ? 'vos clients arrivent par le téléphone et le bouche-à-oreille' : '',
   ].filter(Boolean);

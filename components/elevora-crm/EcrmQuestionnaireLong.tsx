@@ -4,6 +4,7 @@
  * Le questionnaire détaillé (retour du 24/12/2026), proposé par un bouton : une question à la fois, retour en arrière,
  * reprise après rechargement (stockage de session : des choix cochés, aucune donnée personnelle). Les règles et les
  * phrases viennent de `lib/elevora-crm/questionnaire-long.ts` (sans IA) ; les prix sont lus dans le catalogue.
+ * Le nombre de questions ne change jamais : quand une réponse demande une précision, elle s'ouvre dessous, dans la même étape.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -11,7 +12,7 @@ import { ENTERPRISE, OFFERS, QUIZ, QUIZ_LONG, fill } from '@/lib/elevora-crm/cop
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
-import { NOMS, PERSONNES, choixVisibles, conseiller, estRepondue, questionsVisibles, reponsesUtiles, type Contexte, type Question, type Reponses } from '@/lib/elevora-crm/questionnaire-long';
+import { ETAPES, NOMS, PERSONNES, choixVisibles, conseiller, etapeComplete, precisionDe, premiereIncomplete, reponsesUtiles, type Contexte, type Question, type Reponses } from '@/lib/elevora-crm/questionnaire-long';
 import { cardPrice, enterpriseOffer, enterpriseTotal, individualOffers, stepFor, type Period } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
 import { PAGES_PRODUIT } from '@/lib/produit';
@@ -29,9 +30,11 @@ function relire(brut: string | null): Etat | null {
     const e = JSON.parse(brut ?? 'null') as Partial<Etat> | null;
     if (!e || typeof e.r !== 'object' || e.r === null) return null;
     const r = reponsesUtiles(e.r);
-    const liste = questionsVisibles(r);
-    const i = Number.isInteger(e.i) ? Math.min(Math.max(e.i as number, 0), liste.length - 1) : 0;
-    return { r, i, ouvert: e.ouvert === true, fini: e.fini === true && liste.every((q) => estRepondue(q, r)) };
+    // Jamais plus loin que la première étape à remplir : une question ne peut pas être sautée par une reprise.
+    const manque = premiereIncomplete(r);
+    const plafond = manque < 0 ? ETAPES.length - 1 : manque;
+    const i = Number.isInteger(e.i) ? Math.min(Math.max(e.i as number, 0), plafond) : 0;
+    return { r, i, ouvert: e.ouvert === true, fini: e.fini === true && manque < 0 };
   } catch {
     return null;
   }
@@ -87,12 +90,15 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
     setEtat(suite);
   };
 
-  const liste = questionsVisibles(etat.r);
-  const question = liste[Math.min(etat.i, liste.length - 1)];
-  const valeur = etat.r[question.id] ?? [];
+  // Ce qui compte vraiment : un choix devenu invisible (« Des objectifs par personne » quand on est seul) ne bloque rien.
+  const r = reponsesUtiles(etat.r);
+  const question = ETAPES[Math.min(etat.i, ETAPES.length - 1)];
+  const precision = precisionDe(question, r);
+  const complete = etapeComplete(question, r);
 
   const cocher = (q: Question, v: string, coche: boolean) => {
-    const choix = choixVisibles(q, etat.r);
+    const valeur = r[q.id] ?? [];
+    const choix = choixVisibles(q, r);
     const seul = (x: string) => choix.find((c) => c.v === x)?.seul === true;
     const suite = q.type === 'unique' ? [v] : !coche ? valeur.filter((x) => x !== v) : seul(v) ? [v] : [...valeur.filter((x) => !seul(x)), v];
     setEtat({ ...etat, r: { ...etat.r, [q.id]: suite } });
@@ -100,10 +106,40 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
 
   const suivant = (e: FormEvent) => {
     e.preventDefault();
-    if (!estRepondue(question, etat.r)) return;
-    if (etat.i + 1 < liste.length) aller({ ...etat, i: etat.i + 1 });
+    if (!complete) return;
+    const manque = premiereIncomplete(r);
+    if (etat.i + 1 < ETAPES.length) aller({ ...etat, i: etat.i + 1 });
+    else if (manque >= 0) aller({ ...etat, i: manque });
     else aller({ ...etat, fini: true });
   };
+
+  /** Les réponses d'une question ou de sa précision. */
+  const reponses = (q: Question) => {
+    const valeur = r[q.id] ?? [];
+    if (q.type === 'nombre') {
+      return (
+        <input
+          className="tf-long__nombre" type="number" inputMode="numeric" min={PERSONNES.min} max={PERSONNES.max} step={1}
+          aria-label={q.titre} aria-describedby={q.aide ? `ecrm-long-aide-${q.id}` : undefined} value={valeur[0] ?? ''}
+          onChange={(e) => setEtat({ ...etat, r: { ...etat.r, [q.id]: [e.target.value] } })}
+        />
+      );
+    }
+    return (
+      <div className="tf-long__choix">
+        {choixVisibles(q, r).map((c) => (
+          <label key={c.v} className={valeur.includes(c.v) ? 'est-coche' : undefined}>
+            <input
+              type={q.type === 'unique' ? 'radio' : 'checkbox'} name={`long-${q.id}`} value={c.v}
+              checked={valeur.includes(c.v)} onChange={(e) => cocher(q, c.v, e.target.checked)}
+            />
+            <span>{c.t}</span>
+          </label>
+        ))}
+      </div>
+    );
+  };
+  const aide = (q: Question) => q.aide && <p className="tf-long__aide" id={`ecrm-long-aide-${q.id}`}>{q.aide}</p>;
 
   const conseil = etat.fini ? conseiller(etat.r, contexte(catalog)) : null;
   const entreprise = enterpriseOffer(catalog);
@@ -135,37 +171,28 @@ export default function EcrmQuestionnaireLong({ catalog, period }: { catalog: Ca
         <div className="tf-long__zone" ref={zone}>
         {etat.ouvert && !conseil && (
           <form className="tf-long__carte" onSubmit={suivant} noValidate>
-            <p className="tf-long__pas">{fill(QUIZ_LONG.avancement, { n: etat.i + 1, total: liste.length })}</p>
-            <progress value={etat.i} max={liste.length} aria-hidden="true" />
+            <p className="tf-long__pas">{fill(QUIZ_LONG.avancement, { n: etat.i + 1, total: ETAPES.length })}</p>
+            <progress value={etat.i} max={ETAPES.length} aria-hidden="true" />
             <div key={question.id} className="cl-arrive">
-              <fieldset aria-describedby={question.aide ? 'ecrm-long-aide' : undefined}>
+              <fieldset aria-describedby={question.aide ? `ecrm-long-aide-${question.id}` : undefined}>
                 <legend><h3 ref={titre} tabIndex={-1}>{question.titre}</h3></legend>
-                {question.aide && <p className="tf-long__aide" id="ecrm-long-aide">{question.aide}</p>}
-                {question.type === 'nombre' ? (
-                  <input
-                    className="tf-long__nombre" type="number" inputMode="numeric" min={PERSONNES.min} max={PERSONNES.max} step={1}
-                    aria-label={question.titre} value={valeur[0] ?? ''}
-                    onChange={(e) => setEtat({ ...etat, r: { ...etat.r, [question.id]: [e.target.value] } })}
-                  />
-                ) : (
-                  <div className="tf-long__choix">
-                    {choixVisibles(question, etat.r).map((c) => (
-                      <label key={c.v} className={valeur.includes(c.v) ? 'est-coche' : undefined}>
-                        <input
-                          type={question.type === 'unique' ? 'radio' : 'checkbox'} name={`long-${question.id}`} value={c.v}
-                          checked={valeur.includes(c.v)} onChange={(e) => cocher(question, c.v, e.target.checked)}
-                        />
-                        <span>{c.t}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
+                {aide(question)}
+                {reponses(question)}
               </fieldset>
+              {precision && (
+                <fieldset key={precision.id} className="tf-long__precision cl-arrive" aria-describedby={precision.aide ? `ecrm-long-aide-${precision.id}` : undefined}>
+                  <legend>{precision.titre}</legend>
+                  {aide(precision)}
+                  {reponses(precision)}
+                </fieldset>
+              )}
             </div>
+            {/* toujours dans la page : les lecteurs d'écran annoncent la précision quand elle s'ouvre */}
+            <p className="ecrm-sr" role="status">{precision ? fill(QUIZ_LONG.precision, { titre: precision.titre }) : ''}</p>
             <div className="tf-long__actions">
               {etat.i > 0 && <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => aller({ ...etat, i: etat.i - 1 })}>{QUIZ_LONG.precedent}</button>}
-              <button type="submit" className="cl-btn cl-btn--petit" disabled={!estRepondue(question, etat.r)}>
-                {etat.i + 1 < liste.length ? QUIZ_LONG.suivant : QUIZ_LONG.voir}
+              <button type="submit" className="cl-btn cl-btn--petit" disabled={!complete}>
+                {etat.i + 1 < ETAPES.length ? QUIZ_LONG.suivant : QUIZ_LONG.voir}
               </button>
             </div>
           </form>
