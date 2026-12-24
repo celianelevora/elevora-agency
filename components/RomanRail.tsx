@@ -26,7 +26,6 @@ const TITLES: Record<string, string> = {
   manifeste: "Manifeste",
   realisations: "Portfolio",
   methode: "Notre méthode",
-  temoignages: "Témoignages",
   faq: "FAQ",
 };
 

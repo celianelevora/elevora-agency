@@ -4,7 +4,6 @@ import EngagementsGrid from '@/components/EngagementsGrid';
 import Manifesto from '@/components/Manifesto';
 import ProjectShowcase from '@/components/ProjectShowcase';
 import MethodSteps from '@/components/MethodSteps';
-import TestimonialsSection from '@/components/TestimonialsSection';
 import { FaqsSection } from '@/components/FaqsSection';
 import { CinematicFooter } from '@/components/CinematicFooter';
 import StructuredData from '@/components/StructuredData';
@@ -105,11 +104,8 @@ export default function HomePage() {
       {/* 07 — Méthode (sombre) */}
       <div id="methode" data-roman-section data-roman="07" data-roman-title="Notre méthode" data-roman-tone="dark" className="sec-night"><MethodSteps /></div>
 
-      {/* 08 — Témoignages */}
-      <div id="temoignages" data-roman-section data-roman="08" data-roman-title="Témoignages" className="sec-warm"><TestimonialsSection /></div>
-
-      {/* 09 — FAQ */}
-      <div id="faq" data-roman-section data-roman="09" data-roman-title="FAQ" className="sec-white"><FaqsSection /></div>
+      {/* 08 — FAQ */}
+      <div id="faq" data-roman-section data-roman="08" data-roman-title="FAQ" className="sec-white"><FaqsSection /></div>
 
       <CinematicFooter />
     </div>

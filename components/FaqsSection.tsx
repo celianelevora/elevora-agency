@@ -102,7 +102,7 @@ export function FaqsSection() {
         <div className="faq-head">
           <BlurFade inView delay={0}>
             <span className="eyebrow">
-              09 — Questions fréquentes
+              08 — Questions fréquentes
             </span>
           </BlurFade>
           <h2 className="faq-title">

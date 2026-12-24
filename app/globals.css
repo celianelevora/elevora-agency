@@ -2518,7 +2518,7 @@ body:has(.home-with-cinematic-footer) {
   position: relative;
   background: #EAE9EE;
   padding-top: 0;
-  /* Remonte la FAQ pour reduire l'espace avec Temoignages, sans chevaucher le contenu. */
+  /* Remonte la FAQ pour reduire l'espace avec la section du dessus, sans chevaucher le contenu. */
   margin-top: -100px;
   overflow: hidden;
 }
@@ -2535,7 +2535,7 @@ body:has(.home-with-cinematic-footer) {
   z-index: 0;
   pointer-events: none;
 }
-/* Fondu en haut de l'image FAQ -> raccord doux avec le fond gris des Temoignages */
+/* Fondu en haut de l'image FAQ -> raccord doux avec le fond gris de la section du dessus */
 .faq-bg::before {
   content: '';
   position: absolute;

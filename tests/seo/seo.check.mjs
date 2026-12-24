@@ -155,6 +155,15 @@ try {
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'image de partage 1200 x 630');
   }, 'partage sur les réseaux');
 
+  // 24/12/2026 : les avis sont retirés, l'accueil ne les annonce plus et aucun tableau d'avis n'est rempli.
+  await ok(() => {
+    const accueil = pages.get('/');
+    assert.ok(!accueil.ids.has('temoignages') && !/Ilsnousfontconfiance|Cequ.endisentnosclients/i.test(accueil.colle), 'section d’avis encore annoncée');
+    for (const f of ['TestimonialsSection.tsx', 'Testimonials.tsx']) {
+      assert.ok(/const (testimonials|TESTIMONIALS): [^=]+= \[\];/.test(readFileSync(join(ROOT, 'components', f), 'utf8')), `${f} : le tableau d’avis doit rester vide`);
+    }
+  }, 'aucun avis client');
+
   await ok(async () => {
     const connus = new Set(['Organization', 'WebSite', 'ProfessionalService', 'BreadcrumbList', 'Service', 'FAQPage', 'HowTo', 'VideoObject', 'SoftwareApplication', 'ItemList']);
     const vues = new Map();

@@ -4,24 +4,12 @@ import { CircularTestimonials } from "@/components/ui/circular-testimonials";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
 
-const testimonials = [
-  {
-    quote:
-      "Le site franchement c'est vraiment super, visuellement c'est vraiment mon univers, c'est super bluffant.",
-    name: "Lily",
-    designation: "Lily Berry — Nail Artist · lily-berry.elevora-agency.com",
-    src: "/testimonials/Testimonial1.png",
-  },
-  {
-    quote:
-      "Elevora a parfaitement capté l'univers de la marque. Le site est élégant, fluide, et reflète exactement le positionnement haut de gamme qu'on voulait. Un vrai bonheur de travailler avec eux.",
-    name: "Lala K",
-    designation: "Lala K — Institut beauté · lala-k.elevora-agency.com",
-    src: "/testimonials/Testimonial2.jpg",
-  },
-];
+// Décision de Célian du 24/12/2026 : les deux avis sont retirés et la section n'est plus sur l'accueil.
+// Le composant est gardé pour de futurs avis : tant que le tableau est vide, il n'affiche rien.
+const testimonials: { quote: string; name: string; designation: string; src: string }[] = [];
 
 export default function TestimonialsSection() {
+  if (testimonials.length === 0) return null;
   return (
     <section className="section testimonials-section">
       {/* Image de fond du sanctuaire (formes abstraites lavande/rose) */}
@@ -30,7 +18,7 @@ export default function TestimonialsSection() {
         <div className="faq-head">
           <BlurFade inView delay={0}>
             <span className="eyebrow">
-              08 — Ils nous font confiance
+              Ils nous font confiance
             </span>
           </BlurFade>
           <h2 className="faq-title">

@@ -1,22 +1,5 @@
-const TESTIMONIALS = [
-  {
-    quote: "Une équipe à l'écoute, des allers-retours rapides, et un résultat qui dépasse ce que j'imaginais pour mon site.",
-    initials: 'LK',
-    name: 'Lala-K',
-    role: 'Créatrice indépendante',
-    iconBg: 'var(--pink-light)',
-    iconColor: 'var(--pink-deep)',
-  },
-  {
-    quote: 'Devis clair dès le départ, communication directe avec les fondateurs. Du sérieux pour une jeune agence.',
-    initials: '—',
-    name: 'Témoignage à venir',
-    role: 'Verbatim client en cours',
-    iconBg: '#E6F1FB',
-    iconColor: '#0C447C',
-    placeholder: true,
-  },
-];
+// Avis retirés (décision de Célian du 24/12/2026). Composant non utilisé, gardé.
+const TESTIMONIALS: { quote: string; initials: string; name: string; role: string; iconBg: string; iconColor: string; placeholder?: boolean }[] = [];
 
 export default function Testimonials() {
   return (
