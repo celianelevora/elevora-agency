@@ -253,18 +253,3 @@
 .pdt-sec--nuit .pdt-lieux__ou { color: var(--cream); }
 .pdt-sec--nuit .pdt-lieux__qui { color: rgba(234, 233, 238, 0.86); }
 .pdt-sec--nuit a:focus-visible { outline-color: var(--cream); }
-
-/* ---------- Page Modules : la famille « Intelligence artificielle » en scène de nuit, au milieu du
-   catalogue (rythme clair / nuit du site d'origine) ---------- */
-#famille-IA { background: var(--night-deep) var(--fond-produit-metiers) center / cover no-repeat; color: var(--cream); border-top: 0; }
-#famille-IA .pdt-famille__n { color: rgba(234, 233, 238, 0.08); }
-#famille-IA .pdt-h2, #famille-IA h3 { color: var(--cream); }
-#famille-IA .pdt-famille__compte { color: rgba(234, 233, 238, 0.8); }
-#famille-IA .pdt-module { background: rgba(13, 13, 26, 0.5); border-color: rgba(234, 233, 238, 0.16); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-#famille-IA .pdt-module__phrase, #famille-IA .pdt-module__requis { color: rgba(234, 233, 238, 0.84); }
-#famille-IA .pdt-module ul { color: var(--cream); }
-#famille-IA .pdt-module details { border-top-color: rgba(234, 233, 238, 0.16); }
-#famille-IA .pdt-module summary, #famille-IA .pdt-lien { color: #9CC2F0; }
-#famille-IA .pdt-statut--dispo { background: rgba(43, 108, 196, 0.32); color: var(--cream); }
-#famille-IA .pdt-statut--bientot { background: rgba(234, 233, 238, 0.12); color: rgba(234, 233, 238, 0.9); }
-#famille-IA a:focus-visible, #famille-IA summary:focus-visible { outline-color: var(--cream); }

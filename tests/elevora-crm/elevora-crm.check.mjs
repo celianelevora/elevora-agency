@@ -971,6 +971,11 @@ ok(() => {
   assert.ok(copie.includes('parmi neuf') && !copie.includes('parmi dix'));
   assert.ok(!copie.includes('dès que le service en ligne répond') && !read('components/elevora-crm/EcrmExplorer.tsx').includes('fallbackNote'), 'pas de phrase technique');
 }, 'page Équipes et textes visibles');
+// 24/12/2026 : l'ancien catalogue posait une image de nuit sous la famille IA ; aucune feuille commune ne vise plus une famille.
+ok(() => {
+  const css = readFileSync(join(ROOT, 'app/elevora-crm/produit.css'), 'utf8');
+  assert.ok(!/#famille-/.test(css), 'produit.css ne vise aucune famille du catalogue');
+}, 'catalogue : texte sombre sur fond clair');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

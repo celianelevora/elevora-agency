@@ -9,6 +9,9 @@ import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
 import Annotations from '@/components/produit/metiers/Annotations';
 import EcranMetier from '@/components/produit/metiers/EcranMetier';
+import AutresMetiers from '@/components/produit/metiers/AutresMetiers';
+import { SOMBRES } from '@/components/produit/metiers/tons';
+import Decor from '@/components/produit/decors/Decor';
 import Papier from '@/components/produit/metiers/Papiers';
 import { breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
@@ -24,6 +27,7 @@ import Revele from '@/components/mouvement/Revele';
 import Mots from '@/components/mouvement/Mots';
 import '@/components/produit/ciel/ciel.css';
 import '@/components/produit/metiers/metiers.css';
+import '@/components/produit/volets.css';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -73,14 +77,14 @@ export default async function MetierPage({ params }: Props) {
           ]),
         ]}
       />
-      <div className={`cl cl-ciel me ${poppinsEcran.variable}`}>
-        {/* 1. Le papier du métier et ses repères */}
-        <section className="pm-sec" aria-labelledby="pdt-metier-titre">
+      <div className={`cl cl-ciel me me-fond--${entree.slug} ${poppinsEcran.variable}`}>
+        {/* 1. Le papier du métier et ses repères, posés dans la matière du métier */}
+        <section className={`pm-sec${SOMBRES.has(entree.slug) ? ' pm-sec--nuit' : ''}`} aria-labelledby="pdt-metier-titre">
+          <div className="pm-decor"><div><Decor scene={entree.slug} /></div></div>
           <div className="container">
             <Annotations>
               <div className="pm__gauche">
                 <Revele className="pm__tete">
-                  <Link href={PAGES_PRODUIT.metiers} className="cl-lien pm__retour" data-revele="monte">{METIERS_PAGE.retour}</Link>
                   <h1 className="cl-titre" data-revele="lignes" id="pdt-metier-titre">
                     <Mots texte={textes.titreDebut} />
                     <em><Mots texte={textes.titreFin} /></em>
@@ -92,6 +96,7 @@ export default async function MetierPage({ params }: Props) {
                     <Link href={PAGES_PRODUIT.tarifsEquipes} className="cl-lien">{METIERS_PAGE.tarifsEquipes}</Link>
                   </div>
                   <p className="cl-petit" data-revele="monte">{HERO.belowButton}{aucun && ` ${METIERS_PAGE.essaiPortee}`}</p>
+                  <Link href={PAGES_PRODUIT.metiers} data-metier="table" className="cl-lien pm__retour" data-revele="monte">{METIERS_PAGE.retour}</Link>
                 </Revele>
                 <ol className="pm__reperes">
                   {donnees.reperes.map((r, i) => (
@@ -159,16 +164,11 @@ export default async function MetierPage({ params }: Props) {
           </Revele>
         </section>
 
-        <nav className="pm-autres" aria-labelledby="pdt-autres-metiers-titre">
-          <div className="container">
-            <p id="pdt-autres-metiers-titre">{METIERS_PAGE.autres}</p>
-            <ul>
-              {METIERS.filter((m) => m.slug !== entree.slug).map((m) => (
-                <li key={m.slug}><Link href={`${PAGES_PRODUIT.metiers}/${m.slug}`}><span><Papier metier={m.slug} vignette /></span>{METIERS_TEXTES[m.slug].nom}</Link></li>
-              ))}
-            </ul>
-          </div>
-        </nav>
+        <AutresMetiers
+          titre={METIERS_PAGE.autres}
+          tous={{ texte: METIERS_PAGE.retour, href: PAGES_PRODUIT.metiers }}
+          metiers={METIERS.filter((m) => m.slug !== entree.slug).map((m) => ({ slug: m.slug, nom: METIERS_TEXTES[m.slug].nom, accroche: METIERS_TEXTES[m.slug].accroche, href: `${PAGES_PRODUIT.metiers}/${m.slug}` }))}
+        />
 
         <BlocSurMesure />
       </div>

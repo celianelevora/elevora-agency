@@ -7,6 +7,7 @@
  * elle ne bouge pas. Chaque pièce mène au moment de la journée où elle sert.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
+import CielSommet from './CielSommet';
 import { COURBE, ScrollTrigger, apresPreloader, apresRideau, gsap, preparerGsap, reduit } from '@/lib/mouvement';
 
 export default function VueEclatee({ children, texte }: { children: ReactNode; texte: ReactNode }) {
@@ -44,6 +45,7 @@ export default function VueEclatee({ children, texte }: { children: ReactNode; t
   return (
     <div className="mv" ref={ref}>
       <div className="mv__fixe">
+        <CielSommet />
         <div className="container mv__grille">
           {texte}
           <div className="mv__scene">{children}</div>

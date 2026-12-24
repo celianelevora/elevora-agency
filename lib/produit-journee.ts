@@ -13,7 +13,6 @@ export const PAGE_MODULES = {
   suivre: 'Suivre une journée',
   vueLabel: 'Le logiciel démonté : cinq modules au-dessus de leur place dans l’écran',
   fictif: 'Écrans de démonstration, entreprise et clients inventés.',
-  jourMarque: 'Disponibles aujourd’hui',
   jourDebut: 'De 8 h à 18 h, ',
   jourFin: 'ce qu’ils changent',
   jourTexte: 'La journée d’un atelier de menuiserie, avec des modules que vous pouvez utiliser dès maintenant.',
