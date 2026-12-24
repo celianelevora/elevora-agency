@@ -10,6 +10,7 @@ import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
 import Catalogue from '@/components/produit/modules/Catalogue';
 import EcranJour, { Kpis } from '@/components/produit/modules/EcransJour';
+import MondesJour from '@/components/produit/modules/MondesJour';
 import Journee from '@/components/produit/modules/Journee';
 import PiecesVue from '@/components/produit/modules/PiecesVue';
 import VueEclatee from '@/components/produit/modules/VueEclatee';
@@ -90,17 +91,14 @@ export default function ModulesProduitPage() {
 
         {/* 2. La journée, avec les modules disponibles */}
         <section className="mj-sec" id="journee" aria-labelledby="mj-titre">
-          <Nuages liste={[
-            { forme: 'c', style: { left: '-12vw', top: '3%', width: 'min(620px, 80vw)' } },
-            { forme: 'a', style: { right: '-12vw', top: '34%', width: 'min(700px, 90vw)' } },
-            { forme: 'b', style: { left: '-10vw', top: '66%', width: 'min(620px, 80vw)' } },
-          ]} />
           <div className="container">
             <Revele className="mj-tete">
               <p className="mj-etat" data-revele="monte">{T.jourMarque}</p>
               <h2 className="cl-titre" id="mj-titre" data-revele="lignes"><Mots texte={T.jourDebut} /><em><Mots texte={T.jourFin} /></em></h2>
               <p className="cl-chapo" data-revele="monte">{T.jourTexte}</p>
             </Revele>
+          </div>
+          <MondesJour heures={moments.map((m) => m.ecran)}>
             <Journee minutes={minutes}>
               <div className="mj-cadre cl-fen" aria-hidden="true">
                 <div className="cl-barre">
@@ -136,6 +134,8 @@ export default function ModulesProduitPage() {
                 </article>
               ))}
             </Journee>
+          </MondesJour>
+          <div className="container">
             <p className="cl-petit mj-fictif">{T.fictif}</p>
             {aussi.length > 0 && (
               <Revele className="mj-aussi">
