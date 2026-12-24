@@ -770,5 +770,11 @@ ok(() => {
   assert.ok(site.includes('Rapprochement avec vos factures : proposé, puis validé par vous') && site.includes('Aucun paiement ni virement lancé depuis le CRM/ERP'), 'F5 : validé par l’abonné, aucun paiement');
 }, 'import ouvert à l’ouverture');
 
+// 24/12/2026 : la liste des métiers ne doit plus mettre en grille la ligne « Montant » du pipeline (cartes hors des colonnes).
+ok(() => {
+  const css = readFileSync(join(ROOT, 'components/produit/presentation/presentation.css'), 'utf8');
+  assert.ok(!/(^|[\n,}]\s*)\.mt\s*[,{]/.test(css) && css.includes('ul.mt { display: grid;'), 'règle des métiers limitée à sa liste');
+}, 'pipeline : cartes visibles');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

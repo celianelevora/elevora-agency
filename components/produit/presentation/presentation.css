@@ -273,7 +273,8 @@
 .bs__pied a:not(.cl-btn) { color: var(--cl-italique); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- 4. les métiers ---------- */
-.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: repeat(9, minmax(58px, 1fr)); gap: 4px clamp(24px, 4vw, 64px); list-style: none; margin: 0; padding: 0; }
+/* « ul.mt » et non « .mt » : les écrans animés ont aussi une classe « mt » (ligne « Montant » du pipeline). */
+ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: repeat(9, minmax(58px, 1fr)); gap: 4px clamp(24px, 4vw, 64px); list-style: none; margin: 0; padding: 0; }
 .mt__ligne { display: contents; }
 .mt__ligne input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 /* même police, même graisse et même place dans tous les états : rien ne bouge sous la souris */
@@ -389,7 +390,7 @@
   .bs__zone > input:nth-of-type(6):checked ~ .bs__feuilles > :nth-child(6),
   .bs__zone > input:nth-of-type(7):checked ~ .bs__feuilles > :nth-child(7) { display: grid; }
   .es__fin-tete { padding: 0; }
-  .mt { display: block; }
+  ul.mt { display: block; }
   .mt__ligne { display: block; }
   .mt__feuille { display: none; margin: 8px 0 16px; padding: 22px; }
   .mt__ligne input:checked ~ .mt__feuille { display: block; }
