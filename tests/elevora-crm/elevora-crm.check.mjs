@@ -795,5 +795,12 @@ ok(() => {
   assert.ok(questionnaire.includes('const montant = q ? { ht: q.ht_cents, ttc: q.ttc_cents } : base;') && questionnaire.includes("quote.status === 'error' && !montant"), 'devis muet : le prix de la grille reste affiché');
 }, 'prix hors taxes');
 
+// 24/12/2026 : la fin de liste d'une carte est un texte simple, sans rien à ouvrir.
+ok(() => {
+  const cartes = readFileSync(join(ROOT, 'components/elevora-crm/EcrmCards.tsx'), 'utf8');
+  assert.ok(!/<details|<summary/.test(cartes) && cartes.includes('<p className="tf-carte__suite">'), 'aucun volet à ouvrir sur les cartes');
+  assert.ok(readFileSync(join(ROOT, 'lib/produit-demo.ts'), 'utf8').includes("suite: '{n} autres points',"), '« 4 autres points »');
+}, 'carte : autres points en texte simple');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

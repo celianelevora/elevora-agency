@@ -86,10 +86,7 @@
 .tf-carte li, .tf-ent li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 11px; padding: 7px 0; font-size: 15px; line-height: 1.5; }
 .tf-carte li .cl-ic, .tf-ent li .cl-ic { width: 19px; height: 19px; margin-top: 2px; stroke-width: 2.3; color: #1c8d68; }
 .est-reco li .cl-ic, .tf-ent li .cl-ic { color: #7fe0bd; }
-.tf-carte summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--cl-italique); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.tf-carte summary::-webkit-details-marker { display: none; }
-.est-reco summary { color: #cfe0ff; }
-.tf-carte details[open] summary { opacity: 0.75; }
+.tf-carte__suite { margin: 0; padding: 7px 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
 .tf-devis { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 18px 0 0; padding: 16px 26px; border-radius: 22px; background: #fff; box-shadow: var(--cl-ombre); font-size: 15.5px; animation: cl-arrive 0.45s ease both; }
 .tf-souscartes { margin: 22px 0 0; text-align: center; font-size: 15px; line-height: 1.6; color: var(--cl-doux); }
 .tf-souscartes a { font-weight: 600; color: var(--cl-italique); text-decoration: underline; text-underline-offset: 4px; }
