@@ -4,9 +4,10 @@
  *
  * Classes : anime (la scène est jouable), pret (la 3D est affichée), passe (bascule en cours), descend (la
  * descente a commencé), clair (le jour se lève en bas de scène), compris (le visiteur a déjà basculé),
- * leger (petite carte graphique), sans3d (repli), chauffe (préparation cachée).
- * Variables : --b (0 agence, 1 logiciel), --front (front de nuage), --v (voile), --pres (souris près du bord),
- * --U (unité de dessin des écrans).
+ * leger (petite carte graphique), sans3d (repli), chauffe (préparation cachée), signale (écran scindé : un premier geste
+ * montre les bords).
+ * Variables : --b (0 agence, 1 logiciel), --front (front de nuage), --v (voile), --pres (souris près du bord ; --pg et
+ * --pd pour les deux bords de l'écran scindé), --U (unité de dessin des écrans).
  */
 export function creerEtats(...cibles) {
   return {

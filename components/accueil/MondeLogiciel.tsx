@@ -16,7 +16,6 @@ export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p
       <div className="saas-texte monde__texte">
         <div className="monde__interieur">
         <div className="monde__titre">
-        <p className="moitie-nom" aria-hidden="true">{NOM_PRODUIT}, le logiciel</p>
         <Titre className="grand-titre">
           <span className="cache">{NOM_PRODUIT} : </span>
           Devis, factures,

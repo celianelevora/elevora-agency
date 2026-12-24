@@ -8,7 +8,6 @@ export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
       <div className="monde__texte">
         <div className="monde__interieur">
         <div className="monde__titre">
-        <p className="moitie-nom">L’agence</p>
         <Titre className="grand-titre">
           Le digital qui donne
           <br />

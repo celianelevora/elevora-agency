@@ -60,7 +60,7 @@ lenteur maîtrisée. Peu d'effets, parfaitement réglés. GSAP 3.12 (déjà inst
 `/` et `/elevora-crm` partagent une scène d'ouverture (`app/(accueils)/layout.tsx`, `components/accueil/`) : la
 statue en 3D (three.js) et ses scènes côté agence, les écrans vivants côté logiciel (cartes à déplacer, modules
 à ajouter), un geste par scène, la bascule au nuage (perle, bord, glissement au doigt, flèches). Sur `/`, l'écran arrive
-scindé en deux, en biais ; poser la souris dans une moitié l'ouvre, puis seul le bord opposé change d'univers. Réglages
+scindé en deux, en biais ; au milieu rien ne bouge, il faut aller tout à gauche ou tout à droite (24/12/2026), puis seul le bord opposé change d'univers. Réglages
 en haut de `components/accueil/moteur/bascule.js` : `BORDS` (7 % et 94 % de la largeur) et `MAINTIEN` (260 ms). L'adresse suit
 la bascule. La 3D se charge après le premier affichage ; images immobiles d'ici là et sans WebGL (`?sans3d`) ;
 « réduire les animations » : courts fondus. `SEUIL_SUR_ACCUEIL` est à `false` : le seuil ci-dessus ne s'affiche
