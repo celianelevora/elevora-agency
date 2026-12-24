@@ -1,5 +1,6 @@
 /** Écran 5 : les modules. On en ajoute un, le logiciel s'enrichit. */
 import gsap from 'gsap';
+import { effacer } from './gestes';
 import { $$, el, eur, ic, tete } from './dessin';
 export function creerModules({ calme, reglages, annoncer, vit, flip }) {
   const M = {
@@ -167,7 +168,7 @@ export function creerModules({ calme, reglages, annoncer, vit, flip }) {
       N[k].remove();
       D[k].hidden = false;
       gsap.killTweensOf([W[k], D[k], N[k]]);
-      gsap.set([W[k], D[k], N[k]], { clearProps: 'all' });
+      effacer([W[k], D[k], N[k]], 'all');
       W[k].classList.add('vit');
     }
     vides();

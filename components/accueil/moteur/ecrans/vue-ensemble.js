@@ -18,6 +18,11 @@ export function creerVueEnsemble({ calme, vit, compter }) {
   const o = { el: x, n: 12, paye: false, cadre: [900, 560] };
   const K = (k) => x.querySelector(`[data-k=${k}]`),
     somme = (t) => t.slice(12 - o.n).reduce((a, b) => a + b, 0);
+  // au premier tracé, les barres sont posées sans GSAP : il relirait la page entière à chacune des vingt-quatre
+  const monter = (i, h, d, retard) => {
+    if (!d && !i._gsap) i.style.transform = `scaleY(${h})`;
+    else gsap.to(i, { scaleY: h, duration: vit(d), delay: calme || !d ? 0 : retard, ease: 'power3.out' });
+  };
   const tracer = (d = 0.9) => {
     const f = somme(F),
       e = somme(R) + (o.paye ? 1620 : 0);
@@ -37,8 +42,8 @@ export function creerVueEnsemble({ calme, vit, compter }) {
         [b, c] = m.querySelectorAll('.paire i');
       m.classList.toggle('hors', !v);
       const r = R[i] + (o.paye && i === 9 ? 1620 : 0);
-      gsap.to(b, { scaleY: v ? F[i] / 18000 : 0, duration: vit(d), delay: calme || !d ? 0 : i * 0.03, ease: 'power3.out' });
-      gsap.to(c, { scaleY: v ? r / 18000 : 0, duration: vit(d), delay: calme || !d ? 0 : i * 0.03 + 0.05, ease: 'power3.out' });
+      monter(b, v ? F[i] / 18000 : 0, d, i * 0.03);
+      monter(c, v ? r / 18000 : 0, d, i * 0.03 + 0.05);
     });
   };
   for (const b of $$(x, '.seg button'))

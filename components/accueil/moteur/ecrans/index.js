@@ -12,8 +12,8 @@ import { creerPlanning } from './planning';
 import { creerFacture } from './facture';
 import { creerModules } from './modules';
 
-/** @param {{calme:boolean, tactile:boolean, logo:string, occupe:(v:boolean)=>void}} options */
-export function creerEcrans({ calme, tactile, logo, occupe }) {
+/** @param {{calme:boolean, tactile:boolean, logo:string, occupe:(v:boolean)=>void, modules?:boolean}} options */
+export function creerEcrans({ calme, tactile, logo, occupe, modules = true }) {
   const hote = el('<div class="ecrans" data-de="saas"></div>'),
     reglages = { etroit: false };
   const outils = { calme, tactile, occupe, reglages, ...creerGestes({ hote, calme, tactile, occupe }) };
@@ -22,9 +22,9 @@ export function creerEcrans({ calme, tactile, logo, occupe }) {
     pip: creerPipeline(outils),
     pla: creerPlanning(outils),
     fac: creerFacture(outils),
-    mod: creerModules(outils),
+    ...(modules && { mod: creerModules(outils) }),
   };
-  const L = [E.vue, E.pip, E.pla, E.fac, E.mod];
+  const L = Object.values(E);
   hote.append(...L.map((o) => o.el));
   for (const i of $$(hote, '[data-logo]')) i.src = logo;
   for (const n of $$(hote, '.nuage')) {

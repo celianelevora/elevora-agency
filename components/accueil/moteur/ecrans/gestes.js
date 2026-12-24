@@ -1,6 +1,16 @@
 /** Ce que tous les écrans partagent : compter, déplacer en douceur, saisir et déposer, annoncer aux lecteurs d'écran. */
 import gsap from 'gsap';
 import { $$, el, eur, ic } from './dessin';
+/**
+ * Efface ce que GSAP a posé, sans toucher aux éléments qu'il n'a jamais animés : chacun lui coûterait un recalcul de
+ * toute la page (plusieurs secondes à la construction des écrans).
+ */
+export function effacer(cibles, clearProps) {
+  const t = cibles.filter((e) => e._gsap);
+  if (t.length) gsap.set(t, { clearProps });
+  if (clearProps === 'all') for (const e of cibles) if (!e._gsap) e.removeAttribute('style');
+}
+
 /** @param {{hote:HTMLElement, calme:boolean, tactile:boolean, occupe:(v:boolean)=>void}} o */
 export function creerGestes({ hote, calme, tactile, occupe }) {
   const dire = el('<p class="cache" role="status" aria-live="polite"></p>');

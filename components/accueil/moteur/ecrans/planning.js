@@ -1,5 +1,6 @@
 /** Écran 3 : le planning. Un rendez-vous ne se pose jamais sur un créneau déjà pris. */
 import gsap from 'gsap';
+import { effacer } from './gestes';
 import { $$, av, choix, clamp, el, EQ, ic, tete } from './dessin';
 export function creerPlanning({ calme, tactile, occupe, annoncer, vit, flip, billet, toucher, saisir, deuxVues }) {
   const J = [
@@ -131,9 +132,11 @@ export function creerPlanning({ calme, tactile, occupe, annoncer, vit, flip, bil
         .reduce((a, s) => a + s.d, 0);
       r.querySelector('.tps').textContent = t ? hh(t) : 'Libre';
     });
+    // les jours à l'écran sont lus une seule fois, avant d'écrire : sinon la page se recalcule à chaque équipe
+    const montres = jrs.map((r) => r.offsetParent !== null);
     for (const q of ['CV', 'TL', 'NR']) {
       const t = Object.entries(S)
-          .filter(([k, s]) => EV[k][5] === q && (o.vueB() ? s.j === jour : jrs[s.j].offsetParent !== null))
+          .filter(([k, s]) => EV[k][5] === q && (o.vueB() ? s.j === jour : montres[s.j]))
           .reduce((a, [, s]) => a + s.d, 0),
         e = x.querySelector(`[data-q=${q}]`);
       e.querySelector('small').textContent = hh(t);
@@ -276,7 +279,7 @@ export function creerPlanning({ calme, tactile, occupe, annoncer, vit, flip, bil
     if (doux) flip(blocs, f, { d: 0.9, e: 'power2.inOut' });
     else {
       gsap.killTweensOf(blocs);
-      gsap.set(blocs, { clearProps: 'transform' });
+      effacer(blocs, 'transform');
       f();
     }
     o.dernier = 'facade';
