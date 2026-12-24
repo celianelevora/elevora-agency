@@ -2544,11 +2544,25 @@ body:has(.home-with-cinematic-footer) {
   background: linear-gradient(to bottom, #EAE9EE 0%, rgba(234,233,238,0.7) 45%, rgba(234,233,238,0) 100%);
   pointer-events: none;
 }
-/* Contenu FAQ pousse vers le bas pour passer SOUS la zone de transition/statue */
+/* L'image porte un rebord de marbre dans sa moitié vide (vers 27 % de sa hauteur), qui commençait de travers sous la
+   section Méthode depuis le retrait des avis : couvert par la couleur du fond, sans toucher à la statue (à droite de 76 %). */
+.faq-section::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 76%;
+  aspect-ratio: 76 / 38;
+  background: linear-gradient(to bottom, #EAE9EE 0 80%, rgba(234,233,238,0));
+  -webkit-mask-image: linear-gradient(to right, #000 96.5%, transparent);
+  mask-image: linear-gradient(to right, #000 96.5%, transparent);
+  z-index: 0;
+  pointer-events: none;
+}
+/* Contenu FAQ : sous la zone de transition, sans longue bande vide (le rebord ci-dessus n'est plus à dégager). */
 .faq-container {
   position: relative;
   z-index: 1;
-  padding-top: 30%;
+  padding-top: clamp(200px, 15vw, 260px);
 }
 @media (max-width: 760px) {
   .faq-bg { aspect-ratio: 1115 / 1300; }
