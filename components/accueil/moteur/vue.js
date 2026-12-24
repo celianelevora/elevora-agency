@@ -102,7 +102,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     v3 = new THREE.Vector3(),
     dA = new THREE.Vector3(),
     dB = new THREE.Vector3(),
-    placement = creerPlacement({ ecrans, cam, calme });
+    // les écrans suivent la caméra SANS le jeu de la souris : à l'arrêt, ils tombent sur les points de l'écran et leur texte est net
+    oeil = new THREE.PerspectiveCamera(20, 1, 0.04, 14),
+    placement = creerPlacement({ ecrans, cam: oeil, calme });
   let cadre = null,
     points = [],
     V = null,
@@ -242,6 +244,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     const l2 = souris.cx * (ag ? 1.5 + 0.1 * k : 0.24 + 0.3 * k),
       h2 = souris.cy * (ag ? 0.55 * pas : 0.1 + 0.1 * k);
     q1.setFromEuler(e1.set(-tan * D2, lac * D2, 0, 'YXZ'));
+    oeil.position.copy(c);
+    oeil.quaternion.copy(q1);
+    oeil.projectionMatrix.copy(cam.projectionMatrix);
     q2.setFromEuler(e1.set(-(tan + h2) * D2, (lac + l2) * D2, 0, 'YXZ'));
     c.sub(centre).applyQuaternion(q1.invert()).applyQuaternion(q2).add(centre);
     cam.position.copy(c);

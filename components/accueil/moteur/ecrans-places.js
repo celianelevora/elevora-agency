@@ -1,6 +1,11 @@
 /**
  * Les écrans du logiciel dans le ciel : chaque point est projeté par la même caméra que les nuages. À l'arrêt,
  * l'échelle vaut 1 et rien n'est incliné : le texte est net.
+ *
+ * NETTETÉ (retour de Célian du 24/12/2026 : « tous les CRM sont un peu flous »). Le navigateur dessine chaque écran une
+ * fois, puis déplace et redimensionne ce dessin. Posé entre deux points de l'écran, ou dessiné en grand puis réduit
+ * (écran scindé), le petit texte bavait. Un écran qui ne bouge plus est donc calé sur les points réels de l'écran et
+ * redessiné à sa taille exacte (classe « pose », ecrans.css) ; ses cartes flottantes aussi, dès que la souris se calme.
  */
 import * as THREE from 'three';
 import { REPOS, SCENES } from './partitions';
@@ -10,6 +15,9 @@ const PROFONDEUR = { x: 0.034, y: 0.02 };
 /** Dans l'écran scindé, le logiciel tient dans sa moitié : où son centre se pose, place qu'il peut prendre (parts de l'écran). */
 const MOITIE = { paysage: { x: 0.77, y: 0.325, l: 0.41, h: 0.355 }, portrait: { x: 0.79, y: 0.618, l: 0.38, h: 0.22 } };
 
+/** Depuis combien de temps (ms) un écran doit être immobile pour être redessiné à sa taille exacte. */
+const POSE = 140;
+
 const doux = (a, b, v) => {
   const x = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return x * x * (3 - 2 * x);
@@ -18,13 +26,16 @@ const doux = (a, b, v) => {
 export function creerPlacement({ ecrans, cam, calme }) {
   const pt = new THREE.Vector3(),
     L = ecrans.L;
+  let grain = 1; // points réels par pixel de page
   return {
     /** Les tailles ont changé : on les relit une fois, jamais pendant le mouvement. */
     mesurer() {
+      grain = window.devicePixelRatio || 1;
       for (const o of L) {
-        o.l = o.el.offsetWidth;
-        o.h = o.el.offsetHeight;
-        o.q = +getComputedStyle(o.el).zoom || 1;
+        const st = getComputedStyle(o.el);
+        o.l = parseFloat(st.width) || o.el.offsetWidth;
+        o.h = parseFloat(st.height) || o.el.offsetHeight;
+        o.q = +st.zoom || 1;
         o.vu = '';
       }
     },
@@ -34,7 +45,10 @@ export function creerPlacement({ ecrans, cam, calme }) {
      * @param {boolean} o.vivant la scène montrée peut s'animer (jamais pendant la préparation)
      */
     placer({ jour, agence, vivant, p, bascule, points, arrets, w, h, portrait, souris, t, coupe = false, moitie = 0, decale = 0 }) {
-      const q = p * 114;
+      const q = p * 114,
+        ici = performance.now(),
+        // la souris s'est calmée : les cartes flottantes se calent à leur tour
+        calmee = Math.abs(souris.x - souris.cx) + Math.abs(souris.y - souris.cy) < 0.012;
       ecrans.hote.style.visibility = jour ? '' : 'hidden';
       let act = -1;
       if (!agence && vivant && !coupe && bascule > 0.55) act = SCENES.findIndex(([a, b]) => q >= a && q < b);
@@ -61,8 +75,27 @@ export function creerPlacement({ ecrans, cam, calme }) {
               y += (m.y * h - y) * moitie;
               s *= 1 + (e2 - 1) * moitie;
             }
+            if (Math.abs(s - 1) < 0.003) s = 1;
+            const suite = Math.abs(x - (o.x ?? 1e9)) + Math.abs(y - (o.y ?? 1e9)) + Math.abs(s - (o.s ?? 9)) * 400 > 0.02;
+            o.x = x;
+            o.y = y;
+            o.s = s;
+            if (suite) o.arret = ici;
+            const pose = calme || ici - o.arret > POSE;
+            if (pose !== o.pose) {
+              o.pose = pose;
+              o.mx = 9;
+              o.el.classList.toggle('pose', pose);
+            }
+            if (pose) {
+              // le coin haut gauche tombe sur un point entier
+              const gx = x - (o.l * o.q * s) / 2,
+                gy = y - (o.h * o.q * s) / 2;
+              x += Math.round(gx * grain) / grain - gx;
+              y += Math.round(gy * grain) / grain - gy;
+            }
             const e = i === 3 || calme ? 0 : Math.max(-1, Math.min(1, Math.log(s) * 1.5)) * (i % 2 ? 1 : -1) * 13 * (p < 0.02 ? 0 : 1);
-            const tr = `translate3d(${(x / o.q - o.l / 2).toFixed(2)}px,${(y / o.q - o.h / 2).toFixed(2)}px,0) scale(${s.toFixed(4)})${Math.abs(e) > 0.08 ? ` perspective(1800px) rotateY(${e.toFixed(2)}deg)` : ''}`;
+            const tr = `translate3d(${(x / o.q - o.l / 2).toFixed(4)}px,${(y / o.q - o.h / 2).toFixed(4)}px,0) scale(${s.toFixed(4)})${Math.abs(e) > 0.08 ? ` perspective(1800px) rotateY(${e.toFixed(2)}deg)` : ''}`;
             if (tr !== o.vu) {
               o.el.style.transform = tr;
               o.vu = tr;
@@ -71,12 +104,16 @@ export function creerPlacement({ ecrans, cam, calme }) {
             if (!portrait) {
               const mx = -souris.cx * PROFONDEUR.x,
                 my = -souris.cy * PROFONDEUR.y;
-              if (Math.abs(mx - (o.mx ?? 9)) + Math.abs(my - (o.my ?? 9)) > 0.0006) {
+              const net = pose && calmee;
+              if (Math.abs(mx - (o.mx ?? 9)) + Math.abs(my - (o.my ?? 9)) > 0.0006 || net !== o.net) {
                 o.mx = mx;
                 o.my = my;
+                o.net = net;
+                const pas = o.q * s * grain,
+                  cran = (v) => (net ? Math.round(v * pas) / pas : v).toFixed(4) + 'px';
                 for (const [c, z] of o.couches) {
-                  c.style.setProperty('--mx', (mx * z).toFixed(2) + 'px');
-                  c.style.setProperty('--my', (my * z).toFixed(2) + 'px');
+                  c.style.setProperty('--mx', cran(mx * z));
+                  c.style.setProperty('--my', cran(my * z));
                 }
               }
             }

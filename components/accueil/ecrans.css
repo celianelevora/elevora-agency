@@ -55,6 +55,10 @@
 .acc .ecran {
   will-change: transform, opacity;
 }
+/* immobile : le navigateur le redessine à sa taille exacte au lieu d'étirer ou de réduire son dessin (ecrans-places.js) */
+.acc .ecran.pose {
+  will-change: auto;
+}
 /* tant que la 3D se prépare, le moteur promène les écrans dans toutes leurs scènes : le visiteur n'en voit rien */
 .acc .ecrans.coulisse {
   opacity: 0.004 !important;
