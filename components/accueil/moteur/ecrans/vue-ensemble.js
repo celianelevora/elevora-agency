@@ -37,8 +37,8 @@ export function creerVueEnsemble({ calme, vit, compter }) {
         [b, c] = m.querySelectorAll('.paire i');
       m.classList.toggle('hors', !v);
       const r = R[i] + (o.paye && i === 9 ? 1620 : 0);
-      gsap.to(b, { scaleY: v ? F[i] / 18000 : 0, duration: vit(d), delay: calme ? 0 : i * 0.03, ease: 'power3.out' });
-      gsap.to(c, { scaleY: v ? r / 18000 : 0, duration: vit(d), delay: calme ? 0 : i * 0.03 + 0.05, ease: 'power3.out' });
+      gsap.to(b, { scaleY: v ? F[i] / 18000 : 0, duration: vit(d), delay: calme || !d ? 0 : i * 0.03, ease: 'power3.out' });
+      gsap.to(c, { scaleY: v ? r / 18000 : 0, duration: vit(d), delay: calme || !d ? 0 : i * 0.03 + 0.05, ease: 'power3.out' });
     });
   };
   for (const b of $$(x, '.seg button'))

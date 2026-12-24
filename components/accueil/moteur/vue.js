@@ -93,6 +93,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
 
   ecrans = creerEcrans({ calme, tactile, logo, occupe: bascule.tenir });
   fragments = creerFragments(ecrans, scene);
+  ecrans.hote.classList.add('coulisse'); // invisibles jusqu'à la relève de l'image d'attente
   hoteEcrans.append(ecrans.hote);
   bascule.inertes();
 
@@ -529,7 +530,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   prepare = false;
   monde = bascule.monde();
   if (monde === 'saas') racontable = true;
-  if (S.lame) ecrans.E.vue.garder();
+  // l'image d'attente montrait déjà les chiffres : l'histoire continue au lieu de recommencer à zéro
+  if (S.lame || monde === 'saas') ecrans.E.vue.garder();
   taille();
   p = calme ? proche(cible()) : cible();
   etapeVue = p;
@@ -544,6 +546,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       actif: () => vivant && !document.body.style.overflow,
       occupe: () => bascule.saisie() || bascule.occupe(),
     });
+  ecrans.hote.classList.remove('coulisse');
   etats.classe('pret', true);
 
   const arretDe = (e) => ARRETS[monde][[...scene.querySelectorAll(`.etape[data-de="${monde}"]`)].indexOf(e) + 1];

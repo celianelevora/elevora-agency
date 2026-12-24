@@ -55,14 +55,20 @@
 .acc .ecran {
   will-change: transform, opacity;
 }
-/* au chargement, tout est dessiné une fois sous l'image d'attente : aucun à-coup à la première apparition */
+/* tant que la 3D se prépare, le moteur promène les écrans dans toutes leurs scènes : le visiteur n'en voit rien */
+.acc .ecrans.coulisse {
+  opacity: 0.004 !important;
+}
+/* au chargement, tout est dessiné une fois sous l'image d'attente : aucun à-coup à la première apparition. Seulement ce
+   qui n'est PAS à l'écran : le texte du logiciel déjà affiché s'effaçait une demi-seconde (retour de Célian du 24/12/2026) */
 .acc.chauffe .ecrans,
 .acc.chauffe .ecran,
 .acc.chauffe .couche,
 .acc.chauffe .etape,
 .acc.chauffe .etape > *,
-.acc.chauffe .saas,
-.acc.chauffe .bord {
+.acc.chauffe[data-monde='agence']:not(.lame, .passe) .saas,
+.acc.chauffe[data-monde='agence']:not(.lame, .passe) .bord-gauche,
+.acc.chauffe[data-monde='saas']:not(.lame, .passe) .bord-droit {
   opacity: 0.004 !important;
   visibility: visible !important;
 }

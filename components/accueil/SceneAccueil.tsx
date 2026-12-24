@@ -2,10 +2,10 @@
 
 import type { RefObject } from 'react';
 import repli from './donnees/repli.webp';
-import repliJour from './donnees/repli-jour.webp';
-import repliCoupe from './donnees/repli-jour-coupe.webp';
-import repliCoupePortrait from './donnees/repli-jour-coupe-portrait.webp';
-import repliJourPortrait from './donnees/repli-jour-portrait.webp';
+import ciel from './donnees/attente-ciel.webp';
+import cielPortrait from './donnees/attente-ciel-portrait.webp';
+import crm from './donnees/attente-crm.webp';
+import crmPortrait from './donnees/attente-crm-portrait.webp';
 import { EtapesAgence, OuvertureAgence } from './MondeAgence';
 import { EtapesLogiciel, OuvertureLogiciel } from './MondeLogiciel';
 import './scene.css';
@@ -21,6 +21,9 @@ export interface ReperesScene {
 
 /**
  * La scène de l'accueil : une image immobile tout de suite, puis la 3D par-dessus (moteur/vue.js).
+ * Côté logiciel, l'attente est en deux images : le ciel (cadré comme la 3D) et l'écran du CRM, posé par le CSS à la
+ * place et à la taille exactes de l'écran vivant (scene.css, `.repli-crm` ; moteur/ecrans-places.js). Sans cela, sur un
+ * écran très large, le CRM changeait de taille et de place quand la 3D arrivait (retour de Célian du 24/12/2026).
  * L'écran scindé de l'arrivée (`scinde`) rend les deux univers dès le serveur ; sinon le serveur ne rend que celui
  * de la page, l'autre arrive après (`complet`), pour la bascule. Les hôtes
  * `.hote` sont vides pour React : le moteur les remplit et les vide.
@@ -53,21 +56,23 @@ export default function SceneAccueil({
       )}
       {logiciel && (
         <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcSet={repliJourPortrait.src} />
+          <source media="(max-aspect-ratio: 4/5)" srcSet={cielPortrait.src} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="repli repli-jour" alt="" src={repliJour.src} width={repliJour.width} height={repliJour.height} fetchPriority={depart === 'saas' ? 'high' : 'low'} loading={scinde ? 'lazy' : undefined} />
-        </picture>
-      )}
-      {scinde && (
-        <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcSet={repliCoupePortrait.src} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="repli repli-jour repli-coupe" alt="" src={repliCoupe.src} width={repliCoupe.width} height={repliCoupe.height} fetchPriority="high" />
+          <img className="repli repli-jour" alt="" src={ciel.src} width={ciel.width} height={ciel.height} fetchPriority={scinde || depart === 'saas' ? 'high' : 'low'} />
         </picture>
       )}
       <div className="hote toile" ref={reperes.toile} aria-hidden="true" />
       <div className="voile voile-nuit" aria-hidden="true" />
       <div className="voile voile-jour" aria-hidden="true" />
+      {logiciel && (
+        <div className="repli-crm" aria-hidden="true">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcSet={crmPortrait.src} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" src={crm.src} width={crm.width} height={crm.height} fetchPriority={scinde || depart === 'saas' ? 'high' : 'low'} />
+          </picture>
+        </div>
+      )}
       {scinde && (
         <div className="lame-trait" aria-hidden="true">
           <i />

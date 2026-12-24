@@ -82,13 +82,55 @@
     background: #04050d;
   }
 }
+/* la 3D se fond sur l'image d'attente, qui ne s'efface qu'une fois recouverte */
 .acc .toile canvas {
   opacity: 0;
+  transition: opacity 0.6s linear;
 }
 .acc.pret .toile canvas {
   opacity: 1;
 }
 .acc.pret .repli {
+  visibility: hidden;
+  transition: visibility 0s linear 0.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc .toile canvas,
+  .acc.pret .repli {
+    transition: none;
+  }
+}
+/* l'écran du CRM en attente : même place et même taille que l'écran vivant (taille() dans moteur/vue.js, MOITIE dans
+   moteur/ecrans-places.js). L'image compte 1,1 unité de marge de chaque côté pour son ombre (0,5 en hauteur). */
+.acc .repli-crm {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  container-type: size;
+  pointer-events: none;
+  opacity: clamp(0, calc(var(--b) * 2.4 - 1.2), 1);
+}
+.acc .repli-crm img {
+  --m: var(--ns, 0);
+  --u: min(56cqw / 8.72, 69cqh / 5.7);
+  --um: min(41cqw / 7.92, 35.5cqh / 4.928, var(--u));
+  position: absolute;
+  left: calc((69.5 + 7.5 * var(--m)) * 1cqw);
+  top: calc((43.5 - 11 * var(--m)) * 1cqh);
+  width: calc(10.12 * (var(--u) + (var(--um) - var(--u)) * var(--m)));
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .acc .repli-crm img {
+    --u: min(93cqw / 3.62, 50cqh / 4.3);
+    --um: min(38cqw / 3.62, 22cqh / 4.7, var(--u));
+    left: calc((50 + 29 * var(--m)) * 1cqw);
+    top: calc((33 + 28.8 * var(--m)) * 1cqh);
+    width: calc(3.696 * (var(--u) + (var(--um) - var(--u)) * var(--m)));
+  }
+}
+.acc.pret .repli-crm {
   visibility: hidden;
 }
 .acc .voile {
@@ -642,7 +684,7 @@
 }
 /* l'image de l'autre univers, posée après l'hydratation, ne compte pas comme un nouvel affichage de la page */
 .acc[data-monde='saas']:not(.anime, .sans3d, .lame) .repli:not(.repli-jour),
-.acc[data-monde='agence']:not(.anime, .sans3d, .lame) .repli-jour {
+.acc[data-monde='agence']:not(.anime, .sans3d, .lame) :is(.repli-jour, .repli-crm) {
   visibility: hidden;
 }
 /* sans 3D : tout se lit à la suite, sur les images d'origine */
@@ -662,6 +704,10 @@
 }
 .acc.sans3d .repli {
   position: absolute;
+  height: 100vh;
+}
+.acc.sans3d .repli-crm {
+  inset: 0 0 auto;
   height: 100vh;
 }
 .acc.sans3d .monde {
@@ -727,7 +773,7 @@
   --g: calc(var(--front) + var(--na) * 10%);
   clip-path: polygon(0 0, calc(var(--g) + 6.5%) 0, calc(var(--g) - 6.5%) 100%, 0 100%);
 }
-.acc.lame :is(.saas, .ecrans, .repli-jour, .voile-jour) {
+.acc.lame :is(.saas, .ecrans, .repli-jour, .repli-crm, .voile-jour) {
   clip-path: polygon(calc(var(--front) + 6.5%) 0, 100% 0, 100% 100%, calc(var(--front) - 6.5%) 100%);
 }
 .acc.lame .voile-nuit {
@@ -736,19 +782,10 @@
 }
 .acc.lame .monde,
 .acc.lame .ecrans,
+.acc.lame .repli-crm,
 .acc.lame .repli-jour {
   opacity: 1;
   transform: none;
-}
-/* l'image d'attente du jour montre le logiciel déjà réduit dans sa moitié */
-.acc .repli-coupe {
-  opacity: 0;
-}
-.acc.lame .repli-coupe {
-  opacity: var(--ns);
-}
-.acc:not(.lame) .repli-coupe {
-  display: none;
 }
 .acc.lame .repli-nuit {
   transform: translateX(calc(var(--na) * -10%));
@@ -977,7 +1014,7 @@
   .acc.lame .repli-nuit {
     clip-path: none; /* sous le jour, qui la couvre */
   }
-  .acc.lame :is(.saas, .ecrans, .repli-jour, .voile-jour) {
+  .acc.lame :is(.saas, .ecrans, .repli-jour, .repli-crm, .voile-jour) {
     clip-path: polygon(0 calc(var(--front) + 3%), 100% calc(var(--front) - 3%), 100% 100%, 0 100%);
   }
   .acc.lame .repli-nuit {
