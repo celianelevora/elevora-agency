@@ -32,7 +32,7 @@ export default function MentionsLegalesPage() {
       title={`Mentions <span class="italic">légales</span>`}
       intro="Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), les informations suivantes sont portées à la connaissance des utilisateurs du site elevora-agency.com."
       lastUpdate="24 décembre 2026"
-      version="1.1"
+      version="1.2"
       toc={TOC}
     >
       <section id="editeur" className="legal-section">
@@ -100,7 +100,7 @@ export default function MentionsLegalesPage() {
         <h2>Propriété intellectuelle</h2>
         <p>L'ensemble des éléments composant le site elevora-agency.com — incluant notamment les <strong>textes, photographies, illustrations, schémas, animations, vidéos, logos, marques, identité visuelle, code source, base de données, structures de pages</strong>, ainsi que tout élément graphique ou audiovisuel — est la propriété exclusive de la société Elevora ou de ses concédants.</p>
         <p>Toute reproduction, représentation, modification, publication, adaptation ou exploitation, partielle ou totale, des éléments du site, par quelque procédé que ce soit et sur quelque support que ce soit, est <strong>strictement interdite sans autorisation écrite préalable</strong> de la société Elevora, sous peine de constituer une contrefaçon sanctionnée par les articles L. 335-2 et suivants du Code de la propriété intellectuelle.</p>
-        <p>La marque <strong>Elevora</strong> ainsi que tous les signes distinctifs reproduits sur le site sont des marques déposées ou en cours de dépôt.</p>
+        <p>Le nom <strong>Elevora</strong>, le logo, les textes, les visuels et les créations du site appartiennent à Elevora ou sont utilisés avec autorisation. Ils ne peuvent pas être reproduits sans accord écrit.</p>
         <h3>Liens hypertextes</h3>
         <p>La création de liens hypertextes vers le site elevora-agency.com est libre, sous réserve qu'elle ne porte pas atteinte à l'image de la société Elevora et qu'elle ne soit pas effectuée dans un but commercial ou publicitaire non autorisé.</p>
       </section>
