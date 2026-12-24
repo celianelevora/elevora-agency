@@ -12,15 +12,15 @@ import type { Catalog } from './elevora-crm/types';
 /** Texte venu de l'API, inséré dans un bloc <script> JSON-LD : on retire tout caractère de balise. */
 const safeText = (s: string) => s.replace(/[<>&\u2028\u2029]/g, '').slice(0, 80);
 
-/** SoftwareApplication (consigne § 8) : prix mensuels publiés (TTC), jamais le prix du document supplémentaire. */
+/** SoftwareApplication (consigne § 8) : prix mensuels publiés hors taxes (ceux que la page affiche en grand), jamais le prix du document supplémentaire. */
 export function softwareSchema(catalog: Catalog | null, urlAbs: string, description: string, serveurRepond = catalog !== null): Record<string, unknown> {
   const price = (cents: number) => (cents / 100).toFixed(2);
   // Entreprise : forfait pour un nombre minimal de licences, affiché dans un onglet. Sans réponse du serveur, la page ne l'écrit pas : non balisée.
   const ent = catalog && serveurRepond ? enterpriseOffer(catalog) : null;
   const offers = catalog
     ? [
-        ...individualOffers(catalog).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ttc_cents, detail: '' })),
-        ...(ent ? [{ name: `${NOM_PRODUIT} Entreprise`, cents: ent.monthly_price_ttc_cents, detail: `Forfait mensuel pour ${ent.min_seats} licences` }] : []),
+        ...individualOffers(catalog).map((o) => ({ name: `${NOM_PRODUIT} ${safeText(o.label)}`, cents: o.monthly_price_ht_cents, detail: '' })),
+        ...(ent ? [{ name: `${NOM_PRODUIT} Entreprise`, cents: ent.monthly_price_ht_cents, detail: `Forfait mensuel pour ${ent.min_seats} licences` }] : []),
       ].map((o) => ({
         '@type': 'Offer',
         name: o.name,
@@ -34,7 +34,7 @@ export function softwareSchema(catalog: Catalog | null, urlAbs: string, descript
           price: price(o.cents),
           priceCurrency: 'EUR',
           unitCode: 'MON',
-          valueAddedTaxIncluded: true,
+          valueAddedTaxIncluded: false,
         },
       }))
     : undefined;

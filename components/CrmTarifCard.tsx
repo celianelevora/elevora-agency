@@ -25,7 +25,7 @@ const CSS = `
 .crm-tcard__title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px,2.6vw,32px); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
 .crm-tcard__hook { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
 .crm-tcard__hook strong { color: var(--klein); font-weight: 600; }
-.crm-tcard__ht { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
+.crm-tcard__ttc { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
 .crm-tcard__text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
 .crm-tcard__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px;
   border-radius: 999px; background: var(--klein); color: var(--cream); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
@@ -55,8 +55,8 @@ export default async function CrmTarifCard() {
           {entry ? (
             <>
               {TARIF_CARD.hookBefore}
-              <strong>{`${formatEuros(entry.ttc)} TTC`}</strong>
-              {TARIF_CARD.hookAfter} <span className="crm-tcard__ht">{`(${formatEuros(entry.ht)} HT)`}</span>
+              <strong>{`${formatEuros(entry.ht)} HT`}</strong>
+              {TARIF_CARD.hookAfter} <span className="crm-tcard__ttc">{`(soit ${formatEuros(entry.ttc)} TTC)`}</span>
             </>
           ) : (
             TARIF_CARD.hookFallback

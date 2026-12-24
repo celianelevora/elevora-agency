@@ -47,10 +47,10 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
         {cartes.map(({ card, nom, price }) => (
           <a key={card.offer} href={`#offre-${card.offer}`} className={card.offer === recommended ? 'est-reco' : ''}>
             <span>{nom}</span>
-            <b><Chiffres cents={price.ttc} /></b>
+            <b><Chiffres cents={price.ht} /></b>
           </a>
         ))}
-        <small>{`${OFFERS.ttc} ${unit}`}</small>
+        <small>{`${OFFERS.ht} ${unit}`}</small>
       </nav>
 
       <div className="tf-cartes">

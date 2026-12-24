@@ -3,7 +3,8 @@
 /**
  * Questionnaire « Quelle offre pour moi ? » : trois questions Oui / Non (radios natifs,
  * aucune réponse par défaut). L'offre conseillée et le volume viennent du catalogue ;
- * le récapitulatif (HT, TVA, TTC) et le reçu de l'essai viennent du devis du serveur.
+ * le récapitulatif (HT, TVA, TTC) et le reçu de l'essai viennent du devis du serveur. Tant que le devis manque
+ * (service muet), le prix de base de l'offre est montré d'après la grille : jamais une erreur là où un prix est connu.
  */
 import { QUIZ, fill } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
@@ -26,11 +27,14 @@ interface Props {
   answersCode: string;
   quote: QuoteState;
   movedTo: number | null;
+  /** Prix mensuel de l'offre conseillée, lu dans l'étape du catalogue : montré tant que le devis manque. */
+  base: { ht: number; ttc: number } | null;
 }
 
-export default function EcrmQuestionnaire({ answers, onAnswer, recommended, recommendedLabel, volume, answersCode, quote, movedTo }: Props) {
+export default function EcrmQuestionnaire({ answers, onAnswer, recommended, recommendedLabel, volume, answersCode, quote, movedTo, base }: Props) {
   const answered = answers.some((a) => a !== null);
   const q = quote.status === 'ready' ? quote.quote : null;
+  const montant = q ? { ht: q.ht_cents, ttc: q.ttc_cents } : base;
   return (
     <div className="tf-questions">
       <div>
@@ -63,13 +67,13 @@ export default function EcrmQuestionnaire({ answers, onAnswer, recommended, reco
           <>
             <div className="tf-conseil__devis" aria-busy={quote.status === 'loading'}>
               <p><b>{QUIZ.summaryTitle}</b> · {fill(QUIZ.summaryOffer, { offer: recommendedLabel, volume })}</p>
-              {quote.status === 'loading' && <p className="cl-petit">{QUIZ.summaryLoading}</p>}
-              {quote.status === 'error' && <p className="cl-petit">{QUIZ.summaryError}</p>}
-              {q && (
+              {quote.status === 'loading' && !montant && <p className="cl-petit">{QUIZ.summaryLoading}</p>}
+              {quote.status === 'error' && !montant && <p className="cl-petit">{QUIZ.summaryError}</p>}
+              {montant && (
                 <dl className="tf-total">
-                  <div><dt>{QUIZ.summaryHt}</dt><dd>{formatEuros(q.ht_cents)}</dd></div>
-                  <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>
-                  <div className="tf-total__ttc"><dt>{QUIZ.summaryTtc}</dt><dd><Chiffres cents={q.ttc_cents} /></dd></div>
+                  <div className="tf-total__grand"><dt>{QUIZ.summaryHt}</dt><dd><Chiffres cents={montant.ht} /></dd></div>
+                  {q && <div><dt>{QUIZ.summaryVat}</dt><dd>{formatEuros(q.vat_cents)}</dd></div>}
+                  <div><dt>{QUIZ.summaryTtc}</dt><dd>{formatEuros(montant.ttc)}</dd></div>
                 </dl>
               )}
             </div>

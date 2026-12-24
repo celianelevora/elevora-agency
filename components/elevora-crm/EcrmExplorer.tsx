@@ -14,6 +14,7 @@ import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
 import { quoteRequestUrl } from '@/lib/elevora-crm/links';
 import {
   answersCode as toCode,
+  cardPrice,
   enterpriseOffer,
   featuresOffer,
   individualOffers,
@@ -104,6 +105,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
   // Offre recommandée : celle du volume, ou la plus haute entre fonctions et volume (lue dans le catalogue).
   const recommended = step ? (answered ? (step.recommended_by_features_offer[features] ?? step.proposed_offer) : step.proposed_offer) : '';
   const labelOf = (c: string) => catalog?.offers.find((o) => o.offer === c)?.label ?? c;
+  const carteConseillee = step?.offers.find((o) => o.offer === recommended);
 
   const onAnswer = useCallback(
     (i: number, value: boolean) => {
@@ -249,6 +251,7 @@ export default function EcrmExplorer({ initialCatalog = null }: { initialCatalog
               answersCode={code}
               quote={quote}
               movedTo={movedTo}
+              base={carteConseillee ? cardPrice(carteConseillee, 'monthly') : null}
             />
           </div>
         </section>

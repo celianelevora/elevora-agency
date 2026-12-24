@@ -782,5 +782,18 @@ ok(() => {
   assert.ok(!/rapproch[ée]e? (tout )?seule?/i.test(scene) && scene.includes('<small>Virement validé par vous</small>'), 'aucun rapprochement « seul »');
 }, 'rapprochement validé par l’abonné');
 
+// 24/12/2026 : les prix s'affichent hors taxes en grand, TTC en petit, et les données structurées disent vrai.
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const prix = read('components/elevora-crm/EcrmPrice.tsx');
+  assert.ok(prix.includes('className="tf-prix__grand"><Chiffres cents={ht} muet />') && prix.includes('<small>{`soit ${formatEuros(ttc)} ${OFFERS.ttc}`}</small>'), 'cartes : HT en grand, TTC en petit');
+  const seo = read('lib/produit-seo.ts');
+  assert.ok(seo.includes('valueAddedTaxIncluded: false') && !seo.includes('monthly_price_ttc_cents'), 'données structurées hors taxes');
+  assert.ok(!/affichés TTC|toutes taxes comprises \(TTC\), avec|euros, TTC/.test(read('lib/elevora-crm/copy.ts')), 'plus aucune phrase « prix affichés TTC »');
+  assert.ok(read('components/CrmTarifCard.tsx').includes('<strong>{`${formatEuros(entry.ht)} HT`}</strong>'), 'carte de la page Tarifs de l’agence en HT');
+  const questionnaire = read('components/elevora-crm/EcrmQuestionnaire.tsx');
+  assert.ok(questionnaire.includes('const montant = q ? { ht: q.ht_cents, ttc: q.ttc_cents } : base;') && questionnaire.includes("quote.status === 'error' && !montant"), 'devis muet : le prix de la grille reste affiché');
+}, 'prix hors taxes');
+
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

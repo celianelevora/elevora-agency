@@ -8,7 +8,7 @@
  * carte bancaire, sans débit »). Même jour : plus d'abonnement annuel affiché pour le CRM/ERP sur
  * mesure, « Transport et logistique » retiré des métiers, facture électronique « Bientôt disponible ».
  *
- * Les REMPLACEMENTS imposés par les décisions de Célian (prix en TTC, plus de prix ni de
+ * Les REMPLACEMENTS imposés par les décisions de Célian (prix hors taxes en grand et TTC en petit depuis le 24/12/2026, plus de prix ni de
  * quota d'avant le tarif par volume) viennent de la fiche 10, décisions D1 à D10, et
  * portent le commentaire `// À RELIRE`. Un texte absent du livret reste « À ÉCRIRE ».
  * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
@@ -32,7 +32,7 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 export const SEO = {
   // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
-  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryTtc} TTC/mois`,
+  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryHt} HT/mois`,
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
   titleFallback: `${NOM_PRODUIT} : devis, factures et suivi des clients`,
   description:
@@ -58,7 +58,7 @@ export const TRUST = {
   guarantees: [
     `Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire`,
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
-    'Prix affichés TTC, avec l\'équivalent hors taxes, sans frais de mise en service',
+    'Prix affichés hors taxes, avec le montant TTC à côté, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
     'Une équipe qui répond : nous visons une réponse sous 2 jours ouvrés',
   ],
@@ -97,7 +97,7 @@ export const OFFERS = {
   eyebrow: 'Les offres', // À RELIRE : petit intitulé de section
   title: 'Choisissez votre offre',
   // À RELIRE (D8) : le livret dit « Prix en euros, hors taxes. … ».
-  subtitle: 'Prix en euros, TTC, avec l\'équivalent hors taxes. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
+  subtitle: 'Prix en euros hors taxes, avec le montant TTC en dessous. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
   tabsLabel: 'Type d\'offre', // À RELIRE : nom accessible du choix d'onglet
   tabIndependent: 'Indépendant',
   tabEnterprise: 'Entreprise',
@@ -378,7 +378,7 @@ export const FAQ: FaqGroup[] = [
       // À RELIRE (D8) : remplace « Les prix sont-ils hors taxes ? ».
       {
         q: 'Les prix incluent-ils la TVA ?',
-        a: 'Oui. Les prix sont affichés toutes taxes comprises (TTC), avec l\'équivalent hors taxes (HT) à côté. Sur votre facture, la TVA figure sur une ligne séparée.',
+        a: 'Les prix sont affichés hors taxes (HT), avec le montant toutes taxes comprises (TTC) en plus petit à côté. La TVA s\'ajoute donc au prix HT : sur votre facture, elle figure sur une ligne séparée.',
       },
       { q: 'Y a-t-il des frais de mise en service ?', a: `Non. ${NOM_PRODUIT} n'a pas de frais de mise en service.` },
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.

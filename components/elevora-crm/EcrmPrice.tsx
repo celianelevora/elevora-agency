@@ -1,5 +1,5 @@
 /**
- * Un prix « TTC en grand, HT en petit dessous ». Les chiffres du TTC roulent quand il change (Chiffres).
+ * Un prix « hors taxes en grand, TTC en petit dessous » (retour du 24/12/2026). Les chiffres du HT roulent quand il change (Chiffres).
  * Les lecteurs d'écran lisent la phrase complète (texte masqué), toujours à la valeur finale.
  */
 import { formatEuros } from '@/lib/elevora-crm/format';
@@ -16,9 +16,9 @@ interface Props {
 export default function EcrmPrice({ ttc, ht, unit }: Props) {
   return (
     <p className="tf-prix">
-      <span className="ecrm-sr">{`${formatEuros(ttc)} ${OFFERS.ttc}, soit ${formatEuros(ht)} ${OFFERS.ht}, ${unit}`}</span>
-      <span aria-hidden="true" className="tf-prix__ttc"><Chiffres cents={ttc} muet /></span>
-      <span aria-hidden="true" className="tf-prix__cote"><b>{`${OFFERS.ttc} ${unit}`}</b>{`${formatEuros(ht)} ${OFFERS.ht}`}</span>
+      <span className="ecrm-sr">{`${formatEuros(ht)} ${OFFERS.ht} ${unit}, soit ${formatEuros(ttc)} ${OFFERS.ttc}`}</span>
+      <span aria-hidden="true" className="tf-prix__grand"><Chiffres cents={ht} muet /></span>
+      <span aria-hidden="true" className="tf-prix__cote"><b>{`${OFFERS.ht} ${unit}`}</b><small>{`soit ${formatEuros(ttc)} ${OFFERS.ttc}`}</small></span>
     </p>
   );
 }
