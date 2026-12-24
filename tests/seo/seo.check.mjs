@@ -84,7 +84,9 @@ const serveur = spawn(process.execPath, [join(ROOT, 'node_modules', 'next', 'dis
 const arreter = () => { if (serveur.exitCode === null) serveur.kill(); };
 process.on('exit', arreter);
 
-const demander = (chemin, options) => fetch(BASE + chemin, { redirect: 'manual', ...options });
+// Une connexion par requête : sur un PC chargé, les calculs entre deux requêtes dépassent parfois les 6 s au bout desquelles
+// le serveur ferme une connexion gardée ouverte, et la requête suivante tombait en « fetch failed » (ECONNRESET).
+const demander = (chemin, options) => fetch(BASE + chemin, { redirect: 'manual', headers: { connection: 'close' }, ...options });
 for (let i = 0; ; i++) {
   try {
     await demander('/robots.txt');
