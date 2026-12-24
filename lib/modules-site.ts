@@ -83,6 +83,32 @@ export const TEXTES_SITE: Readonly<Record<string, Pick<ModuleProduit, 'nom' | 'p
       'Message préparé',
     ],
   },
+  IM4: {
+    nom: 'Visites',
+    phrase: 'Des visites organisées et suivies.',
+    puces: [
+      'Planning des visites',
+      'Bon de visite et compte rendu',
+      'Créneaux proposés puis confirmés au planning',
+    ],
+  },
+  IM5: {
+    nom: 'Suivi de la vente jusqu\'à l\'acte',
+    phrase: 'De l\'offre à l\'acte, aucune échéance oubliée.',
+    puces: [
+      'Offre, compromis, conditions, acte',
+      'Rappels avant chaque échéance',
+      'Rappel des pièces qui manquent encore',
+    ],
+  },
+  IM9: {
+    nom: 'Relances acquéreurs',
+    phrase: 'Personne ne reste trop longtemps sans nouvelles.',
+    puces: [
+      'Relance après une visite sans suite, avec le module « Visites »',
+      'Acquéreurs inactifs relancés',
+    ],
+  },
 };
 
 export const MODULES: ModuleProduit[] = CATALOGUE.filter((m) => !MODULES_NON_PROMIS.includes(m.code)).map((m) => ({
