@@ -981,6 +981,9 @@
     --pres: var(--pd, 0);
     color: #12264f;
     padding-right: clamp(18px, 1.6vw, 40px);
+    /* à droite, l'écran du CRM descend jusqu'à 54 % de la hauteur : le nom se pose sous lui (58 %), à côté du titre */
+    padding-top: 16vh;
+    padding-bottom: 0;
   }
   .acc.scinde .bord::before {
     transform: scaleX(calc(0.6 + var(--pres) * 1.4));
