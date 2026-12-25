@@ -1,0 +1,86 @@
+/* L'outil dessiné par la page (EcranOutil.tsx). Tout est en em, et l'em suit la place : la fenêtre va d'un bord à
+   l'autre de la grille et tient toujours en entier dans l'écran, nette à toutes les tailles. Couleurs de la fenêtre du logiciel (components/produit/ciel/ciel.css). */
+.eo { container-type: inline-size; text-align: left; font-family: var(--font-cl-poppins), var(--sv-sans), sans-serif; color: #14161f; }
+.eo__scene { position: relative; padding: 0 4.6em 8.4em 0; font-size: clamp(11px, min(0.97cqi, (100svh - 112px) / 44.5), 30px); line-height: 1.4; }
+.eo small { display: block; font-size: 0.86em; color: #59607a; }
+.eo b, .eo strong { font-weight: 600; }
+.eo .cl-ic { width: 1.2em; height: 1.2em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.eo__fen {
+  display: grid; grid-template-columns: 15.5em minmax(0, 1fr); gap: 1em; padding: 0.9em; border-radius: 1.8em;
+  background: linear-gradient(160deg, #f3f6fc, #e6edf9 52%, #dbe5f6); border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 4px rgba(13, 13, 26, 0.12), 0 2.4em 5em -1.6em rgba(13, 20, 56, 0.55);
+}
+.eo-carte { min-width: 0; padding: 1em 1.1em; border-radius: 1em; background: #fff; border: 1px solid #e1e7f3; }
+.eo-t { display: flex; justify-content: space-between; font-weight: 600; }
+.eo-av { display: grid; place-items: center; width: 2.5em; height: 2.5em; flex-shrink: 0; border-radius: 50%; background: #2f6fd0; color: #fff; font-style: normal; font-weight: 600; font-size: 0.86em; }
+.eo-vert { color: #0f7350; }
+.eo-rouge { color: #a8144f; }
+
+/* le menu de l'atelier */
+.eo-barre { padding: 1.5em 0.8em 1.1em; border-radius: 1.2em; background: linear-gradient(#1d1e25, #121319); color: #c6c9d6; }
+.eo-barre__soc { padding: 0 0.7em 0.9em; font-weight: 600; font-size: 1.12em; color: #fff; }
+.eo-barre__grp { display: flex; align-items: center; gap: 0.6em; padding: 0.95em 0.8em 0.25em; font-size: 0.86em; color: #a3a8ba; }
+.eo-barre__grp i { width: 0.55em; height: 0.55em; border-radius: 50%; }
+.eo-lien { display: flex; align-items: center; gap: 0.7em; padding: 0.42em 0.7em; border-radius: 0.7em; }
+.eo-lien.est-ici { background: #fff; color: #14161f; font-weight: 600; padding-block: 0.6em; }
+
+/* la vue d'ensemble */
+.eo-corps { min-width: 0; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0.9em; padding: 0.4em 0.2em 0.1em 0; }
+.eo-tete, .eo-chiffres { grid-column: 1 / -1; }
+.eo-tete { display: flex; align-items: center; gap: 0.8em; }
+.eo-tete__titre { margin-right: auto !important; font-weight: 600; font-size: 1.75em; letter-spacing: -0.01em; }
+.eo-cherche, .eo-noir { display: flex; align-items: center; gap: 0.6em; padding: 0.65em 1.2em; border-radius: 99em; background: #fff; color: #59607a; }
+.eo-cherche { width: 21em; }
+.eo-noir { background: #15161c; color: #fff; font-weight: 500; }
+.eo-chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9em; }
+.eo-chiffres span { display: block; color: #59607a; }
+.eo-chiffres b { display: block; font-size: 1.6em; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+.eo-graphe { display: flex; flex-direction: column; gap: 0.8em; }
+.eo-graphe .eo-t span { display: flex; align-items: center; gap: 0.5em; font-weight: 400; color: #59607a; }
+.eo-graphe .eo-t i { width: 0.7em; height: 0.7em; margin-left: 0.7em; border-radius: 0.2em; background: #2f6fd0; }
+.eo-graphe .eo-t i + i, .eo-graphe .eo-t i:last-of-type { background: #45b592; }
+.eo-barres { flex: 1; min-height: 12em; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.6em; }
+.eo-barres > div { display: flex; flex-direction: column; gap: 0.4em; text-align: center; }
+.eo-barres span { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 0.22em; border-bottom: 1px solid #e1e7f3; }
+.eo-barres span i { width: 1em; border-radius: 0.3em 0.3em 0 0; background: linear-gradient(#4a88e2, #2b62bb); }
+.eo-barres span i + i { background: linear-gradient(#7fd8bb, #45b592); }
+.eo-cote { grid-row: 3 / 5; grid-column: 2; display: flex; flex-direction: column; gap: 0.9em; }
+.eo-rdv { display: grid; padding: 0.75em 0 0; margin-top: 0.7em; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 0.6em; border-top: 1px solid #eef1f8; }
+.eo-rdv > b { color: #27508f; }
+.eo-rdv span b { display: block; }
+.eo-pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7em; }
+.eo-pipe > div > p { padding: 0 0.2em 0.5em; font-weight: 600; font-size: 0.92em; color: #3f4a6b; }
+.eo-pipe .eo-carte { padding: 0.8em 0.75em; }
+.eo-pipe b { font-size: 0.9em; letter-spacing: -0.01em; }
+.eo-pipe b, .eo-pipe small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eo-pipe strong { display: block; margin-top: 0.5em; font-size: 1.12em; font-variant-numeric: tabular-nums; }
+.eo-pipe .est-gagnee { background: #eefaf4; border-color: #bfe8d5; }
+/* à sa droite, la place du téléphone */
+.eo-espace { flex: 1; width: calc(100% - 10.6em); display: flex; flex-direction: column; gap: 0.9em; }
+
+/* la même journée, sur le téléphone */
+.eo__tel { position: absolute; right: 0; bottom: 0; width: 14.5em; padding: 0.5em; border-radius: 2.6em; background: #15161c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2.2em 4em -1.2em rgba(13, 20, 56, 0.6); }
+.eo-tel__ecran { display: grid; align-content: start; gap: 0.7em; min-height: 25em; padding: 2em 0.9em 1em; border-radius: 2.15em; background: linear-gradient(#f3f6fc, #dfe8f7); }
+.eo-tel__date { font-size: 0.9em; color: #59607a; }
+.eo-tel__titre { margin-top: -0.5em !important; font-weight: 600; font-size: 1.5em; }
+.eo-tel__carte { padding: 0.9em; border-radius: 1.1em; background: #fff; }
+.eo-tel__carte p { display: flex; gap: 0.5em; color: #27508f; }
+.eo-tel__carte strong { display: block; }
+.eo-tel__carte span { display: block; margin-top: 0.8em; padding: 0.6em; border-radius: 99em; background: #2f6fd0; color: #fff; font-weight: 600; text-align: center; }
+
+/* tablette : les noms passent à la ligne plutôt que d'être coupés */
+@container (max-width: 1120px) {
+  .eo-pipe b, .eo-pipe small { white-space: normal; }
+}
+/* cadre étroit : le menu et le détail laissent la place, les chiffres et la journée se lisent */
+@container (max-width: 700px) {
+  .eo__scene { padding: 0; font-size: clamp(12px, 3.7cqi, 20px); }
+  .eo__fen { grid-template-columns: minmax(0, 1fr); padding: 0.8em; }
+  .eo-barre, .eo-cherche, .eo-graphe, .eo-pipe, .eo-tete .eo-av { display: none; }
+  .eo-corps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .eo-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eo-cote { grid-row: auto; grid-column: auto; }
+  .eo-espace { width: auto; }
+  .eo__tel { display: none; }
+  .eo-tete__titre { font-size: 1.5em; }
+}

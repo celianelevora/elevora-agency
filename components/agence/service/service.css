@@ -1,0 +1,93 @@
+/* ============================================================
+   PAGES DE SERVICE DE L'AGENCE (25/12/2026, modèle : CRM/ERP sur mesure).
+   L'accueil montre, ces pages expliquent. Les mêmes couleurs et les mêmes titres que l'accueil, une grille, de l'air,
+   et un seul passage de la nuit au jour, dans l'ouverture. Préfixe sv- : rien n'est touché ailleurs.
+   ============================================================ */
+.sv {
+  --sv-perle: #e9e6ed;
+  --sv-nuit: #1a1a2e;
+  --sv-nuit-f: #0d0d1a;
+  --sv-encre: #383838;
+  --sv-framboise: #c9266a;
+  --sv-bordeaux: #8a1245;
+  --sv-bleu: #1b4f8a;
+  --sv-marge: clamp(24px, 6.4vw, 176px);
+  --sv-gouttiere: clamp(24px, 3.2vw, 88px);
+  --sv-entete: 76px;
+  --sv-serif: var(--font-playfair), 'Noto Serif Display', Georgia, serif;
+  --sv-sans: var(--font-montserrat), 'Montserrat', Arial, sans-serif;
+  --sv-doux: cubic-bezier(0.22, 0.8, 0.24, 1);
+  position: relative;
+  margin-top: calc(var(--sv-entete) * -1);
+  font-family: var(--sv-sans);
+  color: var(--sv-nuit);
+  background: var(--sv-perle);
+}
+.sv section { position: relative; margin: 0; padding: 0; }
+.sv :is(h1, h2, h3) { margin: 0; padding: 0; max-width: none; font-family: var(--sv-serif); font-weight: 300; letter-spacing: 0; color: inherit; text-wrap: balance; }
+/* sans poids : chaque pièce de la page garde la main sur ses marges */
+:where(.sv) :is(p, ul, figure) { margin: 0; padding: 0; }
+:where(.sv) ul { list-style: none; }
+.sv-texte { font-size: clamp(17px, 0.42vw + 13px, 24px); line-height: 1.6; font-weight: 500; text-wrap: pretty; }
+
+/* ---------- l'action et le lien ---------- */
+.sv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(22px, 2vw, 40px); }
+.sv-bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 14px clamp(26px, 2vw, 40px); border-radius: 999px;
+  background: var(--sv-framboise); color: #fff; font-weight: 600; font-size: clamp(16px, 0.3vw + 12px, 20px); line-height: 1.2; text-decoration: none;
+  transition: background-color 0.25s, transform 0.25s var(--sv-doux);
+}
+.sv-bouton:hover { background: #b01f5b; }
+.sv-bouton:active { transform: scale(0.98); }
+.sv-lien {
+  display: inline-block; padding: 9px 0; font-weight: 600; font-size: clamp(16px, 0.3vw + 12px, 20px); color: inherit; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--sv-doux);
+}
+.sv-lien:hover { background-size: 34% 1px; }
+.sv a:focus-visible { outline: 3px solid var(--sv-bleu); outline-offset: 5px; }
+.sv .sv-ouverture__bande a:focus-visible { outline-color: #fff; }
+
+/* ---------- l'ouverture : de la nuit au jour, derrière un seul grand visuel ---------- */
+.sv .sv-ouverture {
+  isolation: isolate; overflow-x: clip; color: #fff;
+  padding: calc(var(--sv-entete) + clamp(40px, 9.5svh, 120px)) var(--sv-marge) clamp(40px, 6svh, 90px);
+  background: linear-gradient(#0d0d1a 0, #131433 28%, #1a2a5c 44%, #2f5fa3 60%, #8db3de 77%, #dfe8f5 92%, #e9e6ed);
+  background: linear-gradient(in oklab, #0d0d1a 0, #131433 28%, #1a2a5c 44%, #2f5fa3 60%, #8db3de 77%, #dfe8f5 92%, #e9e6ed);
+}
+/* les étoiles seulement : elles s'éteignent avant l'horizon de l'image */
+.sv-ouverture__ciel { position: absolute; z-index: -1; inset: 0 0 auto; opacity: 0.7; }
+.sv-ouverture__ciel img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 18%, transparent 50%); mask-image: linear-gradient(#000 18%, transparent 50%); }
+.sv-ouverture__bande { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; column-gap: var(--sv-gouttiere); }
+.sv .sv-ouverture h1 { font-size: clamp(46px, min(7.1vw, 17svh), 184px); line-height: 1.02; }
+.sv-ligne { display: block; }
+.sv-ouverture__suite { display: grid; gap: clamp(18px, 2.6svh, 34px); padding-bottom: 0.6em; }
+.sv .sv-ouverture__visuel { margin-top: clamp(36px, 7svh, 84px); }
+.sv-ouverture__visuel figcaption { margin-top: -2.6em; font-size: clamp(15px, 0.3vw + 10px, 19px); font-weight: 500; line-height: 1.5; color: var(--sv-nuit); }
+
+/* ---------- pour qui ---------- */
+.sv .sv-constat { padding: clamp(72px, 13svh, 170px) var(--sv-marge) clamp(88px, 16svh, 200px); }
+.sv-constat__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--sv-gouttiere) * 1.6); align-items: start; }
+.sv .sv-constat h2 { font-size: clamp(38px, 4.9vw, 124px); line-height: 1.08; }
+.sv-constat h2 + p { margin-top: clamp(24px, 4svh, 48px); max-width: 36em; }
+.sv-constat ul { display: grid; }
+.sv-constat li { padding: clamp(24px, 3.6svh, 44px) 0; border-top: 1px solid rgba(26, 26, 46, 0.18); }
+.sv-constat li:first-child { padding-top: clamp(0px, 0.5vw, 14px); border-top: 0; }
+.sv .sv-constat h3 { font-size: clamp(26px, 2.2vw, 50px); line-height: 1.15; font-weight: 400; }
+.sv-constat h3 + p { margin-top: 10px; color: var(--sv-encre); }
+
+@media (max-width: 1180px) {
+  .sv-ouverture__bande { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 3.4svh, 40px); }
+  .sv-ouverture__suite { max-width: 42em; }
+}
+@media (max-width: 1023px) {
+  .sv-constat__grille { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
+  .sv .sv-ouverture h1 { font-size: clamp(46px, 9.4vw, 96px); }
+}
+@media (max-width: 767px) {
+  .sv .sv-ouverture h1 { font-size: clamp(42px, 12.6vw, 72px); }
+  .sv-bouton { width: 100%; }
+  .sv-ouverture__visuel figcaption { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv *, .sv *::before, .sv *::after { transition-duration: 0.15s !important; transition-property: opacity, color, background-color !important; }
+}

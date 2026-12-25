@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
 import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
+import Ouverture from '@/components/agence/service/Ouverture';
+import Constat from '@/components/agence/service/Constat';
+import EcranOutil from '@/components/agence/service/EcranOutil';
+import '@/components/agence/service/service.css';
+import { CONSTAT, OUVERTURE } from './textes';
 import CrmClient from './CrmClient';
 
 const description =
@@ -29,6 +34,12 @@ export default function Page() {
           ]),
         ]}
       />
+      <div className="sv">
+        <Ouverture titre={OUVERTURE.titre} chapeau={OUVERTURE.chapeau} action={OUVERTURE.action} lien={OUVERTURE.lien} legende={OUVERTURE.legende}>
+          <EcranOutil description={OUVERTURE.ecran} />
+        </Ouverture>
+        <Constat id="pour-qui" {...CONSTAT} />
+      </div>
       <CrmClient />
     </>
   );

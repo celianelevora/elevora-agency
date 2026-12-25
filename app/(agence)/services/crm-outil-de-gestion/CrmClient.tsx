@@ -17,7 +17,6 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import ServiceHero from '@/components/ServiceHero';
 import CTASection from '@/components/CTASection';
 import CrmCrossLink from '@/components/CrmCrossLink';
 import { SectionBg, Reveal, RevealText } from '@/components/ServiceFX';
@@ -25,12 +24,6 @@ import { SectionBg, Reveal, RevealText } from '@/components/ServiceFX';
 const IMG = '/services/crm';
 
 const H2 = (size: string): React.CSSProperties => ({ fontSize: size, fontWeight: 500, letterSpacing: '-0.012em', lineHeight: 1.06 });
-
-const PROBLEME = [
-  { t: 'Un audit d’abord', d: 'On étudie votre façon de travailler avant de construire quoi que ce soit.' },
-  { t: 'Les pages utiles', d: 'Seulement les pages dont vous avez besoin, à votre direction artistique.' },
-  { t: 'Un échange direct', d: 'Vous échangez directement avec ceux qui conçoivent votre outil.' },
-];
 
 const CATEGORIES = [
   { t: 'CRM & clients', d: 'Pipeline, relances, historique. Conçu pour votre cycle de vente.', tags: ['Pipeline', 'Relances'] },
@@ -79,46 +72,6 @@ export default function CrmClient() {
   return (
     <>
       <style>{CRM_CSS}</style>
-
-      {/* 1 — HERO (img-1 sombre) */}
-      <ServiceHero
-        image={`${IMG}/img-1.webp`}
-        theme="dark"
-        glow
-        title={
-          <>
-            L’outil qui vous va.
-            <br />
-            Pas{' '}
-            <span style={{ fontFamily: 'var(--serif)', fontStyle: 'italic', color: 'var(--pink)', fontWeight: 500 }}>l’inverse.</span>
-          </>
-        }
-        lead="CRM, facturation, RH, extranet, outil métier. On développe l’outil dont votre entreprise a vraiment besoin — pour centraliser, automatiser et enfin tout maîtriser."
-        primary={{ label: 'Discuter de mon outil', href: '/contact' }}
-        secondary={{ label: 'Voir la méthode', href: '/methode' }}
-        tags={['Sur mesure', 'Code à vous', 'Audit préalable']}
-      />
-
-      {/* 2 — LE PROBLÈME (img-2 rose, clair) — entête + liste de douleurs */}
-      <SectionBg image={`${IMG}/img-2.webp`} scrim="light-strong" parallax={55} py={146} glow="blush">
-        <div className="crm-prob">
-          <div>
-            <RevealText as="h2" text="Quand votre façon de travailler ne rentre pas dans un outil standard." emphasis="standard" style={{ margin: '22px 0 18px', ...H2('clamp(29px,3.8vw,48px)') }} />
-            <Reveal delay={0.1}><p style={{ fontSize: 16, lineHeight: 1.74, color: 'var(--ink-soft)', maxWidth: 360 }}>Pas un logiciel tout prêt en abonnement : un outil construit pour vous, après un audit de votre besoin.</p></Reveal>
-          </div>
-          <div className="crm-prob__list">
-            {PROBLEME.map((p, i) => (
-              <Reveal key={p.t} delay={i * 0.1} className="crm-prob__item">
-                <span className="crm-prob__num" aria-hidden style={{ color: i % 2 ? 'var(--pink)' : 'var(--klein)' }}>{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 style={{ fontSize: 'clamp(19px,2.1vw,24px)', fontWeight: 500, marginBottom: 9, lineHeight: 1.2 }}>{p.t}</h3>
-                  <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--ink-soft)' }}>{p.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </SectionBg>
 
       {/* 3 — CE QU'ON CONSTRUIT (img-3 sombre) — lignes type tableur (sélection au survol) */}
       <SectionBg image={`${IMG}/img-3.webp`} scrim="dark-strong" parallax={60} py={146} glow="klein-pink">
