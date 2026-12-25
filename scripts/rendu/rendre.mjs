@@ -70,7 +70,7 @@ const chantier = (defines, reste) => temple(1, 0.62, { scene: "chantier", largeu
 TACHES["chantier-essai"] = chantier({ POSES: 1, SUSPENDU: 1, HAUT: "4.55", ATTENTE: 1, OUTILS: 1, TRACE: 1 });
 /* Les images du site, puis scripts/rendu/chantier.mjs les assemble. Sources : scripts/rendu/sources (hors du site). */
 const ETATS = {
-  0: { CASSE: 1, SANSCORDE: 1 },
+  0: { SANSCORDE: 1 }, // le fût à hauteur des deux tambours posés : rien au départ qui doive disparaître ensuite
   1: { TRACE: 1, SANSCORDE: 1 },
   2: { TRACE: 1, OUTILS: 1, SANSCORDE: 1 },
   attente: { TRACE: 1, OUTILS: 1, ATTENTE: 1, SANSCORDE: 1 },

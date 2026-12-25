@@ -25,7 +25,7 @@ const fixe = (a: number): Moment => {
 };
 
 /**
- * Le chantier derrière la méthode : la colonne rompue du temple se rebâtit à mesure qu'on lit. Des images calculées à
+ * Le chantier derrière la méthode : la colonne se rebâtit à mesure qu’on lit, et rien n’y disparaît. Des images calculées à
  * l'avance (scripts/rendu), la même pierre et les mêmes nuages que le temple ; seules les pièces qui montent bougent.
  */
 export default function Chantier({ section, liste }: { section: RefObject<HTMLElement | null>; liste: RefObject<HTMLOListElement | null> }) {
