@@ -399,6 +399,8 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer { margin-top: -1p
 /* les liens sont posés sur la même grille que le titre et la phrase du dessus */
 body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inner { max-width: none; padding-inline: clamp(24px, 6.4vw, 176px); }
 @media (min-width: 2000px) { body:has(.home-with-cinematic-footer .ga-place) > .site-footer :is(.site-footer-col a, .site-footer-col address, .site-footer-col p, .site-footer-col-title, .site-footer-desc, .site-footer-server, .site-footer-docs a, .site-footer-docs p, .site-footer-bottom p) { font-size: 19px; } }
+/* quand le bas de la partie arrive en bas de l’écran, le titre reste sous la barre de navigation */
+@media (min-width: 1024px) { .ga .ga-place__tete { padding-top: max(clamp(120px, 20vh, 260px), calc(10svh + 136px)); } }
 
 @media (max-width: 1199px) {
   .ga-promesses__liste { grid-template-columns: 1fr 1fr; }
