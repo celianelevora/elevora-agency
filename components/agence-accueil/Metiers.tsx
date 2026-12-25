@@ -75,17 +75,20 @@ const MOMENTS: Vue[] = [
   { s: 1.42, u: 0.772, v: 0.57, x: 0.27, y: 0.62, n: 0 },
 ];
 const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 0 };
-/** Le défilement épinglé, en centièmes de hauteur d'écran (24/12 au soir : tout allait trop vite) : on recule du mur
-    pendant plus d'un écran, on regarde le temple, puis chaque colonne se tient, et le passage à la suivante a le temps
-    de se voir. La hauteur de la piste (feuille de style) vaut COURSE + un écran. */
-const RECUL = 130;
-const PAS: [number, Vue][] = [
-  [0, MUR], [RECUL, FACE], [45, FACE],
-  [60, MOMENTS[0]], [65, MOMENTS[0]], [60, MOMENTS[1]], [65, MOMENTS[1]], [90, MOMENTS[2]], [65, MOMENTS[2]], [60, MOMENTS[3]], [65, MOMENTS[3]],
-  [55, FIN], [40, FIN],
+/** Le défilement épinglé, en centièmes de hauteur d'écran, et le temps minimal que la caméra met à parcourir chaque
+    étape (en secondes) : on recule du mur, on regarde le temple, puis chaque colonne se tient assez longtemps pour
+    être lue, même en défilant d'un trait. La hauteur de la piste est dans la feuille de style. */
+const RECUL = 150;
+const PAS: [number, Vue, number][] = [
+  [0, MUR, 0], [RECUL, FACE, 1.4], [50, FACE, 0.5],
+  [70, MOMENTS[0], 0.65], [130, MOMENTS[0], 1.25], [70, MOMENTS[1], 0.65], [130, MOMENTS[1], 1.25],
+  [130, MOMENTS[2], 1.7], [170, MOMENTS[2], 1.6], [70, MOMENTS[3], 0.65], [130, MOMENTS[3], 1.25],
+  [60, FIN, 0.5], [90, FIN, 0.6],
 ];
 const COURSE = PAS.reduce((somme, [d]) => somme + d, 0);
 const CHEMIN: [number, Vue][] = PAS.map(([, vue], i) => [PAS.slice(0, i + 1).reduce((somme, [d]) => somme + d, 0) / COURSE, vue]);
+/** L'allure de chaque étape, en part de la course par seconde. */
+const ALLURES = PAS.slice(1).map(([d, , t]) => d / COURSE / t);
 /** Début et fin du passage vers chaque colonne (étape 3, 5, 7, 9), puis fin de l'arrêt devant elle. */
 const ALLERS = [3, 5, 7, 9].map((i) => ({ de: CHEMIN[i - 1][0], a: CHEMIN[i][0], fin: CHEMIN[i + 1][0], apres: CHEMIN[i + 2][0] }));
 /** L'aube gagne une colonne au milieu du passage qui y mène. */
@@ -96,12 +99,12 @@ const PARTS = ALLERS.map((x) => x.de + 0.45 * (x.a - x.de));
 const AUBE = ALLERS[2];
 const DUREE_AUBE = 1.7;
 const TENUS = ALLERS.map((x, i) => [x.de + (i === 2 ? 0.9 : 0.7) * (x.a - x.de), x.fin + (i === 1 ? 0.04 : 0.25) * (x.apres - x.fin)]);
-/* La caméra ne colle pas au défilement : elle le rejoint en douceur, jamais plus vite qu’une allure donnée (en part de
-   la course par seconde). Même un grand geste de pavé tactile laisse voir le recul (1,4 s) et chaque colonne : elle
-   ralentit devant ce qu’on regarde. La page, elle, défile librement. */
-const VITESSE = 0.12;
-/** En avançant, devant une vue tenue : le temps de lire le métier. */
-const TENUE = 0.065;
+/* La caméra ne colle pas au défilement : elle le rejoint en douceur, à l’allure de chaque étape. Même un grand geste
+   de pavé tactile laisse voir le recul et chaque colonne ; la page, elle, défile librement. Le retard ne s’accumule
+   pas sans fin : au-delà de RETARD (part de la course), la caméra presse le pas, sans jamais aller si vite qu’un métier
+   resterait écrit moins d’une seconde. Le recul et l’aube gardent leur allure. */
+const RETARD = 0.11;
+const PLAFOND = Math.min(...TENUS.map(([de, a]) => a - de)) / 1;
 /** La section quitte l’écran : la caméra se range vite, sans texte. */
 const SORTIE = 0.6;
 /** Le titre gravé ne se lit qu’au temple entier : au début et à la fin, jamais coupé sous le menu entre deux. */
@@ -122,10 +125,12 @@ function rejoindre(vu: number, but: number, dt: number, vitesse: number) {
 /** À quelle allure la caméra part de `vu` pour aller vers `but`. */
 function allure(vu: number, but: number) {
   if (vu > AUBE.de - 0.005 && vu < AUBE.a + 0.005) return (AUBE.a - AUBE.de) / DUREE_AUBE;
-  if (but < vu) return VITESSE * 1.5;
   let i = 0;
   while (i < CHEMIN.length - 2 && vu >= CHEMIN[i + 1][0]) i++;
-  return CHEMIN[i][1] === CHEMIN[i + 1][1] ? TENUE : VITESSE;
+  const naturelle = ALLURES[i];
+  if (but < vu) return naturelle * 1.5;
+  if (vu < CHEMIN[2][0]) return naturelle;
+  return naturelle + borne((but - vu - RETARD) * 4, 0, Math.max(0, PLAFOND - naturelle));
 }
 const doux = (x: number) => x * x * (3 - 2 * x);
 const entre = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -178,7 +183,8 @@ export default function Metiers() {
     let vu = 0, instant = 0, net = true;
     const ouverture = performance.now();
     /** Millisecondes depuis l'image précédente de la caméra (16 quand elle repart). */
-    const ecoule = (h: number) => { const dt = instant ? borne(h - instant, 0, 64) : 16; instant = h; return dt; };
+    // jusqu’à 100 ms comptées : sur une machine qui peine, la caméra garde son allure au lieu de prendre du retard
+    const ecoule = (h: number) => { const dt = instant ? borne(h - instant, 0, 100) : 16; instant = h; return dt; };
 
     const mesurer = () => {
       largeur = scene.clientWidth;
@@ -230,7 +236,8 @@ export default function Metiers() {
       const cadre = el.getBoundingClientRect();
       const but = borne(-cadre.top / Math.max(1, course));
       const dt = ecoule(h);
-      const sorti = cadre.bottom < innerHeight * 0.9 || cadre.top > innerHeight * 0.1;
+      // les mots du dernier métier restent tant que la scène tient encore l'essentiel de l'écran
+      const sorti = cadre.bottom < innerHeight * 0.65 || cadre.top > innerHeight * 0.1;
       // à l'ouverture de la page (le navigateur rend la hauteur quittée), on est déjà arrivé
       vu = net || h - ouverture < 1200 ? but : rejoindre(vu, but, dt, sorti ? SORTIE : allure(vu, but));
       net = false;

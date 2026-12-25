@@ -196,8 +196,8 @@
   .ga .ga-metier--sites h3, .ga .ga-metier--applications h3 { font-size: clamp(40px, min(3.4vw, 6.4vh), 68px); }
 }
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  /* la course de la caméra (COURSE, dans Metiers.tsx : 800) et un écran */
-  .ga-temple__piste { height: clamp(5700px, 870svh, 7200px); }
+  /* la course de la caméra (dans Metiers.tsx) et un écran : longue, pour que les quatre métiers se lisent même d'un trait */
+  .ga-temple__piste { height: clamp(8400px, 1230svh, 8800px); }
   .ga-temple__scene { position: sticky; top: 0; height: 100svh; min-height: 660px; overflow: clip; }
   .ga-temple__fond { position: absolute; inset: 0; height: auto; margin: 0; }
   .ga-temple__liste { padding: 0; }
