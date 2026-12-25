@@ -471,6 +471,11 @@
 }
 @media (max-width: 767px) {
   .ga-stele__liste { grid-template-columns: 1fr; }
+  /* au téléphone, pas de vide entre les promesses et le mur */
+  .ga .ga-stele { padding-bottom: 48px; }
+  .ga .ga-paroi.ga-stele::after { height: 72px; }
+  .ga .ga-questions { padding-top: 88px; }
+  .ga-questions__niche { top: 88px; }
   .ga .ga-place { --hz: 25%; }
   .ga-soir__mer { width: max(104vw, 240svh); }
   .ga-soir__temple { width: 100vw; }
