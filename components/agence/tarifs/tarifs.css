@@ -3,13 +3,13 @@
    ============================================================ */
 
 /* ---------- la voûte ---------- */
-.li .ta-voute { display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 17svh; text-align: center; }
+.li section.ta-voute { display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 17svh; text-align: center; }
 .ta-voute__texte { display: grid; justify-items: center; gap: clamp(16px, 3.4svh, 40px); }
 .ta-ligne { display: block; }
 .ta-voute .li-texte { max-width: 35em; color: var(--li-nuit); }
 
 /* ---------- le mur des prix ---------- */
-.li .ta-mur { padding: calc(var(--li-air) + 4svh) var(--li-marge) var(--li-air); }
+.li section.ta-mur { padding: calc(var(--li-air) + 4svh) var(--li-marge) var(--li-air); }
 .ta-mur__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(26px, 5.4svh, 60px); }
 /* un trait gravé dans la pierre : l'ombre, puis l'arête éclairée */
 .li a.ta-prix {
@@ -28,7 +28,9 @@
 .ta-prix--grand .ta-prix__quoi .li-texte { max-width: 21em; }
 .ta-fleche { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .ta-prix:hover .ta-fleche { transform: translateX(7px); }
-.ta-mur__encart { margin-bottom: clamp(44px, 8svh, 92px); }
+/* l'encart Elevora CRM reste tel quel : ses propres titres et ses propres marges */
+.ta-mur__encart { margin: clamp(6px, 1.4svh, 18px) 0 clamp(44px, 8svh, 92px); }
+.li .ta-mur__encart .crm-tcard__title { font-weight: 500; font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.01em; }
 .li h3.ta-mur__suite { margin-bottom: clamp(12px, 2.4svh, 26px); font-size: clamp(24px, 2vw, 48px); }
 .ta-mur__note { max-width: 46em; padding-top: clamp(18px, 3.2svh, 34px); border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
 .ta-mur__note strong { font-weight: 650; color: var(--li-nuit); }
