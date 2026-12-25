@@ -285,7 +285,7 @@ function pose(e, w, h) {
 function cadreTemple(c, w, h) {
   const large = c.haut ? 0.92 : 0.33;
   const horizon = 0.5 - Math.tan(c.site + 1.6 * Math.sqrt(0.00042 * c.alt)) / (2 * c.ouv[1]);
-  const centre = (c.haut ? 0.5 : 0.175) - Math.tan(c.lacet) / (2 * c.ouv[0]);
+  const centre = (c.haut ? 0.5 : 0.14) - Math.tan(c.lacet) / (2 * c.ouv[0]);
   return [centre - large / 2, horizon - 0.028, large, large * (w / h) * TEMPLE.rapport];
 }
 
