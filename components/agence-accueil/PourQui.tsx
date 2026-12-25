@@ -6,16 +6,16 @@ import Link from 'next/link';
  */
 export default function PourQui() {
   return (
-    <section className="ga-qui" aria-labelledby="ga-qui-titre">
+    <section className="ga-suite ga-qui" aria-labelledby="ga-qui-titre">
       {/* où le rail de navigation vient se poser (le titre, collé pendant le départ du temple, ne peut pas servir) */}
-      <span className="ga-qui__cible" data-rail-cible="" aria-hidden="true" />
-      <div className="ga-qui__tete">
+      <span className="ga-suite__cible" data-rail-cible="" aria-hidden="true" />
+      <div className="ga-suite__tete">
         <h2 id="ga-qui-titre">
           Nous ne travaillons pas <br />
           avec tout le monde.
         </h2>
       </div>
-      <div className="ga-qui__corps">
+      <div className="ga-suite__corps ga-qui__corps">
         <div className="ga-qui__texte">
           <p>
             Si vous cherchez le prix le plus bas, ou un site livré en trois jours, nous ne serons pas le bon partenaire.

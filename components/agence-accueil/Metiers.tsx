@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import reglages from './images.json';
+import { borne } from './outils';
 import { BANC, CIEL, TEMPLE } from './temple-images';
 
 const TVA = 1.2;
@@ -129,7 +130,6 @@ const SOUPLESSE = 180;
 const RECUL_ECRANS = 1.1;
 const RECUL_VITESSE = 1 / 1.3;
 
-const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** Un pas de `vu` vers `but` après `dt` millisecondes : en douceur, et jamais plus vite que `vitesse` par seconde. */
 function rejoindre(vu: number, but: number, dt: number, vitesse: number) {
   const max = (vitesse * dt) / 1000;
