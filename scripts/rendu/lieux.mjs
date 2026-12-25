@@ -26,7 +26,7 @@ try {
   await page.goto('about:blank');
   await page.addScriptTag({ path: path.join(ici, 'lieux.js') });
   for (const n of noms) {
-    const { vers, qualite = 84, largeurs, ...t } = structuredClone(TACHES[n]);
+    const { vers, qualite = 93, largeurs, ...t } = structuredClone(TACHES[n]);
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
     // une épreuve à la largeur voulue, pour monter une page avant le calcul final
     if (process.env.RENDU_LARGEUR) { const k = +process.env.RENDU_LARGEUR / t.largeur; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
@@ -34,6 +34,7 @@ try {
     if (t.pose) t.pose.image = 'data:image/webp;base64,' + fs.readFileSync(path.join(racine, t.pose.image)).toString('base64');
     const { png, infos } = await page.evaluate((x) => window.rendreLieu(x), t);
     const image = Buffer.from(png.split(',')[1], 'base64'), dossier = apercu || sortie;
+    if (process.env.RENDU_ARCHIVE && !dossier) fs.writeFileSync(path.join(process.env.RENDU_ARCHIVE, n + '.png'), image); // pour changer la compression sans recalculer
     const fichier = dossier ? path.join(sortie ?? ici, n + (apercu ? '.png' : '.webp')) : path.join(racine, vers);
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
     await (apercu ? sharp(image).png() : sharp(image).webp({ quality: qualite, alphaQuality: 92, effort: 5 })).toFile(fichier);

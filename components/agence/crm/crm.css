@@ -35,8 +35,8 @@
   .li-fond.cr-niches__mur { display: block; }
   .li-fond.cr-niches__sol { display: none; }
   .cr-niches h2 { position: absolute; top: 5.4vw; left: var(--li-marge); }
-  .cr-niches__haut ul { position: absolute; top: 13.6vw; left: 50%; grid-template-columns: repeat(5, 17.04vw); column-gap: 0; margin: 0; translate: -50% 0; }
-  .cr-niches__haut li { padding: 1.5vw 2.4vw 0; border: 0; box-shadow: none; }
+  .cr-niches__haut ul { position: absolute; top: 13.9vw; left: 50%; grid-template-columns: repeat(5, 17.04vw); column-gap: 0; margin: 0; translate: -50% 0; }
+  .cr-niches__haut li { padding: 3.5vw 1.7vw 0 2.9vw; border: 0; box-shadow: none; }
   .cr-niches__bas { position: absolute; bottom: 7.4vw; left: var(--li-marge); right: var(--li-marge); grid-template-columns: minmax(0, 4fr) minmax(0, 7.4fr); gap: clamp(32px, 4.4vw, 120px); align-items: center; margin: 0; }
 }
 @media (max-width: 999px) {

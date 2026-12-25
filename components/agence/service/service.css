@@ -49,7 +49,7 @@
 /* ---------- l'ouverture : de la nuit au jour, derrière un seul grand visuel ---------- */
 .sv .sv-ouverture {
   isolation: isolate; overflow-x: clip; color: #fff;
-  padding: calc(var(--sv-entete) + clamp(34px, 6.4svh, 90px)) var(--sv-marge) calc(var(--sv-image) * 0.085);
+  padding: calc(var(--sv-entete) + clamp(44px, 9.4svh, 112px)) var(--sv-marge) calc(var(--sv-image) * 0.085);
   background: linear-gradient(#0d0d1a 0, #131433 28%, #1a2a5c 44%, #2f5fa3 60%, #8db3de 77%, #dfe8f5 92%, #e9e6ed);
   background: linear-gradient(in oklab, #0d0d1a 0, #131433 28%, #1a2a5c 44%, #2f5fa3 60%, #8db3de 77%, #dfe8f5 92%, #e9e6ed);
 }

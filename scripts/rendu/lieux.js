@@ -247,7 +247,7 @@ const float FIN=60., FIN_OMBRE=40.;
 #endif
 const vec3 SOLEIL=normalize(LUMIERE); const float LARGEUR=.022;
 #ifdef JOUR_DERRIERE
-const vec3 ECLAT=vec3(7.4,4.3,4.9)*FORCE, ECLAT_AIR=vec3(2.1,1.0,1.35)*FORCE; float BRUME(vec3 p){ return .020; }
+const vec3 ECLAT=vec3(7.4,4.3,4.9)*FORCE, ECLAT_AIR=vec3(1.7,.85,1.12)*FORCE; float BRUME(vec3 p){ return p.z<-1.2?.085:.018; }
 #elif defined(NUIT)
 const vec3 ECLAT=vec3(.95,.44,.62)*FORCE, ECLAT_AIR=vec3(.16,.06,.10)*FORCE; float BRUME(vec3 p){ return .016; }
 #else
@@ -257,9 +257,12 @@ float brumeur(vec3 q){ return .7+.7*bruit(q*vec3(.6,.4,.6)+3.); }
 float cote(vec3 o, vec3 d){ return o.x+d.x*clamp((-.6-o.z)/min(d.z,-.001),0.,60.); } // par quelle arche sort le regard
 vec3 ciel(vec3 o, vec3 d){
 #ifdef NUIT
+#ifdef JOUR_DERRIERE
+  if(d.z>0.) return mix(vec3(.070,.055,.150),vec3(.034,.046,.130),.5-.5*d.x)*(1.5+2.6*max(dot(d,vec3(-.55,.62,.56)),0.));
+#endif
   if(d.z>0.) return mix(vec3(.030,.040,.115),vec3(.070,.055,.120),.5-.5*d.x)*1.6;
 #ifdef JOUR_DERRIERE
-  { float h=max(d.y+.04,0.); return mix(mix(vec3(2.1,1.30,1.32),vec3(1.55,.80,1.05),smoothstep(0.,.16,h)),vec3(.62,.50,1.05),smoothstep(.12,.55,h))*LUEUR; }
+  { float h=max(d.y+.04,0.); return mix(mix(vec3(3.0,2.05,1.95),vec3(2.3,1.25,1.45),smoothstep(0.,.18,h)),vec3(.95,.72,1.30),smoothstep(.14,.60,h))*LUEUR; }
 #endif
   float h=max(d.y+.10,0.); vec3 c=mix(vec3(.42,.120,.215),vec3(.120,.075,.215),smoothstep(.06,.16,h)); c=mix(c,vec3(.034,.050,.165),smoothstep(.12,.26,h)); return mix(c,vec3(.014,.020,.075),smoothstep(.24,.50,h))*LUEUR;
 #else
@@ -268,6 +271,9 @@ vec3 ciel(vec3 o, vec3 d){
 #endif
 }
 vec3 air(vec3 o, vec3 d, float t){
+#ifdef JOUR_DERRIERE
+  if((o+d*t).z<-1.2) return vec3(2.7,1.70,1.72);
+#endif
 #ifdef NUIT
   return vec3(.050,.055,.150);
 #else
