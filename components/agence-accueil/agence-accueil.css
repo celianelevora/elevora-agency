@@ -95,6 +95,11 @@
 .ga-temple__ciel--aube { opacity: calc(1 - var(--nuit, 0)); }
 .ga-temple__mer { opacity: 0; transition: opacity 0.8s linear; }
 .a-la-mer .ga-temple__mer { opacity: 1; }
+/* l'aube, entre la nuit et le jour : le rose puis l'orange montent de l'horizon, et une lueur reste sur les nuages */
+.ga-temple__aurore { position: absolute; inset: 0; pointer-events: none; opacity: var(--aurore, 0); background: radial-gradient(70% 34% at 82% 66%, rgba(255, 206, 128, 0.95), rgba(255, 150, 90, 0) 70%), linear-gradient(rgba(112, 70, 160, 0.2), rgba(190, 82, 156, 0.62) 40%, rgba(255, 116, 122, 0.9) 56%, rgba(255, 164, 90, 0.92) 67%, rgba(255, 150, 110, 0.35) 82%, rgba(255, 150, 110, 0) 96%); }
+.ga-temple__aurore--devant { background: linear-gradient(rgba(255, 130, 130, 0) 44%, rgba(255, 130, 118, 0.3) 66%, rgba(255, 158, 110, 0.34) 84%, rgba(255, 158, 110, 0.12)); }
+@keyframes ga-aurore { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
+[data-aurore] .ga-temple__aurore { animation: ga-aurore 2.2s ease-in-out; }
 /* l'étoile du matin */
 .ga-temple__etoile { position: absolute; top: 17%; right: 11%; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 244, 226, 0.85), 0 0 22px 8px rgba(255, 222, 190, 0.32); opacity: calc(1 - var(--nuit, 0) * 0.45); }
 /* le temple et ses nuages : un seul plan, que la caméra déplace */
@@ -135,11 +140,16 @@
 .ga-metier__liens span { font-size: 14px; font-weight: 700; }
 .ga-metier__liens small { display: inline; margin-left: 6px; font-size: 13px; font-weight: 600; color: #34324a; }
 .ga-metier__liens .ga-lien { font-size: clamp(16px, 0.3vw + 12px, 19px); }
-/* la nuit : texte clair sur les nuages bleus */
-.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier__corps { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.8), 0 0 14px rgba(8, 8, 30, 0.6); }
-.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier { --brume-c: 16, 21, 50; }
-.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) .ga-metier::after { background-image: url(/agence/temple/banc-nuit-1920.webp); }
-.est-pose:is([data-moment='-1'], [data-moment='0'], [data-moment='1']) small { color: #dcd9ec; }
+/* chaque métier garde son heure, même pendant un fondu : les deux premiers la nuit, les deux suivants au jour.
+   Les couleurs d'un texte ne changent donc jamais pendant qu'on le lit. */
+.est-pose .ga-metier:is([data-i='0'], [data-i='1']) { --brume-c: 16, 21, 50; }
+.est-pose .ga-metier:is([data-i='0'], [data-i='1'])::after { background-image: url(/agence/temple/banc-nuit-1920.webp); }
+.est-pose .ga-metier:is([data-i='0'], [data-i='1']) .ga-metier__corps { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.8), 0 0 14px rgba(8, 8, 30, 0.6); }
+.est-pose .ga-metier:is([data-i='0'], [data-i='1']) small { color: #dcd9ec; }
+.est-pose .ga-metier:is([data-i='2'], [data-i='3']) { --brume-c: 244, 232, 236; }
+.est-pose .ga-metier:is([data-i='2'], [data-i='3'])::after { background-image: url(/agence/temple/banc-aube-1920.webp); }
+.est-pose .ga-metier:is([data-i='2'], [data-i='3']) .ga-metier__corps { color: var(--ga-nuit); text-shadow: 0 1px 1px rgba(255, 250, 246, 0.7), 0 0 14px rgba(255, 242, 232, 0.85); }
+.est-pose .ga-metier:is([data-i='2'], [data-i='3']) small { color: #34324a; }
 /* sans mouvement, pas de recul depuis le mur : un fondu fixe relie le marbre au ciel */
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .ga-temple__scene::before { content: ''; position: absolute; inset: 0 0 auto; height: 38vh; height: 38svh; background: linear-gradient(#d6d3de, rgba(214, 211, 222, 0)); pointer-events: none; }
@@ -153,7 +163,7 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .est-pose .ga-temple__monde { transition: transform 1.1s var(--ga-doux); }
   [data-recul] .ga-temple__monde { transition: none; }
-  .ga-temple__ciel--aube, .ga-temple__banc--aube { transition: opacity 1.1s linear; }
+  .ga-temple__ciel--aube, .ga-temple__banc--aube { transition: opacity 1.6s linear; }
   /* au tout début, le mur de la partie précédente et la pierre du temple ne font qu'un : la pierre monte dans le
      marbre au-dessus d'elle par un fondu, qui se referme dès qu'on recule */
   .ga #constat + #metiers { position: relative; margin-top: -36svh; }
@@ -183,7 +193,7 @@
   .ga .ga-metier--sites h3, .ga .ga-metier--applications h3 { font-size: clamp(40px, min(3.4vw, 6.4vh), 68px); }
 }
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  /* la course de la caméra (COURSE, dans Metiers.tsx : 770) et un écran */
+  /* la course de la caméra (COURSE, dans Metiers.tsx : 800) et un écran */
   .ga-temple__piste { height: clamp(5700px, 870svh, 7200px); }
   .ga-temple__scene { position: sticky; top: 0; height: 100svh; min-height: 660px; overflow: clip; }
   .ga-temple__fond { position: absolute; inset: 0; height: auto; margin: 0; }
@@ -193,20 +203,11 @@
   .ga .ga-temple h2, .ga .ga-temple .est-pose h2 { white-space: nowrap; text-wrap: nowrap; font-size: var(--titre, 3vw); line-height: 1; font-weight: 500; color: #0f0c22; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 10px rgba(232, 238, 255, 0.85); }
   /* pendant un métier, le titre laisse la place */
   [data-moment]:not([data-moment='-1']) .ga-temple__titre, [data-transit] .ga-temple__titre { opacity: 0; }
-  .ga-metier { position: absolute; inset: 0; min-height: 0; padding-bottom: 7vh; --brume: 44%; opacity: 0; pointer-events: none; transition: opacity 0.45s; }
-  .ga-metier[data-actif], .ga-metier:focus-within { opacity: 1; }
+  .ga-metier { position: absolute; inset: 0; min-height: 0; padding-bottom: 7vh; --brume: 44%; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
+  .ga-metier[data-actif], .ga-metier:focus-within { opacity: 1; transition-duration: 0.45s; }
   .ga-metier[data-actif] .ga-metier__corps { pointer-events: auto; }
   .ga-metier__corps { translate: 0 22px; transition: translate 0.7s var(--ga-doux); }
   .ga-metier[data-actif] .ga-metier__corps, .ga-metier:focus-within .ga-metier__corps { translate: 0 0; }
-  /* ici chaque métier a son heure, même pendant le fondu : les deux premiers la nuit, les deux suivants au jour */
-  .est-pose .ga-metier:is([data-i='0'], [data-i='1']) { --brume-c: 16, 21, 50; }
-  .est-pose .ga-metier:is([data-i='0'], [data-i='1'])::after { background-image: url(/agence/temple/banc-nuit-1920.webp); }
-  .est-pose .ga-metier:is([data-i='0'], [data-i='1']) .ga-metier__corps { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.8), 0 0 14px rgba(8, 8, 30, 0.6); }
-  .est-pose .ga-metier:is([data-i='0'], [data-i='1']) small { color: #dcd9ec; }
-  .est-pose .ga-metier:is([data-i='2'], [data-i='3']) { --brume-c: 244, 232, 236; }
-  .est-pose .ga-metier:is([data-i='2'], [data-i='3'])::after { background-image: url(/agence/temple/banc-aube-1920.webp); }
-  .est-pose .ga-metier:is([data-i='2'], [data-i='3']) .ga-metier__corps { color: var(--ga-nuit); text-shadow: 0 1px 1px rgba(255, 250, 246, 0.7), 0 0 14px rgba(255, 242, 232, 0.85); }
-  .est-pose .ga-metier:is([data-i='2'], [data-i='3']) small { color: #34324a; }
 }
 /* écrans bas (1280 x 720, 1366 x 768) */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (max-height: 860px) {

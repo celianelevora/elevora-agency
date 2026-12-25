@@ -81,7 +81,7 @@ const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 0 };
 const RECUL = 130;
 const PAS: [number, Vue][] = [
   [0, MUR], [RECUL, FACE], [45, FACE],
-  [60, MOMENTS[0]], [65, MOMENTS[0]], [60, MOMENTS[1]], [65, MOMENTS[1]], [60, MOMENTS[2]], [65, MOMENTS[2]], [60, MOMENTS[3]], [65, MOMENTS[3]],
+  [60, MOMENTS[0]], [65, MOMENTS[0]], [60, MOMENTS[1]], [65, MOMENTS[1]], [90, MOMENTS[2]], [65, MOMENTS[2]], [60, MOMENTS[3]], [65, MOMENTS[3]],
   [55, FIN], [40, FIN],
 ];
 const COURSE = PAS.reduce((somme, [d]) => somme + d, 0);
@@ -91,7 +91,11 @@ const ALLERS = [3, 5, 7, 9].map((i) => ({ de: CHEMIN[i - 1][0], a: CHEMIN[i][0],
 /** L'aube gagne une colonne au milieu du passage qui y mène. */
 const PARTS = ALLERS.map((x) => x.de + 0.45 * (x.a - x.de));
 /** Quand les mots d'un métier sont là : quand la caméra arrive sur sa colonne, jusqu'au début du passage suivant. */
-const TENUS = ALLERS.map((x) => [x.de + 0.7 * (x.a - x.de), x.fin + 0.25 * (x.apres - x.fin)]);
+/* L'aube se joue pendant le passage vers la troisième colonne : les mots des sites partent avant elle, ceux des
+   applications n'arrivent qu'après, et la caméra y met au moins 1,7 s. */
+const AUBE = ALLERS[2];
+const DUREE_AUBE = 1.7;
+const TENUS = ALLERS.map((x, i) => [x.de + (i === 2 ? 0.9 : 0.7) * (x.a - x.de), x.fin + (i === 1 ? 0.04 : 0.25) * (x.apres - x.fin)]);
 /* La caméra ne colle pas au défilement : elle le rejoint en douceur, jamais plus vite qu’une allure donnée (en part de
    la course par seconde). Même un grand geste de pavé tactile laisse voir le recul (1,4 s) et chaque colonne : elle
    ralentit devant ce qu’on regarde. La page, elle, défile librement. */
@@ -117,6 +121,7 @@ function rejoindre(vu: number, but: number, dt: number, vitesse: number) {
 }
 /** À quelle allure la caméra part de `vu` pour aller vers `but`. */
 function allure(vu: number, but: number) {
+  if (vu > AUBE.de - 0.005 && vu < AUBE.a + 0.005) return (AUBE.a - AUBE.de) / DUREE_AUBE;
   if (but < vu) return VITESSE * 1.5;
   let i = 0;
   while (i < CHEMIN.length - 2 && vu >= CHEMIN[i + 1][0]) i++;
@@ -182,6 +187,8 @@ export default function Metiers() {
       // calé sur la hauteur : sur un écran très large, le ciel et le banc de nuages débordent le temple
       if (grand.matches) { H = hauteur; W = (H * 16) / 9; }
       else { H = Math.max(hauteur * 0.56, (largeur * 9) / 16); W = (H * 16) / 9; }
+      // fenêtre basse : le temple se pose plus bas, pour que le fronton reste sous le menu
+      FACE.y = FIN.y = hauteur < 800 ? 0.73 : 0.68;
       monde.style.width = `${W}px`;
       monde.style.height = `${H}px`;
       scene.style.setProperty('--titre', `${Math.min(H * 0.045, largeur * 0.034)}px`);
@@ -200,6 +207,9 @@ export default function Metiers() {
       cible = v.n;
       visee = borne((ty + 0.48 * H * v.s) / hauteur, 0.42, 0.6);
       scene.style.setProperty('--nuit', v.n.toFixed(3));
+      // entre la nuit des sites et le jour des applications, le rose et l'orange montent puis se retirent
+      const jour = borne((MOMENTS[1].n - v.n) / (MOMENTS[1].n - MOMENTS[2].n));
+      scene.style.setProperty('--aurore', Math.sin(Math.PI * jour).toFixed(3));
       mouvement = (v.u - 0.5) * -0.7;
     };
 
@@ -249,6 +259,13 @@ export default function Metiers() {
     const DEBOUT: Vue[] = [0.228, 0.408, 0.592, 0.772].map((u, i) => ({ s: 1, u, v: 0.57, x: 0.5, y: i === 1 ? 0.35 : 0.42, n: MOMENTS[i].n }));
     const allerA = (m: number) => {
       if (epingle() || recul < 1) return;
+      // à la suite : l'aube se joue quand on passe des deux métiers de nuit aux deux métiers de jour
+      const avant = Number(scene.dataset.moment);
+      if (!calme.matches && m >= 0 && avant >= 0 && m > 1 !== avant > 1) {
+        scene.removeAttribute('data-aurore');
+        void scene.offsetWidth;
+        scene.setAttribute('data-aurore', '');
+      }
       // sans mouvement, le titre descend sous le fondu : le temple se pose plus bas pour ne pas le croiser
       if (grand.matches) poser(m < 0 ? { ...FACE, y: 0.99 } : MOMENTS[m]);
       else poser(m < 0 ? (calme.matches ? { ...vueTitre(), y: 0.82 } : vueTitre()) : m === 1 && hauteur < 700 ? { ...DEBOUT[m], y: 0.28 } : DEBOUT[m]);
@@ -440,6 +457,7 @@ export default function Metiers() {
                 <img src={CIEL.aube} alt="" loading="lazy" decoding="async" fetchPriority="low" />
               </picture>
               <canvas className="ga-temple__mer" />
+              <span className="ga-temple__aurore" />
               <span className="ga-temple__etoile" />
               <div className="ga-temple__monde">
                 {/* eslint-disable @next/next/no-img-element */}
@@ -453,6 +471,7 @@ export default function Metiers() {
                 <img className="ga-temple__banc ga-temple__banc--aube" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
                 {/* eslint-enable @next/next/no-img-element */}
               </div>
+              <span className="ga-temple__aurore ga-temple__aurore--devant" />
             </div>
           </div>
           <div className="ga-temple__titre" data-i="-1">
