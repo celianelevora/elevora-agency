@@ -2,9 +2,9 @@
 
 /**
  * La fiche sous sa cloche de verre : des images calculées à l'avance (scripts/rendu), la fiche sur son socle de pierre bleu
- * nuit, le verre seul, et la même vue à travers le verre givré. L'idée : on la voit, on ne peut pas l'atteindre. Là où la souris (ou le doigt) touche le verre, il se
- * givre et la fiche devient illisible ; la main partie, il redevient clair. À l'arrivée, la cloche se soulève, se pose, et une
- * onde de givre la parcourt une fois. Aucune 3D en direct. Sans script : la fiche et le verre, immobiles. Mouvement réduit : le
+ * nuit, le verre seul, et la même vue à travers le verre givré. L'idée : on la voit, on ne peut pas l'atteindre. Là où la
+ * souris (ou le doigt) touche le verre, il se givre et la fiche devient illisible ; la main partie, il redevient clair. À
+ * l'arrivée, la cloche se soulève, se pose, et une onde de givre la parcourt une fois. Aucune 3D en direct. Sans script : la fiche et le verre, immobiles. Mouvement réduit : le
  * verre entier se givre d'un fondu court, rien ne se déplace.
  */
 import { useEffect, useRef } from 'react';
