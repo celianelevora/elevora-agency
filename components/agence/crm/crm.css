@@ -51,7 +51,7 @@
 .cr-lien:hover { background-size: 34% 1px; }
 /* l'ombre du rebord que l'on vient de quitter : c'est elle qui fait passer du clair au sombre, et du sombre au clair */
 .cr-escalier::after, .cr-portes::after, .cr-galerie::after, .cr-prix::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.075); pointer-events: none; background: linear-gradient(rgba(7, 8, 32, 0.66), rgba(7, 8, 32, 0.28) 36%, rgba(7, 8, 32, 0)); }
-.cr-portes::after, .cr-prix::after { background: linear-gradient(rgba(30, 32, 66, 0.46), rgba(30, 32, 66, 0.18) 36%, rgba(30, 32, 66, 0)); }
+.cr-portes::after, .cr-prix::after { background: linear-gradient(rgba(30, 32, 66, 0.42), rgba(30, 32, 66, 0.12) 34%, rgba(30, 32, 66, 0) 78%); }
 
 /* sur la pierre à l'ombre, le framboise descend d'un ton : 4,5 pour 1 partout */
 .cr-niches .li-accent, .cr-portes .li-accent { color: #8c1240; }
@@ -88,7 +88,7 @@
 @media (min-width: 1180px) {
   /* mêmes mesures que l'image : la porte fait 24,7 % de la page, ses panneaux 7,82 % de haut */
   .li section.cr-portes { --li-image: 100vw; height: 65.26vw; padding: 0; }
-  .cr-portes h2 { position: absolute; top: 4vw; left: 11.37vw; right: 11.37vw; display: flex; justify-content: space-between; }
+  .cr-portes h2 { position: absolute; top: 4.5vw; left: 11.37vw; right: 11.37vw; display: flex; justify-content: space-between; }
   .cr-portes h2 > span { width: 24.69vw; text-align: center; white-space: nowrap; }
   .cr-portes table, .cr-portes tbody { display: block; }
   .cr-portes table { position: absolute; top: 15.77vw; left: 11.37vw; width: 77.26vw; }
@@ -170,7 +170,7 @@
 @media (max-width: 999px) {
   .cr-facade__texte { max-width: none; }
   .li section.cr-facade { padding-bottom: calc(var(--li-image) * 0.42); }
-  .cr-facade .li-fond { left: calc(var(--li-image) * -0.755 + 50%); translate: none; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  .cr-facade .li-fond { left: max(calc(var(--li-image) * -0.755 + 50%), calc(100% - var(--li-image))); translate: none; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
 }
 @media (max-width: 599px) {
   .cr-facade li { grid-template-columns: minmax(0, 1fr); }

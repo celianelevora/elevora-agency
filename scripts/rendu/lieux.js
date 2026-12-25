@@ -480,17 +480,18 @@ vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
 vec2 scene(vec3 p){
   float z=abs(p.z+PROF*.5)-PROF*.5, s=1e3, nez=1e3;
   for(int i=0;i<10;i++){ int v=(i+2)/3; float k=i==0?0.:float((i-1)-3*(v-1)); float x=X0+(i==0?0.:float(v)*(PALIER+VOLEE)-VOLEE+k*VOLEE*.5), h=H0+float(i)*MARCHE;
-    s=min(s,max(x-p.x,p.y-h+.038)); float fin=i==9?30.:x+(i%3==0?PALIER:VOLEE*.5); vec2 q=vec2(max(x-.022-p.x,p.x-fin),abs(p.y-h+.019)-.019); nez=min(nez,min(max(q.x,q.y),0.)+length(max(q,0.))); }
+    s=min(s,max(x-p.x,p.y-h+.038)); float fin=i==9?30.:x+(i%3==0?PALIER:VOLEE*.5); vec2 q=vec2(max(x-.012-p.x,p.x-fin),abs(p.y-h+.019)-.019); nez=min(nez,min(max(q.x,q.y),0.)+length(max(q,0.))); }
   float bloc=max(s,z); 
   if(abs(bloc)<.06&&p.z>-.03){ float r=floor((p.y+.001)/.42), j=min(abs(fract(p.y/.42+.5)-.5)*.42,abs(fract((p.x-X0)/.92+.5*mod(r,2.)+.5)-.5)*.92); bloc+=.012*(1.-smoothstep(.002,.014,j)); } // l'appareil de pierre
-  vec2 r=vec2(bloc,1.); r=mini(r,vec2(max(nez,abs(p.z+PROF*.5)-PROF*.5-.026)-.008,6.));
+  vec2 r=vec2(bloc,1.); r=mini(r,vec2(max(nez,abs(p.z+PROF*.5)-PROF*.5-.012)-.006,6.));
   r=mini(r,vec2(max(max(X0-.03-p.x,p.y-.13),z-.045)-.006,6.)); // la plinthe
   { float l=(BORD+PROF+.5)*.5, c=(BORD-PROF-.5)*.5; float b=boite(vec3(p.x,p.y+.075,p.z-c),vec3(30.,.060,l))-.015, m=boite(vec3(p.x,p.y+.215,p.z-c+.05),vec3(30.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(m,5.)); }
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.66,.72,.90);
   if(m>1.5&&m<2.5&&n.y>.6){ brillant=.26; rug=.010; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(.22,.28,.44); }
-  if(n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE; }
-  return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.3)*NUITE*(m>5.5?1.:.86); }
+  if(n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE*1.12; }
+  if(n.x<-.6) return marbre(p*1.2,.6)*NUITE*1.04; // les contremarches prennent la lune
+  return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.5)*NUITE*(m>5.5?.84:.62); }
 `;
 
 /* ---------- CRM/ERP : les deux portes ----------
@@ -513,7 +514,7 @@ vec2 scene(vec3 p){
     m=min(m,boite(vec3(q.x,p.y-DH-.27,p.z),vec3(DL+.20,.045,.100))-.012); m=min(m,boite(vec3(q.x,p.y-DH-.355,p.z),vec3(DL+.27,.028,.165))-.012); m=min(m,boite(vec3(q.x,p.y-DH-.405,p.z),vec3(DL+.31,.012,.200))-.008); r=mini(r,vec2(m,6.)); } // la corniche
   { float k=clamp(floor((p.y-BAS)/RANG),0.,3.); vec3 b=vec3(q.x,p.y-BAS-(k+.5)*RANG,p.z+.20); float cr=max(abs(b.x)-DL+.13,abs(b.y)-RANG*.5+.050); // le battant et ses quatre panneaux
     float d=max(max(b.z,abs(q.x)-DL+.012),-b.z-.1); d=max(d,-max(cr,-b.z-.034)); d=min(d,length(vec2(cr+.004,b.z+.002))-.017); d=min(d,max(max(abs(cr+.030)-.012,b.z+.014),-b.z-.05)-.006); r=mini(r,vec2(d,c<0.?11.:12.)); }
-  { vec3 h=vec3(q.x-c*-1.*(DL-.072),p.y-1.64,p.z+.165); float g=length(h)-.022; g=min(g,length(vec2(length(h.xy+vec2(0.,.050))-.046,h.z-.018))-.009); r=mini(r,vec2(g,10.)); } // l'anneau
+  { vec3 h=vec3(q.x-c*(DL-.085),p.y-1.64,p.z+.165); float g=length(h)-.022; g=min(g,length(vec2(length(h.xy+vec2(0.,.050))-.046,h.z-.018))-.009); r=mini(r,vec2(g,10.)); } // l'anneau
   { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, e=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(e,5.)); }
   { float hors=max(abs(q.x)-DL-.16,-9.); float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); s=max(s,-hors); r=mini(r,vec2(s,6.)); }
   return r; }
