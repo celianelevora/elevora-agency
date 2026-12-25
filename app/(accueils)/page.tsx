@@ -30,7 +30,7 @@ export default function HomePage() {
         <div id="metiers" data-roman-section data-roman="03" data-roman-title="Nos métiers" data-roman-tone="dark"><Metiers /></div>
         <div id="pour-qui" data-roman-section data-roman="04" data-roman-title="Pour qui"><PourQui /></div>
         <div id="methode" data-roman-section data-roman="05" data-roman-title="Notre méthode" data-roman-tone="dark"><Methode /></div>
-        <div id="pourquoi" data-roman-section data-roman="06" data-roman-title="Pourquoi Elevora"><Engagements /></div>
+        <div id="pourquoi" data-roman-tone="dark" data-roman-section data-roman="06" data-roman-title="Pourquoi Elevora"><Engagements /></div>
         <div id="faq" data-roman-section data-roman="07" data-roman-title="Questions"><Questions /></div>
       </div>
       <div data-roman-section data-roman="08" data-roman-title="Votre projet" data-roman-tone="dark"><FinAgence id="projet" /></div>

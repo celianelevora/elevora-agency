@@ -4,8 +4,8 @@
  * l'image (crâne, visage, cou, épaules, nez, paupières, lèvres…), affiné par les creux et les reflets du marbre.
  * Le bord droit de l'image est le milieu du visage : il ne s'arrondit pas.
  *   node scripts/statue/relief.mjs
- * Sorties : components/agence-accueil/statue/relief.webp (R et G : profondeur sur 16 bits) et normales.webp, en
- * demi-résolution ; public/agence/statue-blanche.webp, la statue à la découpe nettoyée (image fixe et couleur).
+ * Sorties : components/agence-accueil/statue/relief.webp (R et G : profondeur sur 16 bits, B : où la lumière agit)
+ * et normales.webp, en demi-résolution ; public/agence/questions-mur.webp, le mur de la partie.
  */
 import { mkdirSync } from 'node:fs';
 import sharp from 'sharp';
@@ -103,12 +103,29 @@ for (let tour = 0; tour < 5; tour++) {
   }
   demi = s;
 }
+/* où la lumière peut changer : la statue seule, en bord doux (l'image, elle, reste l'originale) */
+const plein = Buffer.alloc(n);
+for (let i = 0; i < n; i++) plein[i] = data[i * 4 + 3] < 128 ? 0 : 255;
+const rond = await sharp(plein, { raw: { width: L, height: H, channels: 1 } }).blur(4).toColourspace('b-w').raw().toBuffer();
+const masque = Buffer.alloc(n);
+for (let i = 0; i < n; i++) masque[i] = Math.round(marche(0.5, 0.95, rond[i] / 255) * marche(5, 12, dist[i]) * 255);
 const relief = Buffer.alloc(l * h * 3), normales = Buffer.alloc(l * h * 3);
-const lire = (x, y) => demi[Math.min(h - 1, Math.max(0, y)) * l + Math.min(l - 1, Math.max(0, x))];
+// les normales viennent d'un relief adouci : sinon le grain fait briller le marbre comme du métal
+let adouci = demi;
+for (let k = 0; k < 8; k++) {
+  const t = Float32Array.from(adouci);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < l - 1; x++) {
+    const i = y * l + x;
+    t[i] = (adouci[i] * 4 + adouci[i - 1] + adouci[i + 1] + adouci[i - l] + adouci[i + l]) / 8;
+  }
+  adouci = t;
+}
+const lire = (x, y) => adouci[Math.min(h - 1, Math.max(0, y)) * l + Math.min(l - 1, Math.max(0, x))];
 for (let y = 0; y < h; y++) for (let x = 0; x < l; x++) {
   const i = y * l + x, v = Math.round((demi[i] / PROFOND) * 65535);
   relief[i * 3] = v >> 8;
   relief[i * 3 + 1] = v & 255;
+  relief[i * 3 + 2] = masque[(2 * y) * L + 2 * x];
   const nx = -(lire(x + 1, y) - lire(x - 1, y)) / 4, ny = (lire(x, y + 1) - lire(x, y - 1)) / 4, k = Math.hypot(nx, ny, 1);
   normales[i * 3] = Math.round((nx / k / 2 + 0.5) * 255);
   normales[i * 3 + 1] = Math.round((ny / k / 2 + 0.5) * 255);
@@ -119,11 +136,13 @@ const ecrire = (buf, nom, q) => sharp(buf, { raw: { width: l, height: h, channel
 const a = await ecrire(relief, 'relief', { lossless: true }), b = await ecrire(normales, 'normales', { quality: 92 });
 console.log('relief', a.size, 'normales', b.size);
 
-/* --- la couleur, avec une découpe propre : le liseré clair rogné et les angles de l'ancienne découpe arrondis --- */
-const plein = Buffer.alloc(n);
-for (let i = 0; i < n; i++) plein[i] = data[i * 4 + 3] < 128 ? 0 : 255;
-const rond = await sharp(plein, { raw: { width: L, height: H, channels: 1 } }).blur(9).toColourspace('b-w').raw().toBuffer();
-const neuve = Buffer.from(data);
-for (let i = 0; i < n; i++) neuve[i * 4 + 3] = Math.round(marche(0.78, 0.92, rond[i] / 255) * marche(9, 13, dist[i]) * 255);
-const c = await sharp(neuve, { raw: { width: L, height: H, channels: 4 } }).webp({ quality: 88, alphaQuality: 90 }).toFile('public/agence/statue-blanche.webp');
-console.log('statue', c.size);
+/* --- le mur de la partie : l'image d'origine (public/faq-fond.webp), élargie par sa pierre nue pour les grands écrans.
+   La statue reste à sa place exacte, contre le bord droit. --- */
+const MUR = 'public/faq-fond.webp', LARGE = 5400;
+const bande = await sharp(MUR).extract({ left: 620, top: 0, width: 560, height: H }).toBuffer(); // après le cercle du coin, qui ferait des arches
+const miroir = await sharp(bande).flop().toBuffer();
+const morceaux = [{ input: await sharp(MUR).extract({ left: 0, top: 0, width: 1180, height: H }).toBuffer(), left: 0, top: 0 }];
+for (let x = 1180, k = 0; x < LARGE - 868; x += 560, k++) morceaux.push({ input: k % 2 ? bande : miroir, left: x, top: 0 });
+morceaux.push({ input: await sharp(MUR).extract({ left: 1180, top: 0, width: 868, height: H }).toBuffer(), left: LARGE - 868, top: 0 });
+const mur = await sharp({ create: { width: LARGE, height: H, channels: 3, background: '#e9e7ed' } }).composite(morceaux).webp({ quality: 80 }).toFile('public/agence/questions-mur.webp');
+console.log('mur', mur.size);

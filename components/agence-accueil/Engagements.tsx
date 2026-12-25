@@ -7,11 +7,13 @@ const ENGAGEMENTS: [string, string][] = [
   ['Un socle fait pour durer', 'Next.js, TypeScript, Tailwind : des outils modernes et maintenus, que d’autres développeurs sauront reprendre.'],
 ];
 
-/** 06, pourquoi Elevora : six promesses gravées dans une stèle de pierre claire, qu'une lumière rasante révèle. */
+/** 06, pourquoi Elevora : six promesses taillées dans un mur de marbre bleu nuit, qu'une lumière rose et bleue descend. */
 export default function Engagements() {
   return (
     <section className="ga-suite ga-promesses" id="engagements" aria-labelledby="ga-promesses-titre">
-      {/* où le rail de navigation vient se poser (le titre, collé pendant le départ de la colonne, ne peut pas servir) */}
+      {/* la lumière reste au milieu de l'écran : c'est le mur qui passe devant elle */}
+      <span className="ga-promesses__lumiere" aria-hidden="true" />
+      {/* où le rail de navigation vient se poser */}
       <span className="ga-suite__cible" data-rail-cible="" aria-hidden="true" />
       <div className="ga-suite__tete">
         <h2 id="ga-promesses-titre">
@@ -19,16 +21,14 @@ export default function Engagements() {
           est gravé.
         </h2>
       </div>
-      <div className="ga-suite__corps ga-tablette">
-        <ul className="ga-tablette__inscriptions">
-          {ENGAGEMENTS.map(([titre, texte], i) => (
-            <li key={titre} style={{ '--i': i % 3 } as React.CSSProperties}>
-              <h3>{titre}</h3>
-              <p>{texte}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="ga-inscriptions">
+        {ENGAGEMENTS.map(([titre, texte]) => (
+          <li key={titre}>
+            <h3>{titre}</h3>
+            <p>{texte}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
