@@ -373,6 +373,10 @@
 .ga-soir__mer:not(.ga-soir__nuit) { filter: saturate(1.3) contrast(1.05); }
 /* de quoi lire sur le ciel, en haut ; le bas rejoint le noir des liens */
 .ga-soir__vue::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 16%), rgba(12, 11, 24, 0.66) 84%, #0c0c0c); }
+/* sur grand écran, le texte est à gauche : le ciel s'assombrit de ce côté seulement, pour le lire pendant le couchant */
+@media (min-width: 1024px) {
+  .ga-soir__vue::after { background: linear-gradient(90deg, rgba(14, 10, 34, 0.74), rgba(14, 10, 34, 0.68) 28%, rgba(14, 10, 34, 0) 54%), linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 16%), rgba(12, 11, 24, 0.66) 84%, #0c0c0c); }
+}
 .ga-place__tete { display: grid; justify-items: start; gap: clamp(28px, 5vh, 60px); padding-top: clamp(120px, 20vh, 260px); text-shadow: 0 2px 18px rgba(12, 8, 30, 0.8), 0 1px 3px rgba(12, 8, 30, 0.65); }
 /* sur deux lignes : le titre reste à gauche du temple */
 .ga .ga-place h2 { max-width: 5.6em; font-size: clamp(46px, 6.4vw, 176px); line-height: 1.02; }
