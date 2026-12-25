@@ -15,16 +15,13 @@ precision highp float;
 uniform sampler2D tC, tN, tR; uniform vec2 souris; uniform float temps, present;
 varying vec2 v;
 float diffus(vec3 n, vec3 l){ float d = clamp(dot(n, l) * .62 + .38, 0., 1.); return d * d; }
-float fond(vec2 q){ vec3 t = texture2D(tR, q).rgb; return (t.r * 256. + t.g) / 257.; }
 void main(){
   vec2 q = vec2(v.x, 1. - v.y);
   float a = texture2D(tR, q).b * present;
   if (a < .004) discard;
-  // un léger effet de volume : ce qui est en avant glisse un peu avec la souris
-  float z = (fond(q) + fond(q + vec2(.03, 0.)) + fond(q - vec2(.03, 0.)) + fond(q + vec2(0., .012)) + fond(q - vec2(0., .012))) / 5.;
-  vec2 r = q - souris * vec2(.012, -.004) * (z - .3) * a;
-  vec3 c = texture2D(tC, r).rgb;
-  vec3 n = normalize(texture2D(tN, r).rgb * 2. - 1.);
+  // l'image n'est jamais déplacée : seule la lumière change
+  vec3 c = texture2D(tC, q).rgb;
+  vec3 n = normalize(texture2D(tN, q).rgb * 2. - 1.);
   // la lumière principale suit la souris : seul ce qui change par rapport au repos compte
   vec3 clef0 = normalize(vec3(-.5, .45, .75));
   vec3 clef = normalize(vec3(-.5 + souris.x * .5 + .25 * sin(temps * .23), .45 + souris.y * .35, .75));
@@ -40,7 +37,9 @@ void main(){
   // le marbre reste du marbre : les reflets teintent sans assombrir
   o = mix(o, o * vec3(1.02, .9, .95) + vec3(.05, .005, .02), kr * .55);
   o = mix(o, o * vec3(.93, .97, 1.02) + vec3(.012, .026, .055), kb * .55);
-  gl_FragColor = vec4(min(o, 1.), a);
+  // là où la lumière ne change rien, la toile reste transparente : on voit l'image elle-même
+  vec3 d = abs(min(o, 1.) - c);
+  gl_FragColor = vec4(min(o, 1.), a * smoothstep(.004, .05, max(d.r, max(d.g, d.b))));
 }`;
 
 export async function creerStatueBlanche(cadre) {
@@ -58,8 +57,9 @@ export async function creerStatueBlanche(cadre) {
     const t = new THREE.Texture(img);
     t.colorSpace = THREE.NoColorSpace;
     t.flipY = false;
-    t.minFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
+    // l'image est réduite à l'écran : sans ces réductions préparées, elle scintillerait à côté de l'originale
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
     t.needsUpdate = true;
     return t;
   });

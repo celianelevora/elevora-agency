@@ -314,34 +314,38 @@
 }
 
 /* ---------- 06, les engagements : un mur de marbre bleu nuit, bord à bord, entre une corniche et un socle de pierre ----------
-   Six inscriptions séparées par un sillon ; une lumière rose et bleue reste au milieu de l'écran pendant que le mur passe. */
-.ga .ga-suite.ga-promesses { --corniche: clamp(20px, 3.4vh, 40px); overflow: clip; isolation: isolate; padding: calc(var(--corniche) + clamp(74px, 12vh, 150px)) var(--ga-marge) calc(var(--corniche) + clamp(20px, 3.4vh, 70px)); background: #0d1434 url('/agence/marbre-nuit.webp') top center / max(100%, 1700px) auto repeat-y; color: #fff; }
+   Le joint des deux dalles est au milieu : deux colonnes égales,
+   gouttière à cheval dessus, et le titre sur deux lignes, pour qu'il ne coupe aucun mot. Six inscriptions séparées par un sillon ; une lumière rose et bleue reste au milieu de l'écran pendant que le mur passe. */
+.ga .ga-suite.ga-promesses { --corniche: clamp(20px, 3.4vh, 40px); overflow: clip; isolation: isolate; padding: calc(var(--corniche) + clamp(74px, 10.5vh, 140px)) var(--ga-marge) calc(var(--corniche) + clamp(16px, 2.6vh, 60px)); background: #0d1434; color: #fff; }
+.ga-promesses__pierre { position: absolute; z-index: -2; inset: -12%; pointer-events: none; background: url('/agence/marbre-nuit.webp') center / cover no-repeat; }
 /* la corniche en haut et le socle en bas : de la pierre, avec son arête éclairée et son ombre portée */
 .ga-promesses::before, .ga-promesses::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; height: var(--corniche); background: linear-gradient(#fbfaff 0 2px, rgba(255, 255, 255, 0) 2px 38%, rgba(70, 56, 100, 0.4) 40%, rgba(255, 255, 255, 0.75) 46%, rgba(255, 255, 255, 0) 52% 80%, rgba(58, 44, 90, 0.34)), url('/agence/temple/pierre.webp') center / 900px auto; filter: saturate(0.1) brightness(1.08); }
 .ga-promesses::before { top: 0; box-shadow: 0 14px 26px rgba(2, 4, 20, 0.6); }
 .ga-promesses::after { bottom: 0; box-shadow: 0 -10px 22px rgba(2, 4, 20, 0.45); }
 .ga-promesses__lumiere { position: sticky; z-index: -1; top: 52vh; top: 52svh; display: block; height: 0; pointer-events: none; }
 .ga-promesses__lumiere::before { content: ''; position: absolute; left: calc(var(--ga-marge) * -1); width: 100vw; top: -34vh; height: 68vh;
-  background: radial-gradient(42% 46% at 22% 50%, rgba(236, 92, 176, 0.3), rgba(236, 92, 176, 0) 100%), radial-gradient(46% 50% at 76% 50%, rgba(86, 150, 255, 0.34), rgba(86, 150, 255, 0) 100%), radial-gradient(52% 26% at 50% 50%, rgba(170, 160, 255, 0.16), rgba(170, 160, 255, 0) 100%); }
+  background: radial-gradient(42% 46% at 22% 50%, rgba(236, 92, 176, 0.16), rgba(236, 92, 176, 0) 100%), radial-gradient(46% 50% at 76% 50%, rgba(86, 150, 255, 0.18), rgba(86, 150, 255, 0) 100%), radial-gradient(52% 26% at 50% 50%, rgba(170, 160, 255, 0.08), rgba(170, 160, 255, 0) 100%); }
 .ga .ga-promesses h2 { font-size: clamp(34px, min(3.4vw, 7vh), 92px); line-height: 1.06; color: #fff; }
 .ga-inscriptions { list-style: none; margin: clamp(14px, 3vh, 44px) 0 0; padding: 0; }
 /* le sillon : un trait d'ombre, puis l'arête qui prend la lumière */
-.ga-inscriptions li { position: relative; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); align-items: center; column-gap: clamp(24px, 4vw, 110px); padding: clamp(9px, 1.7vh, 26px) 0; border-top: 2px solid rgba(2, 4, 18, 0.72); box-shadow: inset 0 1px 0 rgba(178, 190, 255, 0.24); }
+.ga-inscriptions li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(48px, 6vw, 170px); padding: clamp(8px, 1.35vh, 24px) 0; border-top: 2px solid rgba(2, 4, 18, 0.72); box-shadow: inset 0 1px 0 rgba(178, 190, 255, 0.24); }
 .ga-inscriptions li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, #f48ac6, #7fb0ff 55%, rgba(127, 176, 255, 0)); opacity: 0; }
-.ga .ga-inscriptions h3 { margin: 0; font-size: clamp(22px, min(2vw, 4.4vh), 46px); line-height: 1.18; font-weight: 500; color: #e3e5f8; }
+/* taillés dans la pierre : l'arête du haut est dans l'ombre, celle du bas prend la lumière */
+.ga .ga-inscriptions h3 { margin: 0; font-size: clamp(22px, min(2vw, 4.4vh), 46px); line-height: 1.18; font-weight: 500; color: #e3e5f8; text-shadow: 0 -1px 0 rgba(0, 0, 10, 0.9), 0 1px 0 rgba(186, 200, 255, 0.5); }
 .ga .ga-inscriptions p { margin: 0; max-width: 46em; font-size: clamp(16px, min(1.1vw, 2.4vh), 24px); line-height: 1.45; font-weight: 500; color: #c9cce8; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ga-inscriptions li { view-timeline: --inscription block; }
     .ga .ga-inscriptions h3, .ga .ga-inscriptions p, .ga-inscriptions li::before { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --inscription; animation-range: cover 34% cover 66%; }
-    .ga .ga-inscriptions h3, .ga .ga-inscriptions p { animation-name: ga-eclaire; }
+    .ga .ga-inscriptions p { animation-name: ga-eclaire; }
+    .ga .ga-inscriptions h3 { animation-name: ga-taille; }
     .ga-inscriptions li::before { animation-name: ga-sillon; }
   }
 }
 /* les autres inscriptions restent lisibles (plus de 7 pour 1 sur le marbre) ; celle qu'on lit passe au blanc */
 @keyframes ga-eclaire { 50% { color: #fff; } }
+@keyframes ga-taille { 50% { color: #fff; text-shadow: 0 -1px 0 rgba(0, 0, 10, 1), 0 1px 0 rgba(255, 214, 238, 0.85); } }
 @keyframes ga-sillon { 50% { opacity: 1; } }
-@media (min-width: 1024px) { .ga-promesses h2 br { display: none; } }
 @media (forced-colors: active) { .ga-promesses::before, .ga-promesses::after, .ga-promesses__lumiere { display: none; } }
 
 /* ---------- 07, les questions : le titre et la statue d'un côté, la liste de l'autre ---------- */
@@ -427,7 +431,10 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
   .ga-questions__liste { grid-area: 3 / 1; padding: 0 0 96px; }
 }
 @media (max-width: 767px) {
+  .ga-promesses__pierre { inset: 0; background-image: url('/agence/marbre-nuit-tel.webp'); }
   .ga-inscriptions li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 0; }
+  /* au téléphone, une veine claire passe derrière le texte : le texte passe au blanc, la pierre reste nue */
+  .ga .ga-inscriptions h3, .ga .ga-inscriptions p { color: #fff; }
   .ga .ga-place { --hz: 73%; min-height: 120svh; }
   .ga-place__tete { padding-top: 132px; }
   .ga-soir__mer { width: max(104vw, 240svh); }

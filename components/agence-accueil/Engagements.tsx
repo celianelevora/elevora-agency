@@ -11,6 +11,8 @@ const ENGAGEMENTS: [string, string][] = [
 export default function Engagements() {
   return (
     <section className="ga-suite ga-promesses" id="engagements" aria-labelledby="ga-promesses-titre">
+      {/* la pierre, un peu plus grande que le mur : ses bords clairs restent hors champ, le joint reste au milieu */}
+      <span className="ga-promesses__pierre" aria-hidden="true" />
       {/* la lumière reste au milieu de l'écran : c'est le mur qui passe devant elle */}
       <span className="ga-promesses__lumiere" aria-hidden="true" />
       {/* où le rail de navigation vient se poser */}

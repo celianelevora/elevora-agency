@@ -108,7 +108,8 @@ const plein = Buffer.alloc(n);
 for (let i = 0; i < n; i++) plein[i] = data[i * 4 + 3] < 128 ? 0 : 255;
 const rond = await sharp(plein, { raw: { width: L, height: H, channels: 1 } }).blur(4).toColourspace('b-w').raw().toBuffer();
 const masque = Buffer.alloc(n);
-for (let i = 0; i < n; i++) masque[i] = Math.round(marche(0.5, 0.95, rond[i] / 255) * marche(5, 12, dist[i]) * 255);
+// la lumière meurt bien avant le contour (14 à 40 pixels de l'image, soit 5 à 14 à l'écran d'un portable) : aucun liseré
+for (let i = 0; i < n; i++) masque[i] = Math.round(marche(0.5, 0.95, rond[i] / 255) * marche(14, 40, dist[i]) * 255);
 const relief = Buffer.alloc(l * h * 3), normales = Buffer.alloc(l * h * 3);
 // les normales viennent d'un relief adouci : sinon le grain fait briller le marbre comme du métal
 let adouci = demi;
