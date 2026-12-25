@@ -57,15 +57,17 @@ vec3 studio(vec3 d){
 // ce que voit le métal poli : la même pièce, mais avec du sombre à l'horizon et sous l'objet ; sans lui, le laiton paraît plat
 vec3 piece(vec3 d){ float s=smoothstep(.02,.42,d.y); return studio(d)*mix(vec3(.10,.12,.19),vec3(1.05),s)+vec3(.30,.33,.42)*smoothstep(-.35,-.8,d.y); }
 `;
-// des cristaux accolés, chacun avec sa direction (cloche et planche givrées)
-const CRISTAUX = `
-vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
-float cristal(vec2 u, float f){ vec2 g=u*f, i=floor(g), c=vec2(0); float d1=9., d2=9.;
-  for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 q=i+vec2(a,b), s=q+h2(q); float e=distance(s,g); if(e<d1){ d2=d1; d1=e; c=s; } else if(e<d2) d2=e; }
-  float an=h2(floor(c)+7.).x*3.14159; vec2 r=mat2(cos(an),-sin(an),sin(an),cos(an))*(g-c);
-  return (bruit(vec3(r.x*1.5,r.y*17.,c.x*9.))*.65+bruit(vec3(r.x*3.,r.y*44.,c.y*9.))*.35)*.85+.30*smoothstep(.09,0.,d2-d1); }
+/* Le givre de la cloche et de la planche : la matière est poussée une fois en image (voir pousserGivre), puis posée sur le verre.
+   Dans l'image : rouge = blancheur, vert = épaisseur du voile, bleu = éclats de lumière. */
+const GEL = `
+uniform sampler2D uGel; uniform vec4 uCadre; // le cadre de l'image : gauche, bas, droite, haut
+const vec3 GLACE=vec3(.30,.50,.92); // ce qui traverse la glace en ressort bleu : sans cela, le papier crème donne un gris terne
+// la lumière à calculer pour obtenir cette couleur à l'écran, une fois l'image développée (exposition 1,3)
+vec3 vue(vec3 c){ vec3 y=min(pow(c,vec3(2.2)),.95), b=.03-.59*y, a=2.51-2.43*y; return (-b+sqrt(b*b+.56*y*a))/(2.*a)/1.3; }
+vec3 blancGivre(vec3 g){ return vue(min(mix(mix(vec3(.115,.225,.505),vec3(.545,.670,.865),min(g.r*2.,1.)),vec3(.965,.980,1.),max(g.r*2.-1.,0.))+g.b*.35,1.)); }
+vec3 givreEn(vec2 u){ return texture(uGel,(u-uCadre.xy)/(uCadre.zw-uCadre.xy)).rgb; }
 `;
-const FICHE = COMMUN + STUDIO + CRISTAUX + `
+const FICHE = COMMUN + STUDIO + GEL + `
 const vec3 FC=vec3(-.05,.94,.12);
 mat3 tourne(){ float a=.26, b=-.05; mat3 y=mat3(cos(a),0,-sin(a), 0,1,0, sin(a),0,cos(a)); mat3 x=mat3(1,0,0, 0,cos(b),sin(b), 0,-sin(b),cos(b)); return y*x; }
 float carte(vec3 p){ vec3 q=vec3(abs(p.x),abs(p.y),p.z); vec2 b=vec2(.694,.879); float r=.085;
@@ -93,7 +95,7 @@ vec2 scene(vec3 p){
 vec3 normale(vec3 p){ vec2 k=vec2(1,-1)*.0006; return normalize(k.xyy*scene(p+k.xyy).x+k.yyx*scene(p+k.yyx).x+k.yxy*scene(p+k.yxy).x+k.xxx*scene(p+k.xxx).x); }
 float marche(vec3 o, vec3 d, out float m){ float t=0.; for(int i=0;i<140;i++){ vec2 s=scene(o+d*t); if(s.x<.0004*t){ m=s.y; return t; } t+=s.x; if(t>20.) break; } m=0.; return -1.; }
 const vec3 SOL=normalize(vec3(-.55,.72,.45));
-/* le givre : des cristaux accolés, chacun avec sa direction ; ils blanchissent le verre et dispersent ce qu'on voit derrière */
+/* le givre blanchit le verre et disperse ce qu'on voit derrière ; les fougères montent du socle et des côtés */
 uniform int uGivre; float voile=0.; vec3 blanc=vec3(0);
 bool givrer(inout vec3 o, inout vec3 d){
   const float R=1.18; float A=dot(d.xz,d.xz), B=dot(o.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R), t=1e9; vec3 n;
@@ -101,15 +103,12 @@ bool givrer(inout vec3 o, inout vec3 d){
   vec3 S=vec3(0,1.2,0); float B2=dot(o-S,d), D2=B2*B2-(dot(o-S,o-S)-R*R);
   if(D2>0.){ float u=-B2-sqrt(D2); vec3 p=o+d*u; if(p.y>1.2 && u<t){ t=u; n=(p-S)/R; } }
   if(t>1e8) return false;
-  vec3 p=o+d*t; vec2 u=vec2(atan(p.x,p.z)*R, p.y<1.2?p.y:1.2+asin(clamp((p.y-1.2)/R,-1.,1.))*R);
-  float c=cristal(u,3.6)*.55+cristal(u+3.7,10.)*.45; c=smoothstep(.22,.74,c);
-  float epais=smoothstep(.26,.62,fbm(p*1.9+3.));
-  voile=.76+.20*c*(.5+.5*epais);
-  // des creux bleus, des arêtes blanches : le givre se lit aussi bien sur le papier que sur la pierre
-  blanc=mix(vec3(.085,.20,.54),vec3(.96,1.02,1.12),smoothstep(-.06,.80,c*(.60+.5*epais)))*(.66+.42*max(dot(n,SOL),0.));
-  d=disque(normalize(d+.10*(vec3(bruit(p*26.),bruit(p*26.+9.),bruit(p*26.+17.))-.5)),.075+.10*c);
+  // le verre déroulé depuis la face avant : rien ne se pince au sommet du dôme
+  vec3 p=o+d*t; float e=acos(clamp(n.z,-1.,1.)); vec2 u=vec2(0,min(p.y-1.2,0.))+R*e*n.xy/max(length(n.xy),1e-4);
+  vec3 g=givreEn(u); voile=g.g; blanc=blancGivre(g)*(.70+.42*max(dot(n,SOL),0.));
+  d=disque(normalize(d+.10*(vec3(bruit(p*26.),bruit(p*26.+9.),bruit(p*26.+17.))-.5)),.12+.10*g.r);
   o=p-n*.003; return true; }
-void poser(vec3 c, float a){ ecrire(c*(1.-voile)+blanc*voile, a*(1.-voile)+voile); }
+void poser(vec3 c, float a){ ecrire(c*(1.-voile)*mix(vec3(1),GLACE,min(voile*2.,1.))+blanc*voile, a*(1.-voile)+voile); }
 void main(){
   demarrer(); vec3 o,d; rayon(o,d); if(uGivre==1 && !givrer(o,d)){ ecrire(vec3(0),0.); return; }
   float m; float t=marche(o,d,m);
@@ -183,7 +182,7 @@ void main(){
   float a=1.-dot(tr,vec3(.333)); ecrire(min(c,vec3(5)), a);
 }`;
 
-const PLANCHE = COMMUN + STUDIO + CRISTAUX + `
+const PLANCHE = COMMUN + STUDIO + GEL + `
 /* la planche des six questions : une plaque de pierre, la fiche et ses copies, une vitre tenue par quatre plots de laiton.
    Repère : la plaque fait 2 de large et 3,226 de haut ; les trois hauteurs interrogées sont à 27, 55 et 83 % depuis le haut. */
 uniform int uGivre; float voile=0.; vec3 blanc=vec3(0);
@@ -217,17 +216,14 @@ vec2 scene(vec3 p){
 vec3 normale(vec3 p){ vec2 k=vec2(1,-1)*.0005; return normalize(k.xyy*scene(p+k.xyy).x+k.yyx*scene(p+k.yyx).x+k.yxy*scene(p+k.yxy).x+k.xxx*scene(p+k.xxx).x); }
 float marche(vec3 o, vec3 d, out float m){ float t=0.; for(int i=0;i<150;i++){ vec2 s=scene(o+d*t); if(s.x<.00025){ m=s.y; return t; } t+=s.x*.95; if(t>18.) break; } m=0.; return -1.; }
 const vec3 SOL=normalize(vec3(-.50,.62,.72));
-void poser(vec3 c, float a){ ecrire(c*(1.-voile)+blanc*voile, a*(1.-voile)+voile); }
+void poser(vec3 c, float a){ ecrire(c*(1.-voile)*mix(vec3(1),GLACE,min(voile*2.,1.))+blanc*voile, a*(1.-voile)+voile); }
 void main(){
   demarrer(); vec3 o,d; rayon(o,d); vec3 vitre=vec3(0), filtre=vec3(1);
   float tv=(ZV-o.z)/d.z; vec3 pv=o+d*tv; float bord=rect(pv.xy,vec2(.962,1.575),.05);
   if(uGivre==1){
     // les têtes des plots sont devant la vitre : elles ne se givrent pas
     float md; float td=marche(o,d,md); if(bord>0. || (td>0. && td<tv)){ ecrire(vec3(0),0.); return; }
-    float c=smoothstep(.22,.74,cristal(pv.xy+5.,4.6)*.55+cristal(pv.xy+9.7,12.)*.45), epais=smoothstep(.26,.62,fbm(pv*2.1+3.));
-    voile=.74+.20*c*(.5+.5*epais);
-    blanc=mix(vec3(.085,.20,.54),vec3(.96,1.02,1.12),smoothstep(-.06,.80,c*(.60+.5*epais)))*.98;
-    o=pv; d=disque(d,.55+.2*c); }
+    vec3 g=givreEn(pv.xy); voile=g.g; blanc=blancGivre(g); o=pv; d=disque(d,.55+.2*g.r); }
   float m; float t=marche(o,d,m);
   // la vitre : la fenêtre de l'atelier s'y reflète à peine, sa tranche accroche la lumière
   if(uGivre==0 && bord<0. && (t<0. || t>tv)){
@@ -513,6 +509,98 @@ function fichePlanche() {
   return c;
 }
 
+/* ---------- la matière du givre ----------
+ * Des tiges de glace partent des bords, se courbent, se ramifient et s'arrêtent là où une autre est déjà passée : c'est cette concurrence
+ * qui donne des fougères de toutes les tailles, sans trame. Un tapis de fines fougères, de grandes fougères par-dessus, quelques cristaux nets.
+ * Hasard fixe : la même image à chaque calcul. */
+const GIVRE_DENSITE = 600; // points par unité de la scène
+function flouter(s, l, h, r) {
+  const passe = (a) => {
+    const t = new Float32Array(a.length), u = new Float32Array(a.length), w = 2 * r + 1, borne = (v, m) => (v < 0 ? 0 : v > m ? m : v);
+    for (let y = 0; y < h; y++) { let k = 0; const o = y * l; for (let i = -r; i <= r; i++) k += a[o + borne(i, l - 1)]; for (let x = 0; x < l; x++) { t[o + x] = k / w; k += a[o + borne(x + r + 1, l - 1)] - a[o + borne(x - r, l - 1)]; } }
+    for (let x = 0; x < l; x++) { let k = 0; for (let i = -r; i <= r; i++) k += t[borne(i, h - 1) * l + x]; for (let y = 0; y < h; y++) { u[y * l + x] = k / w; k += t[borne(y + r + 1, h - 1) * l + x] - t[borne(y - r, h - 1) * l + x]; } }
+    return u;
+  };
+  return passe(passe(s));
+}
+/** @param {{graine:number,echelle:number,courbe:number,rameaux:number,etoiles:number,germes:Function,vides:number[][]}} o */
+function fougeres(l, h, o) {
+  let g = o.graine;
+  const al = () => { g = (g + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const nor = () => Math.sqrt(-2 * Math.log(al() + 1e-9)) * Math.cos(6.2831853 * al()), log = (m, s) => m * Math.exp(s * nor());
+  const pris = new Int32Array(l * h), arete = new Float32Array(l * h); let vives = [], num = 0;
+  // n : 1 tige, 2 branche, 3 brindille ; e : échelle ; L : longueur ; v : vitesse ; vif : éclat de la nervure
+  const germer = (x, y, a, n, e, L, v, pere = 0, vif = 0.45 + 0.55 * al()) => vives.push({ x, y, a, n, e, L, v, pere, vif, id: ++num, s: 0, r: 0, ph: al() * 9, c: (nor() * (n === 1 ? o.courbe : 0.004)) / e, cote: al() < 0.5 ? 1 : -1, suite: (n === 1 ? 5 + 5 * al() : 4) * e, ouv: 0.86 + 0.22 * al() });
+  const poser = (x, y, w, k) => { const R = Math.ceil(w * 2.1); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    const X = Math.round(x) + i, Y = Math.round(y) + j; if (X < 0 || Y < 0 || X >= l || Y >= h) continue;
+    const v = k * Math.exp(-((X - x) ** 2 + (Y - y) ** 2) / (w * w)); if (v > arete[Y * l + X]) arete[Y * l + X] = v; } };
+  const pousser = (b) => {
+    b.c = (b.c + (nor() * 0.00025) / b.e) * 0.998; b.a += b.c + nor() * 0.012; const X = b.x + Math.cos(b.a), Y = b.y + Math.sin(b.a);
+    if (X < -4 || Y < -4 || X > l + 3 || Y > h + 3 || b.s > b.L) return false;
+    const porte = [0, 3.4, 2.8, 2.2][b.n] * b.e;
+    for (const q of [0, -0.6, 0.6]) for (const f of [0.55, 1]) { const u = Math.round(X + Math.cos(b.a + q) * porte * f), w = Math.round(Y + Math.sin(b.a + q) * porte * f); if (u < 0 || w < 0 || u >= l || w >= h) continue;
+      const p = pris[w * l + u]; if (p && p !== b.id && !(p === b.pere && b.s < 9 * b.e)) return false; }
+    b.x = X; b.y = Y; b.s++;
+    const fin = 1 - Math.min(1, b.s / b.L), onde = 0.72 + 0.28 * Math.sin(b.ph + (b.s * 0.11) / b.e) * Math.sin(b.ph * 3 + (b.s * 0.037) / b.e);
+    poser(X, Y, [0, 1.25, 0.95, 0.72][b.n] * Math.sqrt(b.e) * (0.6 + 0.4 * fin), [0, 0.95, 0.8, 0.62][b.n] * b.vif * onde * (0.35 + 0.65 * Math.min(1, fin * 3)));
+    const xi = Math.round(X), yi = Math.round(Y); if (xi >= 0 && yi >= 0 && xi < l && yi < h) pris[yi * l + xi] = b.id;
+    if (--b.suite <= 0 && b.n < 3) {
+      const reste = b.L - b.s;
+      if (b.n === 1) {
+        for (const c of al() < 0.75 ? [1, -1] : [b.cote]) { if (al() < 0.06) continue; const libre = al() < o.rameaux && reste > 60 * b.e;
+          germer(X, Y, b.a + c * b.ouv * (0.94 + 0.12 * al()), libre ? 1 : 2, libre ? b.e * (0.7 + 0.25 * al()) : b.e, libre ? log(reste * 0.7, 0.35) : Math.min(reste * (0.55 + 0.25 * al()), log(58, 0.4) * b.e), b.v * (libre ? 0.9 : 0.62), b.id, b.vif * (0.55 + 0.6 * al())); }
+        b.suite = (6.2 + 3.6 * al()) * b.e;
+      } else {
+        for (const c of [1, -1]) if (al() < 0.86) germer(X, Y, b.a + c * (0.92 + 0.16 * al()), 3, b.e, Math.min(reste * 0.42, 15 * b.e) * (0.6 + 0.6 * al()), b.v * 0.6, b.id, b.vif * (0.5 + 0.6 * al()));
+        b.suite = (4.4 + 1.8 * al()) * b.e;
+      }
+      b.cote = -b.cote;
+    }
+    return true;
+  };
+  const croitre = () => { while (vives.length) { const n = vives.length, gardes = []; for (let i = 0; i < n; i++) { const b = vives[i]; b.r += b.v; let ok = true; while (ok && b.r >= 1) { b.r--; ok = pousser(b); } if (ok) gardes.push(b); } for (let i = n; i < vives.length; i++) gardes.push(vives[i]); vives = gardes; } };
+  o.germes({ al, nor, log, germer, e: o.echelle }); croitre();
+  // dans les vides : de petites touffes, et de rares étoiles
+  const vide = (x, y, r) => { for (let j = -r; j <= r; j += 3) for (let i = -r; i <= r; i += 3) { if (i * i + j * j > r * r) continue; const X = Math.round(x + i), Y = Math.round(y + j); if (X >= 0 && Y >= 0 && X < l && Y < h && pris[Y * l + X]) return false; } return true; };
+  for (const [essais, rayon, e, L] of o.vides) for (let k = 0; k < essais; k++) { const x = al() * l, y = al() * h; if (!vide(x, y, rayon * o.echelle)) continue;
+    const a = al() * 6.283, bras = al() < o.etoiles ? 6 : 1 + Math.floor(al() * 2.4), ee = o.echelle * e * (0.8 + 0.4 * al());
+    for (let i = 0; i < bras; i++) germer(x, y, a + i * (bras === 6 ? 1.0472 : 2.6), 1, ee, log(L * o.echelle, 0.4), 1);
+    croitre(); }
+  return arete;
+}
+/** Le givre d'un verre, en image. forme.cadre : gauche, bas, droite, haut ; forme.contour : les bords d'où partent les tiges, en unités de la scène ; forme.bord(x, y) : 0 au milieu, 1 au bord. */
+function pousserGivre(forme) {
+  const D = GIVRE_DENSITE, [gauche, pied, droite, sommet] = forme.cadre, l = Math.round((droite - gauche) * D), h = Math.round((sommet - pied) * D), N = l * h;
+  // la première ligne de l'image est le bas du verre
+  const X = (x) => (x - gauche) * D, Y = (y) => (y - pied) * D, xy = (i) => [(i % l) / D + gauche, Math.floor(i / l) / D + pied];
+  const bords = (pas, longueur, ecart) => ({ al, nor, log, germer, e }) => forme.contour.forEach(([x0, y0, x1, y1, force = 1]) => {
+    const L = Math.hypot(x1 - x0, y1 - y0) * D, a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2; // l'intérieur est à gauche du trait
+    for (let p = al() * pas * Math.min(1, L / pas); p < L; p += log(pas, 0.6)) germer(X(x0) + ((x1 - x0) * D * p) / L, Y(y0) + ((y1 - y0) * D * p) / L, a + nor() * ecart, 1, e * log(1, 0.3), log(longueur, 0.55) * force, 0.75 + 0.5 * al());
+  });
+  const fines = fougeres(l, h, { graine: forme.graine, echelle: 1.05, courbe: 0.0045, rameaux: 0.05, etoiles: 0.03, germes: bords(34, 190, 0.6), vides: [[900, 16, 1.25, 120], [2600, 9, 1, 60], [9000, 5, 0.75, 26]] });
+  const grandes = fougeres(l, h, { graine: forme.graine + 1, echelle: 1.75, courbe: 0.004, rameaux: 0.1, etoiles: 0.3, germes: bords(135, 640, 0.5), vides: [[60, 34, 0.95, 46], [160, 20, 0.62, 22]] });
+  let g = 3; const hasard = () => { const a = new Float32Array(N); for (let i = 0; i < N; i++) { g = (Math.imul(g, 1103515245) + 12345) & 0x7fffffff; a[i] = g / 0x7fffffff; } return a; };
+  const douxA = flouter(fines, l, h, 4), douxB = flouter(grandes, l, h, 5), massB = flouter(grandes, l, h, 11), ombre = flouter(grandes, l, h, 26), pile = hasard(), grain = flouter(pile, l, h, 1), nues = flouter(hasard(), l, h, 70);
+  let bas = 9, haut = 0; for (const v of nues) { if (v < bas) bas = v; if (v > haut) haut = v; }
+  const borne = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), couvre = massB.map((v) => borne(v * 5.5)), relief = new Float32Array(N), image = new ImageData(l, h);
+  for (let i = 0; i < N; i++) relief[i] = fines[i] * 0.42 * (1 - couvre[i] * 0.85) + douxA[i] * 0.9 * (1 - couvre[i] * 0.8) + grandes[i] * 0.62 + douxB[i] * 1.5 + massB[i] * 2.2;
+  for (let i = 0; i < N; i++) {
+    const x = i % l, y = Math.floor(i / l), c = couvre[i], bord = borne(forme.bord(...xy(i)));
+    // la lumière vient d'en haut à gauche : elle accroche un côté des nervures, l'autre reste dans l'ombre
+    const gx = relief[y * l + Math.min(l - 1, x + 1)] - relief[y * l + Math.max(0, x - 1)], gy = relief[Math.min(h - 1, y + 1) * l + x] - relief[Math.max(0, y - 1) * l + x], jour = gx * 0.6 - gy * 0.8;
+    let k = 0.16 + 0.26 * ((nues[i] - bas) / (haut - bas)) + 0.3 * bord + 0.3 * fines[i] * (1 - c * 0.85) + 0.75 * douxA[i] * (1 - c * 0.7) + 0.5 * grandes[i] + 1.45 * douxB[i] + 0.7 * massB[i] - 0.26 * (borne(ombre[i] * 6) - c) * (1 - c);
+    k = Math.max(0, (k + jour * (jour > 0 ? 0.75 : 0.6)) * (1 + 0.32 * (grain[i] - 0.5)));
+    const blanc = borne((1.12 * k) / (1 + 0.28 * k * k) * 1.2 - 0.13);
+    image.data[i * 4] = 255 * blanc; image.data[i * 4 + 1] = 255 * (0.84 + 0.08 * bord + 0.07 * blanc); image.data[i * 4 + 2] = jour > 0.2 && pile[i] > 0.985 ? 255 : 0; image.data[i * 4 + 3] = 255;
+  }
+  return image;
+}
+// la vitre de la planche : quatre bords
+const GIVRE_PLANCHE = { graine: 48, cadre: [-0.98, -1.59, 0.98, 1.59], contour: [[-0.962, -1.575, 0.962, -1.575], [0.962, -1.575, 0.962, 1.575, 0.8], [0.962, 1.575, -0.962, 1.575, 0.8], [-0.962, 1.575, -0.962, -1.575, 0.8]], bord: (x, y) => Math.pow(Math.max(Math.abs(x) / 0.962, Math.abs(y) / 1.575), 2.6) };
+// le verre de la cloche, déroulé : le pied, les deux côtés, le dôme ; le givre monte surtout du pied, là où le verre est le plus froid
+const DOME = Array.from({ length: 24 }, (_, i) => { const p = (k) => [1.86 * Math.cos((Math.PI * k) / 24), 1.86 * Math.sin((Math.PI * k) / 24)]; return [...p(i), ...p(i + 1), 0.75]; });
+const GIVRE_CLOCHE = { graine: 33, cadre: [-1.95, -1.22, 1.95, 2.1], contour: [[-1.86, -1.18, 1.86, -1.18, 1.25], [1.86, -1.18, 1.86, 0, 0.75], ...DOME, [-1.86, 0, -1.86, -1.18, 0.75]], bord: (x, y) => Math.pow(Math.max((y > 0 ? Math.hypot(x, y) : Math.abs(x)) / 1.86, y < 0 ? 0.35 - y * 0.55 : 0), 2.6) };
+
 const aces = (x) => { const v = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14); return v < 0 ? 0 : v > 1 ? 1 : v; };
 const srgb = (x) => (x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
 
@@ -556,13 +644,14 @@ window.rendre = async (t) => {
   gl.activeTexture(gl.TEXTURE1);
   if (FRAGMENTS[t.scene] === FICHE) texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fiche(), gl.LINEAR);
   if (FRAGMENTS[t.scene] === PLANCHE) texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fichePlanche(), gl.LINEAR);
+  if (/givre$/.test(t.scene)) { const forme = FRAGMENTS[t.scene] === FICHE ? GIVRE_CLOCHE : GIVRE_PLANCHE; gl.activeTexture(gl.TEXTURE2); texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pousserGivre(forme), gl.LINEAR); gl.uniform4f(u('uCadre'), ...forme.cadre); }
   gl.activeTexture(gl.TEXTURE0);
   const acc = [0, 1].map(() => { const x = texture(gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return { x, f }; });
   const c = t.camera;
   gl.uniform2f(u('uRes'), t.largeur, t.hauteur); gl.uniform2f(u('uHalf'), c.demi[0], c.demi[1]); gl.uniform2f(u('uShift'), ...(c.decalage ?? [0, 0]));
   gl.uniform3f(u('uCam'), ...c.pos); gl.uniform3f(u('uR'), ...c.droite); gl.uniform3f(u('uU'), ...c.haut); gl.uniform3f(u('uF'), ...c.avant);
   gl.uniform1i(u('uOct'), 5); gl.uniform1i(u('uN'), 4); gl.uniform1i(u('uM'), 230); gl.uniform1i(u('uE'), 6);
-  gl.uniform1i(u('uGivre'), /givre$/.test(t.scene) ? 1 : 0); gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1);
+  gl.uniform1i(u('uGivre'), /givre$/.test(t.scene) ? 1 : 0); gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1); gl.uniform1i(u('uGel'), 2);
   gl.viewport(0, 0, t.largeur, t.hauteur); gl.enable(gl.SCISSOR_TEST);
   const cote = t.tuile ?? 256, un = new Float32Array(4);
   for (let s = 0; s < t.echantillons; s++) {
