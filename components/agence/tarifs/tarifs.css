@@ -1,15 +1,19 @@
 /* ============================================================
    TARIFS : une salle de marbre très haute, que l'on descend des voûtes jusqu'au sol (25/12/2026). Préfixe ta-.
+   Chaque pièce finit au bord poli de son sol : c'est lui qui fait passer à l'étage du dessous.
    ============================================================ */
+.ta-ligne { display: block; }
 
 /* ---------- la voûte ---------- */
-.li section.ta-voute { display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 17svh; text-align: center; }
+.li section.ta-voute { display: grid; align-items: center; overflow: clip; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 17svh; text-align: center; }
 .ta-voute__texte { display: grid; justify-items: center; gap: clamp(16px, 3.4svh, 40px); }
-.ta-ligne { display: block; }
 .ta-voute .li-texte { max-width: 35em; color: var(--li-nuit); }
 
 /* ---------- le mur des prix ---------- */
-.li section.ta-mur { padding: calc(var(--li-air) + 4svh) var(--li-marge) var(--li-air); }
+.li section.ta-mur { overflow: clip; padding: calc(var(--li-air) + 6svh) var(--li-marge) calc(var(--li-image) * 0.16 + var(--li-air)); background: #dcd7e2; }
+.ta-mur__haut { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+.ta-mur__sol { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+.li-fond.ta-mur__drap { left: calc(50% - var(--li-image) / 2); width: calc(var(--li-image) * 0.25); transform: none; }
 .ta-mur__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(26px, 5.4svh, 60px); }
 /* un trait gravé dans la pierre : l'ombre, puis l'arête éclairée */
 .li a.ta-prix {
@@ -35,8 +39,29 @@
 .ta-mur__note { max-width: 46em; padding-top: clamp(18px, 3.2svh, 34px); border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
 .ta-mur__note strong { font-weight: 650; color: var(--li-nuit); }
 
+/* ---------- la nuit : un texte sous chaque arche, dans leur mesure exacte ---------- */
+.li section.ta-nuit { min-height: calc(var(--li-image) * 0.6363); padding: clamp(56px, calc(var(--li-image) * 0.06), 170px) 0 0; background: #0f1330; }
+.ta-nuit h2 { padding: 0 var(--li-marge); text-align: center; }
+.ta-nuit ul { position: absolute; top: calc(var(--li-image) * 0.262); left: 50%; display: grid; grid-template-columns: repeat(3, 1fr); width: calc(var(--li-image) * 0.8727); transform: translateX(-50%); }
+.ta-nuit li { display: grid; gap: clamp(8px, 1.4svh, 18px); justify-self: center; align-content: start; width: calc(var(--li-image) * 0.193); text-align: center; }
+.ta-nuit h3 { font-size: clamp(21px, 1.55vw, 40px); font-weight: 400; line-height: 1.2; }
+
+/* ---------- entre les draps ---------- */
+.li section.ta-draps { overflow: clip; padding: var(--li-air) clamp(24px, 19vw, 540px) calc(var(--li-image) * 0.15 + var(--li-air) * 0.8); background: #dcd7e2; }
+.ta-draps h2 { text-align: center; margin-bottom: clamp(30px, 6svh, 70px); }
+.ta-draps ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4.6vw, 120px); }
+.ta-draps li { padding: clamp(15px, 2.5svh, 30px) 0; border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+.ta-draps h3, .ta-eau h3 { margin-bottom: 6px; font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+.ta-draps .li-texte a { color: var(--li-nuit); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---------- le sol, presque de l'eau ---------- */
+.li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.2); background: linear-gradient(#e2dfe8, var(--li-perle)); }
+.ta-eau .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); }
+.ta-eau__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
+.ta-eau ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 5svh, 60px) clamp(36px, 6vw, 160px); }
+
 @media (max-width: 767px) {
-  .ta-mur__tete { grid-template-columns: minmax(0, 1fr); }
+  .ta-mur__tete, .ta-eau__tete, .ta-draps ul, .ta-eau ul { grid-template-columns: minmax(0, 1fr); }
   .li a.ta-prix { grid-template-columns: minmax(0, 1fr) 26px; row-gap: 10px; }
   .ta-prix__quoi { grid-column: 1 / -1; }
   .ta-prix__combien { justify-items: start; text-align: left; }

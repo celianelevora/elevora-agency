@@ -20,7 +20,7 @@ const CSS = `
   display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
 .crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, var(--cream) 34%, rgba(234,233,238,.72) 62%, rgba(234,233,238,.2) 100%),
-    url('${fondUrl('produit-accueil-entete')}') 100% 22% / auto 190% no-repeat; }
+    url('${fondUrl('produit-accueil-entete')}') 100% 13% / auto 190% no-repeat; }
 @media (min-width: 621px) { .crm-tcard { padding-right: clamp(40px, 26%, 300px); } }
 .crm-tcard__title { font-family: var(--serif); font-weight: 500; font-size: clamp(24px,2.6vw,32px); letter-spacing: -0.01em; color: var(--ink); margin: 0; }
 .crm-tcard__hook { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-soft); }
@@ -28,9 +28,14 @@ const CSS = `
 .crm-tcard__ttc { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
 .crm-tcard__text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
 .crm-tcard__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px;
-  border-radius: 999px; background: var(--klein); color: var(--cream); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
-  transition: background-color .25s var(--ease); }
-.crm-tcard__btn:hover { background: var(--klein-deep); }
+  border-radius: 999px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  /* le même relief que le bouton rose commun (bouton-rose.css), en bleu */
+  background: linear-gradient(135deg, #2c67aa 0%, #1b4f8a 48%, #103560 100%); border: 1px solid rgba(255,255,255,.36); text-shadow: 0 1px 1px rgba(6,24,54,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.44), inset 0 -3px 7px rgba(5,20,46,.42), 0 14px 28px -10px rgba(20,62,116,.6), 0 0 38px -10px rgba(78,136,204,.5);
+  transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .35s cubic-bezier(.16,1,.3,1), filter .3s ease; }
+.crm-tcard__btn:hover { filter: brightness(1.07); transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 7px rgba(5,20,46,.46), 0 20px 36px -12px rgba(20,62,116,.68), 0 0 52px -8px rgba(78,136,204,.6); }
+.crm-tcard__btn:active { transform: translateY(1px) scale(.985); filter: brightness(.97); box-shadow: inset 0 3px 8px rgba(5,20,46,.5), 0 6px 14px -8px rgba(20,62,116,.6); }
 .crm-tcard__btn:focus-visible { outline: 2px solid var(--klein); outline-offset: 3px; }
 @media (max-width: 620px) {
   .crm-tcard { grid-template-columns: 1fr; }
@@ -38,7 +43,7 @@ const CSS = `
     url('${fondUrl('produit-accueil-entete', 'mobile')}') center bottom / cover no-repeat; }
   .crm-tcard__btn { width: 100%; white-space: normal; }
 }
-@media (prefers-reduced-motion: reduce) { .crm-tcard__btn { transition-duration: .15s; } }
+@media (prefers-reduced-motion: reduce) { .crm-tcard__btn { transition: filter .15s ease; } .crm-tcard__btn:hover, .crm-tcard__btn:active { transform: none; } }
 `;
 
 export default async function CrmTarifCard() {

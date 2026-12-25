@@ -13,9 +13,31 @@ const OLIVIER = [
 ];
 // hors champ, devant le mur des prix : on n'en voit que l'ombre
 const OMBRES = [
-  { o: [2.3, 1.1, 5.4], d: [-0.8, -0.45, 0.05], l: 3.1, e: 1.35, r: 0.02, tombe: 0.03 },
-  { o: [2.4, 0.2, 5.2], d: [-0.85, -0.2, 0.05], l: 2.4, e: 1.3, r: 0.018, tombe: 0.03 },
+  { o: [-0.9, 0.55, 5.3], d: [-0.9, -0.32, 0.05], l: 2.6, e: 1.35, r: 0.02, tombe: 0.03 },
+  { o: [-0.8, -0.45, 5.1], d: [-0.95, -0.12, 0.05], l: 1.9, e: 1.3, r: 0.018, tombe: 0.03 },
 ];
 const nef = (reste) => ({ lieu: 'nef', exposition: 1.5, saturation: 1.15, debruit: 0.5, branches: OLIVIER, ombres: OMBRES, defines: { SOCLE: 'vec3(-3.5,0.,2.35)' }, pose: { image: BUSTE, pied: [-3.5, 0.105, 2.35], hauteur: 2.55, eclat: 1.75 }, ...reste });
-TACHES['tarifs-voute'] = nef({ largeur: 2752, hauteur: 1835, echantillons: 110, camera: fenetre(0.72, 0.725, -0.235), vers: 'public/agence/lieux/tarifs-voute.webp' });
-TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 2848, echantillons: 110, debruit: 0.22, camera: { ...fenetre(0.72, -0.235, -1.725), lentille: [0, 6] }, vers: 'public/agence/lieux/tarifs-mur.webp' });
+// deux plans pour l'ouverture : la nef au loin, puis le balcon avec la statue et l'olivier, sur fond transparent
+TACHES['tarifs-nef'] = nef({ largeur: 2752, hauteur: 1960, echantillons: 100, camera: fenetre(0.72, 0.79, -0.2356), branches: [], pose: null, defines: { FOND: '1' }, vers: 'public/agence/lieux/tarifs-nef.webp' });
+TACHES['tarifs-balcon'] = nef({ largeur: 2752, hauteur: 1376, echantillons: 100, camera: fenetre(0.72, 0.485, -0.235), defines: { SOCLE: 'vec3(-3.5,0.,2.35)', SEUL: 'id==2.||id==3.||id==5.||id==6.||id>=20.' }, vers: 'public/agence/lieux/tarifs-balcon.webp' });
+// épreuve des deux plans ensemble
+TACHES['tarifs-voute'] = nef({ largeur: 2752, hauteur: 1835, echantillons: 100, camera: fenetre(0.72, 0.725, -0.235), vers: 'public/agence/lieux/tarifs-voute.webp' });
+TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 1720, echantillons: 100, debruit: 0.16, camera: { ...fenetre(0.72, -0.235, -1.135), lentille: [0, 6] }, vers: 'public/agence/lieux/tarifs-mur.webp' });
+/* les étages du dessous : même distance au mur, même échelle, l'oeil à hauteur de chaque sol */
+const etage = ({ haut, bas, oeil = 1.35, ...reste }) => ({ lieu: 'etage', exposition: 1.5, saturation: 1.15, debruit: 0.2, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / 1.44), echantillons: 100,
+  camera: { pos: [0, oeil, 5.9], lentille: [0, 6], demi: [0.72, (haut - bas) / 2], decalage: [0, (haut + bas) / 2] }, ...reste });
+TACHES['tarifs-sol-des-prix'] = etage({ haut: 0.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.95' }, vers: 'public/agence/lieux/tarifs-sol-des-prix.webp' });
+// le drap de gauche, seul, sur fond transparent : il se pose au même endroit et monte aussi haut que la pièce
+TACHES['tarifs-drap'] = { ...etage({ haut: 1.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.95', SEUL: 'id==8.' }, vers: 'public/agence/lieux/tarifs-drap.webp' }), largeur: 688,
+  camera: { pos: [0, 1.35, 5.9], lentille: [0, 6], demi: [0.18, 0.8425], decalage: [-0.54, 0.4575] } };
+TACHES['tarifs-draps'] = etage({ haut: 0.62, bas: -0.42, oeil: 1.6, defines: { FORCE: '1.', DRAP_G: '1.05', DRAP_D: '1.05', TACHE: 'vec4(.9,2.3,1.5,1.6)' }, vers: 'public/agence/lieux/tarifs-draps.webp' });
+TACHES['tarifs-eau'] = nef({ largeur: 2752, hauteur: 1500, echantillons: 100, camera: { pos: [0, -3.2, 12], lentille: [0.02, 9], demi: [0.72, 0.3925], decalage: [0, 0.10] }, defines: { SOL: '-4.6' }, pose: null, ombres: [],
+  branches: [{ o: [6.6, -1.6, 4.6], d: [-0.9, 0.5, 0.05], l: 2.6, e: 1.0, r: 0.018, tombe: 0.03 }, { o: [6.6, -0.8, 4.4], d: [-0.85, 0.6, 0.1], l: 2.0, e: 0.95, r: 0.016, tombe: 0.03 }], vers: 'public/agence/lieux/tarifs-eau.webp' });
+
+/* Une rangée d'arches vue de face : la nuit de Tarifs, puis deux moments de CRM/ERP. */
+const arches = ({ defines, ...reste }) => ({ lieu: 'arches', exposition: 1.4, debruit: 0.4, largeur: 2752, hauteur: 1500, echantillons: 100,
+  camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.414], decalage: [0, -0.006] },
+  defines: { FORCE: '1.', LUEUR: '1.', FOND_CLAIR: '.62', TEINTE_G: 'vec3(1.35,1.0,1.08)', TEINTE_D: 'vec3(1.35,1.0,1.08)', ...defines }, ...reste });
+TACHES['tarifs-nuit'] = arches({ hauteur: 1751, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.4835], decalage: [0, 0.0165] }, exposition: 1.9, saturation: 1.1, defines: { NUIT: '1', NOMBRE: '1.', ESPACE: '4.2', DEMI: '1.62', NAISS: '2.5', BORD: '5.', SANS_CORNICHE: '1' }, vers: 'public/agence/lieux/tarifs-nuit.webp' });
+TACHES['crm-arches'] = arches({ defines: { 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '3.5', DEMI: '1.12', NAISS: '2.75', LUMIERE: 'vec3(.20,.46,-.86)' }, vers: 'public/agence/lieux/crm-arches.webp' });
+TACHES['crm-portes'] = arches({ defines: { NOMBRE: '1.', 'OUVERTE(i)': '(i<1.)', DECAL: '-3.', ESPACE: '6.', DEMI: '1.9', NAISS: '2.6', 'TEINTE_G': 'vec3(.80,1.05,1.55)', TEINTE_D: 'vec3(1.60,1.0,1.18)' }, vers: 'public/agence/lieux/crm-portes.webp' });

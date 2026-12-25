@@ -6,7 +6,8 @@ import Fond from '@/components/agence/lieux/Fond';
 export default function Voute() {
   return (
     <section className="li-piece ta-voute">
-      <Fond src="/agence/lieux/tarifs-voute.webp" largeur={2752} hauteur={1835} bord="bas" vite />
+      <Fond src="/agence/lieux/tarifs-nef.webp" largeur={2752} hauteur={1960} bord="bas" tailles={[1600]} vite className="li-loin" />
+      <Fond src="/agence/lieux/tarifs-balcon.webp" largeur={2752} hauteur={1376} bord="bas" tailles={[1600]} vite />
       <Revele className="ta-voute__texte">
         <h1 data-revele="lignes">
           <Mots texte="Le juste prix," /> <span className="li-accent ta-ligne"><Mots texte="annoncé d’avance." /></span>
