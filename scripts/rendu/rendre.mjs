@@ -33,6 +33,8 @@ function partie(c, u0, v0, du, dv) {
 // le parvis (partie « pour qui ») : même axe horizontal ; 250 pixels pour un mètre, le dessus du piédestal à la ligne 1380
 const PARVIS = { pos: [0, 1.6, 30], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [0.12, 0.1333], decalage: [0, -0.0027] };
 const BLOC = { pos: [0, 2.4, 20], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [0.25, 0.225], decalage: [0, -0.3175] };
+// le chantier de la colonne (partie « méthode ») : de trois quarts, verticales droites
+const CHANTIER = { pos: [-19.5, 5.6, 17], avant: [0.24, 0, -0.971], droite: [0.971, 0, 0.24], haut: [0, 1, 0], demi: [0.588, 0.33075], decalage: [0, -0.068] };
 const temple = (aube, exposition, reste) => ({ scene: 'temple', aube, exposition, echantillons: 48, debruit: 0.2, qualite: 84, ...reste });
 
 const TACHES = {
@@ -49,6 +51,27 @@ const TACHES = {
   'banc-aube': { scene: 'banc', aube: 1, exposition: 0.78, largeur: 3840, hauteur: 540, echantillons: 14, camera: partie(TEMPLE, -0.5, 0.5, 2, 0.5), vers: 'public/agence/temple/banc-aube.webp', qualite: 82 },
 };
 
+// les états du chantier (ce qui est présent)
+const chantier = (defines, reste) => temple(1, 0.62, { scene: "chantier", largeur: 1920, hauteur: 1080, echantillons: 32, camera: CHANTIER, defines: { POSES: 0, ...defines }, vers: "scripts/rendu/sources/chantier-essai.webp", qualite: 92, ...reste });
+TACHES["chantier-essai"] = chantier({ POSES: 1, SUSPENDU: 1, HAUT: "4.55", ATTENTE: 1, OUTILS: 1, TRACE: 1 });
+/* Les images du site, puis scripts/rendu/chantier.mjs les assemble. Sources : scripts/rendu/sources (hors du site). */
+const ETATS = {
+  0: { CASSE: 1, SANSCORDE: 1 },
+  1: { TRACE: 1, SANSCORDE: 1 },
+  2: { TRACE: 1, OUTILS: 1, SANSCORDE: 1 },
+  attente: { TRACE: 1, OUTILS: 1, ATTENTE: 1, SANSCORDE: 1 },
+  3: { TRACE: 1, OUTILS: 1, POSES: 1, SANSCORDE: 1 },
+  4: { TRACE: 1, OUTILS: 1, POSES: 2, SANSCORDE: 1 },
+  5: { TRACE: 1, OUTILS: 1, POSES: 3, SANSCORDE: 1 },
+  6: { TRACE: 1, OUTILS: 1, POSES: 4, SANSCORDE: 1 },
+  7: { TRACE: 1, OUTILS: 1, POSES: 4, CHAPITEAU: 1, SANSCORDE: 1 },
+  8: { TRACE: 1, OUTILS: 1, POSES: 4, CHAPITEAU: 1, SANSCORDE: 1, CHAUD: 1 },
+};
+// les pièces qui volent : seules dans l'image (SEUL), l'élingue comprise, à leur place finale
+for (let j = 0; j < 4; j++) ETATS['piece-' + j] = { POSES: j, SUSPENDU: j, HAUT: (2.12 + j * 1.06).toFixed(2), SEUL: 10 + j, SANSCORDE: 1 };
+ETATS['piece-4'] = { POSES: 4, CHAPITEAU: 1, SEUL: 14, SANSCORDE: 1 };
+for (const [n, defines] of Object.entries(ETATS)) TACHES['chantier-' + n] = chantier(defines, { largeur: 2560, hauteur: 1440, vers: 'scripts/rendu/sources/chantier/' + n + '.png', png: true, ...(defines.SEUL ? { echantillons: 24 } : {}) });
+
 const noms = (process.argv[2] ?? '').split(',').filter((n) => TACHES[n]);
 if (!noms.length) { console.log('tâches : ' + Object.keys(TACHES).join(', ')); process.exit(1); }
 const apercu = process.argv.includes('--apercu');
@@ -61,13 +84,14 @@ try {
   await page.goto((process.env.RENDU_BASE || 'http://localhost:3000') + '/elevora-crm/securite', { waitUntil: 'load' });
   await page.addScriptTag({ path: path.join(ici, 'traceur.js') });
   for (const n of noms) {
-    const { vers, qualite, saturation = 1, ...t } = TACHES[n];
+    const { vers, qualite, saturation = 1, png: sansPerte, ...t } = TACHES[n];
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: Math.max(6, Math.round(t.echantillons / 6)) });
     const debut = Date.now();
     const png = Buffer.from((await page.evaluate((x) => window.rendre(x), t)).split(',')[1], 'base64');
     const fichier = apercu || sortie ? path.join(sortie ?? ici, n + '.webp') : path.join(racine, vers);
     fs.mkdirSync(path.dirname(fichier), { recursive: true });
-    await sharp(png).modulate({ saturation }).webp({ quality: qualite, alphaQuality: 92, effort: 5 }).toFile(fichier);
+    // une source qui sera retouchée reste sans perte
+    await (sansPerte && !apercu ? sharp(png).png() : sharp(png).modulate({ saturation }).webp({ quality: qualite, alphaQuality: 92, effort: 5 })).toFile(fichier);
     await deriver(n, fichier, qualite);
     console.log(n, t.largeur + 'x' + t.hauteur, t.echantillons, 'passages', Math.round((Date.now() - debut) / 1000) + ' s', Math.round(fs.statSync(fichier).size / 1024) + ' Ko', fichier);
   }
