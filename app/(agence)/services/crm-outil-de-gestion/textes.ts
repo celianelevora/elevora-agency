@@ -72,7 +72,7 @@ export const RAISONS = {
     { titre: 'Vous décidez ce qu’il fait', texte: 'Chaque écran, chaque champ, chaque automatisation répond à un besoin que vous avez validé.' },
     {
       titre: 'Le code et les données vous appartiennent',
-      texte: 'Après paiement intégral du prix, les droits sur le code source vous sont cédés. La base de données est un projet dédié\u00a0; les copies et les fichiers sont en Suisse. Si l’abonnement s’arrête, le code source et les accès vous sont remis sur votre demande.',
+      texte: 'Après paiement intégral du prix, les droits sur le code source vous sont cédés. La base de données est un projet dédié\u00a0; les copies et les fichiers sont en Suisse. Si vous nous quittez, le code source et les accès vous sont remis sur votre demande.',
     },
   ],
 } as const;
@@ -85,11 +85,13 @@ export const PRIX = {
     'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme.',
     '30\u00a0% à la signature, le solde à la livraison, sauf autre échéancier prévu au devis.',
   ],
+  /** Les CGV (article 10) ajoutent un abonnement annuel pour l'hébergement et la maintenance, que Célian a choisi le 17/12
+   *  de ne pas afficher ici : ne jamais écrire « tout est compris » ni compter l'hébergement dans cette liste. */
   compris: {
-    titre: 'Tout est compris',
+    titre: 'Compris dans le projet',
     points: [
       'Audit et cadrage de vos process', 'Maquettes validées avant le code', 'Modules développés sur mesure',
-      'Tableau de bord de pilotage', 'Migration de vos données', 'Copies et fichiers hébergés en Suisse',
+      'Tableau de bord de pilotage', 'Migration de vos données',
       'Code source remis, selon nos CGV', 'Formation de vos équipes', 'Suivi 30 jours',
     ],
   },
