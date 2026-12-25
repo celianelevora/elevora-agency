@@ -14,7 +14,7 @@ import NichePrix from '@/components/agence/crm/NichePrix';
 import Niches from '@/components/agence/crm/Niches';
 import Portes from '@/components/agence/crm/Portes';
 import CrmCrossLink from '@/components/CrmCrossLink';
-import { COMPARAISON, ETAPES, FIN, GALERIE, MODULES, PRIX, QUESTIONS, RAISONS } from './textes';
+import { COMPARAISON, ETAPES, GALERIE, MODULES, PRIX, QUESTIONS, RAISONS } from './textes';
 
 export default function CrmClient() {
   return (
@@ -33,7 +33,7 @@ export default function CrmClient() {
         <Galerie id="raisons" {...RAISONS} {...GALERIE} />
 
         {/* 5 — Combien ça coûte */}
-        <NichePrix id="prix" titre={PRIX.titre} ht={PRIX.ht} notes={[...PRIX.notes, FIN.texte]} compris={PRIX.compris}>
+        <NichePrix id="prix" titre={PRIX.titre} ht={PRIX.ht} notes={PRIX.notes} compris={PRIX.compris}>
           <BoutonRose href={PRIX.action.href}>{PRIX.action.texte}</BoutonRose>
           <Link href="/demarrer-un-projet" className="cr-lien">Démarrer un projet</Link>
         </NichePrix>

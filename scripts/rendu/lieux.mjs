@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const sharp = require('sharp');
 
 // le haut ou le bas de l'image s'efface : [hauteur en %, opacité]. Dans l'image plutôt que par un masque CSS, bien plus lourd en défilant
-const fondre = async (image, l, h, arrets) => sharp(image).ensureAlpha().composite([{ blend: 'dest-in', input: await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1000"><linearGradient id="f" x2="0" y2="1">${arrets.map(([p, a]) => `<stop offset="${p}%" stop-color="#fff" stop-opacity="${a}"/>`).join('')}</linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`)).resize(l, h, { fit: 'fill', kernel: 'cubic' }).png().toBuffer() }]).png().toBuffer(); // (un dessin de plus de 2000 px de haut serait fait par tranches, avec une jointure visible)
+const fondre = async (image, l, h, arrets) => sharp(image).ensureAlpha().composite([{ blend: 'dest-in', input: await sharp(await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1000"><linearGradient id="f" x2="0" y2="1">${arrets.map(([p, a]) => `<stop offset="${p}%" stop-color="#fff" stop-opacity="${a}"/>`).join('')}</linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`)).png().toBuffer()).resize(l, h, { fit: 'fill', kernel: 'cubic' }).png().toBuffer() }]).png().toBuffer(); // (un dessin de plus de 2000 px de haut serait fait par tranches, avec une jointure visible)
 
 const noms = (process.argv[2] ?? '').split(',').filter((n) => TACHES[n]);
 if (!noms.length) { console.log('tâches : ' + Object.keys(TACHES).join(', ')); process.exit(1); }

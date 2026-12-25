@@ -18,8 +18,8 @@ const OMBRES = [
 ];
 // les mêmes, plus écartées l'une de l'autre
 const OMBRES_MUR = [
-  { o: [-0.7, 0.75, 5.2], d: [-0.92, -0.30, 0.02], l: 2.7, e: 1.25, r: 0.018, tombe: 0.03 },
-  { o: [-0.5, -0.75, 5.0], d: [-0.97, -0.16, 0.02], l: 1.7, e: 1.1, r: 0.016, tombe: 0.03 },
+  { o: [-1.0, 0.72, 5.2], d: [-0.92, -0.30, 0.02], l: 2.7, e: 1.25, r: 0.018, tombe: 0.03 },
+  { o: [-0.75, -0.80, 5.0], d: [-0.97, -0.16, 0.02], l: 1.8, e: 1.1, r: 0.016, tombe: 0.03 },
 ];
 const nef = (reste) => ({ lieu: 'nef', exposition: 1.5, saturation: 1.15, debruit: 0.5, branches: OLIVIER, ombres: OMBRES, defines: { SOCLE: 'vec3(-3.5,0.,2.35)' }, pose: { image: BUSTE, pied: [-3.5, 0.105, 2.35], hauteur: 2.55, eclat: 1.75 }, ...reste });
 // deux plans pour l'ouverture : la nef au loin, puis le balcon avec la statue et l'olivier, sur fond transparent
@@ -28,7 +28,7 @@ TACHES['tarifs-balcon'] = nef({ largeur: 2752, hauteur: 1376, echantillons: 100,
 // épreuve des deux plans ensemble
 TACHES['tarifs-voute'] = nef({ largeur: 2752, hauteur: 1835, echantillons: 100, camera: fenetre(0.72, 0.725, -0.235), vers: 'public/agence/lieux/tarifs-voute.webp' });
 // le mur entier, jusque derrière le sol des prix ; un soleil plus net, pour que l'ombre des feuilles se lise
-TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 3164, echantillons: 100, debruit: 0.16, camera: { ...fenetre(0.72, -0.235, -1.89), lentille: [0, 6] }, ombres: OMBRES_MUR, defines: { SOCLE: 'vec3(-3.5,0.,2.35)', PENOMBRE: '.013', FENETRE: '1.24' }, pose: null, fondu: [[90, 1], [100, 0]], largeurs: [1600], vers: 'public/agence/lieux/tarifs-mur.webp' });
+TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 3164, echantillons: 100, debruit: 0.16, camera: { ...fenetre(0.72, -0.235, -1.89), lentille: [0, 6] }, ombres: OMBRES_MUR, defines: { SOCLE: 'vec3(-3.5,0.,2.35)', PENOMBRE: '.013', FENETRE: '1.24', JOINTS: '.25' }, pose: null, fondu: [[90, 1], [100, 0]], largeurs: [1600], vers: 'public/agence/lieux/tarifs-mur.webp' });
 /* les étages du dessous : même distance au mur, même échelle, l'oeil à hauteur de chaque sol */
 const etage = ({ haut, bas, oeil = 1.35, ...reste }) => ({ lieu: 'etage', exposition: 1.5, saturation: 1.15, debruit: 0.2, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / 1.44), echantillons: 100,
   camera: { pos: [0, oeil, 5.9], lentille: [0, 6], demi: [0.72, (haut - bas) / 2], decalage: [0, (haut + bas) / 2] }, ...reste });
@@ -61,4 +61,4 @@ TACHES['crm-portes'] = etage({ lieu: 'portes', haut: 0.475, bas: -0.465, oeil: 1
 // la galerie, la nuit : trois écrans encadrés (les mêmes que dans la page, pour leur reflet dans le sol)
 TACHES['crm-galerie'] = etage({ lieu: 'galerie', haut: 0.534, bas: -0.38, oeil: 1.5, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'scripts/rendu/sources/crm-galerie.webp', ciel: true }, defines: { FORCE: '1.', BORD: '1.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-galerie.webp' });
 // la niche du prix, au bord du bassin
-TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.56, bas: -0.47, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '2.45' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
+TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.56, bas: -0.47, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '1.9' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
