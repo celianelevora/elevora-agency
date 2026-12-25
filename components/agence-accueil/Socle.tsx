@@ -27,6 +27,11 @@ export default function Socle() {
   return (
     <section className="ga-place ga-sombre" id="projet" aria-labelledby="ga-place-titre">
       <Soir />
+      {/* le bas du mur d’où l’on vient : la corniche se découpe sur le ciel, on passe derrière */}
+      <div className="ga-corniche" aria-hidden="true">
+        <span />
+        <i />
+      </div>
       <div className="ga-place__tete">
         <h2 id="ga-place-titre">La place est prête.</h2>
         <p className="ga-texte">Il ne manque que votre nom sur la pierre.</p>
