@@ -1,0 +1,38 @@
+/* ============================================================
+   LES LIEUX DE L'AGENCE (25/12/2026). Une page = un endroit que l'on traverse ; une partie = une pièce, avec sa lumière.
+   Les images sont calculées par scripts/rendu/lieux.mjs. Ici : les couleurs, les tailles et la pose des images.
+   Tailles : 1508 x 685 (portable de Célian) d'abord, puis 2752 x 1032. Préfixe li- : rien n'est touché ailleurs.
+   ============================================================ */
+.li {
+  --li-perle: #e9e6ed;
+  --li-nuit: #1a1a2e;
+  --li-encre: #3b3946;
+  --li-framboise: #c0205f;
+  --li-bleu: #1b4f8a;
+  --li-marge: clamp(24px, 7.4vw, 220px);
+  --li-air: clamp(64px, 13svh, 150px);
+  --li-trait: rgba(26, 26, 46, 0.2);
+  --li-entete: 76px;
+  --li-serif: var(--font-playfair), 'Noto Serif Display', Georgia, serif;
+  --li-sans: var(--font-montserrat), 'Montserrat', Arial, sans-serif;
+  /* la largeur des grandes images : toute la page, ou davantage quand l'écran est haut, pour que la pièce le remplisse */
+  --li-image: max(100vw, 150svh);
+  position: relative; overflow-x: clip;
+  margin-top: calc(var(--li-entete) * -1);
+  font-family: var(--li-sans); color: var(--li-nuit); background: var(--li-perle);
+}
+.li section { margin: 0; padding: 0; }
+.li-piece { position: relative; isolation: isolate; }
+.li :is(h1, h2, h3) { margin: 0; padding: 0; max-width: none; font-family: var(--li-serif); font-weight: 300; letter-spacing: 0; color: inherit; text-wrap: balance; }
+:where(.li) :is(p, ul, ol, figure) { margin: 0; padding: 0; }
+:where(.li) :is(ul, ol) { list-style: none; }
+.li h1 { font-size: clamp(42px, min(4.8vw, 10.6svh), 124px); line-height: 1.08; }
+.li h2 { font-size: clamp(34px, min(3.2vw, 7.1svh), 84px); line-height: 1.12; }
+.li-accent { font-style: italic; color: var(--li-framboise); }
+.li-texte { font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.6; font-weight: 500; color: var(--li-encre); text-wrap: pretty; }
+.li a:focus-visible { outline: 3px solid var(--li-bleu); outline-offset: 5px; border-radius: 4px; }
+
+/* une image de lieu : posée derrière la pièce, à l'échelle de la page, jamais étirée */
+.li-fond { position: absolute; z-index: -1; left: 50%; width: var(--li-image); max-width: none; height: auto; transform: translateX(-50%); pointer-events: none; }
+.li-fond--haut { top: 0; }
+.li-fond--bas { bottom: 0; }

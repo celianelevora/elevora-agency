@@ -1,4 +1,3 @@
-import Hero from "@/components/Hero";
 import CTASection from "@/components/CTASection";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
@@ -6,7 +5,10 @@ import StructuredData from "@/components/StructuredData";
 import CrmTarifCard from "@/components/CrmTarifCard";
 import { faqSchema, breadcrumbSchema, metaPage } from "@/lib/seo";
 import type { Metadata } from "next";
-import Revele from "@/components/mouvement/Revele";
+import Voute from "@/components/agence/tarifs/Voute";
+import MurDesPrix from "@/components/agence/tarifs/MurDesPrix";
+import "@/components/agence/lieux/lieux.css";
+import "@/components/agence/tarifs/tarifs.css";
 
 export const metadata: Metadata = metaPage({
   path: '/tarifs',
@@ -23,6 +25,7 @@ const PRINCIPAL = [
     desc: "Votre logiciel métier, après un audit : CRM, facturation, RH, extranet.",
     from: null,
     amount: "de 2 000 à 17 500 € HT",
+    ttc: "de 2 400 à 21 000 € TTC",
     href: "/services/crm-outil-de-gestion",
   },
 ];
@@ -33,6 +36,7 @@ const POINTS = [
     desc: "Une page, un seul objectif : convertir vos visiteurs.",
     from: "À partir de",
     amount: "500 € HT",
+    ttc: "600 € TTC",
     href: "/services/landing-page",
   },
   {
@@ -40,6 +44,7 @@ const POINTS = [
     desc: "Votre présence pro : design sur mesure, SEO natif, back-office simple.",
     from: "À partir de",
     amount: "625 € HT",
+    ttc: "750 € TTC",
     href: "/services/site-vitrine",
   },
   {
@@ -47,6 +52,7 @@ const POINTS = [
     desc: "Boutique complète : catalogue, paiement Stripe, stocks, livraison.",
     from: "À partir de",
     amount: "1 700 € HT",
+    ttc: "2 040 € TTC",
     href: "/services/site-ecommerce",
   },
   {
@@ -152,129 +158,13 @@ export default function TarifsPage() {
         ]}
       />
       <style dangerouslySetInnerHTML={{ __html: TZ_CSS }} />
+      <div className="li">
+        <Voute />
+        <MurDesPrix principal={PRINCIPAL[0]} points={POINTS}>
+          <CrmTarifCard />
+        </MurDesPrix>
+      </div>
       <div className="tarifs-page-bg">
-        <Hero
-          title={`Le juste prix,<br><span class="italic">annoncé d’avance.</span>`}
-          lead="Pas de grille rigide, pas de prix gonflé. On part de votre besoin réel, on cadre le périmètre, et on vous remet un devis ferme. Voici nos points de départ."
-          transparentBg
-          topPadding={84}
-        />
-
-        {/* Nos points de départ */}
-        <section className="tz-points">
-          <div className="container">
-            <div className="tz-head">
-              <h2 className="tz-h2">
-                <StaggerText text="Combien pour " />
-                <em><StaggerText text="votre projet ?" /></em>
-              </h2>
-              <BlurFade inView delay={0.1}>
-                <p className="tz-sub">
-                  L’outil de gestion sur mesure d’abord, l’abonnement ensuite, puis les
-                  sites et applications pour compléter. Le tarif final dépend du
-                  périmètre — on l’établit ensemble, sans coût caché.
-                </p>
-              </BlurFade>
-            </div>
-
-            <Revele className="tz-list">
-              {PRINCIPAL.map((p) => (
-                <a href={p.href} className="tz-row" key={p.name} data-revele="monte">
-                  <div className="tz-row__main">
-                    <div className="tz-row__name">{p.name}</div>
-                    <div className="tz-row__desc">{p.desc}</div>
-                  </div>
-                  <div className="tz-row__price">
-                    <div className="tz-row__pricetext">
-                      {p.from && <span className="tz-row__from">{p.from}</span>}
-                      <span
-                        className={
-                          p.from
-                            ? "tz-row__amount"
-                            : "tz-row__amount tz-row__amount--devis"
-                        }
-                      >
-                        {p.amount}
-                      </span>
-                    </div>
-                    <svg
-                      className="tz-row__arrow"
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      aria-hidden="true"
-                    >
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </div>
-                </a>
-              ))}
-            </Revele>
-
-            <Revele>
-              <div data-revele="monte">
-                <CrmTarifCard />
-              </div>
-            </Revele>
-
-            <Revele>
-              <h3 className="tz-complement" data-revele="monte">Pour compléter</h3>
-            </Revele>
-            <Revele className="tz-list">
-              {POINTS.map((p) => (
-                <a href={p.href} className="tz-row" key={p.name} data-revele="monte">
-                  <div className="tz-row__main">
-                    <div className="tz-row__name">{p.name}</div>
-                    <div className="tz-row__desc">{p.desc}</div>
-                  </div>
-                  <div className="tz-row__price">
-                    <div className="tz-row__pricetext">
-                      {p.from && <span className="tz-row__from">{p.from}</span>}
-                      <span
-                        className={
-                          p.from
-                            ? "tz-row__amount"
-                            : "tz-row__amount tz-row__amount--devis"
-                        }
-                      >
-                        {p.amount}
-                      </span>
-                    </div>
-                    <svg
-                      className="tz-row__arrow"
-                      width="22"
-                      height="22"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      aria-hidden="true"
-                    >
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </div>
-                </a>
-              ))}
-            </Revele>
-
-            <Revele>
-              <p className="tz-note" data-revele="monte">
-                <span className="tz-note__dot" aria-hidden="true" />
-                <span>
-                  Chaque projet est unique. Pour un site, on vous remet un{" "}
-                  <strong>devis gratuit et détaillé sous 5 jours</strong> après un
-                  premier échange ; pour un CRM/ERP, un premier chiffrage puis un audit.
-                </span>
-              </p>
-            </Revele>
-          </div>
-        </section>
-
         {/* Comment on fixe le prix */}
         <section className="tz-how">
           <div className="container">
