@@ -38,9 +38,10 @@ const CSS = `
 .crm-tcard__btn:active { transform: translateY(1px) scale(.985); filter: brightness(.97); box-shadow: inset 0 3px 8px rgba(5,20,46,.5), 0 6px 14px -8px rgba(20,62,116,.6); }
 .crm-tcard__btn:focus-visible { outline: 2px solid var(--klein); outline-offset: 3px; }
 @media (max-width: 620px) {
-  .crm-tcard { grid-template-columns: 1fr; }
-  .crm-tcard::before { background: linear-gradient(180deg, var(--cream) 40%, rgba(234,233,238,.75) 100%),
-    url('${fondUrl('produit-accueil-entete', 'mobile')}') center bottom / cover no-repeat; }
+  /* la statue en bandeau au-dessus du texte, même cadrage que sur ordinateur */
+  .crm-tcard { grid-template-columns: 1fr; padding-top: 172px; }
+  .crm-tcard::before { bottom: auto; height: 176px; background: linear-gradient(180deg, rgba(234,233,238,0) 58%, var(--cream) 100%), linear-gradient(90deg, var(--cream) 12%, rgba(234,233,238,.1) 60%),
+    url('${fondUrl('produit-accueil-entete')}') 100% 7% / auto 190% no-repeat; }
   .crm-tcard__btn { width: 100%; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { .crm-tcard__btn { transition: filter .15s ease; } .crm-tcard__btn:hover, .crm-tcard__btn:active { transform: none; } }
