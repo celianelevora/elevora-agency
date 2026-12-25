@@ -64,17 +64,28 @@ function Prix({ prix }: { prix: Metier['prix'] }) {
 
 /* ---------- la caméra ----------
    Une vue : zoom `s`, le point (u, v) de l'image du temple posé au point (x, y) de l'écran, et la nuit du ciel `n`
-   (1 la nuit, 0 le lever du jour). Colonnes à u = 0,228 · 0,408 · 0,592 · 0,772 ; leur pied à v = 0,57. */
+   (1 la nuit, 0 le lever du jour). Colonnes à u = 0,228 · 0,408 · 0,592 · 0,772 ; leur pied à v = 0,57. Le temple va
+   d'un bord à l'autre de son image : devant un métier, son extrémité s'arrête au milieu de l'écran et l'autre moitié
+   reste au texte (le x de chaque vue est calculé à la mesure de la scène, voir `cadrer`). */
 type Vue = { s: number; u: number; v: number; x: number; y: number; n: number };
 const MUR: Vue = { s: 15, u: 0.5, v: 0.149, x: 0.5, y: 0.5, n: 1 };
-const FACE: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 1 };
+// temple entier, posé bas : le ciel au-dessus est au titre
+const FACE: Vue = { s: 0.85, u: 0.5, v: 0.57, x: 0.5, y: 0.84, n: 1 };
 const MOMENTS: Vue[] = [
-  { s: 1.4, u: 0.228, v: 0.57, x: 0.74, y: 0.62, n: 0.94 },
-  { s: 1.16, u: 0.408, v: 0.57, x: 0.4, y: 0.49, n: 0.8 },
-  { s: 1.24, u: 0.592, v: 0.57, x: 0.62, y: 0.54, n: 0.08 },
-  { s: 1.42, u: 0.772, v: 0.57, x: 0.27, y: 0.62, n: 0 },
+  { s: 1.1, u: 0.228, v: 0.57, x: 0.7, y: 0.78, n: 0.94 },
+  { s: 1.1, u: 0.408, v: 0.57, x: 0.85, y: 0.78, n: 0.8 },
+  { s: 1.1, u: 0.592, v: 0.57, x: 0.16, y: 0.78, n: 0.08 },
+  { s: 1.1, u: 0.772, v: 0.57, x: 0.31, y: 0.78, n: 0 },
 ];
-const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 0 };
+const FIN: Vue = { ...FACE, n: 0 };
+/** De quel côté va le texte de chaque métier (le temple prend l'autre moitié). */
+const TEXTE_A_DROITE = [false, false, true, true];
+/** Pose chaque vue pour que l'extrémité du temple, côté texte, tombe au milieu de l'écran. `part` : W / largeur. */
+function cadrer(part: number) {
+  MOMENTS.forEach((m, i) => {
+    m.x = TEXTE_A_DROITE[i] ? 0.5 - (1 - m.u) * part * m.s : 0.5 + m.u * part * m.s;
+  });
+}
 /** Le défilement épinglé, en centièmes de hauteur d'écran, et le temps minimal que la caméra met à parcourir chaque
     étape (en secondes) : on recule du mur, on regarde le temple, puis chaque colonne se tient assez longtemps pour
     être lue, même en défilant d'un trait. La hauteur de la piste est dans la feuille de style. */
@@ -107,9 +118,6 @@ const RETARD = 0.11;
 const PLAFOND = Math.min(...TENUS.map(([de, a]) => a - de)) / 1;
 /** La section quitte l’écran : la caméra se range vite, sans texte. */
 const SORTIE = 0.6;
-/** Le titre gravé ne se lit qu’au temple entier : au début et à la fin, jamais coupé sous le menu entre deux. */
-const TITRE_AVANT = CHEMIN[2][0] + 0.1 * (CHEMIN[3][0] - CHEMIN[2][0]);
-const TITRE_APRES = CHEMIN[11][0] - 0.15 * (CHEMIN[11][0] - CHEMIN[10][0]);
 const SOUPLESSE = 180;
 /** Au téléphone et dans les fenêtres basses : le recul prend ce nombre d'écrans, et au moins 1,3 s. */
 const RECUL_ECRANS = 1.1;
@@ -178,7 +186,7 @@ export default function Metiers() {
 
     let vivant = true, vue = false, attente = 0;
     let moment = -2, nuit = 1, cible = 1, horizon = 0.5, visee = 0.5;
-    let largeur = 0, hauteur = 0, W = 0, H = 0;
+    let largeur = 0, hauteur = 0, W = 0, H = 0, sommet = 0, titreBas = 0;
     // la caméra : où elle en est sur le chemin, et depuis quand. `net` : se poser sans glisser (arrivée, clavier)
     let vu = 0, instant = 0, net = true;
     const ouverture = performance.now();
@@ -193,11 +201,11 @@ export default function Metiers() {
       // calé sur la hauteur : sur un écran très large, le ciel et le banc de nuages débordent le temple
       if (grand.matches) { H = hauteur; W = (H * 16) / 9; }
       else { H = Math.max(hauteur * 0.56, (largeur * 9) / 16); W = (H * 16) / 9; }
-      // fenêtre basse : le temple se pose plus bas, pour que le fronton reste sous le menu
-      FACE.y = FIN.y = hauteur < 800 ? 0.73 : 0.68;
+      if (grand.matches) cadrer(W / largeur);
       monde.style.width = `${W}px`;
       monde.style.height = `${H}px`;
-      scene.style.setProperty('--titre', `${Math.min(H * 0.045, largeur * 0.034)}px`);
+      // le titre vit dans le ciel : il ne se montre que si la pierre est passée dessous
+      titreBas = titre.offsetTop + titre.offsetHeight;
     };
 
     /** Pose la caméra sur une vue. */
@@ -205,9 +213,7 @@ export default function Metiers() {
       const tx = v.x * largeur - v.u * W * v.s;
       const ty = v.y * hauteur - v.v * H * v.s;
       monde.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${v.s.toFixed(4)})`;
-      titre.style.setProperty('--tx', `${(tx + 0.5 * W * v.s).toFixed(1)}px`);
-      titre.style.setProperty('--ty', `${(ty + 0.149 * H * v.s).toFixed(1)}px`);
-      titre.style.setProperty('--ts', borne(1 + (v.s - 1) * 0.07, 1, 1.9).toFixed(3));
+      sommet = ty + 0.03 * H * v.s;
       scene.style.setProperty('--pres', borne((v.s - 1.8) / 1.2).toFixed(3));
       scene.style.setProperty('--mur', borne((v.s - 4) / 3).toFixed(3));
       cible = v.n;
@@ -246,14 +252,13 @@ export default function Metiers() {
       const p = vu;
       poser(surLeChemin(p));
       eclairer(sorti ? -1 : TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
-      scene.toggleAttribute('data-transit', p > TITRE_AVANT && p < TITRE_APRES);
+      scene.toggleAttribute('data-titre', p < CHEMIN[3][0] && sommet > titreBas + 12);
       // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
       const clair = borne(1 - p / (0.85 * CHEMIN[1][0]));
       scene.style.setProperty('--clair', clair.toFixed(3));
       // le fondu finit exactement au bas de la partie précédente : jamais de fond nu entre les deux pierres
       const joint = hauteur * 0.36;
       scene.style.setProperty('--joint', `${borne(el.getBoundingClientRect().top + joint, 0, joint).toFixed(1)}px`);
-      scene.toggleAttribute('data-mur', p < 0.42 * CHEMIN[1][0]);
     };
     const demander = () => {
       if (vue && !attente) attente = requestAnimationFrame(epingle() ? peindre : reculer);
@@ -295,10 +300,10 @@ export default function Metiers() {
       if (q === but) instant = 0;
       else if (vue) attente = requestAnimationFrame(reculer);
       scene.style.setProperty('--clair', (1 - q).toFixed(3));
+      scene.toggleAttribute('data-titre', q > 0.82);
       if (q === 1 && recul === 1) return;
       recul = q;
       scene.toggleAttribute('data-recul', q < 1);
-      scene.toggleAttribute('data-mur', q < 0.45);
       if (q < 1) { poser(versVue(grand.matches ? MUR : CHAPITEAU, vueTitre(), doux(q))); eclairer(-1, 0); }
       else allerA(ici);
     };
@@ -388,7 +393,7 @@ export default function Metiers() {
       attente = 0; instant = 0;
       if (epingle()) vu = bout;
       // sans mouvement il n’y a pas de recul : le remettre à zéro figerait le temple sur le titre
-      else if (!calme.matches) { recul = bout; if (bout) { scene.removeAttribute('data-recul'); scene.removeAttribute('data-mur'); } }
+      else if (!calme.matches) { recul = bout; if (bout) { scene.removeAttribute('data-recul'); } }
     });
     vigie.observe(el);
 
@@ -399,9 +404,8 @@ export default function Metiers() {
       scene.classList.add('est-pose');
       if (epingle()) peindre();
       else {
-        scene.removeAttribute('data-mur');
         scene.removeAttribute('data-recul');
-        scene.removeAttribute('data-transit');
+        scene.setAttribute('data-titre', '');
         scene.style.setProperty('--clair', '0');
         scene.style.setProperty('--joint', '0px');
         recul = 1;
