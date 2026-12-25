@@ -125,7 +125,7 @@ void main(){
 #endif
     else if(statue){ col+=flux*bu*uPoseB.y; stop=true; alb=bu; n=vec3(0,0,1); m=30.; }
     else {
-      if(!plante){ n=normale(p); if(dot(n,d)>0.) n=-n; }
+      if(!plante){ n=normale(p); float ra=dot(n,d); if(ra>-.02) n=normalize(n-d*(ra+.05)); } // un regard qui frôle une arête : la pierre reste tournée vers nous, jamais vers l'intérieur (sinon un trait noir)
       float brillant=0., rug=0.; alb=plante?(m<20.5?vec3(.36,.43,.37):m<21.5?vec3(.58,.63,.62):vec3(.42,.36,.36))*(.72+.5*teinte)*FEUILLE:matiere(p,n,m,brillant,rug);
       if(brillant>0.){ float f=brillant+(1.-brillant)*pow(1.-clamp(dot(-d,n),0.,1.),5.); if(rnd()<f){ miroir=true; dir=disque(reflect(d,n),rug); if(dot(dir,n)<0.) dir=reflect(d,n); } }
       if(!miroir){ vu=false; flux*=alb; dir=cosinus(n);
@@ -328,7 +328,7 @@ vec2 scene(vec3 p){
     float rang=floor(p.y/.50), j=abs(fract(p.y/.50+.5)-.5)*.50, h=abs(fract(p.x/1.42+.5*mod(rang,2.)+.5)-.5)*1.42; bool tour=a.y>0.&&trou<.60&&p.z>-.20;
     if(tour){ float an=atan(a.x,a.y)/.2618; j=abs(fract(an)-.5)>.5?0.:min(.2618*length(a)*(.5-abs(fract(an)-.5)),9.); } else if(p.z>-.03) j=min(j,h);
     if(a.y>0.&&p.z>-.20) j=min(j,abs(trou-.60));
-    mur+=.015*(1.-smoothstep(.002,.018,j))*max(smoothstep(0.,.05,trou),smoothstep(.05,.14,-p.z)*smoothstep(.05,.14,p.z+.90)); }  // un joint s'arrête avant l'arête : pas d'encoche sur le ciel
+    mur+=.015*(1.-smoothstep(.002,.018,j))*max(smoothstep(0.,.05,trou),smoothstep(.18,.27,-p.z)*smoothstep(.05,.14,p.z+.90)); }  // un joint s'arrête avant l'arête : pas d'encoche sur le ciel
 #endif
 #ifndef SANS_CORNICHE
   { float y=p.y-NAISS-DEMI-.95; float c=max(abs(y)-.05,abs(p.z+.40)-.52)-.012; c=min(c,max(abs(y-.15)-.07,abs(p.z+.40)-.62)-.012); c=min(c,max(abs(y-.31)-.05,abs(p.z+.40)-.74)-.012); mur=min(mur,c); }
