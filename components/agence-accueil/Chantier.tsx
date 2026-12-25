@@ -4,7 +4,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import pieces from './chantier-pieces.json';
 import { base, large, moment, PIED, POULIE, regard, voir, palier, type Moment } from './chantier-plan';
-import { borne } from './outils';
+import { borne, devancer } from './outils';
 import { CIEL, DOSSIER } from './temple-images';
 
 const D = `${DOSSIER}/chantier`;
@@ -98,6 +98,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         const src = i.dataset.src!;
         i.src = petit && i.dataset.etat !== undefined ? src.replace('.webp', '-petit.webp') : src;
       }
+      void devancer([...etats, ...vols, attente]);
     };
 
     const voirA = (i: HTMLElement, o: number) => {

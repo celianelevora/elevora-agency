@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import reglages from './images.json';
-import { borne } from './outils';
+import { borne, devancer, useApproche } from './outils';
 import { BANC, CIEL, TEMPLE } from './temple-images';
 
 const TVA = 1.2;
@@ -176,6 +176,7 @@ const TEINTES = { page: [0.8, 0.78, 0.8], bas: [0.05, 0.075, 0.17] };
  */
 export default function Metiers() {
   const piste = useRef<HTMLDivElement>(null);
+  useApproche(piste, (el) => void devancer(el.querySelectorAll('img')), '200% 0px');
 
   useEffect(() => {
     const el = piste.current;

@@ -14,6 +14,22 @@ export const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lance `poser` quand `ref` arrive à moins d'un écran de la vue, et nettoie en quittant la page. */
+/**
+ * Charge et décode d'avance, une image après l'autre : sans cela, chacune bloquait le défilement à sa première apparition.
+ * Les images que cet écran n'affiche pas restent de côté.
+ */
+export async function devancer(images: Iterable<HTMLImageElement>) {
+  for (const i of images) {
+    if (i.checkVisibility?.() === false) continue;
+    i.loading = 'eager';
+    try {
+      await i.decode();
+    } catch {
+      /* image absente ou remplacée en route : elle arrivera comme avant */
+    }
+  }
+}
+
 export function useApproche(ref: RefObject<HTMLElement | null>, poser: (el: HTMLElement) => Promise<(() => void) | void> | (() => void) | void, marge = '90% 0px') {
   useEffect(() => {
     const el = ref.current;
