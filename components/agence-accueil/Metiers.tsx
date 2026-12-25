@@ -253,6 +253,9 @@ export default function Metiers() {
       poser(surLeChemin(p));
       eclairer(sorti ? -1 : TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
       scene.toggleAttribute('data-titre', p < CHEMIN[3][0] && sommet > titreBas + 12);
+      // en sortant, la scène entière monte dans la brume claire de la partie suivante : opaque quand son bas arrive,
+      // il n'y a donc jamais de bord entre les deux
+      scene.style.setProperty('--voile-fin', borne(1 - (cadre.bottom - innerHeight) / (innerHeight * 0.6)).toFixed(3));
       // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
       const clair = borne(1 - p / (0.85 * CHEMIN[1][0]));
       scene.style.setProperty('--clair', clair.toFixed(3));
@@ -406,6 +409,7 @@ export default function Metiers() {
       else {
         scene.removeAttribute('data-recul');
         scene.setAttribute('data-titre', '');
+        scene.style.setProperty('--voile-fin', '0');
         scene.style.setProperty('--clair', '0');
         scene.style.setProperty('--joint', '0px');
         recul = 1;

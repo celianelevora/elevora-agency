@@ -4,7 +4,6 @@
 import Link from 'next/link';
 import { useRef } from 'react';
 import Chantier from './Chantier';
-import { BANC } from './temple-images';
 
 const ETAPES = [
   {
@@ -40,7 +39,6 @@ export default function Methode() {
   return (
     <section ref={section} className="ga-methode ga-sombre" aria-labelledby="ga-methode-titre">
       <Chantier section={section} liste={liste} />
-      <img className="ga-methode__seuil" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="140vw" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />
       <div className="ga-methode__textes">
         <div className="ga-methode__tete">
           <h2 id="ga-methode-titre">

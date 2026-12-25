@@ -4,7 +4,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import pieces from './chantier-pieces.json';
 import { base, large, moment, PIED, POULIE, regard, voir, palier, type Moment } from './chantier-plan';
-import { BANC, CIEL, DOSSIER } from './temple-images';
+import { CIEL, DOSSIER } from './temple-images';
 
 const D = `${DOSSIER}/chantier`;
 const ETATS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -56,7 +56,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       H0 = sc.clientHeight;
       H = Math.max(H0 * (grand.matches ? 1.06 : 0.82), (L * 9) / 16 / (grand.matches ? 1.45 : 1));
       W = (H * 16) / 9;
-      seuil = Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0);
+      seuil = innerHeight * 0.55;
       monde.style.width = `${W}px`;
       monde.style.height = `${H}px`;
     };
@@ -158,7 +158,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       net = false;
       if (vu === but) instant = 0;
       else if (vue) attendu = requestAnimationFrame(peindre);
-      // en arrivant de la statue, le ciel du chantier monte par fondu : aucune coupure
+      // en arrivant de la partie claire, le chantier sort de la brume par un long fondu : ni trait ni bande
       sc.style.setProperty('--joint', `${Math.min(seuil, Math.max(0, cadre.top + seuil)).toFixed(1)}px`);
       poser(vu);
     };
@@ -219,9 +219,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         {[0, 1, 2, 3, 4].map((j) => (
           <img key={j} data-piece={j} data-src={`${D}/piece-${j}.webp`} style={place((pieces as unknown as Record<string, Rect>)[`piece-${j}`])} alt="" decoding="async" draggable={false} />
         ))}
-        <img className="ga-chantier__banc" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="140vw" alt="" loading="lazy" decoding="async" draggable={false} />
       </div>
-      <img className="ga-chantier__nuees" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="130vw" alt="" loading="lazy" decoding="async" draggable={false} />
     </div>
   );
 }
