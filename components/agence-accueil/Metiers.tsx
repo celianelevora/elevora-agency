@@ -363,7 +363,8 @@ export default function Metiers() {
       cancelAnimationFrame(attente);
       attente = 0; instant = 0;
       if (epingle()) vu = bout;
-      else { recul = bout; if (bout) { scene.removeAttribute('data-recul'); scene.removeAttribute('data-mur'); } }
+      // sans mouvement il n’y a pas de recul : le remettre à zéro figerait le temple sur le titre
+      else if (!calme.matches) { recul = bout; if (bout) { scene.removeAttribute('data-recul'); scene.removeAttribute('data-mur'); } }
     });
     vigie.observe(el);
 
