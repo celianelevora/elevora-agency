@@ -68,6 +68,7 @@
 
 /* ---------- le sol, presque de l'eau ---------- */
 .li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.12); background: linear-gradient(#e2dfe8, var(--li-perle)); }
+.ta-eau .li-accent { color: #7f0f39; }
 .ta-eau__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 18px clamp(36px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
 .ta-eau ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 5svh, 60px) clamp(36px, 6vw, 160px); }
 
