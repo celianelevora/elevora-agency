@@ -134,7 +134,7 @@
 
 /* les détails d'Elevora CRM dans les cadres (Details.tsx) : l'em suit la largeur du cadre, 12,7 px à 1508 de large */
 .cr-detail { overflow: hidden; }
-.cr-detail__vue { height: 100%; font-size: clamp(12.5px, 3.25cqi, 30px); line-height: 1.38; background: linear-gradient(160deg, #f3f6fc, #e6edf9 52%, #dbe5f6); box-shadow: inset 0 0.5em 1em -0.5em rgba(13, 20, 56, 0.35); }
+.cr-detail__vue { height: 100%; font-size: clamp(10px, 3.25cqi, 30px); line-height: 1.38; background: linear-gradient(160deg, #f3f6fc, #e6edf9 52%, #dbe5f6); box-shadow: inset 0 0.5em 1em -0.5em rgba(13, 20, 56, 0.35); }
 .cr-detail small { font-size: 0.9em; }
 .cr-detail--agenda, .cr-detail--pipeline { display: flex; flex-direction: column; gap: 0.7em; padding: 0.9em; }
 .cr-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0.35em; }
@@ -165,9 +165,16 @@
 .cr-facture__tete b { display: block; font-weight: 500; color: #ff8fb4; }
 .cr-facture__corps { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3em; padding: 0.65em 1.5em 0.85em; font-variant-numeric: tabular-nums; }
 .cr-facture__ligne { display: flex; justify-content: space-between; gap: 1em; padding: 0.45em 0; border-block: 1px solid #dfe3ee; }
-.cr-facture__corps dl { width: 58%; margin-left: auto; }
+.cr-facture__corps dl { width: 58%; margin-left: auto; white-space: nowrap; }
 .cr-facture__corps dl div { display: flex; justify-content: space-between; gap: 1em; padding: 0.12em 0; }
 .cr-facture__total { font-size: 1.28em; font-weight: 600; }
+@media (max-width: 1179px) {
+  .cr-detail__vue { font-size: clamp(12.5px, 3.25cqi, 20px); }
+  .cr-colonnes { grid-template-columns: minmax(0, 1fr); }
+  .cr-colonnes > div { display: grid; grid-template-columns: 8.4em minmax(0, 1fr); align-items: center; }
+  .cr-etape { min-height: 0; }
+  .cr-facture__corps dl { width: 72%; }
+}
 
 /* ---------- la niche du prix, au bord du bassin ---------- */
 .li section.cr-prix { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.15); background: #e2dcda; }
