@@ -309,7 +309,8 @@
 .ga-methode__etapes li { min-height: 105vh; display: flex; align-items: center; counter-increment: etape; }
 .ga-methode__etapes li > div { max-width: min(40rem, 38vw); }
 /* la dernière étape reste lisible pendant que la lumière descend sur la colonne */
-.ga-methode__etapes li:last-child { min-height: 175vh; align-items: flex-start; padding-top: 32vh; }
+/* la dernière étape lâche l'écran avant les nuages du bas : son texte reste sur le bleu */
+.ga-methode__etapes li:last-child { min-height: 175vh; align-items: flex-start; padding-top: 32vh; padding-bottom: 42vh; }
 .ga-methode__etapes li:last-child > div { position: sticky; top: 30vh; }
 .est-peinte .ga-methode__scene { background: url('/agence/temple/chantier/fin.webp') 62% 50% / cover no-repeat; }
 .est-peinte .ga-chantier > *, .est-peinte .ga-methode__invite { display: none; }
@@ -332,7 +333,7 @@
   .ga-methode__textes > * { max-width: none; }
   .ga-methode__tete { justify-content: flex-end; padding-bottom: 12vh; }
   .ga-methode__etapes li { align-items: flex-end; padding-bottom: 7vh; }
-  .ga-methode__etapes li:last-child { padding-top: 58vh; }
+  .ga-methode__etapes li:last-child { padding-top: 58vh; padding-bottom: 7vh; }
   .ga-methode__etapes li:last-child > div { top: 50vh; }
   .ga-methode__etapes li > div, .ga-methode__tete { max-width: 34rem; }
   .ga-methode__etapes li > div { position: relative; }
