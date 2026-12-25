@@ -43,7 +43,7 @@ function Ligne({ tarif: { name, desc, from, amount, ttc, href }, grande }: { tar
 export default function MurDesPrix({ principal, points, children }: { principal: Tarif; points: readonly Tarif[]; children: ReactNode }) {
   return (
     <section className="li-piece ta-mur" aria-labelledby="ta-mur-titre">
-      <Fond src="/agence/lieux/tarifs-mur.webp" largeur={2752} hauteur={1720} tailles={[1600]} className="ta-mur__haut" />
+      <Fond src="/agence/lieux/tarifs-mur.webp" largeur={2752} hauteur={3164} tailles={[1600]} className="ta-mur__haut" />
       <Fond src="/agence/lieux/tarifs-sol-des-prix.webp" largeur={2752} hauteur={1309} bord="bas" tailles={[1600]} className="ta-mur__sol" />
       <Fond src="/agence/lieux/tarifs-drap.webp" largeur={688} hauteur={3220} bord="bas" className="ta-mur__drap" />
       <Revele className="ta-mur__tete">

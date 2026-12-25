@@ -11,11 +11,11 @@
 
 /* ---------- le mur des prix ---------- */
 .li section.ta-mur { overflow: clip; padding: calc(var(--li-air) + 6svh) var(--li-marge) calc(var(--li-image) * 0.16 + var(--li-air)); background: #dcd7e2; }
-.ta-mur__haut { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
-.ta-mur__sol { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+/* aucun masque ni mode de fusion ici : le navigateur les recalcule à chaque image en défilant. Les images du mur, du sol
+   et de l'eau portent elles-mêmes leur fondu (option « fondu » de scripts/rendu/lieux-taches.mjs) */
 .li-fond.ta-mur__drap { left: calc(50% - var(--li-image) / 2); width: calc(var(--li-image) * 0.25); translate: none; }
 /* les deux lumières de la salle : le rose vient de gauche, le bleu de droite */
-.ta-mur::before { content: ''; position: absolute; z-index: -1; inset: 0; mix-blend-mode: multiply; background: linear-gradient(98deg, rgba(255, 196, 212, 0.62), rgba(255, 226, 234, 0) 42%, rgba(222, 234, 255, 0) 60%, rgba(188, 212, 250, 0.6)); -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
+.ta-mur::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(44% 62% at 0 62%, rgba(226, 110, 150, 0.27), rgba(226, 110, 150, 0)), radial-gradient(42% 62% at 100% 62%, rgba(97, 142, 222, 0.27), rgba(97, 142, 222, 0)); }
 .ta-mur__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(26px, 5.4svh, 60px); }
 /* un trait gravé dans la pierre : l'ombre, puis l'arête éclairée */
 .li a.ta-prix {
@@ -68,7 +68,6 @@
 
 /* ---------- le sol, presque de l'eau ---------- */
 .li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.12); background: linear-gradient(#e2dfe8, var(--li-perle)); }
-.ta-eau .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); }
 .ta-eau__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 18px clamp(36px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
 .ta-eau ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 5svh, 60px) clamp(36px, 6vw, 160px); }
 
