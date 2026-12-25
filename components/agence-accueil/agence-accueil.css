@@ -244,6 +244,8 @@
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite::before { content: ''; display: block; height: calc(var(--ecran) * 0.9 + var(--titre-haut)); }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite { padding-top: 0; background: linear-gradient(transparent calc(var(--ecran) * 1.9), var(--ga-brume) calc(var(--ecran) * 1.9)); }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__tete { position: sticky; bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(38px, 5.6vw, 150px)); opacity: var(--entree, 1); }
+  .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite { background: linear-gradient(transparent calc(var(--ecran) * 1.2), var(--ga-brume) calc(var(--ecran) * 1.42)); }
+  .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite__tete { bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 88px)); }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__corps { margin-top: calc(var(--ecran) * 0.05); pointer-events: auto; }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__cible { display: block; position: absolute; top: calc(var(--ecran) * 0.9 + var(--titre-haut)); left: 0; }
 }
@@ -322,14 +324,33 @@
   .ga-chantier::after { inset: 52% 0 0; background: linear-gradient(rgba(17, 30, 92, 0), rgba(17, 30, 92, 0.76) 38%, rgba(17, 30, 92, 0.9)); }
 }
 
-/* ---------- 06, les engagements ---------- */
-.ga .ga-promesses { padding: clamp(90px, 14vh, 190px) var(--ga-marge) clamp(70px, 11vh, 150px); }
-.ga-promesses__liste { list-style: none; margin: clamp(44px, 8vh, 110px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 32px); }
-.ga-promesses__liste li { padding: clamp(24px, 2.4vw, 52px); border-radius: 16px; background: #fff; border: 1px solid rgba(26, 26, 46, 0.08); box-shadow: 0 1px 2px rgba(26, 26, 46, 0.06), 0 22px 44px -26px rgba(26, 26, 46, 0.3); }
-.ga-promesses__liste svg { width: clamp(28px, 2.2vw, 46px); height: auto; aspect-ratio: 1; fill: none; stroke: #1b4f8a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.ga-promesses__liste li:nth-child(odd) svg { stroke: var(--ga-framboise); }
-.ga .ga-promesses h3 { margin-top: clamp(18px, 1.8vw, 36px); font-size: clamp(23px, 1.75vw, 42px); line-height: 1.18; font-weight: 400; }
-.ga .ga-promesses li p { margin-top: 12px; font-size: clamp(16px, 0.45vw + 10px, 22px); line-height: 1.55; font-weight: 500; color: #3a3a55; }
+/* ---------- 06, les engagements : une stèle de pierre claire, gravée ; une lumière rasante passe et révèle ---------- */
+.ga .ga-promesses { padding: clamp(56px, 9vh, 140px) var(--ga-marge) clamp(56px, 9vh, 140px); }
+.ga .ga-promesses h2 { font-size: clamp(34px, 3.2vw, 88px); line-height: 1.04; }
+.ga-tablette { position: relative; isolation: isolate; overflow: hidden; margin: clamp(26px, 4.5vh, 70px) 0 0; border-radius: 10px; view-timeline: --tablette block;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(84, 74, 96, 0.16), 0 2px 0 rgba(132, 122, 146, 0.28), 0 34px 60px -38px rgba(52, 40, 82, 0.55); }
+.ga-tablette::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/agence/temple/pierre.webp') center / cover; filter: saturate(0.22) brightness(1.16) contrast(1.05); }
+.ga-tablette::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(104deg, rgba(228, 224, 236, 0.46) 0%, rgba(228, 224, 236, 0.46) 34%, rgba(255, 250, 242, 0.96) 50%, rgba(228, 224, 236, 0.46) 66%, rgba(228, 224, 236, 0.46) 100%);
+  background-size: 260% 100%; background-position: 24% 0; }
+.ga-tablette__inscriptions { list-style: none; margin: 0; padding: clamp(6px, 0.7vw, 18px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* les inscriptions sont séparées par des traits creusés : une arête sombre, puis une arête claire */
+.ga-tablette__inscriptions li { padding: clamp(18px, 1.9vw, 48px) clamp(18px, 2vw, 50px); box-shadow: inset 1px 1px 0 rgba(96, 84, 112, 0.2), inset 2px 2px 0 rgba(255, 255, 255, 0.85); }
+.ga-tablette__inscriptions li:nth-child(3n + 1) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
+.ga-tablette__inscriptions li:nth-child(-n + 3) { box-shadow: inset 1px 0 0 rgba(96, 84, 112, 0.2), inset 2px 0 0 rgba(255, 255, 255, 0.85); }
+.ga-tablette__inscriptions li:first-child { box-shadow: none; }
+.ga .ga-promesses h3 { margin: 0; font-size: clamp(20px, 1.45vw, 38px); line-height: 1.2; font-weight: 500; color: #1f1d36; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95), 0 -1px 0 rgba(58, 44, 78, 0.3); }
+.ga .ga-promesses li p { margin: 10px 0 0; font-size: clamp(16px, 0.45vw + 9px, 22px); line-height: 1.5; font-weight: 500; color: #34324c; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ga-tablette::after { animation: ga-rasante linear both; animation-timeline: --tablette; animation-range: entry 10% cover 72%; }
+    .ga-tablette__inscriptions li > * { animation: ga-grave linear both; animation-timeline: --tablette; animation-range: entry calc(18% + var(--i) * 12%) entry calc(62% + var(--i) * 12%); }
+  }
+}
+@keyframes ga-rasante { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+/* le creux d'abord, puis l'encre de l'ombre quand la lumière arrive */
+@keyframes ga-grave { from { color: #a59fae; } }
 
 /* ---------- 07, les questions : le titre et la statue d'un côté, la liste de l'autre ---------- */
 .ga .ga-questions { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: clamp(40px, 7vw, 190px); padding: 0 var(--ga-marge); background: linear-gradient(var(--ga-brume), #f6f5f9 260px); color: var(--ga-nuit); interpolate-size: allow-keywords; }
@@ -400,7 +421,11 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
 @media (min-width: 1024px) { .ga .ga-place__tete { padding-top: max(clamp(120px, 20vh, 260px), calc(10svh + 136px)); } }
 
 @media (max-width: 1199px) {
-  .ga-promesses__liste { grid-template-columns: 1fr 1fr; }
+  .ga-tablette__inscriptions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ga-tablette__inscriptions li:nth-child(n) { box-shadow: inset 1px 1px 0 rgba(96, 84, 112, 0.2), inset 2px 2px 0 rgba(255, 255, 255, 0.85); }
+  .ga-tablette__inscriptions li:nth-child(2n + 1) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
+  .ga-tablette__inscriptions li:nth-child(2) { box-shadow: inset 1px 0 0 rgba(96, 84, 112, 0.2), inset 2px 0 0 rgba(255, 255, 255, 0.85); }
+  .ga-tablette__inscriptions li:first-child { box-shadow: none; }
 }
 @media (max-width: 1023px) {
   .ga-place__action { max-width: 34rem; }
@@ -411,7 +436,9 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
 }
 @media (max-width: 767px) {
   .ga .ga-promesses { padding-top: 88px; padding-bottom: 48px; }
-  .ga-promesses__liste { grid-template-columns: 1fr; }
+  .ga-tablette__inscriptions { grid-template-columns: 1fr; }
+  .ga-tablette__inscriptions li:nth-child(n) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
+  .ga-tablette__inscriptions li:first-child { box-shadow: none; }
   .ga .ga-place { --hz: 73%; min-height: 120svh; }
   .ga-place__tete { padding-top: 132px; }
   .ga-soir__mer { width: max(104vw, 240svh); }
