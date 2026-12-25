@@ -79,12 +79,12 @@ export const RAISONS = {
 
 /** Trois vrais écrans d'Elevora CRM (compte de démonstration), un par raison. Les cadres sont dans l'image du mur. */
 export const GALERIE = {
-  ecrans: [
-    { fichier: 'planning', alt: 'Le calendrier d’Elevora CRM\u00a0: les tâches du jour et le prochain rendez-vous.' },
-    { fichier: 'pipeline', alt: 'Le pipeline d’Elevora CRM\u00a0: les missions ouvertes, rangées par étape.' },
-    { fichier: 'facture', alt: 'Une facture dans Elevora CRM\u00a0: le prestataire, le client, les lignes et les montants.' },
+  vues: [
+    'L’agenda du jour dans Elevora CRM\u00a0: la semaine, et les trois premières tâches de la journée.',
+    'Trois cartes du pipeline d’Elevora CRM\u00a0: une mission par étape, avec le client et le montant.',
+    'Une facture dans Elevora CRM\u00a0: le client, la ligne, le total hors taxes et toutes taxes comprises.',
   ],
-  legende: 'Écrans d’Elevora CRM, notre logiciel, avec une entreprise et des clients inventés.',
+  legende: 'Détails d’Elevora CRM, notre logiciel, redessinés en grand. Entreprise et clients inventés.',
 } as const;
 
 export const PRIX = {

@@ -1,6 +1,6 @@
 /* L'outil dessiné par la page (EcranOutil.tsx). Tout est en em, et l'em suit la place : la fenêtre va d'un bord à
    l'autre de la grille et tient toujours en entier dans l'écran, nette à toutes les tailles. Couleurs de la fenêtre du logiciel (components/produit/ciel/ciel.css). */
-.eo { container-type: inline-size; text-align: left; font-family: var(--font-cl-poppins), var(--sv-sans), sans-serif; color: #14161f; }
+.eo { container-type: inline-size; text-align: left; font-family: var(--font-cl-poppins), var(--sv-sans, Montserrat), sans-serif; color: #14161f; }
 .eo__scene { position: relative; font-size: clamp(10.5px, min(1.01cqi, (100svh - 112px) / 37), 30px); line-height: 1.4; }
 .eo small { display: block; font-size: 0.86em; color: #59607a; }
 .eo b, .eo strong { font-weight: 600; }

@@ -54,7 +54,7 @@
 .cr-portes::after, .cr-prix::after { background: linear-gradient(rgba(30, 32, 66, 0.42), rgba(30, 32, 66, 0.12) 34%, rgba(30, 32, 66, 0) 78%); }
 
 /* sur la pierre à l'ombre, le framboise descend d'un ton : 4,5 pour 1 partout */
-.cr-niches .li-accent, .cr-portes .li-accent { color: #8c1240; }
+.cr-niches .li-accent, .cr-portes .li-accent { color: #7f0f39; }
 
 /* ---------- le grand escalier : une étape par palier ---------- */
 .li section.cr-escalier { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.34); background: #1b2350; }
@@ -67,10 +67,10 @@
   .cr-escalier ol { display: block; max-width: none; margin: 0; }
   .cr-escalier li { position: absolute; left: calc(7.4vw + var(--i) * 22.54vw); width: 17.2vw; }
   /* plus étroit que son palier : les marches suivantes, vues en perspective, avancent sur la droite */
-  .cr-escalier li:nth-child(1) { bottom: 18.7vw; }
-  .cr-escalier li:nth-child(2) { bottom: 22.2vw; width: 15.6vw; }
-  .cr-escalier li:nth-child(3) { bottom: 25.9vw; width: 15.6vw; }
-  .cr-escalier li:nth-child(4) { bottom: 29.8vw; }
+  .cr-escalier li:nth-child(1) { bottom: 19.4vw; }
+  .cr-escalier li:nth-child(2) { bottom: 23.4vw; width: 15.6vw; }
+  .cr-escalier li:nth-child(3) { bottom: 27.3vw; width: 15vw; }
+  .cr-escalier li:nth-child(4) { bottom: 31.2vw; }
 }
 
 /* ---------- les deux portes : un tableau, un panneau par ligne ---------- */
@@ -109,28 +109,65 @@
 
 /* ---------- la galerie, la nuit : trois écrans encadrés, une raison sous chacun ---------- */
 .li section.cr-galerie { overflow: clip; padding: 0 var(--li-marge) var(--li-air); background: #171c40; }
-.cr-galerie img:not(.li-fond) { display: block; width: 100%; height: auto; }
 .li .cr-galerie__legende { font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: #fff; }
 @media (min-width: 1180px) {
-  .li section.cr-galerie { --li-image: 100vw; height: 63.48vw; padding: 0; }
-  .cr-galerie h2 { position: absolute; top: 3.6vw; left: 7.4vw; }
-  .cr-galerie__legende { position: absolute; top: 4.05vw; right: 7.4vw; width: 25.5vw; text-align: right; text-wrap: balance; }
+  .li section.cr-galerie { --li-image: 100vw; height: 57.55vw; padding: 0; }
+  .cr-galerie h2 { position: absolute; top: 3.6vw; left: 6.47vw; }
+  .cr-galerie__legende { position: absolute; top: 4.05vw; right: 6.47vw; width: 25.5vw; text-align: right; text-wrap: balance; }
   /* les écrans tombent exactement dans les cadres de l'image */
-  .cr-galerie ul { position: absolute; top: 14.6vw; left: 9.06vw; display: grid; grid-template-columns: repeat(3, 23.66vw); column-gap: 5.45vw; }
-  .cr-galerie li > div { padding: 3vw 0.4vw 0 0; }
+  .cr-galerie ul { position: absolute; top: 13.3vw; left: 6.47vw; display: grid; grid-template-columns: repeat(3, 26.03vw); column-gap: 4.49vw; }
+  .cr-detail { height: 18.69vw; }
+  .cr-galerie li > div:last-child { padding: 2.7vw 0.4vw 0 0; }
 }
 @media (max-width: 1179px) {
   .li-fond.cr-galerie__image { display: none; }
   .li section.cr-galerie { padding-top: var(--li-air); }
   .cr-galerie ul { display: grid; gap: 40px; margin-top: 34px; }
-  .cr-galerie img:not(.li-fond) { border: 9px solid #b9b9cc; outline: 2px solid #b98a45; outline-offset: -11px; box-shadow: 0 26px 40px -18px rgba(4, 5, 20, 0.8); }
-  .cr-galerie li > div { margin-top: 22px; }
+  .cr-detail { border: 9px solid #b9b9cc; outline: 2px solid #b98a45; outline-offset: -11px; box-shadow: 0 26px 40px -18px rgba(4, 5, 20, 0.8); }
+  .cr-galerie li > div:last-child { margin-top: 22px; }
   .cr-galerie__legende { margin-top: 30px; }
 }
 @media (min-width: 640px) and (max-width: 1179px) {
   .cr-galerie li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 34px; }
-  .cr-galerie li > div { margin: 0; }
+  .cr-galerie li > div:last-child { margin: 0; }
 }
+
+/* les détails d'Elevora CRM dans les cadres (Details.tsx) : l'em suit la largeur du cadre, 12,7 px à 1508 de large */
+.cr-detail { overflow: hidden; }
+.cr-detail__vue { height: 100%; font-size: clamp(12.5px, 3.25cqi, 30px); line-height: 1.38; background: linear-gradient(160deg, #f3f6fc, #e6edf9 52%, #dbe5f6); box-shadow: inset 0 0.5em 1em -0.5em rgba(13, 20, 56, 0.35); }
+.cr-detail small { font-size: 0.9em; }
+.cr-detail--agenda, .cr-detail--pipeline { display: flex; flex-direction: column; gap: 0.7em; padding: 0.9em; }
+.cr-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0.35em; }
+.cr-jours p { padding: 0.35em 0 0.3em; border-radius: 0.7em; font-size: 0.92em; text-align: center; color: #59607a; }
+.cr-jours b { display: block; font-size: 1.5em; line-height: 1.15; font-weight: 500; color: #14161f; }
+.cr-jours .est-ici { background: #15161c; color: #d5d8e4; }
+.cr-jours .est-ici b { color: #fff; }
+.cr-detail .cr-taches { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.35em; padding-block: 0.75em; }
+.cr-taches > div { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); align-items: center; gap: 0.7em; }
+.cr-taches svg { width: 100%; border-radius: 50%; background: #d9f4e8; stroke: #0f7350; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cr-taches div p { padding: 0.25em 0.8em; border-radius: 0.7em; background: #f2f4f9; }
+.cr-taches div b { font-weight: 500; }
+.cr-detail__titre { display: flex; align-items: baseline; justify-content: space-between; padding: 0 0.2em; font-size: 1.35em; font-weight: 600; }
+.cr-detail__titre small { font-size: 0.7em; font-weight: 400; }
+.cr-colonnes { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6em; }
+.cr-colonnes > div { display: flex; flex-direction: column; gap: 0.5em; padding: 0.55em; border-radius: 1em; background: rgba(255, 255, 255, 0.55); }
+.cr-etape { min-height: 4.1em; padding: 0 0.15em; font-variant-numeric: tabular-nums; }
+.cr-etape b { display: block; line-height: 1.22; }
+.cr-colonnes .eo-carte { padding: 0.75em 0.65em; }
+.cr-colonnes .eo-carte b { display: block; line-height: 1.25; font-weight: 500; }
+.cr-colonnes .eo-carte small { margin-top: 0.4em; line-height: 1.3; }
+.cr-colonnes strong { display: block; margin-top: 0.5em; font-size: 0.95em; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cr-detail--facture { display: flex; flex-direction: column; background: #fff; }
+.cr-facture__tete { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.6em 1.5em 0.7em; background: #1a1a2e; border-bottom: 0.18em solid #b2174f; color: #fff; }
+.cr-facture__tete p:first-child, .cr-facture__tete i { font-family: var(--li-serif), serif; font-size: 1.6em; font-weight: 300; line-height: 1.2; }
+.cr-facture__tete p:last-child { flex-shrink: 0; font-size: 0.9em; line-height: 1.45; text-align: right; }
+.cr-facture__tete i { display: block; font-size: 2em; line-height: 1.1; }
+.cr-facture__tete b { display: block; font-weight: 500; color: #ff8fb4; }
+.cr-facture__corps { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3em; padding: 0.65em 1.5em 0.85em; font-variant-numeric: tabular-nums; }
+.cr-facture__ligne { display: flex; justify-content: space-between; gap: 1em; padding: 0.45em 0; border-block: 1px solid #dfe3ee; }
+.cr-facture__corps dl { width: 58%; margin-left: auto; }
+.cr-facture__corps dl div { display: flex; justify-content: space-between; gap: 1em; padding: 0.12em 0; }
+.cr-facture__total { font-size: 1.28em; font-weight: 600; }
 
 /* ---------- la niche du prix, au bord du bassin ---------- */
 .li section.cr-prix { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.15); background: #e2dcda; }

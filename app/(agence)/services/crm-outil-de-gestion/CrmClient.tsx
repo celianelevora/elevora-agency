@@ -35,7 +35,7 @@ export default function CrmClient() {
         {/* 5 — Combien ça coûte */}
         <NichePrix id="prix" titre={PRIX.titre} ht={PRIX.ht} notes={PRIX.notes} compris={PRIX.compris}>
           <BoutonRose href={PRIX.action.href}>{PRIX.action.texte}</BoutonRose>
-          <Link href="/demarrer-un-projet" className="cr-lien">Démarrer un projet</Link>
+          <Link href="/tarifs" className="cr-lien">Voir tous les tarifs</Link>
         </NichePrix>
 
         {/* 6 — Les questions */}

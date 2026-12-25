@@ -18,6 +18,7 @@ uniform vec4 uPoseA; uniform vec3 uPoseB; // image debout : centre bas (x,y,z), 
 uniform vec2 uLentille; // ouverture, distance nette
 layout(location=0) out vec4 s0; layout(location=1) out vec4 s1; layout(location=2) out vec4 s2;
 uint graine;
+float portee=1e9; // jusqu'où chercher une ombre : une lampe est plus près que le soleil
 float rnd(){ graine=graine*747796405u+2891336453u; uint w=((graine>>((graine>>28u)+4u))^graine)*277803737u; return float((w>>22u)^w)/4294967295.; }
 float h3(vec3 p){ uvec3 v=uvec3(ivec3(p)+ivec3(4096)); v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; return float(v.x>>8u)/16777215.; }
 float bruit(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*f*(f*(f*6.-15.)+10.);
@@ -100,7 +101,7 @@ void main(){
   vec3 col=vec3(0), flux=vec3(1), direct=vec3(0), reprise=o, suite=d; int etat=0, rebonds=0; float alpha=1.; bool vu=true; // vu : l'oeil ou son reflet
   vec3 av=vec3(0), an=vec3(0); float ap=0., am=0.;
   for(int e=0;e<uE;e++){
-    float fin=etat==0?FIN:FIN_OMBRE, m, teinte=0.; vec3 n=vec3(0), bu=vec3(0);
+    float fin=etat==0?FIN:min(FIN_OMBRE,portee), m, teinte=0.; vec3 n=vec3(0), bu=vec3(0);
     float t=marche(o,d,fin,m); float tt=t<0.?1e5:t; bool plante=false, statue=false;
     if(plantes(o,d,etat==2,tt,n,m,teinte)) plante=true;
     if(etat==0&&vu&&buste(o,d,tt,bu)){ statue=true; plante=false; }
@@ -119,6 +120,9 @@ void main(){
     flux*=mix(1.,T,(e==0||vu)?1.:0.);
     vec3 surf=vec3(0), dir=vec3(0,1,0), alb=vec3(1); bool stop=false, miroir=false;
     if(vide){ col+=flux*ciel(o,d); stop=true; alb=vec3(.8); }
+#ifdef FLAMME
+    else if(m>39.5){ if(vu) col+=flux*FLAMME; stop=true; alb=vec3(.9); }
+#endif
     else if(statue){ col+=flux*bu*uPoseB.y; stop=true; alb=bu; n=vec3(0,0,1); m=30.; }
     else {
       if(!plante){ n=normale(p); if(dot(n,d)>0.) n=-n; }
@@ -132,7 +136,7 @@ void main(){
     if(stop) break;
     rebonds++; if(rebonds>=REBONDS) break;
     reprise=p+n*(dot(dir,n)>0.?.004:-.004); suite=dir;
-    vec3 force=ECLAT; vec3 l=soleil(p,n,force); l=disque(l,l==SOLEIL?LARGEUR:.006); float nl=dot(n,l);
+    vec3 force=ECLAT; portee=1e9; vec3 l=soleil(p,n,force); l=disque(l,l==SOLEIL?LARGEUR:.006); float nl=dot(n,l);
     // une chance sur deux, on regarde si le soleil traverse l'air devant nous ; sinon, s'il touche la pierre
     if(e==0&&rnd()<.5){ float s=rnd()*dist; vec3 q=uCam+d*s; l=disque(SOLEIL,LARGEUR); direct=2.*ECLAT_AIR*exp(-s*BRUME(q))*BRUME(q)*dist*brumeur(q); o=q; d=l; etat=1; if(!miroir&&nl>0.) col+=vec3(0); }
     else if(!miroir&&nl>0.){ direct=(e==0?2.:1.)*flux*nl*force; o=p+n*.004; d=l; etat=2; }
@@ -466,17 +470,22 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 `;
 
 /* ---------- CRM/ERP : le grand escalier ----------
-   Quatre paliers de marbre qui montent vers la droite, vus de côté, au-dessus de la mer de nuages, la nuit. y=0 : la terrasse. */
+   Quatre paliers de marbre qui montent vers la droite, vus de côté et d'un peu haut, au-dessus de la mer de nuages, la nuit.
+   Pierre ivoire sous la lune, ombres bleues ; une petite lampe à huile par palier, pour que l'oeil monte de l'une à l'autre.
+   y=0 : la terrasse. */
 LIEUX.escalier = `
 const float FIN=40., FIN_OMBRE=16.;
 #define REBONDS 5
-const float X0=-3.62, PALIER=1.495, VOLEE=.42, H0=.42, MARCHE=.14, PROF=2.6;
-const vec3 SOLEIL=normalize(vec3(-.66,.60,.45)); const float LARGEUR=.02; const vec3 ECLAT=vec3(.36,.43,.66)*FORCE, ECLAT_AIR=vec3(0.);
+const float X0=-3.62, PALIER=1.495, VOLEE=.42, H0=.42, MARCHE=.14, PROF=1.5;
+#define FLAMME vec3(3.4,1.75,.62)
+const vec3 SOLEIL=normalize(vec3(-.66,.60,.45)); const float LARGEUR=.02; const vec3 ECLAT=vec3(.37,.40,.52)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .010; } float brumeur(vec3 q){ return 1.; }
 vec3 ciel(vec3 o, vec3 d){ if(d.z>0.) return mix(vec3(.022,.032,.074),vec3(.040,.034,.070),.5+.5*d.x)*(1.+2.*max(dot(d,vec3(-.62,.60,.50)),0.));
   vec2 k=d.xy/max(-d.z,.05); const vec4 P=PANORAMA; return pow(textureLod(uPose,vec2(P.x+(k.x-P.y)/P.z,P.w-k.y*16./(9.*P.z)),0.).rgb,vec3(2.2))*LUEUR; }
 vec3 air(vec3 o, vec3 d, float t){ return vec3(.020,.032,.090); }
-vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
+vec3 lampe(float x){ float v=clamp(floor((x-X0+.42)/(PALIER+VOLEE)),0.,3.); return vec3(X0+v*(PALIER+VOLEE)+.30,H0+v*3.*MARCHE,-.42); }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=ECLAT*2.; return SOLEIL; }
+  vec3 l=lampe(p.x)+vec3(0.,.215,0.)+(vec3(rnd(),rnd(),rnd())-.5)*.05-p; float d=length(l); portee=d; force=vec3(1.,.50,.19)*2.*LAMPES/(d*d+.012); return l/d; }
 vec2 scene(vec3 p){
   float z=abs(p.z+PROF*.5)-PROF*.5, s=1e3, nez=1e3;
   for(int i=0;i<10;i++){ int v=(i+2)/3; float k=i==0?0.:float((i-1)-3*(v-1)); float x=X0+(i==0?0.:float(v)*(PALIER+VOLEE)-VOLEE+k*VOLEE*.5), h=H0+float(i)*MARCHE;
@@ -485,10 +494,13 @@ vec2 scene(vec3 p){
   if(abs(bloc)<.06&&p.z>-.03){ float r=floor((p.y+.001)/.42), j=min(abs(fract(p.y/.42+.5)-.5)*.42,abs(fract((p.x-X0)/.92+.5*mod(r,2.)+.5)-.5)*.92); bloc+=.012*(1.-smoothstep(.002,.014,j)); } // l'appareil de pierre
   vec2 r=vec2(bloc,1.); r=mini(r,vec2(max(nez,abs(p.z+PROF*.5)-PROF*.5-.012)-.006,6.));
   r=mini(r,vec2(max(max(X0-.03-p.x,p.y-.13),z-.045)-.006,6.)); // la plinthe
+  { vec3 q=p-lampe(p.x); float l=length(q.xz); float c=max(l-mix(.034,.066,smoothstep(.012,.070,q.y)),abs(q.y-.036)-.034)-.004; r=mini(r,vec2(c*.8,10.)); // la lampe à huile et sa flamme
+    float h=clamp((q.y-.085)/.085,0.,1.); r=mini(r,vec2(max(l-.020*sqrt(max(1.-h,0.))*(.55+1.2*h*(1.-h)*2.),abs(q.y-.128)-.043)*.6,40.)); }
   { float l=(BORD+PROF+.5)*.5, c=(BORD-PROF-.5)*.5; float b=boite(vec3(p.x,p.y+.075,p.z-c),vec3(30.,.060,l))-.015, m=boite(vec3(p.x,p.y+.215,p.z-c+.05),vec3(30.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(m,5.)); }
   return r; }
-vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.66,.72,.90);
-  if(m>1.5&&m<2.5&&n.y>.6){ brillant=.26; rug=.010; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(.22,.28,.44); }
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.92,.87,.79);
+  if(m>9.5&&m<10.5){ brillant=.30; rug=.22; return vec3(.70,.44,.17); }
+  if(m>1.5&&m<2.5&&n.y>.6){ brillant=.26; rug=.010; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(.34,.36,.44); }
   if(n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE*1.12; }
   if(n.x<-.6) return marbre(p*1.2,.6)*NUITE*1.04; // les contremarches prennent la lune
   return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.5)*NUITE*(m>5.5?.84:.62); }
@@ -537,16 +549,16 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 LIEUX.galerie = `
 const float FIN=40., FIN_OMBRE=16.;
 #define REBONDS 5
-const float PAS=2.46, CL=1.0, CB=2.15, CH=3.40; // écart des cadres, demi-largeur de l'écran, son bas, son haut (16/10)
+const float PAS=2.58, CL=1.10, CB=1.90, CH=3.48; // écart des cadres, demi-largeur de l'écran, son bas, son haut
 const vec3 SOLEIL=normalize(vec3(-.10,.80,.59)); const float LARGEUR=.05; const vec3 ECLAT=vec3(.62,.50,.44)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .006; } float brumeur(vec3 q){ return 1.; }
 vec3 ciel(vec3 o, vec3 d){ return mix(vec3(.040,.054,.138),vec3(.066,.056,.132),.5+.5*d.x)*(1.+1.6*max(d.y,0.)); }
 vec3 air(vec3 o, vec3 d, float t){ return vec3(.014,.020,.052); }
-vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; float x=q.x-PAS*clamp(floor(q.x/PAS+.5),-1.,1.); vec2 e=vec2(x/1.30,(q.y-3.02)/1.55); float k=exp(-dot(e,e)*1.5); force*=k*smoothstep(4.6,3.9,q.y); return SOLEIL; }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; float x=q.x-PAS*clamp(floor(q.x/PAS+.5),-1.,1.); vec2 e=vec2(x/1.36,(q.y-2.98)/1.65); float k=exp(-dot(e,e)*1.5); force*=k*smoothstep(4.6,3.9,q.y); return SOLEIL; }
 vec2 scene(vec3 p){
   float i=clamp(floor(p.x/PAS+.5),-1.,1.); vec3 q=vec3(p.x-i*PAS,p.y-.5*(CB+CH),p.z); vec2 r=vec2(max(p.z,-p.y-.3),3.);
   { float a=max(abs(q.x)-CL,abs(q.y)-.5*(CH-CB)); float c=max(abs(a-.058)-.040,abs(p.z-.03)-.040)-.008; c=min(c,max(abs(a-.090)-.014,abs(p.z-.04)-.055)-.008); r=mini(r,vec2(c,6.)); r=mini(r,vec2(max(abs(a-.012)-.010,abs(p.z-.03)-.040)-.003,10.)); r=mini(r,vec2(max(a,abs(p.z-.01)-.02),14.)); }
-  { vec3 k=vec3(q.x,p.y-CH-.36,p.z-.20); float l=length(vec2(k.y,k.z)); float x=max(abs(k.x)-.42,l-.030); x=min(x,max(abs(k.x)-.012,boite(vec3(0.,k.y+.02,k.z+.10),vec3(1.,.010,.11)))); r=mini(r,vec2(x*.9,10.)); } // la lampe de tableau
+  { vec3 k=vec3(q.x,p.y-CH-.36,p.z-.20); float l=length(vec2(k.y,k.z)); float x=max(abs(k.x)-.48,l-.030); x=min(x,max(abs(k.x)-.012,boite(vec3(0.,k.y+.02,k.z+.10),vec3(1.,.010,.11)))); r=mini(r,vec2(x*.9,10.)); } // la lampe de tableau
   { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, e=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(e,5.)); }
   { float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); r=mini(r,vec2(s,5.)); }
   return r; }
