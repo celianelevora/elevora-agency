@@ -77,13 +77,18 @@ export default function RomanRail({ suivre }: { suivre?: string } = {}) {
       const vh = window.innerHeight;
       const els = elsRef.current;
       const probe = vh * 0.42; // ligne de référence à 42% de l'écran
+      // une section qui monte sur la précédente ne commence, pour le rail, qu'à l'endroit qu'elle désigne
+      const haut = (el: HTMLElement) => {
+        const cible = el.querySelector<HTMLElement>("[data-rail-cible]");
+        return (cible?.offsetParent ? cible : el).getBoundingClientRect().top;
+      };
 
       let idx = 0;
       for (let i = 0; i < els.length; i++) {
         // getBoundingClientRect = position réelle à l'écran, robuste quel que
         // soit le parent positionné. offsetTop était faussé par les wrappers
         // .lp-group (relatif au groupe, pas au document) -> mauvaise corrélation.
-        if (els[i].getBoundingClientRect().top <= probe) idx = i;
+        if (haut(els[i]) <= probe) idx = i;
         else break;
       }
       setActive(idx);
@@ -96,10 +101,10 @@ export default function RomanRail({ suivre }: { suivre?: string } = {}) {
       // section `idx` est active, la barre est au chiffre `idx`, puis interpole
       // doucement vers le suivant selon l'avancée DANS cette section.
       if (progRef.current && els.length > 1) {
-        const curTopDoc = els[idx].getBoundingClientRect().top + window.scrollY;
+        const curTopDoc = haut(els[idx]) + window.scrollY;
         let nextTopDoc: number;
         if (idx + 1 < els.length) {
-          nextTopDoc = els[idx + 1].getBoundingClientRect().top + window.scrollY;
+          nextTopDoc = haut(els[idx + 1]) + window.scrollY;
         } else {
           const r = els[idx].getBoundingClientRect();
           nextTopDoc = r.top + window.scrollY + r.height; // bas de la dernière section
@@ -143,7 +148,9 @@ export default function RomanRail({ suivre }: { suivre?: string } = {}) {
     // On vise le CONTENU de la section (eyebrow / titre), pas son haut
     // décoratif (ex. la statue + padding de la FAQ qui faisait arriver
     // « trop haut »). querySelector renvoie le 1er élément dans l'ordre du DOM.
-    const anchor = el.querySelector<HTMLElement>(
+    // une section dont le titre est collé à l'écran désigne elle-même l'endroit où se poser
+    const cible = el.querySelector<HTMLElement>("[data-rail-cible]");
+    const anchor = cible?.offsetParent ? cible : el.querySelector<HTMLElement>(
       "h1, h2, .eyebrow, .eng-eyebrow, .method2-eyebrow, .cine2-promise-eyebrow"
     );
     const HEADER_OFFSET = 112; // header fixe (~76px) + respiration

@@ -7,10 +7,14 @@ import Link from 'next/link';
 export default function PourQui() {
   return (
     <section className="ga-qui" aria-labelledby="ga-qui-titre">
-      <h2 id="ga-qui-titre">
-        Nous ne travaillons pas <br />
-        avec tout le monde.
-      </h2>
+      {/* où le rail de navigation vient se poser (le titre, collé pendant le départ du temple, ne peut pas servir) */}
+      <span className="ga-qui__cible" data-rail-cible="" aria-hidden="true" />
+      <div className="ga-qui__tete">
+        <h2 id="ga-qui-titre">
+          Nous ne travaillons pas <br />
+          avec tout le monde.
+        </h2>
+      </div>
       <div className="ga-qui__corps">
         <div className="ga-qui__texte">
           <p>

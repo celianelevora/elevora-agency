@@ -74,16 +74,19 @@ const FACE: Vue = { s: 0.85, u: 0.5, v: 0.57, x: 0.5, y: 0.84, n: 1 };
 const MOMENTS: Vue[] = [
   { s: 1.1, u: 0.228, v: 0.57, x: 0.7, y: 0.78, n: 0.94 },
   { s: 1.1, u: 0.408, v: 0.57, x: 0.85, y: 0.78, n: 0.8 },
-  { s: 1.1, u: 0.592, v: 0.57, x: 0.16, y: 0.78, n: 0.08 },
-  { s: 1.1, u: 0.772, v: 0.57, x: 0.31, y: 0.78, n: 0 },
+  { s: 1.04, u: 0.592, v: 0.57, x: 0.16, y: 0.78, n: 0.08 },
+  { s: 1.04, u: 0.772, v: 0.57, x: 0.31, y: 0.78, n: 0 },
 ];
-const FIN: Vue = { ...FACE, n: 0 };
-/** De quel côté va le texte de chaque métier (le temple prend l'autre moitié). */
+// en partant : la caméra prend du champ, le temple passe à droite et laisse la gauche au titre de la partie suivante
+const FIN: Vue = { s: 0.55, u: 0.5, v: 0.57, x: 0.82, y: 0.86, n: 0 };
+/** De quel côté va le texte de chaque métier (le temple prend l'autre moitié). À droite, il commence plus loin des
+    pierres tombées au pied du temple. */
 const TEXTE_A_DROITE = [false, false, true, true];
-/** Pose chaque vue pour que l'extrémité du temple, côté texte, tombe au milieu de l'écran. `part` : W / largeur. */
+/** Pose chaque vue pour que l'extrémité du temple, côté texte, tombe au milieu de l'écran (un peu avant quand le
+    texte est à droite). `part` : W / largeur. */
 function cadrer(part: number) {
   MOMENTS.forEach((m, i) => {
-    m.x = TEXTE_A_DROITE[i] ? 0.5 - (1 - m.u) * part * m.s : 0.5 + m.u * part * m.s;
+    m.x = TEXTE_A_DROITE[i] ? 0.45 - (1 - m.u) * part * m.s : 0.5 + m.u * part * m.s;
   });
 }
 /** Le défilement épinglé, en centièmes de hauteur d'écran, et le temps minimal que la caméra met à parcourir chaque
@@ -93,8 +96,9 @@ const RECUL = 150;
 const PAS: [number, Vue, number][] = [
   [0, MUR, 0], [RECUL, FACE, 1.4], [50, FACE, 0.5],
   [70, MOMENTS[0], 0.65], [130, MOMENTS[0], 1.25], [70, MOMENTS[1], 0.65], [130, MOMENTS[1], 1.25],
-  [130, MOMENTS[2], 1.7], [170, MOMENTS[2], 1.6], [70, MOMENTS[3], 0.65], [130, MOMENTS[3], 1.25],
-  [60, FIN, 0.5], [90, FIN, 0.6],
+  [130, MOMENTS[2], 1.7], [170, MOMENTS[2], 1.6], [70, MOMENTS[3], 0.65], [170, MOMENTS[3], 1.6],
+  // le quatrième texte s'en va seul, temple immobile, puis la caméra s'en va
+  [40, MOMENTS[3], 0.3], [80, FIN, 0.7], [90, FIN, 0.6],
 ];
 const COURSE = PAS.reduce((somme, [d]) => somme + d, 0);
 const CHEMIN: [number, Vue][] = PAS.map(([, vue], i) => [PAS.slice(0, i + 1).reduce((somme, [d]) => somme + d, 0) / COURSE, vue]);
@@ -116,6 +120,8 @@ const TENUS = ALLERS.map((x, i) => [x.de + (i === 2 ? 0.9 : 0.7) * (x.a - x.de),
    resterait écrit moins d’une seconde. Le recul et l’aube gardent leur allure. */
 const RETARD = 0.11;
 const PLAFOND = Math.min(...TENUS.map(([de, a]) => a - de)) / 1;
+/** La caméra est arrivée sur la vue du départ : le titre suivant peut paraître, la gauche est libre. */
+const PARTIE = [(CHEMIN[11][0] + CHEMIN[12][0]) / 2, CHEMIN[12][0]];
 /** La section quitte l’écran : la caméra se range vite, sans texte. */
 const SORTIE = 0.6;
 const SOUPLESSE = 180;
@@ -179,6 +185,8 @@ export default function Metiers() {
     const titre = el.querySelector<HTMLElement>('.ga-temple__titre')!;
     const toile = el.querySelector<HTMLCanvasElement>('.ga-temple__mer')!;
     const fiches = [...el.querySelectorAll<HTMLElement>('.ga-metier')];
+    // le titre de la partie suivante entre dans notre ciel pendant que le temple s'en va
+    const suite = document.querySelector<HTMLElement>('.ga-qui');
     const grand = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px)');
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
     const eco = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -186,7 +194,7 @@ export default function Metiers() {
 
     let vivant = true, vue = false, attente = 0;
     let moment = -2, nuit = 1, cible = 1, horizon = 0.5, visee = 0.5;
-    let largeur = 0, hauteur = 0, W = 0, H = 0, sommet = 0, titreBas = 0;
+    let largeur = 0, hauteur = 0, W = 0, H = 0, sommet = 0, titreBas = 0, descente = 0;
     // la caméra : où elle en est sur le chemin, et depuis quand. `net` : se poser sans glisser (arrivée, clavier)
     let vu = 0, instant = 0, net = true;
     const ouverture = performance.now();
@@ -211,7 +219,7 @@ export default function Metiers() {
     /** Pose la caméra sur une vue. */
     const poser = (v: Vue) => {
       const tx = v.x * largeur - v.u * W * v.s;
-      const ty = v.y * hauteur - v.v * H * v.s;
+      const ty = v.y * hauteur - v.v * H * v.s + descente * hauteur;
       monde.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${v.s.toFixed(4)})`;
       sommet = ty + 0.03 * H * v.s;
       scene.style.setProperty('--pres', borne((v.s - 1.8) / 1.2).toFixed(3));
@@ -242,20 +250,24 @@ export default function Metiers() {
       const cadre = el.getBoundingClientRect();
       const but = borne(-cadre.top / Math.max(1, course));
       const dt = ecoule(h);
-      // les mots du dernier métier restent tant que la scène tient encore l'essentiel de l'écran
       const sorti = cadre.bottom < innerHeight * 0.65 || cadre.top > innerHeight * 0.1;
+      // ce qui reste de défilement avant que la scène se décroche, en hauteurs d'écran
+      const reste = (cadre.bottom - innerHeight) / innerHeight;
       // à l'ouverture de la page (le navigateur rend la hauteur quittée), on est déjà arrivé
       vu = net || h - ouverture < 1200 ? but : rejoindre(vu, but, dt, sorti ? SORTIE : allure(vu, but));
       net = false;
       if (vu === but) instant = 0;
       else if (vue) attente = requestAnimationFrame(peindre);
       const p = vu;
+      // le départ suit le défilement, sans retard : le temple descend et sort par le bas, le ciel pâlit jusqu'à la
+      // teinte de la page, et le titre suivant paraît à gauche
+      descente = borne(1.2 - reste) * 0.46;
+      scene.style.setProperty('--pale', borne((1.3 - reste) / 1.1).toFixed(3));
+      const entree = reste < 0.3 ? 1 : Math.min(borne((1 - reste) / 0.3), borne((p - PARTIE[0]) / (PARTIE[1] - PARTIE[0])));
+      suite?.style.setProperty('--entree', entree.toFixed(3));
       poser(surLeChemin(p));
-      eclairer(sorti ? -1 : TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
+      eclairer(sorti || reste < 1.3 ? -1 : TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
       scene.toggleAttribute('data-titre', p < CHEMIN[3][0] && sommet > titreBas + 12);
-      // en sortant, la scène entière monte dans la brume claire de la partie suivante : opaque quand son bas arrive,
-      // il n'y a donc jamais de bord entre les deux
-      scene.style.setProperty('--voile-fin', borne(1 - (cadre.bottom - innerHeight) / (innerHeight * 0.45)).toFixed(3));
       // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
       const clair = borne(1 - p / (0.85 * CHEMIN[1][0]));
       scene.style.setProperty('--clair', clair.toFixed(3));
@@ -395,6 +407,8 @@ export default function Metiers() {
       cancelAnimationFrame(attente);
       attente = 0; instant = 0;
       if (epingle()) vu = bout;
+      // passé par-dessus d'un bond (ancre, rail) : le titre suivant doit se lire
+      if (bout) suite?.style.removeProperty('--entree');
       // sans mouvement il n’y a pas de recul : le remettre à zéro figerait le temple sur le titre
       else if (!calme.matches) { recul = bout; if (bout) { scene.removeAttribute('data-recul'); } }
     });
@@ -409,7 +423,9 @@ export default function Metiers() {
       else {
         scene.removeAttribute('data-recul');
         scene.setAttribute('data-titre', '');
-        scene.style.setProperty('--voile-fin', '0');
+        scene.style.setProperty('--pale', '0');
+        descente = 0;
+        suite?.style.removeProperty('--entree');
         scene.style.setProperty('--clair', '0');
         scene.style.setProperty('--joint', '0px');
         recul = 1;
@@ -454,6 +470,7 @@ export default function Metiers() {
       toile.removeEventListener('webglcontextlost', perdu);
       mer?.detruire();
       scene.classList.remove('a-la-mer', 'est-pose');
+      suite?.style.removeProperty('--entree');
     };
   }, []);
 
@@ -474,6 +491,7 @@ export default function Metiers() {
               <canvas className="ga-temple__mer" />
               <span className="ga-temple__aurore" />
               <span className="ga-temple__etoile" />
+              <span className="ga-temple__brume" />
               <div className="ga-temple__monde">
                 {/* eslint-disable @next/next/no-img-element */}
                 <img className="ga-temple__pierre" src={TEMPLE.nuit.src} srcSet={TEMPLE.nuit.srcSet} sizes="(min-aspect-ratio: 5/4) 160vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
