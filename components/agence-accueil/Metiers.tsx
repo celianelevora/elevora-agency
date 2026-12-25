@@ -67,21 +67,21 @@ function Prix({ prix }: { prix: Metier['prix'] }) {
    (1 la nuit, 0 le lever du jour). Colonnes à u = 0,228 · 0,408 · 0,592 · 0,772 ; leur pied à v = 0,57. */
 type Vue = { s: number; u: number; v: number; x: number; y: number; n: number };
 const MUR: Vue = { s: 15, u: 0.5, v: 0.149, x: 0.5, y: 0.5, n: 1 };
-const FACE: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.6, n: 1 };
+const FACE: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 1 };
 const MOMENTS: Vue[] = [
   { s: 1.4, u: 0.228, v: 0.57, x: 0.74, y: 0.62, n: 0.94 },
   { s: 1.16, u: 0.408, v: 0.57, x: 0.4, y: 0.49, n: 0.8 },
   { s: 1.24, u: 0.592, v: 0.57, x: 0.62, y: 0.54, n: 0.08 },
   { s: 1.42, u: 0.772, v: 0.57, x: 0.27, y: 0.62, n: 0 },
 ];
-const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.6, n: 0 };
+const FIN: Vue = { s: 1, u: 0.5, v: 0.57, x: 0.5, y: 0.68, n: 0 };
 /** Le défilement épinglé, en centièmes de hauteur d'écran (24/12 au soir : tout allait trop vite) : on recule du mur
     pendant plus d'un écran, on regarde le temple, puis chaque colonne se tient, et le passage à la suivante a le temps
     de se voir. La hauteur de la piste (feuille de style) vaut COURSE + un écran. */
 const RECUL = 130;
 const PAS: [number, Vue][] = [
   [0, MUR], [RECUL, FACE], [45, FACE],
-  [60, MOMENTS[0]], [80, MOMENTS[0]], [60, MOMENTS[1]], [80, MOMENTS[1]], [60, MOMENTS[2]], [80, MOMENTS[2]], [60, MOMENTS[3]], [80, MOMENTS[3]],
+  [60, MOMENTS[0]], [65, MOMENTS[0]], [60, MOMENTS[1]], [65, MOMENTS[1]], [60, MOMENTS[2]], [65, MOMENTS[2]], [60, MOMENTS[3]], [65, MOMENTS[3]],
   [55, FIN], [40, FIN],
 ];
 const COURSE = PAS.reduce((somme, [d]) => somme + d, 0);
@@ -92,10 +92,17 @@ const ALLERS = [3, 5, 7, 9].map((i) => ({ de: CHEMIN[i - 1][0], a: CHEMIN[i][0],
 const PARTS = ALLERS.map((x) => x.de + 0.45 * (x.a - x.de));
 /** Quand les mots d'un métier sont là : quand la caméra arrive sur sa colonne, jusqu'au début du passage suivant. */
 const TENUS = ALLERS.map((x) => [x.de + 0.7 * (x.a - x.de), x.fin + 0.25 * (x.apres - x.fin)]);
-/* La caméra ne colle pas au défilement : elle le rejoint en douceur, jamais plus vite que VITESSE (en part de la course
-   par seconde). Même un grand geste de pavé tactile laisse voir le recul (1,3 s) et chaque colonne. La page, elle,
-   défile librement. */
+/* La caméra ne colle pas au défilement : elle le rejoint en douceur, jamais plus vite qu’une allure donnée (en part de
+   la course par seconde). Même un grand geste de pavé tactile laisse voir le recul (1,4 s) et chaque colonne : elle
+   ralentit devant ce qu’on regarde. La page, elle, défile librement. */
 const VITESSE = 0.12;
+/** En avançant, devant une vue tenue : le temps de lire le métier. */
+const TENUE = 0.065;
+/** La section quitte l’écran : la caméra se range vite, sans texte. */
+const SORTIE = 0.6;
+/** Le titre gravé ne se lit qu’au temple entier : au début et à la fin, jamais coupé sous le menu entre deux. */
+const TITRE_AVANT = CHEMIN[2][0] + 0.1 * (CHEMIN[3][0] - CHEMIN[2][0]);
+const TITRE_APRES = CHEMIN[11][0] - 0.15 * (CHEMIN[11][0] - CHEMIN[10][0]);
 const SOUPLESSE = 180;
 /** Au téléphone et dans les fenêtres basses : le recul prend ce nombre d'écrans, et au moins 1,3 s. */
 const RECUL_ECRANS = 1.1;
@@ -107,6 +114,13 @@ function rejoindre(vu: number, but: number, dt: number, vitesse: number) {
   const max = (vitesse * dt) / 1000;
   const suivant = vu + borne((but - vu) * (1 - Math.exp(-dt / SOUPLESSE)), -max, max);
   return Math.abs(but - suivant) < 0.0004 ? but : suivant;
+}
+/** À quelle allure la caméra part de `vu` pour aller vers `but`. */
+function allure(vu: number, but: number) {
+  if (but < vu) return VITESSE * 1.5;
+  let i = 0;
+  while (i < CHEMIN.length - 2 && vu >= CHEMIN[i + 1][0]) i++;
+  return CHEMIN[i][1] === CHEMIN[i + 1][1] ? TENUE : VITESSE;
 }
 const doux = (x: number) => x * x * (3 - 2 * x);
 const entre = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -203,16 +217,19 @@ export default function Metiers() {
       attente = 0;
       if (!epingle()) return;
       const course = el.offsetHeight - scene.offsetHeight;
-      const but = borne(-el.getBoundingClientRect().top / Math.max(1, course));
+      const cadre = el.getBoundingClientRect();
+      const but = borne(-cadre.top / Math.max(1, course));
       const dt = ecoule(h);
+      const sorti = cadre.bottom < innerHeight * 0.9 || cadre.top > innerHeight * 0.1;
       // à l'ouverture de la page (le navigateur rend la hauteur quittée), on est déjà arrivé
-      vu = net || h - ouverture < 1200 ? but : rejoindre(vu, but, dt, VITESSE);
+      vu = net || h - ouverture < 1200 ? but : rejoindre(vu, but, dt, sorti ? SORTIE : allure(vu, but));
       net = false;
       if (vu === but) instant = 0;
       else if (vue) attente = requestAnimationFrame(peindre);
       const p = vu;
       poser(surLeChemin(p));
-      eclairer(TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
+      eclairer(sorti ? -1 : TENUS.findIndex(([a, b]) => p >= a && p < b), PARTS.filter((x) => p >= x).length);
+      scene.toggleAttribute('data-transit', p > TITRE_AVANT && p < TITRE_APRES);
       // à l'entrée, la pierre a la clarté du mur d'où l'on vient (un voile posé dessus, voir la feuille de style)
       const clair = borne(1 - p / (0.85 * CHEMIN[1][0]));
       scene.style.setProperty('--clair', clair.toFixed(3));
@@ -359,6 +376,7 @@ export default function Metiers() {
       else {
         scene.removeAttribute('data-mur');
         scene.removeAttribute('data-recul');
+        scene.removeAttribute('data-transit');
         scene.style.setProperty('--clair', '0');
         scene.style.setProperty('--joint', '0px');
         recul = 1;
