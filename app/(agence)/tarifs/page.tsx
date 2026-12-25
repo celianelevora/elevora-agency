@@ -1,4 +1,3 @@
-import CTASection from "@/components/CTASection";
 import { StaggerText } from "@/components/ui/stagger-text";
 import { BlurFade } from "@/components/ui/blur-fade";
 import StructuredData from "@/components/StructuredData";
@@ -285,20 +284,6 @@ export default function TarifsPage() {
       </div>
       {/* /tarifs-page-bg */}
 
-      {/* CTA replacée AVANT le footer (flux normal, comme sur les pages
-          services). L'ancien montage PostFooterPortal la rendait APRÈS le
-          footer : celui-ci, avec sa marge négative et son z-index de carte,
-          passait par-dessus la section « Parlons de votre projet ». */}
-      <CTASection
-        title={`Discutons de<br><span style="font-family: var(--serif); font-style: italic; color: var(--pink); font-weight: 400;">votre projet.</span>`}
-        description="Pas sûr du périmètre idéal ? On en discute lors d'un premier échange gratuit et sans engagement, puis on vous remet un devis détaillé sous 5 jours pour un site, ou un premier chiffrage avant l’audit pour un CRM/ERP."
-        primaryLabel="Prendre rendez-vous"
-        secondaryLabel="07 78 43 57 21"
-        secondaryHref="tel:+33778435721"
-        showContactInfo
-        bgImage="/tarifs-bg-cta.jpg"
-        noBleed
-      />
     </>
   );
 }

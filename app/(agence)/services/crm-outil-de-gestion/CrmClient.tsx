@@ -7,7 +7,6 @@
  */
 import Link from 'next/link';
 import BoutonRose from '@/components/agence/BoutonRose';
-import AppelFinal from '@/components/agence/service/AppelFinal';
 import Comparaison from '@/components/agence/service/Comparaison';
 import EcranCarnet from '@/components/agence/service/EcranCarnet';
 import Etapes from '@/components/agence/service/Etapes';
@@ -16,7 +15,7 @@ import Prix from '@/components/agence/service/Prix';
 import Questions from '@/components/agence/service/Questions';
 import Raisons from '@/components/agence/service/Raisons';
 import CrmCrossLink from '@/components/CrmCrossLink';
-import { COMPARAISON, ETAPES, FIN, MODULES, PRIX, QUESTIONS, RAISONS } from './textes';
+import { COMPARAISON, ETAPES, MODULES, PRIX, QUESTIONS, RAISONS } from './textes';
 
 export default function CrmClient() {
   return (
@@ -41,8 +40,6 @@ export default function CrmClient() {
       {/* 6 — Les questions */}
       <Questions id="questions" {...QUESTIONS} />
 
-      {/* 7 — CTA : le jour redevient la nuit, jusqu'au pied de page */}
-      <AppelFinal id="commencer" {...FIN} />
     </>
   );
 }

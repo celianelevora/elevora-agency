@@ -6,7 +6,7 @@ import PourQui from '@/components/agence-accueil/PourQui';
 import Preuve from '@/components/agence-accueil/Preuve';
 import Questions from '@/components/agence-accueil/Questions';
 import { QUESTIONS } from '@/components/agence-accueil/donnees';
-import Socle from '@/components/agence-accueil/Socle';
+import FinAgence from '@/components/agence/FinAgence';
 import StructuredData from '@/components/StructuredData';
 import { faqSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -32,8 +32,8 @@ export default function HomePage() {
         <div id="methode" data-roman-section data-roman="05" data-roman-title="Notre méthode" data-roman-tone="dark"><Methode /></div>
         <div id="pourquoi" data-roman-section data-roman="06" data-roman-title="Pourquoi Elevora"><Engagements /></div>
         <div id="faq" data-roman-section data-roman="07" data-roman-title="Questions"><Questions /></div>
-        <div data-roman-section data-roman="08" data-roman-title="Votre projet" data-roman-tone="dark"><Socle /></div>
       </div>
+      <div data-roman-section data-roman="08" data-roman-title="Votre projet" data-roman-tone="dark"><FinAgence id="projet" /></div>
     </div>
   );
 }

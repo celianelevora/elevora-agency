@@ -300,30 +300,6 @@ export default function PortfolioPage() {
         />
       </section>
 
-      {/* BANNIERE FINALE : image statue grand format remplace l'ancien CTA */}
-      <section className="reali-cta-banner" aria-label="Démarrer un projet">
-        <div className="reali-cta-banner-bg" aria-hidden="true" />
-        <div className="reali-cta-banner-inner">
-          <Revele className="reali-cta-banner-content">
-            <h2 className="reali-cta-banner-title">
-              <StaggerText text="Le prochain projet," /><br />
-              <span className="italic"><StaggerText text="c'est le vôtre ?" /></span>
-            </h2>
-            <BlurFade inView delay={0.1}>
-              <p className="reali-cta-banner-lead">
-                Premier échange gratuit. On comprend votre besoin et on vous dit honnêtement si on peut vous aider.
-              </p>
-            </BlurFade>
-            <a href="/demarrer-un-projet" className="reali-cta-banner-link" data-revele="monte">
-              Démarrer un projet
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </a>
-          </Revele>
-        </div>
-      </section>
     </>
   );
 }

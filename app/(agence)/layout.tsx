@@ -1,10 +1,11 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PageEnter from "@/components/PageEnter";
+import FinAgence from "@/components/agence/FinAgence";
 
 /**
  * Univers AGENCE : la mise en page de toujours (en-tête verre, transition d'entrée de page,
- * pied de page). Le groupe de routes « (agence) » n'apparaît pas dans les adresses :
+ * fin dans les nuages et pied de page). Le groupe de routes « (agence) » n'apparaît pas dans les adresses :
  * /, /agence, /services/…, /tarifs, etc. restent exactement les mêmes.
  */
 export default function AgenceLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default function AgenceLayout({ children }: { children: React.ReactNode }
       <Header />
       <main id="main-content">
         <PageEnter>{children}</PageEnter>
+        <FinAgence />
       </main>
       <Footer />
     </>

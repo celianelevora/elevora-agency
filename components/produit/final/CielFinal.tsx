@@ -45,7 +45,14 @@ function calquer(titre: HTMLElement, toile: HTMLCanvasElement) {
   return c;
 }
 
-export default function CielFinal() {
+interface Props {
+  /** Un temple debout dans la mer (pied de page de l'agence) : adresses des deux images détourées, petites puis grandes. */
+  temple?: { soir: [string, string]; nuit: [string, string] };
+  /** Couleur de la page au-dessus, de 0 à 1 ; celle des pages du logiciel par défaut. */
+  page?: [number, number, number];
+}
+
+export default function CielFinal({ temple, page }: Props) {
   const toile = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -151,10 +158,21 @@ export default function CielFinal() {
       if (eco || typeof WebGL2RenderingContext === 'undefined') return;
       void import('./mer').then(async ({ creerMer }) => {
         if (!vivant) return;
-        mer = creerMer(cv, TEINTES);
+        mer = creerMer(cv, page ? { page, bas: TEINTES.bas } : TEINTES);
         if (!mer) return;
         mer.finesse(qualite);
         if (!(await mer.preparer(() => vivant)) || !vivant || !mer) return;
+        if (temple) {
+          const grand = window.innerWidth * Math.min(2, window.devicePixelRatio || 1) * 0.3 > 1100 ? 1 : 0;
+          const images = await Promise.all([temple.soir[grand], temple.nuit[grand]].map(async (src) => {
+            const image = new Image();
+            image.src = src;
+            await image.decode();
+            return image;
+          })).catch(() => null);
+          if (!vivant || !mer) return;
+          if (images) mer.temple(images[0], images[1]);
+        }
         await document.fonts?.ready;
         if (!vivant || !mer) return;
         prete = true;
@@ -187,7 +205,7 @@ export default function CielFinal() {
       mer?.detruire();
       section.classList.remove('fin--vive', 'fin--toile', 'fin--titre');
     };
-  }, []);
+  }, [temple, page]);
 
   // clé : une toile dont le contexte a été rendu ne se réutilise pas (double montage de React en développement)
   return <canvas ref={toile} className="fin__toile" aria-hidden="true" />;

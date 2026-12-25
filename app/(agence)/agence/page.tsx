@@ -973,32 +973,6 @@ export default function AgencePage() {
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="agence-cta">
-        <div className="container">
-          <div className="agence-cta-inner">
-            <h2>
-              <StaggerText text="On prend" />
-              <br />
-              <span style={{ fontStyle: 'italic', color: 'var(--klein)' }}>
-                <StaggerText text="un café ?" />
-              </span>
-            </h2>
-            <div className="agence-cta-right">
-              <p className="agence-cta-sub">
-                En visio ou autour d'un café à Nantes. On vous écoute, on vous dit ce qu'on en pense.
-              </p>
-              <Link href="/contact" className="cta-big">
-                Nous contacter
-                <svg className="ic arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
 
       </div>
       {/* ── /ÉCOLOGIE + CTA ── */}
