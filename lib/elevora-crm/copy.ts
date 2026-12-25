@@ -308,9 +308,11 @@ export const TABLE = {
 /** Le questionnaire détaillé (retour du 24/12/2026). Les questions et les phrases sont dans questionnaire-long.ts. À RELIRE. */
 export const QUIZ_LONG = {
   titre: 'Un conseil plus précis',
-  intro: 'De 14 à 18 questions à cocher, environ 3 minutes. Aucune donnée personnelle demandée ; vos réponses restent dans cet onglet.',
+  intro: '14 questions à cocher, environ 3 minutes. Aucune donnée personnelle demandée ; vos réponses restent dans cet onglet.',
   ouvrir: 'Répondre au questionnaire détaillé',
   avancement: 'Question {n} sur {total}',
+  /** Lu par les lecteurs d'écran quand une précision s'ouvre sous la question. */
+  precision: 'Une précision s’ouvre sous cette question : {titre}',
   precedent: 'Précédent',
   suivant: 'Suivant',
   voir: 'Voir mon offre',

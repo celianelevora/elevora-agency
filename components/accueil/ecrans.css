@@ -722,9 +722,10 @@
   align-items: center;
   gap: calc(0.06 * var(--U));
 }
+/* sous la fenêtre, à côté de la facture qui vient d'être payée : en haut, l'étiquette passait sous l'en-tête */
 .acc .vue .paiement {
-  right: calc(-0.2 * var(--U));
-  top: calc(-0.5 * var(--U));
+  left: calc(2.24 * var(--U));
+  bottom: calc(-0.44 * var(--U));
 }
 .acc .vue .mini {
   left: calc(-0.08 * var(--U));
@@ -2204,8 +2205,8 @@
   bottom: calc(-0.2 * var(--U));
 }
 .acc .etroit .vue .paiement {
+  left: auto;
   right: calc(0.1 * var(--U));
-  top: auto;
   bottom: calc(-0.34 * var(--U));
 }
 .acc .etroit .pip,

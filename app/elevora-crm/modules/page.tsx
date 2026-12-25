@@ -10,7 +10,6 @@ import Nuages from '@/components/produit/ciel/Nuages';
 import { poppinsEcran } from '@/components/produit/ciel/police';
 import Catalogue from '@/components/produit/modules/Catalogue';
 import EcranJour, { Kpis } from '@/components/produit/modules/EcransJour';
-import MondesJour from '@/components/produit/modules/MondesJour';
 import Journee from '@/components/produit/modules/Journee';
 import PiecesVue from '@/components/produit/modules/PiecesVue';
 import VueEclatee from '@/components/produit/modules/VueEclatee';
@@ -92,49 +91,52 @@ export default function ModulesProduitPage() {
 
         {/* 2. La journée, avec les modules disponibles */}
         <section className="mj-sec" id="journee" aria-labelledby="mj-titre">
+          <Nuages liste={[
+            { forme: 'c', style: { left: '-12vw', top: '3%', width: 'min(620px, 80vw)' } },
+            { forme: 'a', style: { right: '-12vw', top: '34%', width: 'min(700px, 90vw)' } },
+            { forme: 'b', style: { left: '-10vw', top: '66%', width: 'min(620px, 80vw)' } },
+          ]} />
           <div className="container">
             <Revele className="mj-tete">
               <h2 className="cl-titre" id="mj-titre" data-revele="lignes"><Mots texte={T.jourDebut} /><em><Mots texte={T.jourFin} /></em></h2>
               <p className="cl-chapo" data-revele="monte">{T.jourTexte}</p>
             </Revele>
           </div>
-          <MondesJour heures={moments.map((m) => m.ecran)}>
-            <Journee minutes={minutes}>
-              <div className="mj-cadre cl-fen" aria-hidden="true">
-                <div className="cl-barre">
-                  <p className="cl-barre__soc">{DEMO.societe}</p>
-                  <p className="cl-barre__qui"><i className="cl-av">CV</i><span><b>{DEMO.personne}</b><small>{DEMO.role}</small></span></p>
-                  {MENU_JOUR.map((g) => (
-                    <div key={g.groupe}>
-                      <p className="cl-barre__grp"><i style={{ background: g.couleur }} />{g.groupe}</p>
-                      {g.liens.map(([icone, nom]) => (
-                        <p key={nom} className={`mj-lien${nom === moments[0]?.menu ? ' est-ici' : ''}`} data-menu={nom}><Icone nom={icone} />{nom}</p>
-                      ))}
-                    </div>
-                  ))}
-                  <p className="mj-heure">
-                    <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" /><path className="p" d="M20 20V11" /><path className="g" d="M20 20V6.5" /></svg>
-                    <b>{moments[0]?.heure}</b>
-                  </p>
-                </div>
-              </div>
-              {moments.map((m, i) => (
-                <article key={m.ecran} id={`moment-${m.ecran}`} className={`mj__moment${i === 0 ? ' est-la' : ''}`} data-menu={m.menu} data-heure={m.heure}>
-                  <div className="mj__texte" style={{ gridRow: i + 1 }}>
-                    <p className="mj__heure">{m.heure}</p>
-                    <h3>{m.titre}</h3>
-                    <p>{m.texte}</p>
-                    <ul>
-                      {m.modules.map((c) => (
-                        <li key={c}><a href={`#module-${c}`} className="cl-lien"><span className="cl-sr">{T.module} </span>{nomDe(c)}</a></li>
-                      ))}
-                    </ul>
+          <Journee minutes={minutes}>
+            <div className="mj-cadre cl-fen" aria-hidden="true">
+              <div className="cl-barre">
+                <p className="cl-barre__soc">{DEMO.societe}</p>
+                <p className="cl-barre__qui"><i className="cl-av">CV</i><span><b>{DEMO.personne}</b><small>{DEMO.role}</small></span></p>
+                {MENU_JOUR.map((g) => (
+                  <div key={g.groupe}>
+                    <p className="cl-barre__grp"><i style={{ background: g.couleur }} />{g.groupe}</p>
+                    {g.liens.map(([icone, nom]) => (
+                      <p key={nom} className={`mj-lien${nom === moments[0]?.menu ? ' est-ici' : ''}`} data-menu={nom}><Icone nom={icone} />{nom}</p>
+                    ))}
                   </div>
-                  <div className="mj__ecran"><EcranJour nom={m.ecran} /></div>
-                </article>
-              ))}
-            </Journee>
-          </MondesJour>
+                ))}
+                <p className="mj-heure">
+                  <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" /><path className="p" d="M20 20V11" /><path className="g" d="M20 20V6.5" /></svg>
+                  <b>{moments[0]?.heure}</b>
+                </p>
+              </div>
+            </div>
+            {moments.map((m, i) => (
+              <article key={m.ecran} id={`moment-${m.ecran}`} className={`mj__moment${i === 0 ? ' est-la' : ''}`} data-menu={m.menu} data-heure={m.heure}>
+                <div className="mj__texte" style={{ gridRow: i + 1 }}>
+                  <p className="mj__heure">{m.heure}</p>
+                  <h3>{m.titre}</h3>
+                  <p>{m.texte}</p>
+                  <ul>
+                    {m.modules.map((c) => (
+                      <li key={c}><a href={`#module-${c}`} className="cl-lien"><span className="cl-sr">{T.module} </span>{nomDe(c)}</a></li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mj__ecran"><EcranJour nom={m.ecran} /></div>
+              </article>
+            ))}
+          </Journee>
           <div className="container">
             <p className="cl-petit mj-fictif">{T.fictif}</p>
             {aussi.length > 0 && (

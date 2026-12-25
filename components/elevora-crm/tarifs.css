@@ -221,12 +221,21 @@
 .tf-long__carte legend h3 { margin: 0 0 14px; font: 600 clamp(20px, 2.2vw, 26px)/1.35 var(--sans); color: var(--cl-encre); }
 .tf-long__aide { margin: 0 0 12px; font: 500 14.5px/1.5 var(--sans); color: #35405c; }
 .tf-long__choix { display: grid; gap: 10px; }
+/* six choix ou plus : deux colonnes, pour garder « Suivant » à l'écran sur un portable */
+@media (min-width: 760px) { .tf-long__choix:has(> label:nth-of-type(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tf-long__choix label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border: 1px solid #c5d0ea; border-radius: 14px; cursor: pointer; font: 500 16px/1.4 var(--sans); color: var(--cl-encre); transition: border-color 0.2s, background 0.2s; }
 .tf-long__choix label:hover { border-color: var(--cl-italique); }
 .tf-long__choix label.est-coche { border-color: var(--cl-italique); background: #eef3fd; }
 .tf-long__choix label:focus-within { outline: 3px solid var(--cl-italique); outline-offset: 2px; }
 .tf-long__choix input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--cl-italique); }
 .tf-long__nombre { width: 140px; min-height: 52px; padding: 8px 14px; border: 1px solid #c5d0ea; border-radius: 14px; font: 600 24px var(--sans); color: var(--cl-encre); }
+/* la précision : dans la même étape, rattachée à la réponse qui l'ouvre */
+.tf-long__carte .tf-long__precision { margin-top: 16px; padding: 18px 20px 20px; border-radius: 16px; background: #eef3fd; }
+/* le titre d'un groupe se pose sinon sur le bord de son cadre */
+.tf-long__precision legend { float: left; width: 100%; margin: 0 0 12px; font: 600 17px/1.4 var(--sans); color: var(--cl-encre); }
+.tf-long__precision legend + * { clear: both; }
+.tf-long__precision :is(.tf-long__choix label, .tf-long__nombre) { background: #fff; }
+.tf-long__precision .tf-long__choix label.est-coche { background: #dfe9fc; }
 .tf-long__actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .tf-long__actions button:disabled { opacity: 0.45; cursor: not-allowed; }
 .tf-long__actions button[type='submit'] { margin-left: auto; }

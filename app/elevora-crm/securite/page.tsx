@@ -8,6 +8,7 @@ import Cloche from '@/components/produit/securite/Cloche';
 import Droits from '@/components/produit/securite/Droits';
 import Masquage from '@/components/produit/securite/Masquage';
 import Preuves from '@/components/produit/securite/Preuves';
+import Questions from '@/components/produit/securite/Questions';
 import Decor from '@/components/produit/decors/Decor';
 import { DOCUMENTS_SERVICE } from '@/lib/documents-service';
 import { breadcrumbSchema } from '@/lib/seo';
@@ -79,7 +80,8 @@ export default function SecuritePage() {
         <section className="se-hero" aria-labelledby="pdt-securite-titre">
           <Nuages liste={[{ forme: 'a', style: { right: '-16vw', bottom: '-3vw', width: 'min(900px, 90vw)' } }]} />
           <div className="container se-hero__grille">
-            <Revele>
+            {/* tout ce qui tient dans le premier écran apparaît sans attendre le défilement, même sur un écran bas */}
+            <Revele debut="top 100%">
               <h1 className="cl-titre" id="pdt-securite-titre" data-revele="lignes">
                 <Mots texte={SECURITE.titreDebut} />
                 <em><Mots texte={SECURITE.titreFin} /></em>
@@ -94,17 +96,8 @@ export default function SecuritePage() {
           </div>
         </section>
 
-        {/* 2. Six questions que tout le monde se pose : six casiers */}
-        <nav className="se-questions" aria-labelledby="se-questions-titre">
-          <Revele className="container">
-            <h2 className="cl-titre cl-titre--moyen" id="se-questions-titre" data-revele="lignes"><Mots texte={T.questionsTitre} /></h2>
-            <ol>
-              {T.questions.map((x) => (
-                <li key={x.ancre} data-revele="monte"><a href={`#${x.ancre}`}><b>{x.q}</b><span>{x.r}</span></a></li>
-              ))}
-            </ol>
-          </Revele>
-        </nav>
+        {/* 2. Six questions que tout le monde se pose, autour d'une fiche sous verre */}
+        <Questions />
 
         {/* 3. Le trajet des données */}
         <section className="cl-sec se-lieux" id="lieux" aria-labelledby="pdt-lieux-titre">

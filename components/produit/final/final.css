@@ -22,7 +22,9 @@
 
 .fin__dedans {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: clamp(14px, 2.2vh, 26px);
-  padding: clamp(92px, 13vh, 150px) 24px 0; text-align: center;
+  /* --bas : le texte descendu d'un dixième de l'écran (retour de Célian du 24/12), pour s'asseoir sur les nuages ; le titre
+     dessiné dans la scène est calqué sur le vrai titre : il suit seul */
+  --bas: 10vh; padding: calc(clamp(92px, 13vh, 150px) + var(--bas)) 24px 0; text-align: center;
 }
 .cl .fin__titre { margin: 0; font: 500 clamp(56px, min(10.4vw, 18.6vh), 196px)/0.92 var(--serif); letter-spacing: -0.03em; color: #fff; text-shadow: 0 4px 60px rgba(9, 18, 58, 0.38); }
 .fin__titre span { display: block; }
@@ -32,7 +34,7 @@
 .cl .fin__btn:focus-visible { outline-color: #fff; outline-offset: 4px; }
 
 /* vue fixe : le texte descend un peu, sous la brume */
-.fin:not(.fin--vive) .fin__dedans { padding-top: clamp(150px, 20vh, 220px); }
+.fin:not(.fin--vive) .fin__dedans { padding-top: clamp(160px, 23vh, 260px); }
 
 /* le texte sort de la brume avec le regard ; sans script, il est simplement là */
 .fin--vive .fin__titre span { opacity: clamp(0, calc((var(--p) - 0.42) * 4.4), 1); }
@@ -63,7 +65,7 @@ body:has(.fin) .site-footer-inner { position: relative; padding-top: clamp(56px,
 }
 @media (max-height: 620px) and (min-width: 761px) {
   .cl .fin__titre { font-size: clamp(48px, 17vh, 110px); }
-  .fin__dedans { padding-top: 88px; gap: 14px; }
+  .fin__dedans { padding-top: calc(88px + var(--bas)); gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .fin__toile { transition-duration: 0.15s; } }
 @media (forced-colors: active) { .fin--titre .fin__titre { color: CanvasText; } }

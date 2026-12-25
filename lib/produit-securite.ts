@@ -4,13 +4,14 @@
  */
 export const PAGE_SECURITE = {
   questionsTitre: 'Six questions, six réponses',
+  // fort : les mots décisifs de la réponse, mis en gras. Ils doivent s'y trouver tels quels.
   questions: [
-    { ancre: 'lieux', q: 'Où sont mes données ?', r: 'La base est à Paris. L’application, vos fichiers et les sauvegardes sont en Suisse.' },
-    { ancre: 'acces', q: 'Qui peut les voir ?', r: 'Votre équipe, selon les droits que vous réglez. Nous, seulement pour la maintenance, le support que vous demandez et la sécurité.' },
-    { ancre: 'protections', q: 'Et si quelqu’un essaie mon mot de passe ?', r: 'Le compte se verrouille après des échecs répétés. La double authentification est disponible.' },
-    { ancre: 'ia', q: 'Que reçoit l’IA ?', r: 'Des repères à la place des noms de vos fiches. Si le masquage échoue, rien ne part.' },
-    { ancre: 'sauvegardes', q: 'Et si des données se perdent ?', r: 'Une copie chiffrée est faite chaque jour et gardée 30 jours.' },
-    { ancre: 'depart', q: 'Et si je pars ?', r: '30 jours en lecture seule pour tout exporter, puis suppression au 90e jour.' },
+    { ancre: 'lieux', q: 'Où sont mes données ?', r: 'La base est à Paris. L’application, vos fichiers et les sauvegardes sont en Suisse.', fort: 'La base est à Paris.' },
+    { ancre: 'acces', q: 'Qui peut les voir ?', r: 'Votre équipe, selon les droits que vous réglez. Nous, seulement pour la maintenance, le support que vous demandez et la sécurité.', fort: 'Votre équipe' },
+    { ancre: 'protections', q: 'Et si quelqu’un essaie mon mot de passe ?', r: 'Le compte se verrouille après des échecs répétés. La double authentification est disponible.', fort: 'Le compte se verrouille' },
+    { ancre: 'ia', q: 'Que reçoit l’IA ?', r: 'Des repères à la place des noms de vos fiches. Si le masquage échoue, rien ne part.', fort: 'Des repères à la place des noms' },
+    { ancre: 'sauvegardes', q: 'Et si des données se perdent ?', r: 'Une copie chiffrée est faite chaque jour et gardée 30 jours.', fort: 'Une copie chiffrée est faite chaque jour' },
+    { ancre: 'depart', q: 'Et si je pars ?', r: '30 jours en lecture seule pour tout exporter, puis suppression au 90e jour.', fort: '30 jours en lecture seule' },
   ],
   trajet: {
     vous: 'Votre écran', vousTexte: 'Les échanges sont protégés par TLS.',

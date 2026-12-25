@@ -19,7 +19,7 @@ import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
 import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseAnnuelHtCents, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI } from '../../lib/produit.ts';
-import { BESOINS, QUESTIONS, besoinsDe, choixVisibles, conseiller, estRepondue, liste, reponsesUtiles } from '../../lib/elevora-crm/questionnaire-long.ts';
+import { BESOINS, ETAPES, QUESTIONS, besoinsDe, choixVisibles, conseiller, estRepondue, etapeComplete, liste, precisionDe, premiereIncomplete, reponsesUtiles } from '../../lib/elevora-crm/questionnaire-long.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const C = DEMO_CATALOG;
@@ -895,7 +895,7 @@ ok(() => {
   ok(() => {
     assert.equal(QUESTIONS.length, 18);
     assert.equal(QUESTIONS.filter((q) => !q.si).length, 14, 'au moins 14 questions posées à chacun');
-    assert.ok(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8').includes("intro: 'De 14 à 18 questions à cocher, environ 3 minutes."), 'nombre et durée annoncés');
+    assert.ok(readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8').includes("intro: '14 questions à cocher, environ 3 minutes."), 'nombre et durée annoncés');
     for (const q of QUESTIONS) assert.ok(q.type === 'nombre' || q.choix.length >= 3, `plusieurs réponses : ${q.id}`);
   }, 'questionnaire détaillé : nombre de questions');
 
@@ -920,6 +920,72 @@ ok(() => {
     }
     assert.deepEqual([...atteintes].sort(), ['croissance', 'entreprise', 'essentiel', 'pilotage'], 'chaque offre est atteignable');
   }, 'questionnaire détaillé : règles obligatoires sur 6 300 parcours');
+
+  // 24/12/2026 au soir : le compteur ne bouge plus ; une question qui dépend d'une réponse s'ouvre sous celle d'où elle vient.
+  ok(() => {
+    assert.equal(ETAPES.length, 14, 'quatorze étapes, toujours');
+    assert.ok(ETAPES.every((q) => !q.si), 'aucune étape ne dépend d’une réponse');
+    assert.deepEqual(QUESTIONS.filter((q) => q.sous).map((q) => [q.id, q.sous]), [['personnes', 'equipe'], ['reprise', 'clients'], ['compta', 'argent'], ['champs', 'perso']]);
+    for (const p of QUESTIONS.filter((q) => q.si)) {
+      assert.ok(p.sous, `question conditionnelle hors d’une étape : ${p.id}`);
+      assert.equal(QUESTIONS[QUESTIONS.indexOf(p) - 1].id, p.sous, `précision juste après sa question : ${p.id}`);
+    }
+    for (const r of parcours) {
+      const posees = ETAPES.flatMap((q) => [q, precisionDe(q, r)]).filter(Boolean).map((q) => q.id);
+      assert.deepEqual(posees, QUESTIONS.filter((q) => !q.si || q.si(r)).map((q) => q.id), 'chaque question utile est posée une fois');
+      assert.equal(premiereIncomplete(r), -1, 'un parcours rempli est complet');
+      const nue = { ...r };
+      for (const q of QUESTIONS) if (q.sous) delete nue[q.id];
+      const attendue = ETAPES.findIndex((q) => precisionDe(q, r));
+      assert.equal(premiereIncomplete(nue), attendue, 'une précision ouverte doit être remplie');
+    }
+    const code = readFileSync(join(ROOT, 'components/elevora-crm/EcrmQuestionnaireLong.tsx'), 'utf8');
+    assert.ok(code.includes('fill(QUIZ_LONG.avancement, { n: etat.i + 1, total: ETAPES.length })') && code.includes('max={ETAPES.length}'), 'le compteur affiche le nombre fixe');
+    assert.ok(code.includes('<p className="ecrm-sr" role="status">{precision ?'), 'la précision est annoncée');
+  }, 'questionnaire détaillé : nombre de questions fixe');
+
+  ok(() => {
+    const plusieurs = QUESTIONS.filter((q) => q.type === 'multiple').map((q) => q.id);
+    assert.deepEqual(plusieurs, ['activite', 'clients', 'signature', 'facturation', 'contact', 'commerce', 'argent', 'perso', 'securite', 'ailleurs']);
+    for (const q of QUESTIONS) if (q.type === 'multiple') assert.equal(q.aide, 'Plusieurs réponses possibles.', `le dire : ${q.id}`);
+    const seuls = QUESTIONS.flatMap((q) => (q.choix ?? []).filter((c) => c.seul).map((c) => `${q.id}:${c.v}`));
+    for (const s of ['clients:demarrage', 'signature:sans']) assert.ok(seuls.includes(s), `réponse qui reste seule : ${s}`);
+    const q = (id) => QUESTIONS.find((x) => x.id === id);
+    assert.equal(estRepondue(q('clients'), { clients: ['papier', 'tableur'] }), true);
+    assert.equal(estRepondue(q('clients'), { clients: ['papier', 'demarrage'] }), false);
+    assert.deepEqual(reponsesUtiles({ clients: ['demarrage', 'papier'], signature: ['sans', 'enligne'] }), { clients: ['papier'], signature: ['enligne'] }, 'une réponse « seule » cède aux autres');
+
+    const a = { activite: ['batiment'], equipe: ['seul'], clients: ['papier'], volume: ['v10'], ia: ['non'], signature: ['papier'], facturation: ['ponctuel'], contact: ['rdv'], commerce: ['rien'], argent: ['encaisse'], perso: ['rien'], securite: ['rien'], ailleurs: ['rien'], assistant: ['non'] };
+    // Papier et en ligne : le besoin exprimé l'emporte sur l'habitude, et l'habitude est respectée.
+    const deux = { ...a, contact: ['bouche'], signature: ['enligne', 'papier'] };
+    assert.equal(conseiller({ ...a, contact: ['bouche'] }, ctx).offre, 'essentiel');
+    assert.equal(conseiller(deux, ctx).offre, 'croissance', 'la signature en ligne demande Croissance, même avec le papier');
+    assert.ok(conseiller(deux, ctx).phrases.join(' ').includes('ceux de vos clients qui signent sur papier peuvent continuer'));
+    // L'ordre des clics ne change rien.
+    assert.deepEqual(conseiller(deux, ctx), conseiller({ ...deux, signature: ['papier', 'enligne'] }, ctx));
+    // Plusieurs points de départ : la précision s'ouvre, tout est cité, l'aide à la reprise mène à Pilotage.
+    const melange = { ...a, clients: ['papier', 'tableur', 'logiciel'] };
+    assert.equal(precisionDe(q('clients'), melange)?.id, 'reprise');
+    assert.equal(etapeComplete(q('clients'), melange), false);
+    const aide = conseiller({ ...melange, reprise: ['aide'] }, ctx);
+    assert.equal(aide.offre, 'pilotage');
+    assert.ok(aide.phrases.join(' ').includes('Pour reprendre vos tableurs et les données de votre logiciel, notre aide est offerte avec Pilotage'), aide.phrases.join(' '));
+    assert.ok(conseiller({ ...melange, reprise: ['moi'] }, ctx).phrases.join(' ').includes('Vous venez du papier, d’un tableur et d’un autre logiciel :'));
+    assert.ok(conseiller({ ...melange, reprise: ['neuf'] }, ctx).phrases.join(' ').includes('Vous quittez le papier, le tableur et votre logiciel et repartez de zéro'));
+    // Plusieurs activités : dites, sans jamais changer l'offre.
+    const metiersDe = (...v) => conseiller({ ...a, activite: v }, ctx);
+    assert.ok(metiersDe('entretien', 'batiment').phrases[0].includes('dans le bâtiment et dans l’entretien et les espaces verts'));
+    assert.ok(metiersDe('batiment', 'autre').phrases[0].includes('dans le bâtiment et dans une autre activité'));
+    assert.ok(metiersDe('batiment', 'entretien', 'immobilier', 'commerce').phrases[0].includes('dans plusieurs activités'));
+    for (const v of [['batiment', 'commerce'], ['autre'], ['conseil', 'immobilier', 'hebergement']]) assert.equal(metiersDe(...v).offre, conseiller(a, ctx).offre, 'l’activité ne change pas l’offre');
+    // Réponses gardées avant ce changement (une seule valeur par question) : toujours valables.
+    const ancienne = { ...a, clients: ['tableur'], reprise: ['moi'] };
+    assert.deepEqual(reponsesUtiles(ancienne), ancienne);
+    assert.equal(premiereIncomplete(ancienne), -1);
+    // Un choix devenu invisible (objectifs par personne, puis « Moi seul ») ne bloque pas le parcours.
+    assert.equal(premiereIncomplete(reponsesUtiles({ ...a, commerce: ['anciens', 'objectifs'] })), -1);
+    assert.equal(premiereIncomplete({ activite: ['batiment'], equipe: ['equipe'] }), 1, 'reprise : on revient à l’étape où il manque une réponse');
+  }, 'questionnaire détaillé : plusieurs réponses');
 
   ok(() => {
     // Les besoins disent l'offre du tableau comparatif.
