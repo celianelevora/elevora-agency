@@ -13,12 +13,16 @@ import { fondUrl } from '@/lib/fonds';
 // Passe visuelle du 16/12/2026 : la carte porte la statue de l'espace produit (fond du manifeste
 // lib/fonds.ts, « produit-accueil-entete »), au lieu d'un encadré gris plat entre deux listes de prix.
 const CSS = `
-.crm-tcard { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(26px,3.4vw,38px);
+/* Ni ombre floue ni découpe arrondie : la carte graphique mettait 200 ms à les préparer à leur premier passage à l'écran.
+   Les mêmes ombres et le même relief, en dégradés. */
+.crm-tcard { position: relative; isolation: isolate; margin-top: clamp(26px,3.4vw,38px);
   padding: clamp(26px,3.4vw,44px) clamp(22px,3vw,40px); border-radius: var(--radius-lg);
   border: 1px solid rgba(255,255,255,.9); background: var(--cream);
-  box-shadow: 0 1px 2px rgba(26,26,46,.05), 0 36px 70px -48px rgba(13,43,80,.55);
   display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
-.crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.crm-tcard::after { content: ''; position: absolute; z-index: -2; left: 10px; right: 10px; bottom: -52px; height: 104px; pointer-events: none;
+  background: radial-gradient(farthest-side at 100% 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 0 0 / 104px 100% no-repeat,
+    linear-gradient(180deg, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 50% 0 / calc(100% - 208px) 100% no-repeat, radial-gradient(farthest-side at 0 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 100% 0 / 104px 100% no-repeat; }
+.crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background: linear-gradient(90deg, var(--cream) 34%, rgba(234,233,238,.72) 62%, rgba(234,233,238,.2) 100%),
     url('${fondUrl('produit-accueil-entete')}') 100% 7% / auto 190% no-repeat; }
 @media (min-width: 621px) { .crm-tcard { padding-right: clamp(40px, 26%, 300px); } }
@@ -27,12 +31,15 @@ const CSS = `
 .crm-tcard__hook strong { color: var(--klein); font-weight: 600; }
 .crm-tcard__ttc { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; }
 .crm-tcard__text { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
-.crm-tcard__btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px;
+.crm-tcard__btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px;
   border-radius: 999px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
   /* le même relief que le bouton rose commun (bouton-rose.css), en bleu */
-  background: linear-gradient(135deg, #2c67aa 0%, #1b4f8a 48%, #103560 100%); border: 1px solid rgba(255,255,255,.36); text-shadow: 0 1px 1px rgba(6,24,54,.45);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.44), inset 0 -3px 7px rgba(5,20,46,.42), 0 14px 28px -10px rgba(20,62,116,.6), 0 0 38px -10px rgba(78,136,204,.5);
+  background: linear-gradient(180deg, rgba(255,255,255,.34) 0, rgba(255,255,255,0) 2px, rgba(5,20,46,0) calc(100% - 10px), rgba(5,20,46,.4) 100%), linear-gradient(135deg, #2c67aa 0%, #1b4f8a 48%, #103560 100%); border: 1px solid rgba(255,255,255,.36); text-shadow: 0 1px 1px rgba(6,24,54,.45);
   transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .35s cubic-bezier(.16,1,.3,1), filter .3s ease; }
+.crm-tcard__btn::after { content: ''; position: absolute; z-index: -1; left: 2px; right: 2px; bottom: -26px; height: 52px; pointer-events: none;
+  background: radial-gradient(farthest-side at 100% 0, rgba(20,62,116,.7), rgba(20,62,116,.4) 50%, rgba(36,84,146,.15) 72%, rgba(78,136,204,0)) 0 0 / 52px 100% no-repeat,
+    linear-gradient(180deg, rgba(20,62,116,.7), rgba(20,62,116,.4) 50%, rgba(36,84,146,.15) 72%, rgba(78,136,204,0)) 50% 0 / calc(100% - 104px) 100% no-repeat, radial-gradient(farthest-side at 0 0, rgba(20,62,116,.7), rgba(20,62,116,.4) 50%, rgba(36,84,146,.15) 72%, rgba(78,136,204,0)) 100% 0 / 52px 100% no-repeat; transition: opacity .15s ease .32s; }
+.crm-tcard__btn:hover::after, .crm-tcard__btn:active::after { opacity: 0; transition: none; }
 .crm-tcard__btn:hover { filter: brightness(1.07); transform: translateY(-2px);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 7px rgba(5,20,46,.46), 0 20px 36px -12px rgba(20,62,116,.68), 0 0 52px -8px rgba(78,136,204,.6); }
 .crm-tcard__btn:active { transform: translateY(1px) scale(.985); filter: brightness(.97); box-shadow: inset 0 3px 8px rgba(5,20,46,.5), 0 6px 14px -8px rgba(20,62,116,.6); }
