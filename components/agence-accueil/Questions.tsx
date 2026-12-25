@@ -1,16 +1,16 @@
 import Link from 'next/link';
-import buste from '@/components/accueil/donnees/buste-couleur.webp';
 import { QUESTIONS } from './donnees';
+import StatueBlanche from './statue/StatueBlanche';
 
 /* Les mots à trait d'union sont dans un <span> insécable : « faut-il » ne se coupe pas en fin de ligne. */
 /**
- * 07, les questions : le titre et la liste sur une page claire ; la statue de l'ouverture reste sur le côté, sans
- * décor derrière elle. Les réponses sont toujours dans la page.
+ * 07, les questions : le titre et la liste sur une page claire ; la statue blanche, en volume, à droite, coupée par le
+ * bord. Les réponses sont toujours dans la page.
  */
 export default function Questions() {
   return (
     <section className="ga-questions" aria-labelledby="ga-questions-titre">
-      <div className="ga-questions__cote">
+      <div className="ga-questions__tete">
         <h2 id="ga-questions-titre">Ce que l’on nous demande.</h2>
         <p className="ga-questions__suite">
           Une question précise sur votre projet ?{' '}
@@ -18,8 +18,9 @@ export default function Questions() {
             Écrivez-nous
           </Link>
         </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ga-questions__statue" src={buste.src} width={buste.width} height={buste.height} alt="" loading="lazy" decoding="async" draggable={false} />
+      </div>
+      <div className="ga-questions__cote">
+        <StatueBlanche />
       </div>
       <div className="ga-questions__liste">
         {QUESTIONS.map((q, i) => (
