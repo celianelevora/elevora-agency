@@ -36,10 +36,10 @@ const temple = (aube, exposition, reste) => ({ scene: 'temple', aube, exposition
 
 const TACHES = {
   cloche: { scene: 'cloche', exposition: 1.35, largeur: 1500, hauteur: 1500, echantillons: 400, debruit: 0.12, camera: CLOCHE, vers: 'components/produit/securite/cloche-fiche.webp', qualite: 92 },
-  givre: { scene: 'givre', exposition: 1.35, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-givre.webp', qualite: 76 },
+  givre: { scene: 'givre', exposition: 1.35, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-givre.webp', qualite: 84 },
   verre: { scene: 'verre', largeur: 1500, hauteur: 1500, echantillons: 64, camera: CLOCHE, vers: 'components/produit/securite/cloche-verre.webp', qualite: 90 },
   planche: { scene: 'planche', exposition: 1.3, largeur: 1200, hauteur: 1800, echantillons: 400, debruit: 0.1, camera: PLANCHE, vers: 'components/produit/securite/planche.webp', qualite: 88 },
-  'planche-givre': { scene: 'planche-givre', exposition: 1.3, largeur: 1200, hauteur: 1800, echantillons: 160, camera: PLANCHE, vers: 'components/produit/securite/planche-givre.webp', qualite: 74 },
+  'planche-givre': { scene: 'planche-givre', exposition: 1.3, largeur: 1200, hauteur: 1800, echantillons: 160, camera: PLANCHE, vers: 'components/produit/securite/planche-givre.webp', qualite: 84 },
   'temple-nuit': temple(0, 1.05, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-nuit.webp' }),
   'temple-aube': temple(1, 0.6, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-aube.webp' }),
   // les deux vues rapprochées de l'entrée : l'entablement, puis la seule pierre du titre

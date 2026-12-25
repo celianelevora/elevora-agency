@@ -20,7 +20,7 @@ const TAILLES = '(max-width: 1000px) 560px, 46vw';
 /** Le verre dans l'image, en %. */
 const VERRE = { gauche: 19, droite: 81, haut: 13.5, bas: 84 };
 /** Rayon du givre sous la main, et quand il couvre toute la cloche (en % de l'image). */
-const MAIN = 25, TOUT = 130;
+const MAIN = 29, TOUT = 130;
 
 export default function Cloche() {
   const ref = useRef<HTMLDivElement>(null);

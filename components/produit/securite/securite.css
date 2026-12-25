@@ -22,8 +22,8 @@
 /* le givre : la même vue à travers le verre givré (image calculée) ; seule la zone touchée se montre (Cloche.tsx) */
 .cv .cv__givre {
   visibility: hidden; opacity: 0;
-  -webkit-mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 52%, rgba(0, 0, 0, 0.72) 70%, rgba(0, 0, 0, 0.24) 87%, transparent 100%);
-  mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 52%, rgba(0, 0, 0, 0.72) 70%, rgba(0, 0, 0, 0.24) 87%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 50%, rgba(0, 0, 0, 0.93) 59%, rgba(0, 0, 0, 0.76) 68%, rgba(0, 0, 0, 0.5) 77%, rgba(0, 0, 0, 0.24) 86%, rgba(0, 0, 0, 0.07) 94%, transparent 100%);
+  mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 50%, rgba(0, 0, 0, 0.93) 59%, rgba(0, 0, 0, 0.76) 68%, rgba(0, 0, 0, 0.5) 77%, rgba(0, 0, 0, 0.24) 86%, rgba(0, 0, 0, 0.07) 94%, transparent 100%);
 }
 
 /* 2. les questions : questions.css */
