@@ -27,7 +27,7 @@ import {
 import { ACCUEIL_AGENCE, ACCUEIL_PRODUIT } from '@/lib/produit';
 import logoBlanc from './donnees/logo-blanc.webp';
 import { creerBascule } from './moteur/bascule';
-import { creerEtats, rendrePlace, sansBouger } from './moteur/etats';
+import { auCalme, creerEtats, rendrePlace, sansBouger } from './moteur/etats';
 import PassagePerle from './PassagePerle';
 import SceneAccueil, { type Monde } from './SceneAccueil';
 import './entetes.css';
@@ -163,6 +163,8 @@ export default function CoquilleAccueil({
     const logo = logoBlanc.src;
     const sansCiel = async () => {
       const p = piste.current!;
+      await auCalme();
+      if (abandon.signal.aborted) return;
       sansBouger(p, () => {
         for (const c of ['pret', 'anime', 'descend', 'clair']) etats.classe(c, false);
         etats.classe('sans3d', true);
