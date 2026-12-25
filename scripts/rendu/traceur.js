@@ -1,6 +1,6 @@
 /*
  * Lancer de rayons des images du site (24/12/2026). Tout est calculé ici, une fois ; le site ne reçoit que des images.
- * Scènes : la fiche sous sa cloche (cloche, verre) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
+ * Scènes : la fiche sous sa cloche (cloche, verre), et la même vue à travers le verre givré (givre) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
  * Chargé dans la page par rendre.mjs : window.rendre(tache) rend une image PNG (adresse data:).
  */
 (() => {
@@ -23,12 +23,14 @@ vec3 marbre(vec3 p, vec3 base){
   float veine=pow(1.-v,9.)*.55+pow(1.-abs(sin(dot(p,vec3(-.5,1.1,.3))*3.1+fbm(p*1.9)*6.)),14.)*.3;
   vec3 c=base*(.9+.2*fbm(p*2.6)); c=mix(c,base*vec3(.46,.49,.56),veine*smoothstep(.25,.7,fbm(p*.9+4.)));
   c*=.95+.1*bruit(p*38.); return c; }
-// noyer : des cernes étirés dans la longueur, déformés par un bruit lent, et une fibre serrée
-vec3 noyer(vec3 p){
-  float c=length(vec2(p.z+.42*fbm(p*vec3(.7,1.,1.3)+2.),p.y*2.+.8))*8.5+fbm(vec3(p.x*.8,p.y*2.,p.z*2.2)+5.)*3.2;
-  float f=fract(c), cerne=smoothstep(0.,.72,f)*(1.-smoothstep(.84,1.,f));
-  float fibre=bruit(vec3(p.x*5.,p.y*55.,p.z*85.))*.6+bruit(vec3(p.x*13.,p.y*120.,p.z*190.))*.4;
-  return mix(vec3(.290,.158,.080),vec3(.118,.058,.029),cerne)*(.70+.58*fibre); }
+// pierre bleu nuit polie : une masse nuageuse, de grandes veines claires qui se perdent, d'autres plus fines
+vec3 pierre(vec3 p){
+  vec3 q=p*1.15+vec3(3.1,.7,1.9); float masse=fbm(q*1.6);
+  vec3 c=mix(vec3(.007,.016,.052),vec3(.022,.056,.158),smoothstep(.28,.72,masse));
+  float v1=abs(sin(dot(q,vec3(1.3,.4,.9))*1.35+fbm(q*1.1+4.)*6.2)), v2=abs(sin(dot(q,vec3(-.7,.6,1.6))*2.1+fbm(q*2.3+8.)*5.));
+  float large=smoothstep(.060,.004,v1)*smoothstep(.36,.58,fbm(q*1.7+11.)), fine=smoothstep(.030,.002,v2)*.55*smoothstep(.42,.62,fbm(q*2.1+2.));
+  c=mix(c,vec3(.10,.19,.40),smoothstep(.42,.0,v1)*.40);
+  return mix(c,vec3(.66,.74,.90),clamp(large*.85+fine,0.,1.))*(.94+.12*bruit(p*60.)); }
 vec3 disque(vec3 d, float ouverture){ float u=rnd(), v=rnd()*6.2831853; float c=mix(cos(ouverture),1.,u), s=sqrt(1.-c*c);
   vec3 a=normalize(abs(d.y)<.99?cross(vec3(0,1,0),d):cross(vec3(1,0,0),d)), b=cross(d,a); return normalize(a*cos(v)*s+b*sin(v)*s+d*c); }
 vec3 cosinus(vec3 n){ float u=rnd(), v=rnd()*6.2831853, s=sqrt(u);
@@ -52,6 +54,8 @@ vec3 studio(vec3 d){
   c+=vec3(1.5,1.65,2.0)*fenetre(d,normalize(vec3(.95,.22,.18)),vec2(.14,.52));
   c+=vec3(.9,.9,.95)*fenetre(d,normalize(vec3(.1,.95,-.2)),vec2(.42,.3));
   return c; }
+// ce que voit le métal poli : la même pièce, mais avec du sombre à l'horizon et sous l'objet ; sans lui, le laiton paraît plat
+vec3 piece(vec3 d){ float s=smoothstep(.02,.42,d.y); return studio(d)*mix(vec3(.10,.12,.19),vec3(1.05),s)+vec3(.30,.33,.42)*smoothstep(-.35,-.8,d.y); }
 `;
 const FICHE = COMMUN + STUDIO + `
 const vec3 FC=vec3(-.05,.94,.12);
@@ -60,17 +64,17 @@ float carte(vec3 p){ vec3 q=vec3(abs(p.x),abs(p.y),p.z); vec2 b=vec2(.694,.879);
   vec2 e=q.xy-b+r; float d2=length(max(e,0.))+min(max(e.x,e.y),0.)-r; vec2 w=vec2(d2,abs(p.z)-.012); return min(max(w.x,w.y),0.)+length(max(w,0.))-.003; }
 vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
 vec2 scene(vec3 p){
-  // socle de noyer tourné : un plateau aux bords doux, une gorge, un pied ; un jonc de laiton où se pose la cloche
+  // socle de pierre tourné : un plateau aux bords doux, une gorge de laiton, un pied ; un jonc de laiton où se pose la cloche
   float rayon=length(p.xz);
   vec2 dCyl=vec2(rayon-1.525, abs(p.y+.092)-.036);
   float socle=min(max(dCyl.x,dCyl.y),0.)+length(max(dCyl,0.))-.036;
-  vec2 dGorge=vec2(rayon-1.50, abs(p.y+.185)-.03); socle=min(socle,min(max(dGorge.x,dGorge.y),0.)+length(max(dGorge,0.))-.004);
+  vec2 dGorge=vec2(rayon-1.50, abs(p.y+.185)-.03); float gorge=min(max(dGorge.x,dGorge.y),0.)+length(max(dGorge,0.))-.004;
   vec2 dPied=vec2(rayon-1.625, abs(p.y+.225)-.012); socle=min(socle,min(max(dPied.x,dPied.y),0.)+length(max(dPied,0.))-.024);
-  vec2 r=vec2(socle,1.);
+  vec2 r=mini(vec2(socle,1.),vec2(gorge,2.));
   r=mini(r,vec2(length(vec2(rayon-1.30,p.y+.026))-.020,2.));
   vec3 q=transpose(tourne())*(p-FC);
   // le porte-fiches de laiton, et un trombone sur la première fiche
-  r=mini(r,vec2(boite(q-vec3(.09,-.905,-.17),vec3(.47,.075,.235))-.014,2.));
+  r=mini(r,vec2(boite(q-vec3(.09,-.912,-.17),vec3(.45,.020,.185))-.046,2.));
   { vec3 t=q-vec3(.47,.80,.0); vec2 a=abs(t.xy)-vec2(.0,.115); float grand=length(max(a,0.))+min(max(a.x,a.y),0.)-.052;
     vec2 b=abs(t.xy+vec2(0.,.022))-vec2(.0,.095); float petit=length(max(b,0.))+min(max(b.x,b.y),0.)-.033;
     float z=t.z-.024; r=mini(r,vec2(min(length(vec2(grand,z)),length(vec2(petit,z)))-.0068,2.)); }
@@ -81,58 +85,86 @@ vec2 scene(vec3 p){
 vec3 normale(vec3 p){ vec2 k=vec2(1,-1)*.0006; return normalize(k.xyy*scene(p+k.xyy).x+k.yyx*scene(p+k.yyx).x+k.yxy*scene(p+k.yxy).x+k.xxx*scene(p+k.xxx).x); }
 float marche(vec3 o, vec3 d, out float m){ float t=0.; for(int i=0;i<140;i++){ vec2 s=scene(o+d*t); if(s.x<.0004*t){ m=s.y; return t; } t+=s.x; if(t>20.) break; } m=0.; return -1.; }
 const vec3 SOL=normalize(vec3(-.55,.72,.45));
+/* le givre : des cristaux accolés, chacun avec sa direction ; ils blanchissent le verre et dispersent ce qu'on voit derrière */
+uniform int uGivre; float voile=0.; vec3 blanc=vec3(0);
+vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+float cristal(vec2 u, float f){ vec2 g=u*f, i=floor(g), c=vec2(0); float d1=9., d2=9.;
+  for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 q=i+vec2(a,b), s=q+h2(q); float e=distance(s,g); if(e<d1){ d2=d1; d1=e; c=s; } else if(e<d2) d2=e; }
+  float an=h2(floor(c)+7.).x*3.14159; vec2 r=mat2(cos(an),-sin(an),sin(an),cos(an))*(g-c);
+  return (bruit(vec3(r.x*1.5,r.y*17.,c.x*9.))*.65+bruit(vec3(r.x*3.,r.y*44.,c.y*9.))*.35)*.85+.30*smoothstep(.09,0.,d2-d1); }
+bool givrer(inout vec3 o, inout vec3 d){
+  const float R=1.18; float A=dot(d.xz,d.xz), B=dot(o.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R), t=1e9; vec3 n;
+  if(D>0.){ float u=(-B-sqrt(D))/A; vec3 p=o+d*u; if(p.y>.02 && p.y<=1.2){ t=u; n=vec3(p.x,0,p.z)/R; } }
+  vec3 S=vec3(0,1.2,0); float B2=dot(o-S,d), D2=B2*B2-(dot(o-S,o-S)-R*R);
+  if(D2>0.){ float u=-B2-sqrt(D2); vec3 p=o+d*u; if(p.y>1.2 && u<t){ t=u; n=(p-S)/R; } }
+  if(t>1e8) return false;
+  vec3 p=o+d*t; vec2 u=vec2(atan(p.x,p.z)*R, p.y<1.2?p.y:1.2+asin(clamp((p.y-1.2)/R,-1.,1.))*R);
+  float c=cristal(u,3.6)*.55+cristal(u+3.7,10.)*.45; c=smoothstep(.22,.74,c);
+  float epais=smoothstep(.26,.62,fbm(p*1.9+3.));
+  voile=.76+.20*c*(.5+.5*epais);
+  // des creux bleus, des arêtes blanches : le givre se lit aussi bien sur le papier que sur la pierre
+  blanc=mix(vec3(.085,.20,.54),vec3(.96,1.02,1.12),smoothstep(-.06,.80,c*(.60+.5*epais)))*(.66+.42*max(dot(n,SOL),0.));
+  d=disque(normalize(d+.10*(vec3(bruit(p*26.),bruit(p*26.+9.),bruit(p*26.+17.))-.5)),.075+.10*c);
+  o=p-n*.003; return true; }
+void poser(vec3 c, float a){ ecrire(c*(1.-voile)+blanc*voile, a*(1.-voile)+voile); }
 void main(){
-  demarrer(); vec3 o,d; rayon(o,d); float m; float t=marche(o,d,m);
+  demarrer(); vec3 o,d; rayon(o,d); if(uGivre==1 && !givrer(o,d)){ ecrire(vec3(0),0.); return; }
+  float m; float t=marche(o,d,m);
   float tSol=(-.262-o.y)/d.y;
   if(t<0. || (tSol>0. && tSol<t)){
-    if(tSol<=0.){ ecrire(vec3(0),0.); return; }
+    if(tSol<=0.){ poser(vec3(0),0.); return; }
     // sol invisible : seule l'ombre reste
     vec3 p=o+d*tSol; float mm; vec3 n=vec3(0,1,0);
     float a=marche(p+n*.002, cosinus(n), mm)>0.?1.:0.; float s=marche(p+n*.002, disque(SOL,.22), mm)>0.?1.:0.;
     float fondu=smoothstep(1.98,1.60,length(p.xz));
-    ecrire(vec3(.016,.030,.075)*(a*.5+s*.3)*fondu, (a*.5+s*.3)*fondu); return; }
-  vec3 col=vec3(0), flux=vec3(1); vec3 p=o+d*t;
+    poser(vec3(.016,.030,.075)*(a*.5+s*.3)*fondu, (a*.5+s*.3)*fondu); return; }
+  vec3 col=vec3(0), flux=vec3(1); vec3 p=o+d*t; float poli=0.;
   for(int k=0;k<4;k++){
-    vec3 n=normale(p), alb, metal=vec3(1.); float brillant=0., rug=.3;
-    // le bois ciré renvoie un peu plus la lumière en vue rasante ; le laiton brossé la renvoie teintée
-    if(m<1.5){ alb=noyer(p); brillant=.05+.30*pow(1.-clamp(dot(-d,n),0.,1.),4.); rug=.16; }
-    else if(m<2.5){ alb=vec3(.52,.35,.15); metal=vec3(.96,.75,.44); brillant=.82; rug=.20; }
+    vec3 n=normale(p), alb, metal=vec3(1.); float brillant=0., rug=.3; float eclat=0.;
+    // la pierre polie reflète la fiche en vue rasante ; le laiton renvoie la pièce, teintée
+    if(m<1.5){ alb=pierre(p); brillant=.045+.955*pow(1.-clamp(dot(-d,n),0.,1.),5.); rug=.022; eclat=.62; }
+    else if(m<2.5){ alb=vec3(.40,.25,.09); metal=vec3(1.,.69,.32); brillant=.93; rug=.10; eclat=1.1; }
     else {
       vec3 q=transpose(tourne())*(p-FC) - (m<3.5?vec3(0):m<4.5?vec3(.095,.050,-.17):vec3(.19,.100,-.34));
       vec2 uv=vec2(q.x/1.3888+.5, q.y/1.7584+.5);
       vec3 img=pow(texture(uTex,vec2(uv.x,1.-uv.y)).rgb,vec3(2.2));
       alb = q.z>0. ? img*(m<3.5?.95:m<4.5?.74:.58) : vec3(.62,.67,.78);
       // le papier est blanc : la lumière de la pièce le traverse un peu
-      if(q.z>0. && m<3.5) col+=flux*img*.30; }
-    if(rnd()<brillant){ d=disque(reflect(d,n),rug); flux*=metal; if(dot(d,n)<0.) d=reflect(d,n); }
+      if(q.z>0. && m<3.5) col+=flux*img*.52; }
+    if(rnd()<brillant){ d=disque(reflect(d,n),rug); flux*=metal; if(dot(d,n)<0.) d=reflect(d,n); poli=eclat; }
     else {
       vec3 l=disque(SOL,.22); float nl=dot(n,l); float mm;
       if(nl>0. && marche(p+n*.0015,l,mm)<0.) col+=flux*alb*nl*vec3(.62,.58,.52);
-      flux*=alb; d=cosinus(n); }
+      flux*=alb; d=cosinus(n); poli=0.; }
     o=p+n*.0015; t=marche(o,d,m);
-    if(t<0.){ col+=flux*studio(d)*(d.y<0.?.8:.62); break; }
+    if(t<0.){ col+=flux*(poli>0.?piece(d)*poli:studio(d)*(d.y<0.?.8:.62)); break; }
     p=o+d*t; }
-  ecrire(min(col,vec3(6)),1.);
+  poser(min(col,vec3(6)),1.);
 }`;
 
 const VERRE = COMMUN + STUDIO + `
 const float R=1.18;
-vec3 decor(vec3 p, vec3 r){ if(r.y<-.02){ float t=(-.02-p.y)/r.y; vec3 q=p+r*t; if(length(q.xz)<1.54) return noyer(q)*1.5+.02; } return studio(r); }
+vec3 decor(vec3 p, vec3 r){ if(r.y<-.02){ float t=(-.02-p.y)/r.y; vec3 q=p+r*t; if(length(q.xz)<1.54) return pierre(q)*1.1+.01; } return mix(studio(r),piece(r),.75); }
 void paroi(vec3 p, vec3 n, vec3 d, inout vec3 c, inout vec3 tr){
   if(dot(n,d)>0.) n=-n;
   float cv=clamp(dot(-d,n),0.,1.); float f=.04+.96*pow(1.-cv,5.); float rf=2.*f/(1.+f);
   // très légères ondulations du verre soufflé
   vec3 nn=normalize(n+.006*(vec3(bruit(p*3.),bruit(p*3.+7.),bruit(p*3.+13.))-.5));
   vec3 reflet=decor(p,reflect(d,nn)); c+=tr*(reflet+max(reflet-1.3,0.)*2.2)*rf*1.35;
-  c+=tr*vec3(.09,.16,.30)*pow(1.-cv,3.)*.45; tr*=1.-.22*pow(1.-cv,4.);
+  c+=tr*vec3(.05,.10,.22)*pow(1.-cv,3.)*.40; tr*=mix(vec3(1.),vec3(.26,.40,.60),pow(1.-cv,3.));
   tr*=(1.-rf)*mix(vec3(1.),vec3(.80,.90,.93),pow(1.-cv,2.2))*.992; }
 float bourrelet(vec3 p){ return length(vec2(length(p.xz)-R,p.y-.035))-.034; }
+float fondre(float a, float b, float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+float bouton(vec3 p){ float r=length(p.xz); float boule=length(p-vec3(0,2.56,0))-.125;
+  vec2 col=vec2(r-.045,abs(p.y-2.42)-.05), plaque=vec2(r-.125,abs(p.y-2.388)-.010);
+  float x=min(max(col.x,col.y),0.)+length(max(col,0.)), y=min(max(plaque.x,plaque.y),0.)+length(max(plaque,0.))-.008;
+  return min(fondre(boule,x,.03),y); }
 void main(){
   demarrer(); vec3 o,d; rayon(o,d); vec3 c=vec3(0), tr=vec3(1);
-  // le bouton : une boule de laiton poli
-  vec3 C=vec3(0,2.50,0); float b=dot(o-C,d), disc=b*b-(dot(o-C,o-C)-.135*.135);
-  if(disc>0.){ vec3 p=o+d*(-b-sqrt(disc)); vec3 n=normalize(p-C); float f=pow(1.-clamp(dot(-d,n),0.,1.),5.);
-    c=studio(disque(reflect(d,n),.05))*mix(vec3(.80,.57,.28),vec3(1.),f)*.86; ecrire(min(c,vec3(5)),1.); return; }
+  // le bouton de laiton poli : une boule sur son col, vissé au sommet du verre
+  float v=5.; for(int i=0;i<80;i++){ float h=bouton(o+d*v); if(h<.0005){ vec3 p=o+d*v; vec2 k=vec2(1,-1)*.0008;
+        vec3 n=normalize(k.xyy*bouton(p+k.xyy)+k.yyx*bouton(p+k.yyx)+k.yxy*bouton(p+k.yxy)+k.xxx*bouton(p+k.xxx)); float f=pow(1.-clamp(dot(-d,n),0.,1.),5.);
+        c=piece(disque(reflect(d,n),.06))*mix(vec3(1.,.69,.32),vec3(1.),f)*1.15; ecrire(min(c,vec3(5)),1.); return; } v+=h; if(v>12.) break; }
   // cylindre puis calotte, dans l'ordre du rayon
   float t[4]; vec3 ns[4]; int nb=0;
   float A=dot(d.xz,d.xz), B=dot(o.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R);
@@ -327,9 +359,9 @@ void main(){
   ecrire(cc,acc);
 }`;
 
-const FRAGMENTS = { cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC };
+const FRAGMENTS = { cloche: FICHE, givre: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC };
 
-/** La fiche, dessinée à plat puis posée sur la carte. */
+/** La fiche, dessinée à plat puis posée sur la carte. Teintes plus foncées qu'à l'écran : la lumière de la scène les éclaircit. */
 function fiche() {
   const c = document.createElement('canvas'); c.width = 900; c.height = 1140;
   const g = c.getContext('2d');
@@ -337,20 +369,20 @@ function fiche() {
   const sans = css.getPropertyValue('--font-cl-poppins').trim() || css.fontFamily, serif = css.getPropertyValue('--serif').trim() || 'serif';
   g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 1140);
   g.strokeStyle = '#dbe4f4'; g.lineWidth = 6; g.beginPath(); g.roundRect(9, 9, 882, 1122, 52); g.stroke();
-  g.fillStyle = '#2f6fd0'; g.beginPath(); g.roundRect(66, 72, 132, 132, 34); g.fill();
+  g.fillStyle = '#1a4aa8'; g.beginPath(); g.roundRect(66, 72, 132, 132, 34); g.fill();
   g.fillStyle = '#fff'; g.font = `600 52px ${sans}`; g.textAlign = 'center'; g.fillText('ÉD', 132, 157); g.textAlign = 'left';
   g.fillStyle = '#14161f'; g.font = `600 64px ${serif}`; g.fillText('Les Épis Dorés', 234, 132);
-  g.fillStyle = '#404763'; g.font = `500 36px ${sans}`; g.fillText('Nadia Courtil', 234, 188);
+  g.fillStyle = '#2b3250'; g.font = `500 36px ${sans}`; g.fillText('Nadia Courtil', 234, 188);
   const l = [['Téléphone', '06 00 00 00 00'], ['E-mail', 'nadia@epis-dores.exemple'], ['Devis en cours', 'Façade de vitrine'], ['Dernier échange', 'Mardi, 16 h 20']];
   l.forEach(([a, b], i) => {
     const y = 300 + i * 150; g.fillStyle = '#d5deef'; g.fillRect(66, y - 44, 768, 3);
-    g.fillStyle = '#404763'; g.font = `500 32px ${sans}`; g.fillText(a, 66, y + 12); g.fillStyle = '#0b0d14'; g.font = `700 44px ${sans}`; g.fillText(b, 66, y + 70);
+    g.fillStyle = '#2b3250'; g.font = `500 32px ${sans}`; g.fillText(a, 66, y + 12); g.fillStyle = '#0b0d14'; g.font = `700 44px ${sans}`; g.fillText(b, 66, y + 70);
   });
   // en bas : qui suit cette cliente, et son étiquette
   g.fillStyle = '#d5deef'; g.fillRect(66, 906, 768, 3);
-  g.fillStyle = '#14704f'; g.beginPath(); g.arc(114, 1002, 48, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 36px ${sans}`; g.textAlign = 'center'; g.fillText('SB', 114, 1015); g.textAlign = 'left';
-  g.fillStyle = '#404763'; g.font = `500 30px ${sans}`; g.fillText('Suivie par', 184, 988); g.fillStyle = '#0b0d14'; g.font = `600 35px ${sans}`; g.fillText('Sami Brossard', 184, 1032);
-  g.fillStyle = '#d3f2e4'; g.beginPath(); g.roundRect(560, 962, 274, 80, 40); g.fill(); g.fillStyle = '#0a5c40'; g.font = `700 33px ${sans}`; g.textAlign = 'center'; g.fillText('Client fidèle', 697, 1014); g.textAlign = 'left';
+  g.fillStyle = '#0c4d36'; g.beginPath(); g.arc(114, 1002, 48, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 36px ${sans}`; g.textAlign = 'center'; g.fillText('SB', 114, 1015); g.textAlign = 'left';
+  g.fillStyle = '#2b3250'; g.font = `500 30px ${sans}`; g.fillText('Suivie par', 184, 988); g.fillStyle = '#0b0d14'; g.font = `600 35px ${sans}`; g.fillText('Sami Brossard', 184, 1032);
+  g.fillStyle = '#a5e0c6'; g.beginPath(); g.roundRect(560, 962, 274, 80, 40); g.fill(); g.fillStyle = '#04352a'; g.font = `700 33px ${sans}`; g.textAlign = 'center'; g.fillText('Client fidèle', 697, 1014); g.textAlign = 'left';
   return c;
 }
 
@@ -395,14 +427,14 @@ window.rendre = async (t) => {
     return x;
   };
   gl.activeTexture(gl.TEXTURE1);
-  if (t.scene === 'cloche') texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fiche(), gl.LINEAR);
+  if (FRAGMENTS[t.scene] === FICHE) texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fiche(), gl.LINEAR);
   gl.activeTexture(gl.TEXTURE0);
   const acc = [0, 1].map(() => { const x = texture(gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return { x, f }; });
   const c = t.camera;
   gl.uniform2f(u('uRes'), t.largeur, t.hauteur); gl.uniform2f(u('uHalf'), c.demi[0], c.demi[1]); gl.uniform2f(u('uShift'), ...(c.decalage ?? [0, 0]));
   gl.uniform3f(u('uCam'), ...c.pos); gl.uniform3f(u('uR'), ...c.droite); gl.uniform3f(u('uU'), ...c.haut); gl.uniform3f(u('uF'), ...c.avant);
   gl.uniform1i(u('uOct'), 5); gl.uniform1i(u('uN'), 4); gl.uniform1i(u('uM'), 230); gl.uniform1i(u('uE'), 6);
-  gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1);
+  gl.uniform1i(u('uGivre'), t.scene === 'givre' ? 1 : 0); gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1);
   gl.viewport(0, 0, t.largeur, t.hauteur); gl.enable(gl.SCISSOR_TEST);
   const cote = t.tuile ?? 256, un = new Float32Array(4);
   for (let s = 0; s < t.echantillons; s++) {

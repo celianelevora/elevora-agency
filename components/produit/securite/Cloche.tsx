@@ -1,24 +1,26 @@
 'use client';
 
 /**
- * La fiche sous sa cloche de verre : deux images calculées à l'avance (scripts/rendu), la fiche sur son socle de noyer
- * puis le verre seul. L'idée : on la voit, on ne peut pas l'atteindre. Là où la souris (ou le doigt) touche le verre, il se
+ * La fiche sous sa cloche de verre : des images calculées à l'avance (scripts/rendu), la fiche sur son socle de pierre bleu
+ * nuit, le verre seul, et la même vue à travers le verre givré. L'idée : on la voit, on ne peut pas l'atteindre. Là où la souris (ou le doigt) touche le verre, il se
  * givre et la fiche devient illisible ; la main partie, il redevient clair. À l'arrivée, la cloche se soulève, se pose, et une
- * onde de givre la parcourt une fois. Aucune 3D en direct. Sans script : les deux images, immobiles. Mouvement réduit : le
+ * onde de givre la parcourt une fois. Aucune 3D en direct. Sans script : la fiche et le verre, immobiles. Mouvement réduit : le
  * verre entier se givre d'un fondu court, rien ne se déplace.
  */
 import { useEffect, useRef } from 'react';
 import { COURBE, DUREE, apresPreloader, apresRideau, gsap, reduit } from '@/lib/mouvement';
 import fiche from './cloche-fiche.webp';
 import fichePetite from './cloche-fiche-petite.webp';
+import givreImg from './cloche-givre.webp';
+import givrePetit from './cloche-givre-petit.webp';
 import verre from './cloche-verre.webp';
 import verrePetit from './cloche-verre-petit.webp';
 
 const TAILLES = '(max-width: 1000px) 560px, 46vw';
-/** Le verre dans l'image, en % (le même contour que .cv__givre dans securite.css). */
+/** Le verre dans l'image, en %. */
 const VERRE = { gauche: 19, droite: 81, haut: 13.5, bas: 84 };
 /** Rayon du givre sous la main, et quand il couvre toute la cloche (en % de l'image). */
-const MAIN = 27, TOUT = 96;
+const MAIN = 25, TOUT = 130;
 
 export default function Cloche() {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,9 +36,9 @@ export default function Cloche() {
     // x, y : centre du givre ; r : son rayon ; o : son opacité
     const e = { x: 50, y: 50, r: doux ? TOUT : 0, o: 0 };
     const poser = () => {
-      givre.style.setProperty('--gx', `${e.x.toFixed(2)}%`);
-      givre.style.setProperty('--gy', `${e.y.toFixed(2)}%`);
-      givre.style.setProperty('--gr', `${e.r.toFixed(2)}%`);
+      givre.style.setProperty('--gx', e.x.toFixed(2));
+      givre.style.setProperty('--gy', e.y.toFixed(2));
+      givre.style.setProperty('--gr', e.r.toFixed(2));
       givre.style.opacity = e.o.toFixed(3);
       givre.style.visibility = e.o > 0.004 ? 'visible' : 'hidden';
     };
@@ -72,7 +74,7 @@ export default function Cloche() {
         if (!vivant) return;
         arrivee = gsap.timeline({ delay: 0.35, onComplete: () => void gsap.set(cloche, { clearProps: 'transform,willChange' }) })
           .set(cloche, { willChange: 'transform' })
-          .to(cloche, { yPercent: -8, rotation: -1.6, duration: 1.3, ease: 'power3.inOut' })
+          .to(cloche, { yPercent: -5, rotation: -1.6, duration: 1.3, ease: 'power3.inOut' })
           .to(cloche, { yPercent: 0, rotation: 0, duration: 1.15, ease: 'power3.in' })
           .add(() => {
             if (touche) return;
@@ -99,7 +101,8 @@ export default function Cloche() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={fiche.src} srcSet={`${fichePetite.src} 750w, ${fiche.src} 1500w`} sizes={TAILLES} width={1500} height={1500} alt="" draggable={false} fetchPriority="high" />
       <div className="cv__cloche">
-        <div className="cv__givre" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cv__givre" src={givreImg.src} srcSet={`${givrePetit.src} 750w, ${givreImg.src} 1500w`} sizes={TAILLES} width={1500} height={1500} alt="" draggable={false} fetchPriority="low" decoding="async" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={verre.src} srcSet={`${verrePetit.src} 750w, ${verre.src} 1500w`} sizes={TAILLES} width={1500} height={1500} alt="" draggable={false} />
       </div>

@@ -80,7 +80,8 @@ export default function SecuritePage() {
         <section className="se-hero" aria-labelledby="pdt-securite-titre">
           <Nuages liste={[{ forme: 'a', style: { right: '-16vw', bottom: '-3vw', width: 'min(900px, 90vw)' } }]} />
           <div className="container se-hero__grille">
-            <Revele>
+            {/* tout ce qui tient dans le premier écran apparaît sans attendre le défilement, même sur un écran bas */}
+            <Revele debut="top 100%">
               <h1 className="cl-titre" id="pdt-securite-titre" data-revele="lignes">
                 <Mots texte={SECURITE.titreDebut} />
                 <em><Mots texte={SECURITE.titreFin} /></em>

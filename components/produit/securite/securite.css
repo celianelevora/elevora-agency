@@ -11,21 +11,19 @@
 .se-deux { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: clamp(32px, 5.4vw, 96px); align-items: center; }
 
 /* 1. la fiche sous sa cloche de verre : le texte à gauche, les images à droite */
-.se .se-hero { position: relative; padding: 0; overflow: clip; }
+/* coupé sur les côtés seulement : le nuage du bas déborde sur la suite au lieu de finir sur un trait net */
+.se .se-hero { position: relative; padding: 0; overflow-x: clip; overflow-y: visible; }
 .se-hero__grille { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px; align-items: center; min-height: min(calc(100svh - 69px), 920px); }
 .se-hero .cl-titre { font-size: clamp(40px, 5vw, 82px); }
 .se-hero .cl-titre em { display: block; }
-.cv { position: relative; aspect-ratio: 1; width: min(100%, 880px, calc(100svh - 80px)); justify-self: center; }
+.cv { position: relative; container-type: inline-size; aspect-ratio: 1; width: min(100%, 880px, calc(100svh - 80px)); justify-self: center; }
 .cv img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cv__cloche { position: absolute; inset: 0; transform-origin: 50% 80%; }
-/* le givre : le verre se trouble là où on le touche (Cloche.tsx) ; même contour que la cloche dans l'image */
-.cv__givre {
-  position: absolute; inset: 0; visibility: hidden; opacity: 0;
-  clip-path: inset(13.6% 18.9% 15.8% 19.1% round 50% 50% 50% 50% / 44% 44% 11% 11%);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(243, 247, 254, 0.66), rgba(222, 233, 250, 0.54));
-  -webkit-backdrop-filter: blur(12px) saturate(0.75); backdrop-filter: blur(12px) saturate(0.75);
-  -webkit-mask-image: radial-gradient(ellipse var(--gr, 0%) var(--gr, 0%) at var(--gx, 50%) var(--gy, 50%), #000 46%, rgba(0, 0, 0, 0.62) 70%, transparent 100%);
-  mask-image: radial-gradient(ellipse var(--gr, 0%) var(--gr, 0%) at var(--gx, 50%) var(--gy, 50%), #000 46%, rgba(0, 0, 0, 0.62) 70%, transparent 100%);
+/* le givre : la même vue à travers le verre givré (image calculée) ; seule la zone touchée se montre (Cloche.tsx) */
+.cv .cv__givre {
+  visibility: hidden; opacity: 0;
+  -webkit-mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 52%, rgba(0, 0, 0, 0.72) 70%, rgba(0, 0, 0, 0.24) 87%, transparent 100%);
+  mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 52%, rgba(0, 0, 0, 0.72) 70%, rgba(0, 0, 0, 0.24) 87%, transparent 100%);
 }
 
 /* 2. les questions : questions.css */
@@ -210,7 +208,8 @@
 .se-docs a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (min-width: 1900px) {
-  #ia > .container, .se-nuit > .container { max-width: 1560px; }
+  #ia > .container, .se-nuit > .container, .se-hero > .container { max-width: 1560px; }
+  .se-hero .cl-titre { font-size: clamp(82px, 3.7vw, 104px); }
 }
 @media (max-width: 1000px) {
   .se-hero__grille, .se-tete, .se-deux { grid-template-columns: minmax(0, 1fr); }

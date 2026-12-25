@@ -33,8 +33,9 @@ function partie(c, u0, v0, du, dv) {
 const temple = (aube, exposition, reste) => ({ scene: 'temple', aube, exposition, echantillons: 48, debruit: 0.2, qualite: 84, ...reste });
 
 const TACHES = {
-  cloche: { scene: 'cloche', exposition: 1.3, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-fiche.webp', qualite: 92 },
-  verre: { scene: 'verre', largeur: 1500, hauteur: 1500, echantillons: 48, camera: CLOCHE, vers: 'components/produit/securite/cloche-verre.webp', qualite: 90 },
+  cloche: { scene: 'cloche', exposition: 1.35, largeur: 1500, hauteur: 1500, echantillons: 400, debruit: 0.12, camera: CLOCHE, vers: 'components/produit/securite/cloche-fiche.webp', qualite: 92 },
+  givre: { scene: 'givre', exposition: 1.35, largeur: 1500, hauteur: 1500, echantillons: 220, camera: CLOCHE, vers: 'components/produit/securite/cloche-givre.webp', qualite: 76 },
+  verre: { scene: 'verre', largeur: 1500, hauteur: 1500, echantillons: 64, camera: CLOCHE, vers: 'components/produit/securite/cloche-verre.webp', qualite: 90 },
   'temple-nuit': temple(0, 1.05, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-nuit.webp' }),
   'temple-aube': temple(1, 0.6, { largeur: 3840, hauteur: 2160, camera: TEMPLE, vers: 'public/agence/temple/temple-aube.webp' }),
   // les deux vues rapprochées de l'entrée : l'entablement, puis la seule pierre du titre
