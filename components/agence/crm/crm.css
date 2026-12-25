@@ -115,7 +115,8 @@
 @media (min-width: 1180px) {
   .li section.cr-galerie { --li-image: 100vw; height: 57.55vw; padding: 0; }
   .cr-galerie h2 { position: absolute; top: 2.8vw; left: 6.47vw; }
-  .cr-galerie__legende { position: absolute; top: 3.25vw; right: 6.47vw; width: 25.5vw; text-align: right; text-wrap: balance; }
+  .li .cr-galerie__legende { font-size: clamp(13px, 0.35vw + 8.8px, 19px); }
+  .cr-galerie__legende { position: absolute; top: 3.25vw; right: 6.47vw; width: 28vw; text-align: right; text-wrap: balance; }
   /* les écrans tombent exactement dans les cadres de l'image */
   .cr-galerie ul { position: absolute; top: 13.3vw; left: 6.47vw; display: grid; grid-template-columns: repeat(3, 26.03vw); column-gap: 4.49vw; }
   .cr-detail { height: 18.69vw; }
