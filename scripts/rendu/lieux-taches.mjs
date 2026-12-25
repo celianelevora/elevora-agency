@@ -48,7 +48,7 @@ TACHES['tarifs-nuit'] = arches({ hauteur: 1724, camera: { pos: [0, 1.7, 9.5], le
 // CRM/ERP, de la nuit au matin. La façade : une seule arche allumée, le jour est derrière elle
 TACHES['crm-arches'] = arches({ hauteur: 1640, exposition: 1.7, saturation: 1.05, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.453], decalage: [0, 0.045] },
   pose: { image: 'public/agence/temple/mer-soir.webp', ciel: true },
-  defines: { NUIT: '1', JOUR_DERRIERE: '1', 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '4.2', DEMI: '1.35', NAISS: '2.6', DECAL: '-.5', BORD: '5.', ARRIERE: '1.7', LUMIERE: 'vec3(.26,.36,-.88)', BLOCS: '1', LUNE: 'vec3(.15,.175,.34)', LUEUR: '.98', PANORAMA: 'vec4(.21,.39,.80,.55)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-arches.webp' });
+  defines: { NUIT: '1', JOUR_DERRIERE: '1', 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '4.2', DEMI: '1.35', NAISS: '2.6', DECAL: '-.5', BORD: '5.', ARRIERE: '1.7', LUMIERE: 'vec3(.26,.36,-.88)', BLOCS: '1', LUNE: 'vec3(.15,.175,.34)', LUEUR: '.98', CIEL_POIDS: '.3', PANORAMA: 'vec4(.21,.39,.80,.55)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-arches.webp' });
 // la salle des modules : cinq niches, un objet de marbre dans chacune, le sol dallé où l'écran est posé
 TACHES['crm-modules'] = etage({ lieu: 'modules', haut: 0.441, bas: -0.74, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.', BORD: '3.9' },
   decoupes: Object.fromEntries([-2, -1, 0, 1, 2].map((i) => [`crm-module-${i + 3}`, [0.5 + (i * 1.448 - 0.66) / 8.496, (3.952 - 2.98) / 6.968, 1.32 / 8.496, 1.68 / 6.968]])), largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });

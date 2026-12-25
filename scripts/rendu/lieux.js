@@ -142,6 +142,9 @@ void main(){
     else if(!miroir&&nl>0.){ direct=(e==0?2.:1.)*flux*nl*force; o=p+n*.004; d=l; etat=2; }
     else { o=reprise; d=suite; }
   }
+#ifdef CIEL_POIDS
+  if(am<.5) alpha*=CIEL_POIDS; // un ciel très clair pèse moins que la pierre dans un pixel de bord : l'arête reste lisse
+#endif
   s0=vec4(min(col,vec3(8))*alpha,alpha); s1=vec4(av*alpha,ap*alpha); s2=vec4(an*alpha,am*alpha);
 }`;
 
@@ -325,7 +328,7 @@ vec2 scene(vec3 p){
     float rang=floor(p.y/.50), j=abs(fract(p.y/.50+.5)-.5)*.50, h=abs(fract(p.x/1.42+.5*mod(rang,2.)+.5)-.5)*1.42; bool tour=a.y>0.&&trou<.60&&p.z>-.20;
     if(tour){ float an=atan(a.x,a.y)/.2618; j=abs(fract(an)-.5)>.5?0.:min(.2618*length(a)*(.5-abs(fract(an)-.5)),9.); } else if(p.z>-.03) j=min(j,h);
     if(a.y>0.&&p.z>-.20) j=min(j,abs(trou-.60));
-    mur+=.015*(1.-smoothstep(.002,.018,j)); }
+    mur+=.015*(1.-smoothstep(.002,.018,j))*max(smoothstep(0.,.05,trou),smoothstep(.05,.14,-p.z)*smoothstep(.05,.14,p.z+.90)); }  // un joint s'arrête avant l'arête : pas d'encoche sur le ciel
 #endif
 #ifndef SANS_CORNICHE
   { float y=p.y-NAISS-DEMI-.95; float c=max(abs(y)-.05,abs(p.z+.40)-.52)-.012; c=min(c,max(abs(y-.15)-.07,abs(p.z+.40)-.62)-.012); c=min(c,max(abs(y-.31)-.05,abs(p.z+.40)-.74)-.012); mur=min(mur,c); }
@@ -696,7 +699,12 @@ window.rendreLieu = async (t) => {
   gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
   const n = t.echantillons, lis = (i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i); const b = new Float32Array(L * H * 4); gl.readPixels(0, 0, L, H, gl.RGBA, gl.FLOAT, b); return b; };
   let C = lis(0); const A = lis(1), G = lis(2);
-  for (let i = 0; i < L * H * 4; i += 4) { const a = C[i + 3]; const k = a > 0 ? 1 / a : 0; for (let j = 0; j < 3; j++) { A[i + j] = Math.max(0.02, A[i + j] * k); C[i + j] = (C[i + j] * k) / A[i + j]; } C[i + 3] = a / n; A[i + 3] *= k; for (let j = 0; j < 4; j++) G[i + j] *= k; }
+  for (let i = 0; i < L * H * 4; i += 4) { const a = C[i + 3]; const k = a > 0 ? 1 / a : 0; for (let j = 0; j < 3; j++) { A[i + j] = Math.max(0.02, A[i + j] * k); C[i + j] = (C[i + j] * k) / A[i + j]; } C[i + 3] = t.defines?.CIEL_POIDS ? 1 : a / n; A[i + 3] *= k; for (let j = 0; j < 4; j++) G[i + j] *= k; }
+  if (t.debruit) { // un pixel isolé, plus sombre ou plus clair que toute la pierre autour, rejoint ses voisins
+    const lu = new Float32Array(L * H); for (let i = 0; i < L * H; i++) lu[i] = 0.3 * C[i * 4] + 0.5 * C[i * 4 + 1] + 0.2 * C[i * 4 + 2];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < L - 1; x++) { const i = y * L + x, m = G[i * 4 + 3]; if (m < 0.5 || m > 19) continue; let bas = 1e9, haut = 0, nb = 0;
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { if (!j && !k) continue; const q = i + j * L + k; if (Math.abs(G[q * 4 + 3] - m) > 0.1 || G[q * 4] * G[i * 4] + G[q * 4 + 1] * G[i * 4 + 1] + G[q * 4 + 2] * G[i * 4 + 2] < 0.9) continue; nb++; if (lu[q] < bas) bas = lu[q]; if (lu[q] > haut) haut = lu[q]; }
+      if (nb < 5) continue; const f = lu[i] < bas ? bas / Math.max(lu[i], 1e-4) : lu[i] > haut ? haut / lu[i] : 1; if (f !== 1) for (let k = 0; k < 3; k++) C[i * 4 + k] *= f; } }
   if (t.debruit) {
     const p2 = programme(DEBRUIT); gl.useProgram(p2); const v = (x) => gl.getUniformLocation(p2, x);
     gl.activeTexture(gl.TEXTURE4); tex(L, H, A); gl.activeTexture(gl.TEXTURE5); tex(L, H, G); gl.activeTexture(gl.TEXTURE3);
