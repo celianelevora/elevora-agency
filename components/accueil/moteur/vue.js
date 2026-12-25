@@ -8,6 +8,7 @@ import gsap from 'gsap';
 import { creerDecors } from './decors';
 import { creerCadrage, creerPartitions, ARRETS, OU, REPOS } from './partitions';
 import { creerEcrans } from './ecrans/index';
+import { reveillerCarte } from './reveil';
 import { creerFragments } from './ecrans/fragments';
 import { creerPlacement } from './ecrans-places';
 import { auCalme, rendrePlace, sansBouger } from './etats';
@@ -35,6 +36,8 @@ const image = () => new Promise((f) => requestAnimationFrame(f));
  */
 export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bascule, calme, tactile, logo, polices, signal, surPerte }) {
   const { S, souris } = bascule;
+  await reveillerCarte();
+  if (signal.aborted) return null;
   const toile = document.createElement('canvas');
   const r = new THREE.WebGLRenderer({
     canvas: toile,
@@ -45,6 +48,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   });
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.NoToneMapping;
+  // En ligne, on ne relit pas le journal de chaque programme : cette question fige la page tant que la carte travaille.
+  r.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
   const petit = Math.min(window.innerWidth, window.innerHeight) < 600;
   const pleine = Math.min(window.devicePixelRatio || 1, petit ? 2 : 1.75); // la finesse visée
   let ratio = pleine,
@@ -100,6 +105,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   ecrans.hote.classList.add('coulisse'); // invisibles jusqu'à la relève de l'image d'attente
   hoteEcrans.append(ecrans.hote);
   bascule.inertes();
+  // la page reprend la main : mise en forme des écrans d'un côté, leurs mesures de l'autre, et non en un seul bloc
+  await image();
+  if (abandon()) return null;
 
   const cam = new THREE.PerspectiveCamera(20, 1, 0.04, 14),
     R = new THREE.Euler(0, 0, 0, 'YXZ'),
@@ -141,6 +149,11 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     etats.classe('leger', ratio < pleine * 0.8);
   }
   function taille() {
+    const etapes = etapesTaille();
+    while (!etapes.next().done);
+  }
+  /** La mise aux dimensions, coupée là où elle coûte : `taille` l'enchaîne d'un trait, la préparation cachée image par image. */
+  function* etapesTaille() {
     const w = scene.clientWidth,
       h = scene.clientHeight;
     cadre = creerCadrage(w, h, F);
@@ -156,16 +169,22 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     st.u.bas.value = portrait ? 1 : 0;
     fo.u.serre.value = portrait ? Math.min(1, 1060 / ((h / ech) * 0.8)) : 1;
+    yield;
     finesse();
+    yield;
     // la taille des écrans : lisibles d'abord, puis la place laissée au texte. Sur un écran bas (portable), la vue d'ensemble
     // tient entre l'en-tête (SOUS_TETE) et l'accroche du bas : rien du CRM ne passe sous le bouton « Essayer gratuitement ».
     // Mêmes formules dans scene.css (.repli-crm) pour l'image d'attente.
     const U = portrait ? Math.min((w * 0.93) / 3.62, (h * 0.5) / 4.3) : Math.min((w * 0.56) / 8.72, (h * 0.69) / 5.7, Math.max((h - SOUS_TETE - 138) / 5.368, (h * 0.55) / 5.7)),
       haut = Math.max(0.435, (SOUS_TETE + 2.464 * U) / h);
     etats.variable('--U', U.toFixed(2) + 'px');
-    ecrans.etroit(portrait);
+    for (const geste of ecrans.format(portrait)) {
+      geste();
+      yield;
+    }
     points = [devant(...(portrait ? [0.5, 0.33] : [0.695, haut]), REPOS / (portrait ? 0.8 : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
     placement.mesurer();
+    yield;
     part?.detruire();
     part = creerPartitions({ cadre, piv, points, etape });
     ({ V, W } = part);
@@ -443,12 +462,14 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       },
     });
   };
-  let large = window.innerWidth;
+  let large = window.innerWidth,
+    aRefaire = false;
   window.addEventListener(
     'resize',
     () => {
       if (tactile && window.innerWidth === large) return; // la barre d'adresse du téléphone va et vient
       large = window.innerWidth;
+      if (!part) return (aRefaire = true); // la préparation s'en charge
       taille();
       lire(performance.now() / 1000);
       dessiner();
@@ -467,7 +488,11 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   );
 
   // ---------- préparation cachée : tout est compilé, chargé et parcouru une fois, image par image ----------
-  taille();
+  for (const etapes = etapesTaille(); !etapes.next().done; ) {
+    await image();
+    if (abandon()) return null;
+  }
+  if (aRefaire) taille(); // la fenêtre a changé entre deux étapes
   const hors = [];
   sc.traverse((o) => {
     o.visible = true;
@@ -478,6 +503,17 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   });
   await r.compileAsync(sc, cam);
   if (abandon()) return null;
+  // les images partent vers la carte graphique une par une : toutes à la première image, la page se figeait
+  const images = new Set();
+  sc.traverse((o) => {
+    for (const m of [o.material ?? []].flat())
+      for (const v of [...Object.values(m), ...Object.values(m.uniforms ?? {}).map((u) => u.value)]) if (v?.isTexture && !v.isRenderTargetTexture && v.image) images.add(v);
+  });
+  for (const t of images) {
+    r.initTexture(t);
+    await image();
+    if (abandon()) return null;
+  }
   r.render(sc, cam);
   for (const o of hors) o.frustumCulled = true;
   const PAS = 14;

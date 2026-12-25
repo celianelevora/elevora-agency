@@ -42,9 +42,13 @@ export function creerEcrans({ calme, tactile, logo, occupe, modules = true }) {
     E,
     L,
     etroit(v) {
+      for (const geste of this.format(v)) geste();
+    },
+    /** Même chose, écran par écran : à la préparation, la page reprend la main entre deux. */
+    format(v) {
       reglages.etroit = v;
       hote.classList.toggle('etroit', v);
-      for (const o of L) if (o !== actif) o.raz?.();
+      return L.filter((o) => o !== actif && o.raz).map((o) => () => o.raz());
     },
     activer(o) {
       if (o === actif) return;

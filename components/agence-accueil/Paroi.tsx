@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { calme, sansRelief, useApproche } from './outils';
+import { reveillerCarte } from '../accueil/moteur/reveil';
 
 /** Une paroi de marbre (24/12/2026) : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
 export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section', inscription, ton }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div'; inscription?: string; ton?: 'dore' }) {
@@ -15,8 +16,9 @@ export default function Paroi({ children, className = '', id, titre, balise: Bal
   useApproche(section, async (el) => {
     if (sansRelief()) return;
     const { poserParoi } = await import('./moteur/gravure');
+    await reveillerCarte();
     if (!hote.current) return;
-    const p = (paroi.current = poserParoi({
+    const p = (paroi.current = await poserParoi({
       section: el,
       hote: hote.current,
       suivre: !calme(),

@@ -203,13 +203,15 @@ const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
  * Pose la paroi dans `section` : la toile couvre `hote`, les textes gravés sont les `[data-grave]` de la section.
  * `nuit` : marbre sombre. `suivre` : la lumière suit la souris (faux en mouvement réduit).
  */
-export function poserParoi({ section, hote, suivre = true, nuit = false, dore = false, joints = () => /** @type {number[]} */ ([]), surPret = () => {}, surPerte = () => {} }) {
+export async function poserParoi({ section, hote, suivre = true, nuit = false, dore = false, joints = () => /** @type {number[]} */ ([]), surPret = () => {}, surPerte = () => {} }) {
   const toile = document.createElement('canvas');
   toile.setAttribute('aria-hidden', 'true');
   const gl = toile.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   gl.getExtension('OES_texture_float_linear');
-  const programme = (src) => {
+  // La carte graphique compile à côté quand elle le peut : sans cela, la page restait figée plusieurs secondes
+  const parallele = gl.getExtension('KHR_parallel_shader_compile');
+  const lancer = (src) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, SOMMETS], [gl.FRAGMENT_SHADER, src]]) {
       const o = gl.createShader(t);
@@ -219,6 +221,12 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, dore = 
     }
     gl.bindAttribLocation(p, 0, 'p');
     gl.linkProgram(p);
+    return p;
+  };
+  const enCours = [lancer(MARBRE), lancer(LUMIERE)];
+  while (parallele && !gl.isContextLost() && !enCours.every((p) => gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR))) await new Promise((f) => requestAnimationFrame(f));
+  if (gl.isContextLost()) return null;
+  const programme = (p) => {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('gravure : ' + gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]));
     const u = {};
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
@@ -227,8 +235,7 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, dore = 
     }
     return { p, u };
   };
-  const pm = programme(MARBRE),
-    pl = programme(LUMIERE);
+  const [pm, pl] = enCours.map(programme);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);

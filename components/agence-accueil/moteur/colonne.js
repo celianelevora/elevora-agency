@@ -191,6 +191,8 @@ export async function poserColonne({ hote, avancee, suivre = true, surPerte = ()
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   r.setClearColor(NUIT, 1);
   r.toneMapping = THREE.NoToneMapping;
+  // En ligne, on ne relit pas le journal de chaque programme : cette question fige la page tant que la carte travaille.
+  r.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
   const toile = r.domElement;
   toile.setAttribute('aria-hidden', 'true');
   const scene = new THREE.Scene();
