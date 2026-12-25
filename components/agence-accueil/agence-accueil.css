@@ -359,7 +359,7 @@
 /* le soir tombe : on recule, le temple entier au loin sur la mer de nuages (Soir.tsx). La partie passe sur la
    précédente par un bord arrondi ; une colonne alignée à gauche (titre, phrase, bouton), le temple à droite, les
    conditions en bas, et de l'air. */
-.ga .ga-place { --hz: 66%; --arrondi: clamp(24px, 3vw, 56px); position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 110vh; min-height: 110svh; margin-top: calc(var(--arrondi) * -1); padding: 0 var(--ga-marge) clamp(44px, 8vh, 110px); border-radius: var(--arrondi) var(--arrondi) 0 0; overflow: clip; isolation: isolate; background: #0c0c0c; }
+.ga .ga-place { --hz: 66%; --arrondi: clamp(24px, 3vw, 56px); position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 110vh; min-height: 110svh; margin-top: calc(var(--arrondi) * -1); padding: 0 var(--ga-marge) clamp(44px, 8vh, 110px); border-radius: var(--arrondi) var(--arrondi) 0 0; overflow: clip; isolation: isolate; background: var(--ga-pied); }
 /* le décor reste à l'écran tant qu'on est dans la partie, puis part avec elle quand le pied arrive */
 .ga-soir { position: absolute; inset: 0; z-index: -1; overflow: clip; }
 .ga-soir__vue { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
@@ -371,15 +371,15 @@
 .ga-soir__banc:not(.ga-soir__nuit) { filter: sepia(0.34) saturate(1.5) hue-rotate(-14deg); }
 .ga-soir__nuit { opacity: var(--nuit, 1); }
 .ga-soir__mer:not(.ga-soir__nuit) { filter: saturate(1.3) contrast(1.05); }
-/* de quoi lire sur le ciel, en haut ; le bas rejoint le noir des liens */
-.ga-soir__vue::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 16%), rgba(12, 11, 24, 0.66) 84%, #0c0c0c); }
+/* de quoi lire sur le ciel, en haut ; en bas la nuit continue dans le bloc des liens */
+.ga-soir__vue::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 10%), rgba(16, 18, 48, 0.78) 86%, var(--ga-pied) 98%); }
 /* sur grand écran, le texte est à gauche : le ciel s'assombrit de ce côté seulement, pour le lire pendant le couchant */
 @media (min-width: 1024px) {
-  .ga-soir__vue::after { background: linear-gradient(90deg, rgba(14, 10, 34, 0.74), rgba(14, 10, 34, 0.68) 28%, rgba(14, 10, 34, 0) 54%), linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 16%), rgba(12, 11, 24, 0.66) 84%, #0c0c0c); }
+  .ga-soir__vue::after { background: linear-gradient(rgba(16, 18, 48, 0) 80%, var(--ga-pied) 98%), linear-gradient(90deg, rgba(14, 10, 34, 0.74), rgba(14, 10, 34, 0.68) 28%, rgba(14, 10, 34, 0) 54%), linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.44) 30%, rgba(14, 10, 34, 0) 50%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 10%), rgba(16, 18, 48, 0.78) 86%, var(--ga-pied) 98%); }
 }
 /* au téléphone, le paragraphe tombe là où le voile du haut s'arrête : on le prolonge un peu */
 @media (max-width: 767px) {
-  .ga-soir__vue::after { background: linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.56) 32%, rgba(14, 10, 34, 0.3) 46%, rgba(14, 10, 34, 0) 60%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 16%), rgba(12, 11, 24, 0.66) 84%, #0c0c0c); }
+  .ga-soir__vue::after { background: linear-gradient(rgba(14, 10, 34, 0.72), rgba(14, 10, 34, 0.56) 32%, rgba(14, 10, 34, 0.3) 46%, rgba(14, 10, 34, 0) 60%, rgba(14, 10, 34, 0.34) calc(var(--hz) + 10%), rgba(16, 18, 48, 0.78) 86%, var(--ga-pied) 98%); }
 }
 .ga-place__tete { display: grid; justify-items: start; gap: clamp(28px, 5vh, 60px); padding-top: clamp(120px, 20vh, 260px); text-shadow: 0 2px 18px rgba(12, 8, 30, 0.8), 0 1px 3px rgba(12, 8, 30, 0.65); }
 /* sur deux lignes : le titre reste à gauche du temple */
@@ -391,6 +391,14 @@
 .ga-bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 clamp(32px, 2.6vw, 52px); border-radius: 999px; background: var(--ga-framboise); color: #fff; font-size: clamp(17px, 0.4vw + 12px, 23px); font-weight: 600; text-shadow: none; text-decoration: none; white-space: nowrap; transition: background-color 0.25s, transform 0.2s; }
 .ga-bouton:hover { background: #a81d57; }
 .ga-bouton:active { transform: translateY(1px); }
+
+/* Un seul grand pied de page : sur cet accueil seulement, le bloc des liens (commun au site) prend le bleu de la
+   nuit et perd son bord arrondi. Les autres pages gardent leur pied noir. */
+body:has(.home-with-cinematic-footer .ga-place) { --ga-pied: #101230; }
+body:has(.home-with-cinematic-footer .ga-place) > .site-footer { margin-top: -1px; border-radius: 0; background: var(--ga-pied); box-shadow: none; }
+/* les liens sont posés sur la même grille que le titre et la phrase du dessus */
+body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inner { max-width: none; padding-inline: clamp(24px, 6.4vw, 176px); }
+@media (min-width: 2000px) { body:has(.home-with-cinematic-footer .ga-place) > .site-footer :is(.site-footer-col a, .site-footer-col address, .site-footer-col p, .site-footer-col-title, .site-footer-desc, .site-footer-server, .site-footer-docs a, .site-footer-docs p, .site-footer-bottom p) { font-size: 19px; } }
 
 @media (max-width: 1199px) {
   .ga-promesses__liste { grid-template-columns: 1fr 1fr; }
