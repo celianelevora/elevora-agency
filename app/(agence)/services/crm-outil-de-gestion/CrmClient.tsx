@@ -10,7 +10,7 @@ import BoutonRose from '@/components/agence/BoutonRose';
 import Comparaison from '@/components/agence/service/Comparaison';
 import EcranCarnet from '@/components/agence/service/EcranCarnet';
 import Etapes from '@/components/agence/service/Etapes';
-import Modules from '@/components/agence/service/Modules';
+import Niches from '@/components/agence/crm/Niches';
 import Prix from '@/components/agence/service/Prix';
 import Questions from '@/components/agence/service/Questions';
 import Raisons from '@/components/agence/service/Raisons';
@@ -21,9 +21,12 @@ export default function CrmClient() {
   return (
     <>
       {/* 3 — Ce que ça contient, et comment ça se passe */}
-      <Modules id="modules" titre={MODULES.titre} modules={MODULES.modules} gros={MODULES.gros}>
-        <EcranCarnet description={MODULES.ecran} />
-      </Modules>
+      <div className="li li--suite">
+        <Niches id="modules" titre={MODULES.titre} modules={MODULES.modules} gros={MODULES.gros}>
+          <EcranCarnet description={MODULES.ecran} />
+        </Niches>
+      </div>
+      <div className="sv sv--suite">
       <Etapes id="etapes" {...ETAPES} />
 
       {/* 4 — L'abonnement ou le sur-mesure ; pour qui préfère l'abonnement, le logiciel est juste là */}
@@ -39,7 +42,7 @@ export default function CrmClient() {
 
       {/* 6 — Les questions */}
       <Questions id="questions" {...QUESTIONS} />
-
+      </div>
     </>
   );
 }

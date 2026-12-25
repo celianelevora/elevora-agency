@@ -39,5 +39,11 @@ const arches = ({ defines, ...reste }) => ({ lieu: 'arches', exposition: 1.4, de
   camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.414], decalage: [0, -0.006] },
   defines: { FORCE: '1.', LUEUR: '1.', FOND_CLAIR: '.62', TEINTE_G: 'vec3(1.35,1.0,1.08)', TEINTE_D: 'vec3(1.35,1.0,1.08)', ...defines }, ...reste });
 TACHES['tarifs-nuit'] = arches({ hauteur: 1724, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.476], decalage: [0, 0.024] }, exposition: 1.9, saturation: 1.1, defines: { NUIT: '1', LUEUR: '.84', NOMBRE: '1.', ESPACE: '4.2', DEMI: '1.62', NAISS: '2.5', BORD: '5.', SANS_CORNICHE: '1' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-nuit.webp' });
-TACHES['crm-arches'] = arches({ defines: { 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '3.5', DEMI: '1.12', NAISS: '2.75', LUMIERE: 'vec3(.20,.46,-.86)' }, vers: 'public/agence/lieux/crm-arches.webp' });
+// CRM/ERP, de la nuit au matin. La façade : une seule arche allumée, le jour est derrière elle
+TACHES['crm-arches'] = arches({ hauteur: 1640, exposition: 1.7, saturation: 1.1, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.453], decalage: [0, 0.045] },
+  defines: { NUIT: '1', JOUR_DERRIERE: '1', 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '4.2', DEMI: '1.35', NAISS: '2.6', DECAL: '-.5', BORD: '5.', LUMIERE: 'vec3(.30,.44,-.84)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-arches.webp' });
+// la salle des modules : cinq niches dans le mur, le sol poli où l'écran est posé
+TACHES['crm-modules'] = etage({ haut: 0.6525, bas: -0.385, defines: { FORCE: '.62', NICHES: 'vec4(2.,1.448,.60,.17)', NICHES_Y: 'vec2(2.75,4.05)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });
+// le rebord de marbre sous le grand écran de l'ouverture, seul, sur fond transparent
+TACHES['crm-rebord'] = etage({ haut: -0.215, bas: -0.385, exposition: 1.75, defines: { FORCE: '0.', SEUL: 'id==2.||id==5.' }, largeurs: [1600], vers: 'public/agence/lieux/crm-rebord.webp' });
 TACHES['crm-portes'] = arches({ defines: { NOMBRE: '1.', 'OUVERTE(i)': '(i<1.)', DECAL: '-3.', ESPACE: '6.', DEMI: '1.9', NAISS: '2.6', 'TEINTE_G': 'vec3(.80,1.05,1.55)', TEINTE_D: 'vec3(1.60,1.0,1.18)' }, vers: 'public/agence/lieux/crm-portes.webp' });

@@ -246,7 +246,9 @@ const float FIN=60., FIN_OMBRE=40.;
 #define LUMIERE vec3(-.16,.40,-.90)
 #endif
 const vec3 SOLEIL=normalize(LUMIERE); const float LARGEUR=.022;
-#ifdef NUIT
+#ifdef JOUR_DERRIERE
+const vec3 ECLAT=vec3(7.4,4.3,4.9)*FORCE, ECLAT_AIR=vec3(2.1,1.0,1.35)*FORCE; float BRUME(vec3 p){ return .020; }
+#elif defined(NUIT)
 const vec3 ECLAT=vec3(.95,.44,.62)*FORCE, ECLAT_AIR=vec3(.16,.06,.10)*FORCE; float BRUME(vec3 p){ return .016; }
 #else
 const vec3 ECLAT=vec3(6.2,4.7,4.8)*FORCE, ECLAT_AIR=vec3(2.6,1.7,1.9)*FORCE; float BRUME(vec3 p){ return .018; }
@@ -256,6 +258,9 @@ float cote(vec3 o, vec3 d){ return o.x+d.x*clamp((-.6-o.z)/min(d.z,-.001),0.,60.
 vec3 ciel(vec3 o, vec3 d){
 #ifdef NUIT
   if(d.z>0.) return mix(vec3(.030,.040,.115),vec3(.070,.055,.120),.5-.5*d.x)*1.6;
+#ifdef JOUR_DERRIERE
+  { float h=max(d.y+.04,0.); return mix(mix(vec3(2.1,1.30,1.32),vec3(1.55,.80,1.05),smoothstep(0.,.16,h)),vec3(.62,.50,1.05),smoothstep(.12,.55,h))*LUEUR; }
+#endif
   float h=max(d.y+.10,0.); vec3 c=mix(vec3(.42,.120,.215),vec3(.120,.075,.215),smoothstep(.06,.16,h)); c=mix(c,vec3(.034,.050,.165),smoothstep(.12,.26,h)); return mix(c,vec3(.014,.020,.075),smoothstep(.24,.50,h))*LUEUR;
 #else
   if(d.z>0.) return mix(vec3(.60,.70,1.0),vec3(.98,.80,.86),.5-.5*d.x)*FOND_CLAIR;
@@ -336,6 +341,12 @@ vec3 soleil(vec3 p, vec3 n, inout vec3 force){
   return SOLEIL; }
 vec2 scene(vec3 p){
   vec2 r=vec2(max(p.z,-p.y-.3),3.); float ax=abs(p.x); // le mur
+#ifdef NICHES
+  { const vec4 N=NICHES; const vec2 Y=NICHES_Y; vec3 q=vec3(p.x-N.y*clamp(floor(p.x/N.y+.5),-N.x,N.x),p.y-.5*(Y.x+Y.y),p.z); float h=.5*(Y.y-Y.x);
+    float trou=boite(q,vec3(N.z,h,N.w)-.012)-.012; r.x=max(r.x,-trou); r.x=min(r.x,max(p.z+N.w-.01,boite(q+vec3(0.,0.,N.w),vec3(N.z+.1,h+.1,.12))));
+    float c=max(abs(max(abs(q.x)-N.z,abs(q.y)-h)-.055)-.018,abs(q.z)-.022)-.008; r=mini(r,vec2(c,6.));
+    float t=boite(q+vec3(0.,h+.075,-.03),vec3(N.z+.10,.030,.075))-.010; r=mini(r,vec2(t,6.)); }
+#endif
   { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, c=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; c=min(c,boite(vec3(p.x,p.y+.33,z+.12),vec3(14.,.045,l))-.012); r=mini(r,vec2(b,2.)); r=mini(r,vec2(c,5.)); }
   { vec3 k=vec3(ax-3.94,p.y,p.z); float s=max(pilastre(k,.235,.10),.30-p.y); s=min(s,boite(k-vec3(0.,.10,0.),vec3(.33,.10,.20))-.012); s=min(s,boite(k-vec3(0.,.235,0.),vec3(.29,.022,.155))-.018); s=min(s,boite(k-vec3(0.,.30,0.),vec3(.255,.018,.125))-.012);
     s=min(s,boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.035))-.008); s=min(s,boite(vec3(p.x,p.y-.285,p.z),vec3(14.,.018,.05))-.012); r=mini(r,vec2(s,6.)); } // les bases et la plinthe

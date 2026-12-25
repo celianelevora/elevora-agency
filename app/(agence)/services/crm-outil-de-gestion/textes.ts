@@ -12,12 +12,12 @@ export const OUVERTURE = {
   chapeau: 'Un CRM/ERP sur mesure\u00a0: clients, facturation, RH, extranet, outil métier. On développe l’outil dont votre entreprise a vraiment besoin, pour centraliser, automatiser et enfin tout maîtriser.',
   action: DISCUTER,
   lien: METHODE,
-  ecran: 'Exemple d’outil de gestion pour un atelier de menuiserie\u00a0: chiffres de l’année, journée de l’équipe, affaires en cours et espace client, avec le planning sur le téléphone.',
+  ecran: 'Exemple d’outil de gestion pour un atelier de menuiserie\u00a0: chiffres de l’année, journée de l’équipe, affaires en cours et espace client.',
   legende: 'Écran d’exemple, entreprise et clients inventés.',
 } as const;
 
 export const CONSTAT = {
-  titre: 'Quand votre façon de travailler ne rentre pas dans un outil standard.',
+  titre: ['Quand votre façon de travailler ne rentre pas dans', 'un outil standard.'],
   texte: 'Pas un logiciel tout prêt en abonnement\u00a0: un outil construit pour vous, après un audit de votre besoin.',
   points: [
     { titre: 'Un audit d’abord', texte: 'On étudie votre façon de travailler avant de construire quoi que ce soit.' },
@@ -27,7 +27,7 @@ export const CONSTAT = {
 } as const;
 
 export const MODULES = {
-  titre: 'Tout ce qui vous fait gagner du temps.',
+  titre: ['Tout ce qui vous fait', 'gagner du temps.'],
   modules: [
     { titre: 'CRM & clients', texte: 'Pipeline, relances, historique. Conçu pour votre cycle de vente.' },
     { titre: 'Facturation', texte: 'Devis, factures, impayés, export comptable (FEC).' },

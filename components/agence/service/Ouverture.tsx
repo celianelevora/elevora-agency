@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import BoutonRose from '@/components/agence/BoutonRose';
+import Fond from '@/components/agence/lieux/Fond';
 
 interface Props {
   /** Le titre de la page (seul h1), une entrée par ligne voulue sur grand écran. */
@@ -29,6 +30,7 @@ export default function Ouverture({ titre, chapeau, action, lien, children, lege
         <source media="(max-width: 767px)" srcSet="/agence/temple/ciel-nuit-debout.webp" width={780} height={1688} />
         <img src="/agence/temple/ciel-nuit.webp" alt="" width={1920} height={1080} decoding="async" />
       </picture>
+      <Fond src="/agence/lieux/crm-rebord.webp" largeur={2752} hauteur={325} bord="bas" tailles={[1600]} className="sv-ouverture__rebord" />
       <Revele className="sv-ouverture__bande">
         <h1 data-revele="lignes">
           {titre.map((ligne, i) => (

@@ -1,0 +1,49 @@
+/* ============================================================
+   CRM/ERP SUR MESURE : une maison que l'on construit pour une seule personne, de la nuit au matin (25/12/2026). Préfixe cr-.
+   Base commune des lieux : components/agence/lieux/lieux.css.
+   ============================================================ */
+
+/* ---------- dehors, la nuit : une seule arche allumée ---------- */
+.li section.cr-facade { overflow: clip; display: grid; align-items: start; min-height: calc(var(--li-image) * 0.596); padding: clamp(64px, 6vw, 170px) var(--li-marge) calc(var(--li-image) * 0.13); background: #1b1d49; }
+/* l'ombre du rebord de marbre que l'on vient de quitter */
+.cr-facade::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(7, 8, 32, 0.72), rgba(7, 8, 32, 0.34) 34%, rgba(7, 8, 32, 0)); }
+.cr-facade__texte { max-width: min(52%, 1180px); }
+.cr-facade h2 + .li-texte { margin-top: clamp(14px, 2.6svh, 32px); max-width: 34em; }
+.cr-facade ul { margin-top: clamp(22px, 4.4svh, 54px); }
+.cr-facade li { display: grid; grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
+.cr-facade h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+
+/* ---------- la salle des modules : cinq niches, puis l'écran posé sur le sol ---------- */
+.li section.cr-niches { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.12); background: #dcd7e2; }
+.cr-niches::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(58, 48, 96, 0.42), rgba(58, 48, 96, 0.17) 34%, rgba(58, 48, 96, 0)); }
+.cr-niches__sol { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+.li-fond.cr-niches__mur { display: none; }
+.cr-niches__haut li h3 { font-size: clamp(20px, 1.5vw, 38px); font-weight: 400; line-height: 1.2; }
+.cr-niches__haut li .li-texte { margin-top: clamp(4px, 0.4vw, 12px); }
+.cr-niches__haut ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 60px); margin-top: clamp(24px, 4svh, 40px); }
+.cr-niches__haut li { padding: 16px 0; border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+.cr-niches__bas { display: grid; gap: 30px; margin-top: clamp(40px, 7svh, 70px); }
+.cr-niches__mots h3 { font-size: clamp(28px, min(2.6vw, 5.8svh), 68px); line-height: 1.14; }
+.cr-niches__mots .li-texte { margin-top: clamp(10px, 1.8svh, 22px); }
+.li .cr-niches__legende { margin-top: clamp(12px, 2.2svh, 28px); font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: var(--li-encre); }
+/* l'ombre de contact de l'écran sur le marbre */
+.cr-niches__ecran { position: relative; }
+.cr-niches__ecran::before { content: ''; position: absolute; z-index: -1; left: 2%; right: 2%; bottom: -1.6%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 30, 70, 0.5), rgba(38, 30, 70, 0)); }
+@media (min-width: 1180px) {
+  /* tout est calé sur l'image : les textes tombent dans leurs niches à toutes les largeurs */
+  .li section.cr-niches { --li-image: 100vw; height: 72.05vw; padding: 0; }
+  .li-fond.cr-niches__mur { display: block; }
+  .li-fond.cr-niches__sol { display: none; }
+  .cr-niches h2 { position: absolute; top: 5.4vw; left: var(--li-marge); }
+  .cr-niches__haut ul { position: absolute; top: 13.6vw; left: 50%; grid-template-columns: repeat(5, 17.04vw); column-gap: 0; margin: 0; translate: -50% 0; }
+  .cr-niches__haut li { padding: 1.5vw 2.4vw 0; border: 0; box-shadow: none; }
+  .cr-niches__bas { position: absolute; bottom: 7.4vw; left: var(--li-marge); right: var(--li-marge); grid-template-columns: minmax(0, 4fr) minmax(0, 7.4fr); gap: clamp(32px, 4.4vw, 120px); align-items: center; margin: 0; }
+}
+@media (max-width: 999px) {
+  .cr-facade__texte { max-width: none; }
+  .li section.cr-facade { padding-bottom: calc(var(--li-image) * 0.42); }
+  .cr-facade .li-fond { left: calc(var(--li-image) * -0.755 + 50%); translate: none; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+}
+@media (max-width: 599px) {
+  .cr-facade li, .cr-niches__haut ul { grid-template-columns: minmax(0, 1fr); }
+}
