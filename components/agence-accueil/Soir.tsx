@@ -55,16 +55,18 @@ export default function Soir() {
   const temple = '(max-width: 767px) 120vw, 42vw';
   return (
     <div className="ga-soir" ref={ref} aria-hidden="true">
-      {/* eslint-disable @next/next/no-img-element */}
-      <img className="ga-soir__mer" src={LOIN.merSoir.src} srcSet={LOIN.merSoir.srcSet} sizes={mer} alt="" loading="lazy" decoding="async" />
-      <img className="ga-soir__mer ga-soir__nuit" src={LOIN.merNuit.src} srcSet={LOIN.merNuit.srcSet} sizes={mer} alt="" loading="lazy" decoding="async" />
-      <div className="ga-soir__temple">
-        <img className="ga-soir__pierre" src={LOIN.soir.src} srcSet={LOIN.soir.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
-        <img className="ga-soir__pierre ga-soir__nuit" src={LOIN.nuit.src} srcSet={LOIN.nuit.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
-        <img className="ga-soir__banc" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
-        <img className="ga-soir__banc ga-soir__nuit" src={BANC.nuit.src} srcSet={BANC.nuit.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
+      <div className="ga-soir__vue">
+        {/* eslint-disable @next/next/no-img-element */}
+        <img className="ga-soir__mer" src={LOIN.merSoir.src} srcSet={LOIN.merSoir.srcSet} sizes={mer} alt="" loading="lazy" decoding="async" />
+        <img className="ga-soir__mer ga-soir__nuit" src={LOIN.merNuit.src} srcSet={LOIN.merNuit.srcSet} sizes={mer} alt="" loading="lazy" decoding="async" />
+        <div className="ga-soir__temple">
+          <img className="ga-soir__pierre" src={LOIN.soir.src} srcSet={LOIN.soir.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
+          <img className="ga-soir__pierre ga-soir__nuit" src={LOIN.nuit.src} srcSet={LOIN.nuit.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
+          <img className="ga-soir__banc" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
+          <img className="ga-soir__banc ga-soir__nuit" src={BANC.nuit.src} srcSet={BANC.nuit.srcSet} sizes={temple} alt="" loading="lazy" decoding="async" />
+        </div>
+        {/* eslint-enable @next/next/no-img-element */}
       </div>
-      {/* eslint-enable @next/next/no-img-element */}
     </div>
   );
 }
