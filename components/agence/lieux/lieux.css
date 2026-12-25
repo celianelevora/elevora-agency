@@ -7,7 +7,7 @@
   --li-perle: #eae9ee; /* la même que la brume du pied commun (fin-agence.css) */
   --li-nuit: #1a1a2e;
   --li-encre: #3b3946;
-  --li-framboise: #c0205f;
+  --li-framboise: #a5174d; /* le framboise de la charte, un peu plus profond : 4,5 pour 1 sur la pierre */
   --li-bleu: #1b4f8a;
   --li-marge: clamp(24px, 7.4vw, 220px);
   --li-air: clamp(64px, 13svh, 150px);
@@ -32,7 +32,7 @@
 .li-sombre .li-accent { color: #f3a9c6; }
 .li .li-sombre a:focus-visible { outline-color: #fff; }
 .li .li-texte { font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.6; font-weight: 500; color: var(--li-encre); text-wrap: pretty; }
-.li .li-sombre .li-texte { color: rgba(255, 255, 255, 0.94); }
+.li .li-sombre .li-texte { color: #fff; }
 .li a:focus-visible { outline: 3px solid var(--li-bleu); outline-offset: 5px; border-radius: 4px; }
 
 /* une image de lieu : posée derrière la pièce, à l'échelle de la page, jamais étirée */

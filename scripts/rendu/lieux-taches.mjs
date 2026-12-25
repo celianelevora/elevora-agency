@@ -26,9 +26,9 @@ TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 1720, echantillons: 100, de
 /* les étages du dessous : même distance au mur, même échelle, l'oeil à hauteur de chaque sol */
 const etage = ({ haut, bas, oeil = 1.35, ...reste }) => ({ lieu: 'etage', exposition: 1.5, saturation: 1.15, debruit: 0.2, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / 1.44), echantillons: 100,
   camera: { pos: [0, oeil, 5.9], lentille: [0, 6], demi: [0.72, (haut - bas) / 2], decalage: [0, (haut + bas) / 2] }, ...reste });
-TACHES['tarifs-sol-des-prix'] = etage({ haut: 0.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.5' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-sol-des-prix.webp' });
+TACHES['tarifs-sol-des-prix'] = etage({ exposition: 1.72, haut: 0.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.62' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-sol-des-prix.webp' });
 // le drap de gauche, seul, sur fond transparent : il se pose au même endroit et monte aussi haut que la pièce
-TACHES['tarifs-drap'] = { ...etage({ haut: 1.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.5', SEUL: 'id==8.' }, vers: 'public/agence/lieux/tarifs-drap.webp' }), largeur: 688,
+TACHES['tarifs-drap'] = { ...etage({ exposition: 1.72, haut: 1.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.62', SEUL: 'id==8.' }, vers: 'public/agence/lieux/tarifs-drap.webp' }), largeur: 688,
   camera: { pos: [0, 1.35, 5.9], lentille: [0, 6], demi: [0.18, 0.8425], decalage: [-0.54, 0.4575] } };
 TACHES['tarifs-draps'] = etage({ haut: 0.62, bas: -0.42, oeil: 1.6, defines: { FORCE: '.55', DRAP_G: '.85', DRAP_D: '.85', DRAP_HAUT: '1.1' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-draps.webp' });
 TACHES['tarifs-eau'] = nef({ largeur: 2752, hauteur: 1500, echantillons: 100, camera: { pos: [0, -3.2, 12], lentille: [0.02, 9], demi: [0.72, 0.3925], decalage: [0, 0.10] }, defines: { SOL: '-4.6', FOND: '1', FEUILLE: '.62' }, pose: null, ombres: [],
@@ -38,6 +38,6 @@ TACHES['tarifs-eau'] = nef({ largeur: 2752, hauteur: 1500, echantillons: 100, ca
 const arches = ({ defines, ...reste }) => ({ lieu: 'arches', exposition: 1.4, debruit: 0.4, largeur: 2752, hauteur: 1500, echantillons: 100,
   camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.414], decalage: [0, -0.006] },
   defines: { FORCE: '1.', LUEUR: '1.', FOND_CLAIR: '.62', TEINTE_G: 'vec3(1.35,1.0,1.08)', TEINTE_D: 'vec3(1.35,1.0,1.08)', ...defines }, ...reste });
-TACHES['tarifs-nuit'] = arches({ hauteur: 1724, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.476], decalage: [0, 0.024] }, exposition: 1.9, saturation: 1.1, defines: { NUIT: '1', NOMBRE: '1.', ESPACE: '4.2', DEMI: '1.62', NAISS: '2.5', BORD: '5.', SANS_CORNICHE: '1' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-nuit.webp' });
+TACHES['tarifs-nuit'] = arches({ hauteur: 1724, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.476], decalage: [0, 0.024] }, exposition: 1.9, saturation: 1.1, defines: { NUIT: '1', LUEUR: '.84', NOMBRE: '1.', ESPACE: '4.2', DEMI: '1.62', NAISS: '2.5', BORD: '5.', SANS_CORNICHE: '1' }, largeurs: [1600], vers: 'public/agence/lieux/tarifs-nuit.webp' });
 TACHES['crm-arches'] = arches({ defines: { 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '3.5', DEMI: '1.12', NAISS: '2.75', LUMIERE: 'vec3(.20,.46,-.86)' }, vers: 'public/agence/lieux/crm-arches.webp' });
 TACHES['crm-portes'] = arches({ defines: { NOMBRE: '1.', 'OUVERTE(i)': '(i<1.)', DECAL: '-3.', ESPACE: '6.', DEMI: '1.9', NAISS: '2.6', 'TEINTE_G': 'vec3(.80,1.05,1.55)', TEINTE_D: 'vec3(1.60,1.0,1.18)' }, vers: 'public/agence/lieux/crm-portes.webp' });

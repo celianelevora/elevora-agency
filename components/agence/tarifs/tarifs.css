@@ -56,6 +56,8 @@
 }
 .ta-nuit h3 { font-size: clamp(21px, 1.55vw, 40px); font-weight: 400; line-height: 1.2; }
 
+.li .ta-nuit .li-texte { text-wrap: balance; }
+
 /* ---------- entre les draps ---------- */
 .li section.ta-draps { overflow: clip; padding: var(--li-air) clamp(24px, 19vw, 540px) calc(var(--li-image) * 0.15 + var(--li-air) * 0.8); background: #dcd7e2; }
 .ta-draps h2 { text-align: center; margin-bottom: clamp(30px, 6svh, 70px); }
@@ -70,17 +72,24 @@
 .ta-eau__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 18px clamp(36px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
 .ta-eau ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 5svh, 60px) clamp(36px, 6vw, 160px); }
 
-@media (max-width: 767px) {
-  /* au téléphone, on se tient plus à gauche : la statue reste dans le cadre, sous le texte */
+/* sur le grand écran, l'encart grandit comme le reste */
+@media (min-width: 2000px) { .ta-mur__encart { zoom: 1.45; } }
+@media (max-width: 1179px) {
+  .ta-nuit .li-fond, .ta-draps .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+}
+@media (max-width: 999px) {
+  /* écran étroit : on se tient plus à gauche dans la salle, la statue reste dans le cadre, sous le texte */
   .li section.ta-voute { align-items: start; padding-top: calc(var(--li-entete) + 44px); }
   .ta-voute .li-fond { left: calc(var(--li-image) * -0.02); translate: none; }
+  .ta-mur__tete { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
   .ta-voute__texte { gap: 14px; }
   .ta-mur .li-fond { left: calc(var(--li-image) * -0.12); translate: none; }
   .li .ta-mur__drap { display: none; }
   .li section.ta-draps { padding-inline: var(--li-marge); }
-  .ta-nuit .li-fond, .ta-draps .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
-  .ta-draps .li-fond { left: calc(var(--li-image) * -0.055); translate: none; }
-  .ta-mur__tete, .ta-eau__tete, .ta-draps ul, .ta-eau ul { grid-template-columns: minmax(0, 1fr); }
+  .ta-draps .li-fond { left: calc(var(--li-image) * -0.088); translate: none; }
+  .ta-eau__tete, .ta-draps ul, .ta-eau ul { grid-template-columns: minmax(0, 1fr); }
   .li a.ta-prix { grid-template-columns: minmax(0, 1fr) 26px; row-gap: 10px; }
   .ta-prix__quoi { grid-column: 1 / -1; }
   .ta-prix__combien { justify-items: start; text-align: left; }
