@@ -39,6 +39,8 @@
 
 /* une image de lieu : posée derrière la pièce, à l'échelle de la page, jamais étirée */
 .li-fond { position: absolute; z-index: -1; left: 50%; width: var(--li-image); max-width: none; height: auto; translate: -50% 0; pointer-events: none; }
+/* la balise autour de l'image ne compte pas dans la mise en page : sinon elle prend une case dans les pièces en grille */
+.li-cadre { display: contents; }
 .li-fond--haut { top: 0; }
 .li-fond--bas { bottom: 0; }
 
