@@ -52,14 +52,14 @@ export type Moment = {
 export function moment(a: number): Moment {
   const m: Moment = { image: 0, attente: 0, vol: null, crochet: REPOS };
   if (a < 1.15) m.image = borne((a - 0.12) / 0.66);
-  else if (a < 2) {
+  else if (a < 1.9) {
     // court : deux images à demi fondues ne doivent pas rester à l'écran
     m.image = 1 + palier(1.18, 1.32, a);
     m.attente = m.image - 1;
-  } else if (a < 3) {
-    // quatre tambours, chacun son quart d'étape : on l'accroche, il monte, passe au-dessus de l'axe et se pose
-    const j = Math.min(3, Math.floor((a - 2) / 0.25));
-    const s = borne((a - 2) / 0.25 - j);
+  } else if (a < 3.26) {
+    // quatre tambours, le plus long moment du chantier : on accroche, il monte, passe au-dessus de l'axe et se pose
+    const j = Math.min(3, Math.floor((a - 1.9) / 0.34));
+    const s = borne((a - 1.9) / 0.34 - j);
     const fin = base(j);
     const haut = fin[1] + 0.34;
     const ou = s < 0.42 ? entre(SOL, [SOL[0], haut, SOL[2]], palier(0.14, 0.42, s)) : s < 0.72 ? entre([SOL[0], haut, SOL[2]], [AXE.x, haut, AXE.z], palier(0.42, 0.72, s)) : entre([AXE.x, haut, AXE.z], fin, palier(0.72, 0.9, s));
@@ -67,13 +67,13 @@ export function moment(a: number): Moment {
     m.attente = Math.max(1 - palier(0.06, 0.16, s), j < 3 ? palier(0.76, 0.96, s) : 0);
     if (s > 0.06 && s < 1) m.vol = { piece: j, ou, opacite: palier(0.06, 0.14, s) * (1 - palier(0.96, 1, s)) };
     m.crochet = s < 0.14 ? entre(REPOS, crochet(SOL), palier(0, 0.12, s)) : s < 0.92 ? crochet(ou) : entre(crochet(fin), REPOS, palier(0.92, 1, s));
-  } else if (a < 3.5) {
-    const c = borne((a - 3) / 0.42);
+  } else if (a < 3.64) {
+    const c = borne((a - 3.26) / 0.34);
     const ou: Point = [AXE.x, 1.25 * (1 - palier(0.1, 0.9, c)), AXE.z];
     m.image = 6 + palier(0.9, 1, c);
     if (c < 1) m.vol = { piece: 4, ou, opacite: palier(0, 0.2, c) * (1 - palier(0.96, 1, c)) };
     m.crochet = c < 0.92 ? [AXE.x, 6.95 + ou[1], AXE.z] : entre([AXE.x, 6.95, AXE.z], REPOS, palier(0.92, 1, c));
-  } else m.image = 7 + borne((a - 3.52) / 0.44);
+  } else m.image = 7 + borne((a - 3.65) / 0.33);
   return m;
 }
 
@@ -88,7 +88,7 @@ const CHEMIN = (grand: boolean): [number, Vue][] => {
   const taille: Vue = { s: grand ? 1.8 : 1.7, u: TAS.u + 0.02, v: TAS.v - 0.04, x, y: y + 0.04 };
   // la poulie reste sous le menu
   const levage: Vue = { s: grand ? 1.02 : 1.14, u: PIED.u - 0.02, v: grand ? 0.5 : 0.52, x, y: grand ? 0.55 : 0.41 };
-  return [[-1, entier], [0, entier], [0.45, trace], [1.05, trace], [1.45, taille], [1.9, taille], [2.15, levage], [3.05, levage], [3.6, entier], [4, entier]];
+  return [[-1, entier], [0, entier], [0.45, trace], [1.05, trace], [1.45, taille], [1.82, taille], [2.08, levage], [3.24, levage], [3.78, entier], [4, entier]];
 };
 
 /** D'où l'on regarde à l'avancée `a`. */
