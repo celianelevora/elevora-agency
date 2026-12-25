@@ -32,3 +32,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# rendus sans perte du chantier de la colonne : recalculables (scripts/rendu/rendre.mjs)
+/scripts/rendu/sources/chantier/

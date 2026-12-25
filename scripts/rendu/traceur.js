@@ -1,6 +1,6 @@
 /*
  * Lancer de rayons des images du site (24/12/2026). Tout est calculé ici, une fois ; le site ne reçoit que des images.
- * Scènes : la fiche sous sa cloche (cloche, verre), et la même vue à travers le verre givré (givre) ; la fiche des six questions (planche, planche-givre) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
+ * Scènes : la fiche sous sa cloche (cloche, verre), et la même vue à travers le verre givré (givre) ; la fiche des six questions (planche, planche-givre) ; la colonne rebâtie (chantier) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
  * Chargé dans la page par rendre.mjs : window.rendre(tache) rend une image PNG (adresse data:).
  */
 (() => {
@@ -444,7 +444,324 @@ void main(){
   ecrire(cc,acc);
 }`;
 
-const FRAGMENTS = { cloche: FICHE, givre: FICHE, verre: VERRE, planche: PLANCHE, 'planche-givre': PLANCHE, temple: TEMPLE, banc: BANC };
+/* le parvis du temple (partie « pour qui ») : le piédestal de la statue ailée, deux fûts, les degrés rompus ; et le bloc
+   couché qui porte le texte. Même pierre, même lumière que le temple : seule la forme change. */
+const enPierre = (formes) => TEMPLE.replace(/\/\/ toutes les colonnes[\s\S]*?(?=vec3 normale\()/, () => formes);
+const PARVIS = enPierre(`
+float fc(vec3 p, vec3 c, float R, float g, float H){ float loin=max(length(p.xz-c.xz)-R-.12, max(c.y-p.y, p.y-c.y-H)-.1); if(loin>.1) return loin; return fut(p-c,R,g,H); }
+vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+vec2 scene(vec3 p){
+  vec3 q=p-vec3(-.36,0,0);
+  float ped=boite(q-vec3(0,-.12,0),vec3(1.70,.10,1.20))-.02;
+  ped=min(ped,boite(q-vec3(0,-.28,0),vec3(1.60,.06,1.10))-.012);
+  float de=boite(q-vec3(0,-1.02,0),vec3(1.46,.70,.98))-.02;
+  de=max(de,-(boite(q-vec3(0,-1.02,1.02),vec3(1.12,.46,.05))-.01));
+  ped=min(ped,de);
+  ped=min(ped,boite(q-vec3(0,-1.76,0),vec3(1.62,.06,1.14))-.015);
+  ped=min(ped,boite(q-vec3(0,-1.93,0),vec3(1.78,.10,1.30))-.02);
+  if(ped<.12) ped+=.045*smoothstep(.68,.92,bruit(p*2.6))+.004*bruit(p*11.);
+  vec2 r=vec2(ped*.72,4.);
+  float deg=boite(p-vec3(1.3,-2.34,-2.0),vec3(4.4,.29,3.4))-.02;
+  deg=min(deg,boite(p-vec3(1.3,-2.94,-1.6),vec3(4.9,.29,3.9))-.02);
+  if(deg<.14){ float bx=p.x+floor((p.y+2.66)/.6)*.9; deg+=.013*(1.-smoothstep(0.,.024,abs(mod(bx,2.3)-1.15)));
+    deg+=.05*smoothstep(.60,.90,bruit(p*2.4))+.006*bruit(p*9.); }
+  deg=max(deg,(-p.x-2.5-1.3*bruit(p*1.4)-.4*(p.y+2.4))*.5);
+  r=mini(r,vec2(deg*.72,2.));
+  // le grand fût, rompu avant le haut de l'image : il ne doit jamais finir sur un bord droit
+  { vec3 hc=vec3(3.22,-2.05,-3.2); float g=fc(p,hc,.56,3.,7.4); vec3 v=p-hc; g=max(g,(v.y-6.5-.6*bruit(v*1.9+3.)-.4*bruit(v*5.)-.3*v.x)*.6); r=mini(r,vec2(g,1.)); }
+  vec3 c=vec3(-2.95,-2.05,-2.7); float st=fc(p,c,.54,7.,3.4); vec3 u=p-c;
+  st=max(st,(u.y-2.55-.55*bruit(u*1.9+7.)-.35*bruit(u*5.)+.25*u.x)*.6);
+  r=mini(r,vec2(st,1.));
+  return r; }
+`);
+const BLOC = enPierre(`
+vec2 scene(vec3 p){
+  float face=boite(p-vec3(-4.,-6.,-.9),vec3(8.7,5.70,.90))-.025;
+  float bandeau=boite(p-vec3(-4.,-.17,-.78),vec3(8.76,.15,.90))-.02;
+  float d=min(face,bandeau);
+  if(d<.2){
+    float rive=1.-smoothstep(0.,.55,min(abs(p.y),abs(p.x-4.72)));
+    d+=(.10*smoothstep(.56,.86,bruit(p*2.2))+.03*smoothstep(.45,.8,bruit(p*7.)))*rive;
+    d+=.010*smoothstep(.72,.95,bruit(p*3.1+4.))+.0022*bruit(p*17.);
+  }
+  // un joint sous le bandeau, et le coin droit éclaté
+  d=max(d,(p.x*.55+p.y*.83-2.25-.3*bruit(p*2.5))*.8);
+  return vec2(d*.7,4.); }
+`);
+
+/* ---------- la colonne qu'on rebâtit (partie « méthode ») ----------
+   La colonne rompue à gauche du temple, au même endroit et de la même pierre, vue de trois quarts. Chaque état du
+   chantier est une image : ce qui est présent se choisit par des #define (voir rendre.mjs, ETATS). */
+const CHANTIER_FORMES = `
+const vec3 C=vec3(-12.55,0.,-.3), SOLDRUM=vec3(-14.95,0.,.75);
+const float RC=.82, HT=1.06;
+float cyl(vec3 p, float r, float h){ vec2 d=abs(vec2(length(p.xz),p.y))-vec2(r,h); return min(max(d.x,d.y),0.)+length(max(d,0.)); }
+float barre(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-r; }
+/* le tracé gravé au pied : deux cercles, huit rayons, les deux axes */
+float trace(vec3 p){ vec2 q=p.xz-C.xz; float r=length(q), a=atan(q.y,q.x);
+  float l=min(abs(r-1.08),abs(r-1.62));
+  float ray=abs(mod(a+.3927,.7854)-.3927)*r; if(r>.9 && r<1.62) l=min(l,ray);
+  if(r<2.45) l=min(l,min(abs(q.x),abs(q.y)));
+  return 1.-smoothstep(.026,.052,l); }
+/* un tambour neuf : posé sur son axe, base à la hauteur 0 */
+float tambour(vec3 q, float g){ float h=HT-.006;
+  float y=clamp(q.y,0.,h); float a=atan(q.z,q.x)*20./6.28318+g*.37; float f=fract(a)-.5; float r=RC*(1.-.04*g);
+  float d=length(q.xz)-(r-.085*r*(1.-4.*f*f));
+  d=max(d,max(-q.y+.008,q.y-h));
+  // le lit de pose : un anneau dressé au bord, le centre à peine creusé, et le trou carré du goujon
+  if(q.y>h-.06){ float rr=length(q.xz); d=max(d, q.y-h+.014*(1.-smoothstep(r*.56,r*.60,rr)));
+    d=max(d,-boite(q-vec3(0.,h,0.),vec3(.15,.09,.15))); }
+  if(d<.1) d+=.07*smoothstep(.68,.92,bruit(q*5.3+g*3.))*smoothstep(.2,.45,abs(f))+.045*smoothstep(.60,.9,bruit(q*3.3+g*9.))*(1.-smoothstep(0.,.11,min(q.y,h-q.y)))+.012*smoothstep(.55,.8,bruit(q*9.+g))+.004*bruit(q*23.);
+  return d*.75; }
+float colonne(vec3 p, float g0, float y1){
+  vec3 q=p-C; if(length(q.xz)>RC+.2) return length(q.xz)-RC-.1;
+  return max(fut(q,RC,g0,6.),p.y-y1); }
+float chapiteau(vec3 p){ vec3 q=p-C;
+  float k=clamp((p.y-5.94)/.34,0.,1.); float ech=max(length(q.xz)-mix(RC*.80,RC*1.16,sin(k*1.5708)),max(5.94-p.y,p.y-6.29))*.8;
+  float c=min(ech,boite(q-vec3(0,6.402,0),vec3(RC*1.32,.11,RC*1.32))-.018);
+  if(c<.14) c+=.014*smoothstep(.66,.92,bruit(p*3.1+5.))+.004*bruit(p*13.);
+  return c*.75; }
+vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+/* l'élingue : deux brins qui descendent du crochet et ceignent le tambour (q : repère du tambour) */
+float elingue(vec3 q){
+  float d=min(barre(q,vec3(-.86,.55,0),vec3(0,2.05,0),.035), barre(q,vec3(.86,.55,0),vec3(0,2.05,0),.035));
+  d=min(d,length(vec2(length(q.xz)-.835,q.y-.55))-.04);
+  return d; }
+vec2 chantier(vec3 p){
+  float loin=boite(p-vec3(C.x-.3,4.3,-.9),vec3(4.3,4.9,3.6)); if(loin>.3) return vec2(loin,1.);
+  vec2 r=vec2(colonne(p,21.,2.12),1.);
+#ifdef CASSE
+  { vec3 q=p-C; float haut=2.12+.62*bruit(q*1.7+3.)+.34*bruit(q*4.6)+.30*q.x-.05;
+    float c=max(colonne(p,21.,3.4),max(2.12-p.y,(p.y-haut)*.6)); r=mini(r,vec2(c,1.));
+    // les morceaux tombés au pied
+    vec3 m=p-C-vec3(-1.55,.34,.95); float a=.7, co=cos(a), si=sin(a); m.xz=mat2(co,-si,si,co)*m.xz; co=cos(.35); si=sin(.35); m.xy=mat2(co,-si,si,co)*m.xy;
+    float t=max(length(m.yz)-.50, abs(m.x)-.42); float an=atan(m.z,m.y)*20./6.28318; t+=.05*(1.-4.*pow(fract(an)-.5,2.));
+    t=max(t,(m.x-.24-.5*bruit(m*3.))*.7); r=mini(r,vec2(t*.7,1.));
+    vec3 e=p-C-vec3(1.45,.18,1.05); e.xz=mat2(.8,-.6,.6,.8)*e.xz; float ec=boite(e,vec3(.34,.16,.22))-.02; ec+=.09*bruit(e*5.); r=mini(r,vec2(ec*.6,1.)); }
+#endif
+#if POSES>0
+  for(int k=0;k<POSES;k++){ float g=float(k); r=mini(r,vec2(tambour(p-C-vec3(0.,2.12+g*HT,0.),g*.13),10.+g)); }
+#endif
+#ifdef CHAPITEAU
+  r=mini(r,vec2(chapiteau(p),14.));
+#endif
+#ifdef SUSPENDU
+  { vec3 q=p-C-vec3(0.,HAUT,0.); float g=float(SUSPENDU);
+    r=mini(r,vec2(tambour(q,g*.13),10.+g));
+    r=mini(r,vec2(elingue(q),15.)); }
+#endif
+  // le tambour qui attend, sur ses deux cales, à côté de la colonne
+#ifdef ATTENTE
+  { vec3 q=p-SOLDRUM; r=mini(r,vec2(tambour(q-vec3(0.,.17,0.),0.),20.));
+    float cale=min(boite(q-vec3(-.45,.08,0.),vec3(.14,.08,1.0)),boite(q-vec3(.45,.08,0.),vec3(.14,.08,1.0)))-.015; r=mini(r,vec2(cale,6.)); }
+#endif
+#ifdef OUTILS
+  { // le maillet, les ciseaux sur une planche, l'équerre contre la pierre, le compas, les éclats
+    vec3 q=p-C-vec3(-1.05,0.,1.85);
+    float mail=cyl((q-vec3(0.,.17,0.)).yxz,.17,.25)-.015; r=mini(r,vec2(mail,6.));
+    r=mini(r,vec2(barre(q,vec3(0.,.17,.0),vec3(.12,.06,.72),.048),6.));
+    vec3 s=p-C-vec3(-.05,0.,2.15); s.xz=mat2(.96,-.28,.28,.96)*s.xz;
+    r=mini(r,vec2(boite(s-vec3(0.,.035,0.),vec3(.52,.03,.34))-.008,6.));
+    for(int i=0;i<4;i++){ float z=-.22+float(i)*.15; float x=(h3(vec3(float(i),2.,5.))-.5)*.18;
+      r=mini(r,vec2(barre(s,vec3(x-.30,.10,z),vec3(x+.14,.10,z+.03),.030),8.));
+      r=mini(r,vec2(barre(s,vec3(x+.14,.10,z+.03),vec3(x+.36,.10,z+.045),.044),6.)); }
+    r=mini(r,vec2(barre(p-C,vec3(1.05,.02,1.35),vec3(1.05,1.02,.95),.038),6.));
+    r=mini(r,vec2(barre(p-C,vec3(1.05,.04,1.35),vec3(1.75,.04,1.55),.038),6.));
+    r=mini(r,vec2(barre(p-C,vec3(.55,.02,1.95),vec3(.86,.86,1.78),.026),9.));
+    r=mini(r,vec2(barre(p-C,vec3(1.18,.02,1.95),vec3(.86,.86,1.78),.026),9.));
+    // les éclats de taille, autour du tambour qui attend
+    vec2 z=p.xz-SOLDRUM.xz-vec2(.1,.55);
+    if(length(z)<1.55 && p.y<.3){ vec2 cel=floor(z/.26); float h=h3(vec3(cel,9.));
+      if(h>.56){ vec3 m=vec3(z.x-(cel.x+.3+.4*h3(vec3(cel,1.)))*.26, p.y-.02, z.y-(cel.y+.3+.4*h3(vec3(cel,4.)))*.26);
+        float co=cos(h*40.), si=sin(h*40.); m.xz=mat2(co,-si,si,co)*m.xz;
+        r=mini(r,vec2((boite(m,vec3(.05*h+.012,.022*h,.035))-.01)*.8,21.)); } }
+    // deux blocs équarris qui attendent leur tour
+    vec3 b=p-C-vec3(-2.55,.34,-2.0);
+    vec3 b1=b, b2=b-vec3(.12,.61,.05); b2.xz=mat2(.98,.2,-.2,.98)*b2.xz;
+    float bl=min(boite(b1,vec3(.72,.33,.46))-.02, boite(b2,vec3(.56,.27,.40))-.02);
+    // les tenons de levage, restés sur les faces
+    bl=min(bl,boite(vec3(abs(b1.x)-.36,b1.y+.02,b1.z-.50),vec3(.09,.09,.06))-.03);
+    bl=min(bl,boite(vec3(b2.x,b2.y,b2.z-.43),vec3(.11,.08,.05))-.03);
+    if(bl<.1) bl+=.05*smoothstep(.6,.9,bruit(b*4.))+.016*bruit(b*13.)+.006*bruit(b*34.); r=mini(r,vec2(bl*.75,22.));
+  }
+#endif
+  // la grue de bois : deux mâts inclinés, leurs jambes arrière, la traverse, la poulie, le treuil et les cordes
+  { vec3 q=p-C;
+    for(int i=0;i<2;i++){ float s=i==0?-1.:1.;
+      vec3 pied=vec3(s*2.25,0.,.05), tete=vec3(s*1.32,8.42,0.), arriere=vec3(s*1.75,0.,-3.1);
+      r=mini(r,vec2(barre(q,pied,tete,.115)-.004*sin(q.y*9.),6.));
+      r=mini(r,vec2(barre(q,arriere,tete-vec3(0.,.25,0.),.085),6.));
+      r=mini(r,vec2(barre(q,mix(pied,tete,.30),mix(arriere,tete,.30),.05),6.));
+      r=mini(r,vec2(barre(q,tete,vec3(s*4.1,0.,-2.2),.017),7.));
+      // les ligatures de corde aux têtes
+      vec3 l=q-mix(pied,tete,.965); r=mini(r,vec2(length(vec2(length(l.xz)-.125,l.y-.028*sin(atan(l.z,l.x)*3.)))-.035,7.));
+      r=mini(r,vec2(length(vec2(length(l.xz)-.125,l.y+.09))-.032,7.)); }
+    r=mini(r,vec2(boite(q-vec3(0.,8.45,0.),vec3(1.66,.115,.13))-.025,6.));
+    // la poulie : sa chape de bois, sa roue de bronze
+    r=mini(r,vec2(boite(q-vec3(0.,8.10,0.),vec3(.19,.24,.11))-.02,6.));
+    { vec3 w=q-vec3(0.,7.92,0.); float ro=max(length(w.xy)-.215,abs(w.z)-.05); r=mini(r,vec2(ro-.012,9.)); }
+    // la corde : du treuil, le long du mât droit, par la poulie
+    r=mini(r,vec2(barre(q,vec3(1.93,.78,.30),vec3(1.30,8.16,.17),.024),7.));
+    r=mini(r,vec2(barre(q,vec3(1.30,8.16,.17),vec3(.19,7.98,0.),.024),7.));
+#ifdef SUSPENDU
+    r=mini(r,vec2(barre(q,vec3(-.02,7.92,0.),vec3(0.,HAUT+2.05,0.),.028),7.));
+    r=mini(r,vec2(length(vec2(length((q-vec3(0.,HAUT+2.1,0.)).xy)-.08,q.z))-.028,8.));
+#else
+#ifndef SANSCORDE
+    r=mini(r,vec2(barre(q,vec3(-.21,7.92,0.),vec3(-1.62,5.3,.1),.022),7.));
+    r=mini(r,vec2(barre(q,vec3(-1.62,5.3,.1),vec3(-2.02,1.6,.22),.022),7.));
+#endif
+#endif
+    // le treuil : deux montants, un tambour de bois, quatre barres
+    { vec3 t=q-vec3(2.35,.78,.55);
+      r=mini(r,vec2(cyl(t.yxz,.17,.44)-.012,6.));
+      r=mini(r,vec2(boite(vec3(abs(t.x)-.50,t.y+.28,t.z),vec3(.055,.50,.09))-.015,6.));
+      r=mini(r,vec2(boite(vec3(abs(t.x)-.50,t.y+.72,t.z),vec3(.08,.055,.46))-.015,6.));
+      vec3 u=t-vec3(.62,0.,0.);
+      r=mini(r,vec2(min(barre(u,vec3(0,-.5,-.2),vec3(0,.5,.2),.036),barre(u,vec3(0,.2,-.5),vec3(0,-.2,.5),.036)),6.));
+      r=mini(r,vec2(length(vec2(length(t.yz)-.19,abs(t.x)-.12+.05*sin(atan(t.y,t.z))))-.03,7.)); }
+    // la corde de réserve, lovée sur la dalle
+    for(int i=0;i<4;i++){ vec3 l=q-vec3(2.3+.02*float(i),.035+.055*float(i),1.75); r=mini(r,vec2(length(vec2(length(l.xz)-.42+.035*float(i),l.y))-.032,7.)); }
+  }
+  return r; }
+`;
+const CHANTIER = enPierre(CHANTIER_FORMES + TEMPLE.match(/\/\/ toutes les colonnes[\s\S]*?(?=vec3 normale\()/)[0]
+    // la colonne rompue est rebâtie par chantier(), et la dalle s'élargit à gauche et devant pour le porter
+    .replace('ESSAI(vec4(-12.55,-.3,.80,2.5),9.,1.)', '')
+    .replace('float colonnes(', 'float colonnesT(').replace(/float boite[^\n]*\n/g, '')
+    .replace('vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }\n', '')
+    .replace('vec2 scene(vec3 p){\n  float sorte; float dc=colonnes(p,sorte);', 'vec2 scene(vec3 p){\n  float sorte; float dc=colonnesT(p,sorte);')
+    .replace('vec3(-.3,-.19,-3.9),vec3(13.2,.19,5.6)', 'vec3(-2.3,-.19,-3.15),vec3(15.2,.19,6.35)')
+    .replace('vec3(-.3,-.57,-3.9),vec3(13.8,.19,6.2)', 'vec3(-2.3,-.57,-3.15),vec3(15.8,.19,6.95)')
+    .replace('vec3(-.3,-.95,-3.9),vec3(14.4,.19,6.8)', 'vec3(-2.3,-.95,-3.15),vec3(16.4,.19,7.55)')
+    .replace("deg+=.038*smoothstep", "\n#ifdef TRACE\n    if(p.y>-.1) deg+=.032*trace(p);\n#endif\n    deg+=.038*smoothstep")
+    .replace('r=mini(r,vec2(deg*.72,2.));\n  return r; }', 'r=mini(r,vec2(deg*.72,2.));\n  r=mini(r,chantier(p));\n  return r; }'))
+  // les matières du chantier : marbre neuf, bois, corde, fer, bronze, et l'ocre au fond du tracé
+  .replace('vec3 matiere(vec3 p, vec3 n, float m){', 'vec3 pierreT(vec3 p, vec3 n, float m){')
+  .replace("// un rayon après l'autre", `vec3 matiere(vec3 p, vec3 n, float m){
+  if(m>5.5 && m<6.5){ float fil=bruit(p*vec3(23.,2.1,23.)+bruit(p*3.)*2.); vec3 c=mix(vec3(.205,.112,.052),vec3(.42,.255,.125),fil); return c*(.72+.5*fbm(p*2.2))*(.9+.2*bruit(p*40.)); }
+  if((m>6.5 && m<7.5) || (m>14.5 && m<15.5)){ float brin=.5+.5*sin((p.y*1.3+p.x*.7+p.z*.7)*95.); return vec3(.47,.34,.18)*(.70+.45*brin)*(.85+.3*bruit(p*30.)); }
+  if(m>7.5 && m<8.5) return vec3(.105,.10,.10)*(.8+.6*bruit(p*30.));
+  if(m>8.5 && m<9.5) return vec3(.42,.25,.09)*(.75+.5*bruit(p*24.));
+  if(m>9.5){ // le marbre fraîchement taillé : les mêmes veines, sans patine ni mousse
+    vec3 c=vec3(.56,.48,.375)*(.72+.56*fbm(p*1.6)); float t=fbm(p*.9);
+    c=mix(c,vec3(.52,.37,.22),smoothstep(.50,.72,fbm(p*.7+21.))*.55);
+    // le lit du marbre, les coups de ciseau en petits traits, la poussière
+    c*=.90+.20*bruit(vec3(p.x*1.3,p.y*13.,p.z*1.3));
+    c*=.90+.20*smoothstep(.35,.65,bruit(vec3(p.x*34.+p.y*21.,p.y*9.,p.z*34.-p.y*21.)));
+    c=mix(c,vec3(.31,.25,.19),smoothstep(.62,.80,fbm(p*5.+2.))*.45);
+    float veine=pow(1.-abs(sin(dot(p,vec3(.9,1.7,.7))*2.3+t*9.)),14.)*.75;
+    c=mix(c,c*vec3(.60,.60,.68),clamp(veine*smoothstep(.34,.66,fbm(p*.9+4.)),0.,1.));
+    return c*(.93+.14*bruit(p*31.))*(.95+.10*bruit(p*93.)); }
+  vec3 c=pierreT(p,n,m);
+#ifdef TRACE
+  if(m>1.5 && m<2.5 && p.y>-.06) c=mix(c,vec3(.40,.052,.022),trace(p));
+#endif
+  return c; }
+// un rayon après l'autre`)
+  .replace('if(e==0) mh=m;', 'if(e==0){ mh=m;\n#ifdef SEUL\n      float id=floor(m+.5); if(id!=float(SEUL) && id!=15.){ ecrire(vec3(0),0.); return; }\n#endif\n    }')
+  .replace('mh>4.5?.30:0.', 'mh>4.5&&mh<5.5?.30:0.')
+  .replace('SOLEIL=normalize(vec3(.86,.27,.43))', 'SOLEIL=normalize(vec3(.72,.46,.52))')
+  .replace('vec3(6.2,3.5,1.55)', '\n#ifdef CHAUD\n    vec3(8.4,4.5,1.6)\n#else\n    vec3(6.3,4.0,2.15)\n#endif\n    ');
+
+/* ---------- la fin du jour (parties « questions » et « votre projet ») ----------
+   La face d'une grande pierre sous une lumière rasante ; la mer de nuages du soir et de la nuit ; le temple vu
+   du large, sa colonne rebâtie debout. */
+const PIERRE = COMMUN + `
+float haut(vec2 q){ vec3 p=vec3(q,0.);
+  float h=.034*(fbm(p*.9)-.5)+.014*(fbm(p*3.7+5.)-.5);
+  h-=.015*smoothstep(.70,.95,bruit(vec3(mat2(.8,.6,-.6,.8)*q*9.+3.,bruit(p*5.)*2.)))*smoothstep(.45,.72,fbm(p*1.6+7.));
+  h-=.004*smoothstep(.72,.90,fbm(p*14.));
+  // les coups de ciseau, en petits traits de biais
+  h+=.006*(fbm(vec3(q.x*3.+q.y*11.,q.y*2.3-q.x*.7,5.))-.5);
+  h+=.0014*fbm(p*41.);
+  return h; }
+void main(){
+  demarrer(); vec2 q=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5)/uRes.y*4.2;
+  float e=.0028; float h=haut(q);
+  vec3 n=normalize(vec3(haut(q-vec2(e,0))-haut(q+vec2(e,0)), haut(q-vec2(0,e))-haut(q+vec2(0,e)), 2.*e));
+  vec3 L=disque(normalize(vec3(-.72,.52,.34)),.04);
+  float ombre=1.; for(int i=1;i<uN*4;i++){ float t=float(i)*float(i)*.00075; if(haut(q+L.xy*t)>h+L.z*t){ ombre=.28; break; } }
+  vec3 p=vec3(q,0.);
+  vec3 c=vec3(.66,.585,.475)*(.86+.28*fbm(p*1.15));
+  c=mix(c,vec3(.60,.42,.23),smoothstep(.48,.72,fbm(p*.5+11.))*.45);
+  c=mix(c,vec3(.33,.31,.29),smoothstep(.62,.78,fbm(p*1.7+3.))*.35);
+  float t=fbm(p*.8);
+  float veine=pow(1.-abs(sin(dot(p,vec3(.9,1.7,.7))*2.3+t*9.)),14.)*.7+pow(1.-abs(sin(dot(p,vec3(-1.6,1.1,.3))*6.1+fbm(p*2.6)*9.)),22.)*.45;
+  c=mix(c,c*vec3(.60,.58,.62),clamp(veine*smoothstep(.34,.66,fbm(p*.9+4.)),0.,1.));
+  c*=(.90+.20*bruit(vec3(q*27.,0.)))*(.93+.14*bruit(vec3(q*71.,3.)));
+  vec3 col=c*(max(dot(n,L),0.)*ombre*vec3(1.85,1.42,.92)+vec3(.34,.31,.33)*(.55+.45*n.z));
+  ecrire(col,1.); }`;
+
+/* la mer de nuages, vue d'un peu plus haut : le couchant puis la nuit. uAube=1 le soir, 0 la nuit. */
+const MER = COMMUN + `
+const vec3 COUCHANT=normalize(vec3(-.40,.045,-.92)), ASTRE_NUIT=normalize(vec3(-.45,.34,-.82));
+vec3 ciel(vec3 d){
+  float h=max(d.y,0.);
+  vec3 dh=normalize(vec3(d.x,0,d.z)+1e-4);
+  if(uAube>.5){
+    float cote=max(dot(dh,normalize(vec3(COUCHANT.x,0,COUCHANT.z))),0.);
+    vec3 horizon=mix(vec3(.62,.30,.42),vec3(1.75,.80,.26),pow(cote,3.));
+    vec3 c=mix(horizon,vec3(.70,.32,.40),smoothstep(.01,.09,h));
+    c=mix(c,vec3(.23,.14,.38),smoothstep(.06,.19,h));
+    c=mix(c,vec3(.028,.035,.14),smoothstep(.17,.42,h));
+    float s=max(dot(d,COUCHANT),0.);
+    c+=vec3(3.6,1.8,.55)*pow(s,380.)+vec3(.85,.38,.14)*pow(s,26.);
+    // de longs voiles de nuages hauts, pris par le dessous
+    float v=fbm(vec3(d.x*3.2,d.y*26.,d.z*3.2)+vec3(3.,1.,7.));
+    float voile=smoothstep(.54,.78,v)*smoothstep(.03,.10,h)*(1.-smoothstep(.16,.30,h));
+    c=mix(c,mix(vec3(.50,.20,.34),vec3(2.0,.82,.34),pow(cote,2.)),voile*.75);
+    return c; }
+  vec3 c=mix(vec3(.052,.076,.20),vec3(.020,.028,.098),smoothstep(0.,.14,h));
+  c=mix(c,vec3(.0045,.007,.030),smoothstep(.12,.45,h));
+  float s=max(dot(d,ASTRE_NUIT),0.); c+=vec3(.10,.15,.30)*pow(s,30.)+vec3(.05,.07,.13)*pow(s,6.);
+  // les étoiles : rares, de tailles inégales
+  vec3 g=d*260.; vec3 i=floor(g); float a=h3(i);
+  if(a>.9925 && d.y>.02){ vec3 f=g-i-.5-.5*(vec3(h3(i+1.),h3(i+2.),h3(i+3.))-.5); float r=length(f);
+    c+=mix(vec3(.75,.82,1.),vec3(1.,.9,.78),h3(i+9.))*smoothstep(.42,.05,r)*(.25+2.2*pow(h3(i+4.),6.))*smoothstep(.02,.12,h); }
+  return c; }
+float dens(vec3 p){
+  if(p.y>.9||p.y<-2.4) return 0.;
+  vec3 q=p*vec3(.30,.55,.30);
+  float grande=fbm(p*.055+vec3(19.,0.,4.));
+  float n=fbm(q+fbm(q*.7)*.9)+.34*fbm(q*2.9+3.)-.17;
+  float seuil=.53+p.y*.20-(grande-.5)*.75;
+  return clamp((n-seuil)*4.2,0.,1.); }
+void main(){
+  demarrer(); vec3 o,d; rayon(o,d);
+  vec3 L=uAube>.5?normalize(vec3(-.42,.15,-.89)):ASTRE_NUIT;
+  vec3 fond=ciel(d);
+  if(d.y>-.001){ ecrire(fond,1.); return; }
+  vec3 clair=uAube>.5?vec3(2.1,.88,.42):vec3(.080,.118,.28), sombre=uAube>.5?vec3(.095,.060,.205):vec3(.006,.010,.032);
+  float t=(.9-o.y)/d.y; t+=rnd()*max(.14,t*.014); float acc=0., loin=0.; vec3 cc=vec3(0);
+  for(int i=0;i<uM;i++){
+    vec3 p=o+d*t; if(acc>.985||p.y<-2.4||t>240.) break;
+    float pas=max(.13,t*.016);
+    float x=dens(p);
+    if(x>0.){ float l=dens(p+L*.35), l2=dens(p+L*1.1), l3=dens(p+vec3(0.,.5,0.));
+      float e=exp(-1.9*l-1.4*l2-1.0*l3);
+      float a=(1.-acc)*clamp(x*pas*2.4,0.,1.);
+      vec3 s=mix(sombre,clair,e*(.30+.70*smoothstep(-1.7,.5,p.y)));
+      cc+=a*s; loin+=a*t; acc+=a; }
+    t+=pas; }
+  // sous la nappe, le creux d'ombre ; au loin, les nuages se fondent dans l'air de l'horizon
+  float dist=acc>.01?loin/acc:t;
+  vec3 col=cc+(1.-acc)*sombre*1.15;
+  vec3 air=ciel(normalize(vec3(d.x,.002,d.z)));
+  col=mix(col,air,1.-exp(-max(dist-14.,0.)*.016));
+  col=mix(col,air,smoothstep(-.035,-.001,d.y));
+  ecrire(min(col,vec3(7)),1.);
+}`;
+
+/* le temple vu du large : la même ruine, la colonne rompue rebâtie et coiffée, plus claire que les anciennes */
+const SOIR = TEMPLE
+  .replace('ESSAI(vec4(-12.55,-.3,.80,2.5),9.,1.)', 'ESSAI(vec4(-12.55,-.3,.82,0.),9.,1.)')
+  .replace("// le pied plus sombre, humide", "// la colonne neuve : sans patine\n  if(p.x<-11.3 && m<1.5 && p.y>0.) c=mix(c,vec3(.66,.585,.47)*(.86+.28*fbm(p*1.6)),.55);\n  // le pied plus sombre, humide")
+  .replace('SOLEIL=normalize(vec3(.86,.27,.43))', 'SOLEIL=normalize(vec3(-.84,.19,.50))')
+  .replace('vec3(6.2,3.5,1.55)', 'vec3(7.4,3.2,1.35)')
+  .replace('vec3(.52,.44,.56):vec3(.030,.052,.130),mh>4.5?.30:0.', 'vec3(.46,.24,.40):vec3(.030,.052,.130),mh>4.5?.34:.06');
+
+const FRAGMENTS = { pierre: PIERRE, mer: MER, soir: SOIR, cloche: FICHE, givre: FICHE, verre: VERRE, planche: PLANCHE, 'planche-givre': PLANCHE, temple: TEMPLE, banc: BANC, parvis: PARVIS, bloc: BLOC, chantier: CHANTIER };
 
 /** La fiche, dessinée à plat puis posée sur la carte. Teintes plus foncées qu'à l'écran : la lumière de la scène les éclaircit. */
 function fiche() {
@@ -630,7 +947,7 @@ window.rendre = async (t) => {
   const compiler = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, compiler(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }'));
-  gl.attachShader(prog, compiler(gl.FRAGMENT_SHADER, FRAGMENTS[t.scene]));
+  gl.attachShader(prog, compiler(gl.FRAGMENT_SHADER, FRAGMENTS[t.scene].replace('#version 300 es\n', () => '#version 300 es\n' + Object.entries(t.defines ?? {}).map(([n, v]) => `#define ${n} ${v}\n`).join(''))));
   gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const u = (n) => gl.getUniformLocation(prog, n);

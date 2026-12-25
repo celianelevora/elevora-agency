@@ -1,8 +1,10 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useRef } from 'react';
-import { calme, sansRelief, useApproche } from './outils';
+import Chantier from './Chantier';
+import { BANC } from './temple-images';
 
 const ETAPES = [
   {
@@ -31,39 +33,14 @@ const ETAPES = [
   },
 ];
 
-/** 05, la méthode : une colonne se bâtit pendant qu'on lit (moteur/colonne.js). Le texte défile normalement, à côté. */
+/** 05, la méthode : la colonne rompue du temple se rebâtit pendant qu'on lit (Chantier). Le texte défile, à côté. */
 export default function Methode() {
   const section = useRef<HTMLElement>(null);
-  const hote = useRef<HTMLDivElement>(null);
   const liste = useRef<HTMLOListElement>(null);
-  useApproche(
-    section,
-    async (el) => {
-      if (sansRelief()) {
-        el.classList.add('est-peinte'); // la colonnade achevée, en image
-        return;
-      }
-      const { poserColonne } = await import('./moteur/colonne');
-      if (!hote.current) return;
-      const immobile = calme();
-      const c = await poserColonne({
-        hote: hote.current,
-        suivre: !immobile,
-        surPerte: () => el.classList.add('est-peinte'),
-        // -1 au titre, puis 0 à 4 : une étape par bloc de texte. Mouvement réduit : la colonne achevée, sans bouger.
-        avancee: () => {
-          const pas = liste.current?.firstElementChild?.getBoundingClientRect();
-          if (immobile || !pas) return 4;
-          return Math.min(4, Math.max(-1, (window.innerHeight * 0.62 - pas.top) / pas.height));
-        },
-      });
-      return c.detruire;
-    },
-    '120% 0px',
-  );
   return (
     <section ref={section} className="ga-methode ga-sombre" aria-labelledby="ga-methode-titre">
-      <div className="ga-methode__scene" ref={hote} aria-hidden="true" />
+      <Chantier section={section} liste={liste} />
+      <img className="ga-methode__seuil" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="140vw" alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />
       <div className="ga-methode__textes">
         <div className="ga-methode__tete">
           <h2 id="ga-methode-titre">

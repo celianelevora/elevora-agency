@@ -8,7 +8,7 @@ import Questions from '@/components/agence-accueil/Questions';
 import { QUESTIONS } from '@/components/agence-accueil/donnees';
 import Socle from '@/components/agence-accueil/Socle';
 import StructuredData from '@/components/StructuredData';
-import { faqSchema, videoSchema, metaPage } from '@/lib/seo';
+import { faqSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = metaPage({
@@ -22,18 +22,7 @@ export default function HomePage() {
   return (
     <div className="home-with-cinematic-footer">
       <StructuredData
-        data={[faqSchema(QUESTIONS),
-        // VideoObject : la vidéo de la page, pour Search Console (« vidéo non indexée : pas sur une page de
-        // lecture »). Celle de l'ancienne ouverture (/hero-intro.mp4) n'est plus sur la page depuis le 23/12/2026.
-        videoSchema({
-          name: 'La statue vivante d’Elevora',
-          description:
-            'Une statue de marbre qui cligne des yeux, éclairée de rose et de bleu : la vidéo de la partie « Nous ne travaillons pas avec tout le monde » de l’accueil d’Elevora.',
-          contentPath: '/agence/statue-vivante.mp4',
-          thumbnailPath: '/agence/statue-vivante.webp',
-          uploadDate: '2026-12-24T00:00:00+01:00',
-        }),
-        ]}
+        data={[faqSchema(QUESTIONS)]}
       />
       {/* L'ouverture (la scène à deux univers) vient de app/(accueils)/layout.tsx et précède tout ceci. */}
       <div className="ga">
