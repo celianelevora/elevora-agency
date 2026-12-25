@@ -155,23 +155,32 @@ const float FIN=70., FIN_OMBRE=60.;
 #define ZMAX 3.05
 #define ZCOL 0.
 #endif
+#ifndef JOINTS
+#define JOINTS .16
+#endif
 #ifndef FENETRE
 #define FENETRE 1.15
 #endif
 #ifndef ARCHE
 #define ARCHE vec4(-1.75,-2.55,1.55,4.4)
 #endif
-const vec3 SOLEIL=normalize(vec3(-.80,.17,-.56)); const float LARGEUR=.035;
+#ifndef PENOMBRE
+#define PENOMBRE .035
+#endif
+#ifndef FORCE
+#define FORCE 1.
+#endif
+const vec3 SOLEIL=normalize(vec3(-.80,.17,-.56)); const float LARGEUR=PENOMBRE;
 // sous le balcon, le jour vient d'une haute fenêtre derrière nous : une tache claire, l'ombre d'une branche
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ 
 #ifdef SOL
   return SOLEIL; }
 #else
   if(p.y>-.36||p.z<2.) return SOLEIL; const vec3 l=normalize(vec3(-.50,.58,.64)); vec2 q=p.xy-l.xy/l.z*(p.z-3.1);
-  vec2 w=q-ARCHE.xy; w.x+=w.y*.34; float f=w.y<0.?abs(w.x)-ARCHE.z:length(w)-ARCHE.z; float x=(1.-smoothstep(-.03,.03,f))*(1.-smoothstep(ARCHE.w*.35,ARCHE.w,-w.y));
+  vec2 w=q-ARCHE.xy; w.x+=w.y*.34; float f=w.y<0.?abs(w.x)-ARCHE.z:length(w)-ARCHE.z; float x=(1.-smoothstep(-.35*PENOMBRE,.35*PENOMBRE,f))*(1.-smoothstep(ARCHE.w*.35,ARCHE.w,-w.y));
   force=vec3(1.00,.89,.87)*FENETRE*x; return l; }
 #endif
-const vec3 ECLAT=vec3(6.9,5.5,5.4), ECLAT_AIR=vec3(2.7,1.95,2.05);
+const vec3 ECLAT=vec3(6.9,5.5,5.4)*FORCE, ECLAT_AIR=vec3(2.7,1.95,2.05)*FORCE;
 float BRUME(vec3 p){ return .021; }
 float brumeur(vec3 q){ return .75+.7*bruit(q*vec3(.5,.35,.5)+3.); }
 vec3 ciel(vec3 o, vec3 d){ float g=.5-.5*d.x; vec3 c=mix(vec3(.74,.98,1.72),vec3(1.85,1.14,1.28),smoothstep(.10,.80,g)); c=mix(c,vec3(1.30,1.20,1.32),smoothstep(-.2,.9,d.y)*.5);
@@ -224,7 +233,10 @@ vec2 scene(vec3 p){
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>6.5){ brillant=.42; vec2 e=vec2(bruit(vec3(p.x*1.2,p.z*2.6,1.))-bruit(vec3(p.x*1.2+.4,p.z*2.6,1.)),bruit(vec3(p.x*1.2,p.z*2.6,7.))-bruit(vec3(p.x*1.2,p.z*2.6+.4,7.)))*.022; n=normalize(vec3(e.x,1.,e.y)); return mix(vec3(.66,.72,.86),vec3(.84,.74,.80),smoothstep(4.,-4.,p.x)); }
   if(m>1.5&&m<2.5&&n.y>.6){ brillant=.20; rug=.008; return marbre(p*1.25+vec3(9.,0.,2.),2.1)*.97; }
-  if(m>2.5&&m<3.5) return marbre(p*.72+vec3(2.,4.,1.),.10+.9*smoothstep(3.1,3.7,abs(p.x)));
+  if(m>2.5&&m<3.5){ vec3 c=marbre(p*.72+vec3(2.,4.,1.),.10+1.15*smoothstep(2.5,3.6,abs(p.x)));
+    // l'appareil de pierre : de grands blocs, un joint fin et sa lèvre éclairée, à peine visibles
+    float y=p.y+.62, rang=floor(y/.98), j=abs(fract(y/.98+.5)-.5)*.98, h=abs(fract(p.x/2.12+.5*mod(rang,2.)+.5)-.5)*2.12, l=min(j,h); float ton=h3(vec3(floor(p.x/2.12+.5*mod(rang,2.)),rang,4.));
+    c*=.985+.030*ton; c*=1.-JOINTS*(1.-smoothstep(.002,.0065,l)); return c*(1.+.35*JOINTS*(1.-smoothstep(.001,.005,abs(l-.011)))); }
   if(m>5.5) return marbre(p*.9,.2)*1.02;
   if(m>3.5&&m<4.5) return marbre(p*.6,.25)*.99;
   return marbre(p*.9,.55); }
@@ -239,6 +251,9 @@ const float FIN=60., FIN_OMBRE=40.;
 #ifndef DECAL
 #define DECAL 0.
 #endif
+#ifndef ARRIERE
+#define ARRIERE 80.
+#endif
 #ifndef OUVERTE
 #define OUVERTE(i) true
 #endif
@@ -247,7 +262,7 @@ const float FIN=60., FIN_OMBRE=40.;
 #endif
 const vec3 SOLEIL=normalize(LUMIERE); const float LARGEUR=.022;
 #ifdef JOUR_DERRIERE
-const vec3 ECLAT=vec3(7.4,4.3,4.9)*FORCE, ECLAT_AIR=vec3(1.7,.85,1.12)*FORCE; float BRUME(vec3 p){ return p.z<-1.2?.030:.018; }
+const vec3 ECLAT=vec3(7.4,4.3,4.9)*FORCE, ECLAT_AIR=vec3(1.7,.85,1.12)*FORCE; float BRUME(vec3 p){ return p.z<-1.2?0.:.014; }
 #elif defined(NUIT)
 const vec3 ECLAT=vec3(.95,.44,.62)*FORCE, ECLAT_AIR=vec3(.16,.06,.10)*FORCE; float BRUME(vec3 p){ return .016; }
 #else
@@ -258,11 +273,11 @@ float cote(vec3 o, vec3 d){ return o.x+d.x*clamp((-.6-o.z)/min(d.z,-.001),0.,60.
 vec3 ciel(vec3 o, vec3 d){
 #ifdef NUIT
 #ifdef JOUR_DERRIERE
-  if(d.z>0.) return mix(vec3(.070,.055,.150),vec3(.034,.046,.130),.5-.5*d.x)*(1.5+2.6*max(dot(d,vec3(-.55,.62,.56)),0.));
+  if(d.z>0.) return mix(vec3(.022,.032,.092),vec3(.046,.042,.108),.5-.5*d.x)*(.95+1.5*max(dot(d,vec3(-.62,.60,.50)),0.));
 #endif
   if(d.z>0.) return mix(vec3(.030,.040,.115),vec3(.070,.055,.120),.5-.5*d.x)*1.6;
 #ifdef JOUR_DERRIERE
-  { float h=max(d.y+.04,0.); return mix(mix(vec3(1.75,1.06,1.10),vec3(1.40,.74,.95),smoothstep(0.,.18,h)),vec3(.95,.72,1.30),smoothstep(.14,.60,h))*LUEUR; }
+  { vec2 k=d.xy/max(-d.z,.05); const vec4 P=PANORAMA; return pow(textureLod(uPose,vec2(P.x-(k.x-P.y)/P.z,P.w-k.y*16./(9.*P.z)),0.).rgb,vec3(2.2))*LUEUR; } // la mer de nuages de l'accueil, à l'envers : le soleil à droite
 #endif
   float h=max(d.y+.10,0.); vec3 c=mix(vec3(.42,.120,.215),vec3(.120,.075,.215),smoothstep(.06,.16,h)); c=mix(c,vec3(.034,.050,.165),smoothstep(.12,.26,h)); return mix(c,vec3(.014,.020,.075),smoothstep(.24,.50,h))*LUEUR;
 #else
@@ -272,7 +287,7 @@ vec3 ciel(vec3 o, vec3 d){
 }
 vec3 air(vec3 o, vec3 d, float t){
 #ifdef JOUR_DERRIERE
-  if((o+d*t).z<-1.2) return vec3(1.45,.86,.94);
+  return vec3(.026,.031,.086);
 #endif
 #ifdef NUIT
   return vec3(.050,.055,.150);
@@ -281,6 +296,9 @@ vec3 air(vec3 o, vec3 d, float t){
 #endif
 }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){
+#ifdef LUNE
+  if(rnd()<.5){ force=LUNE*2.; return normalize(vec3(-.70,.56,.44)); } force=ECLAT*2.;
+#endif
 #ifndef NUIT
   float x=p.x+SOLEIL.x*clamp(-p.z/min(SOLEIL.z,-.001),0.,50.); force=ECLAT*mix(TEINTE_G,TEINTE_D,smoothstep(-1.5,1.5,x))/1.1;
 #endif
@@ -289,7 +307,7 @@ float arc(vec2 q, float r){ return q.y<0.?abs(q.x)-r:length(q)-r; }
 vec2 scene(vec3 p){
   vec2 r=vec2(p.y,2.);
 #ifdef BORD
-  { float z=p.z+80.; float b=boite(vec3(p.x,p.y+.075,z),vec3(90.,.060,80.+BORD))-.015, c=boite(vec3(p.x,p.y+.215,z+.05),vec3(90.,.050,80.+BORD))-.02; c=min(c,boite(vec3(p.x,p.y+.33,z+.12),vec3(90.,.045,80.+BORD))-.012); r=vec2(b,2.); if(c<b) r=vec2(c,1.); }
+  { const float A=ARRIERE; float z=p.z+A; float b=boite(vec3(p.x,p.y+.075,z),vec3(90.,.060,A+BORD))-.015, c=boite(vec3(p.x,p.y+.215,z+.05),vec3(90.,.050,A+BORD))-.02; c=min(c,boite(vec3(p.x,p.y+.33,z+.12),vec3(90.,.045,A+BORD))-.012); r=vec2(b,2.); if(c<b) r=vec2(c,1.); }
 #endif
   float i=clamp(floor((p.x-DECAL)/ESPACE+.5),-NOMBRE,NOMBRE); vec3 q=vec3(p.x-DECAL-i*ESPACE,p.y,p.z); vec2 a=vec2(q.x,q.y-NAISS);
   float trou=arc(a,DEMI);
@@ -297,6 +315,14 @@ vec2 scene(vec3 p){
   mur=max(mur,-max(trou-.24,-.13-p.z)); mur=min(mur,max(abs(trou-.30)-.035,abs(p.z)-.045)-.012); // l'arche en retrait, puis sa moulure
   if(!(OUVERTE(i))) mur=min(mur,max(max(trou-.05,-p.z-.75),p.z+.55)); // niche fermée
   { float x=abs(q.x); vec3 k=vec3(x-ESPACE*.5,q.y-NAISS,q.z+.44); float l=ESPACE*.5-DEMI+.03; float b=boite(k-vec3(0.,-.10,0.),vec3(l,.05,.50))-.012; b=min(b,boite(k-vec3(0.,-.01,0.),vec3(l+.05,.030,.56))-.012); b=min(b,boite(vec3(k.x,q.y-.14,k.z),vec3(l,.14,.50))-.012); mur=min(mur,b); }
+#ifdef BLOCS
+  mur=min(mur,max(max(abs(p.z+.42)-.50,p.y-.34),-trou)-.006); // le soubassement
+  if(abs(mur)<.08){ // les joints : assises croisées, claveaux autour de chaque arche
+    float rang=floor(p.y/.50), j=abs(fract(p.y/.50+.5)-.5)*.50, h=abs(fract(p.x/1.42+.5*mod(rang,2.)+.5)-.5)*1.42; bool tour=a.y>0.&&trou<.60&&p.z>-.20;
+    if(tour){ float an=atan(a.x,a.y)/.2618; j=abs(fract(an)-.5)>.5?0.:min(.2618*length(a)*(.5-abs(fract(an)-.5)),9.); } else if(p.z>-.03) j=min(j,h);
+    if(a.y>0.&&p.z>-.20) j=min(j,abs(trou-.60));
+    mur+=.015*(1.-smoothstep(.002,.018,j)); }
+#endif
 #ifndef SANS_CORNICHE
   { float y=p.y-NAISS-DEMI-.95; float c=max(abs(y)-.05,abs(p.z+.40)-.52)-.012; c=min(c,max(abs(y-.15)-.07,abs(p.z+.40)-.62)-.012); c=min(c,max(abs(y-.31)-.05,abs(p.z+.40)-.74)-.012); mur=min(mur,c); }
 #endif
@@ -347,12 +373,6 @@ vec3 soleil(vec3 p, vec3 n, inout vec3 force){
   return SOLEIL; }
 vec2 scene(vec3 p){
   vec2 r=vec2(max(p.z,-p.y-.3),3.); float ax=abs(p.x); // le mur
-#ifdef NICHES
-  { const vec4 N=NICHES; const vec2 Y=NICHES_Y; vec3 q=vec3(p.x-N.y*clamp(floor(p.x/N.y+.5),-N.x,N.x),p.y-.5*(Y.x+Y.y),p.z); float h=.5*(Y.y-Y.x);
-    float trou=boite(q,vec3(N.z,h,N.w)-.012)-.012; r.x=max(r.x,-trou); r.x=min(r.x,max(p.z+N.w-.01,boite(q+vec3(0.,0.,N.w),vec3(N.z+.1,h+.1,.12))));
-    float c=max(abs(max(abs(q.x)-N.z,abs(q.y)-h)-.055)-.018,abs(q.z)-.022)-.008; r=mini(r,vec2(c,6.));
-    float t=boite(q+vec3(0.,h+.075,-.03),vec3(N.z+.10,.030,.075))-.010; r=mini(r,vec2(t,6.)); }
-#endif
   { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, c=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; c=min(c,boite(vec3(p.x,p.y+.33,z+.12),vec3(14.,.045,l))-.012); r=mini(r,vec2(b,2.)); r=mini(r,vec2(c,5.)); }
   { vec3 k=vec3(ax-3.94,p.y,p.z); float s=max(pilastre(k,.235,.10),.30-p.y); s=min(s,boite(k-vec3(0.,.10,0.),vec3(.33,.10,.20))-.012); s=min(s,boite(k-vec3(0.,.235,0.),vec3(.29,.022,.155))-.018); s=min(s,boite(k-vec3(0.,.30,0.),vec3(.255,.018,.125))-.012);
     s=min(s,boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.035))-.008); s=min(s,boite(vec3(p.x,p.y-.285,p.z),vec3(14.,.018,.05))-.012); r=mini(r,vec2(s,6.)); } // les bases et la plinthe
@@ -369,6 +389,200 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   if(m>4.5) return marbre(p*.9,.5);
   if(m>2.5) return marbre(p*.72+vec3(2.,4.,1.),.10+.9*smoothstep(3.1,3.7,abs(p.x)));
   if(n.y>.6){ brillant=.22; rug=.010; return marbre(p*1.25+vec3(9.,0.,2.),2.1)*.97; } return marbre(p*.9,.5); }
+`;
+
+/* ---------- CRM/ERP : la salle des modules ----------
+   Cinq niches cintrées dans le mur, un objet de marbre dans chacune, un piédestal dessous où le texte est gravé,
+   puis le sol dallé et poli. y=0 : le sol ; z=0 : le nu du mur. */
+LIEUX.modules = `
+const float FIN=40., FIN_OMBRE=16.;
+#define REBONDS 6
+const float PAS=1.448, RN=.56, TAB=1.36, NAIS=2.32; // écart des niches, leur rayon, la tablette, la naissance du cintre
+const vec3 SOLEIL=normalize(vec3(-.68,.50,.54)); const float LARGEUR=.028; const vec3 ECLAT=vec3(1.62,1.42,1.24)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .004; } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5+.6*d.x,0.,1.); vec3 c=mix(vec3(1.08,.96,.93),vec3(.76,.88,1.12),g); float k=max(dot(d,vec3(-.74,.34,.58)),0.); return c*(.21+1.10*k*k*k); }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.80,.79,.84); }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
+mat2 tour(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
+float oeuf(vec2 q, vec2 r){ float a=length(q/r), b=length(q/(r*r)); return a*(a-1.)/max(b,1e-4); }
+float feuille(vec3 q, vec3 r){ float a=length(q/r), b=length(q/(r*r)); return a*(a-1.)/max(b,1e-4); }
+float cyl(vec3 q, float r, float h, float a){ vec2 w=vec2(length(q.xz)-r+a,abs(q.y)-h+a); return min(max(w.x,w.y),0.)+length(max(w,0.))-a; }
+float tore(vec3 q, float R, float r){ return length(vec2(length(q.xz)-R,q.y))-r; }
+vec2 dore(float d, float o){ return o<d?vec2(o,10.):vec2(d,9.); }
+// les clients : une amphore à deux anses
+vec2 amphore(vec3 q){ q.xz=tour(.42)*q.xz; float l=length(q.xz);
+  float d=oeuf(vec2(l,q.y-.60),vec2(.270,.37)); d=doux2(d,max(l-.072-.055*smoothstep(.98,1.12,q.y),abs(q.y-.99)-.13),.075); d=doux2(d,cyl(q-vec3(0.,.19,0.),.050,.11,.01),.09);
+  d=min(d,cyl(q-vec3(0.,.062,0.),.135,.026,.012)); d=min(d,cyl(q-vec3(0.,.020,0.),.165,.020,.008)); d=min(d,tore(q-vec3(0.,1.12,0.),.126,.021));
+  vec3 a=vec3(abs(q.x)-.180,q.y-.945,q.z); float h=length(vec2(length(a.xy*vec2(1.,.70))-.118,a.z))-.022; h=max(h,-a.x-.075); d=doux2(d,h*.8,.025);
+  return dore(d*.8,tore(q-vec3(0.,1.005,0.),.083,.011)); }
+// la facturation : des piles de pièces inégales
+vec2 pieces(vec3 q){ float d=1e3, o=1e3; const vec4 P[4]=vec4[4](vec4(-.23,-.10,.150,.946),vec4(.075,-.17,.150,.645),vec4(.265,.07,.145,.387),vec4(-.03,.15,.145,.215)); // x, z, rayon, hauteur
+  float n=floor(q.y/.043), f=abs(fract(q.y/.043)-.5);
+  for(int i=0;i<4;i++){ vec4 c=P[i]; vec3 k=q-vec3(c.x,c.w*.5,c.y); if(k.y<c.w*.5) k.xz+=.011*vec2(sin(n*2.7+float(i)*1.3),cos(n*3.9+float(i)*2.1)); d=min(d,cyl(k,c.z-.012*smoothstep(.34,.5,f),c.w*.5,.007)); if(i==2) o=tore(q-vec3(c.x+.011*sin(8.*2.7+2.6),c.w-.021,c.y+.011*cos(8.*3.9+4.2)),c.z-.002,.007); }
+  { vec3 k=q-vec3(.245,.150,.262); k.yz=tour(.30)*k.yz; d=min(d,length(max(vec2(length(k.xy)-.138,abs(k.z)-.012),0.))-.007); d=min(d,length(vec2(length(k.xy)-.108,abs(k.z)-.019))-.005); } // une pièce debout, appuyée sur la pile
+  return dore(d*.75,o); }
+// les ressources humaines : une couronne de laurier debout
+vec2 laurier(vec3 q){ float s=boite(q-vec3(0.,.040,0.),vec3(.215,.030,.110))-.010; s=min(s,boite(q-vec3(0.,.092,0.),vec3(.165,.014,.080))-.008);
+  q.y-=.565; q.yz=tour(-.10)*q.yz; const float R=.37; float l=length(q.xy), b=length(vec2(l-R,q.z))-.15; if(b>.06) return vec2(min(s,b),9.);
+  float a=atan(abs(q.x),-q.y); const float pas=.092; float i0=floor(a*R/pas), d=max(length(vec2(l-R,q.z))-.015,(a-2.80)*R), o=1e3; vec2 m=vec2(abs(q.x),q.y);
+  for(int j=-1;j<2;j++){ float i=clamp(i0+float(j),0.,10.), c=(i+.35)*pas/R; vec2 rad=vec2(sin(c),-cos(c)), tan2=vec2(cos(c),sin(c)), e=m-rad*R; float u=dot(e,tan2), v=dot(e,rad);
+    for(int k=-1;k<2;k++){ float w=float(k)*.62, ca=cos(w), sa=sin(w); d=min(d,feuille(vec3(u*ca+v*sa-.078,(v*ca-u*sa),q.z-(k==0?.034:.004)-.25*(u*ca+v*sa-.078)*(k==0?.5:1.)),vec3(.082,.031,.013))); }
+    if(mod(i,3.)==1.) o=min(o,length(vec3(u-.02,v-.040,q.z-.040))-.013); }
+  o=min(o,length(vec2(length(vec2(q.y+R,q.z))-.024,q.x))-.015); vec2 r=dore(d*.7,o*.8); return s<r.x?vec2(s,9.):r; }
+// le planning : un sablier
+vec2 sablier(vec3 q){ q.xz=tour(.30)*q.xz; q.y-=.560; float y=abs(q.y), l=length(q.xz);
+  float d=cyl(vec3(q.x,y-.470,q.z),.255,.026,.010); d=min(d,cyl(vec3(q.x,y-.528,q.z),.285,.032,.012)); d=min(d,tore(vec3(q.x,y-.440,q.z),.150,.016));
+  float v=oeuf(vec2(l,y-.232),vec2(.178,.222)); v=doux2(v,max(l-.032,y-.12),.07); d=min(d,v*.9);
+  vec2 c=abs(q.xz)-.158; float k=max(length(c)-.017-.012*smoothstep(.10,0.,y)-.006*smoothstep(.36,.42,y),y-.46); d=min(d,k*.9); return dore(d*.85,tore(q,.046,.011)); }
+// l'extranet : une grande clé
+vec2 clef(vec3 q){ float s=boite(q-vec3(0.,.040,0.),vec3(.185,.030,.120))-.010; s=min(s,boite(q-vec3(0.,.092,0.),vec3(.130,.014,.080))-.008); q.xz=tour(-.38)*q.xz;
+  vec3 a=q-vec3(0.,.985,0.); float d=length(vec2(length(a.xy)-.130,a.z))-.031;
+  for(int i=0;i<3;i++){ float w=(float(i)-1.)*1.5708; vec2 c=vec2(sin(w),cos(w))*.130; d=min(d,length(vec2(length(a.xy-c*1.42)-.050,a.z))-.021); } // le trèfle
+  d=min(d,cyl(q-vec3(0.,.475,0.),.035,.385,.01)); d=min(d,tore(q-vec3(0.,.835,0.),.030,.026)); d=min(d,tore(q-vec3(0.,.715,0.),.030,.020));
+  float b=boite(q-vec3(.115,.270,0.),vec3(.092,.105,.020))-.006; b=max(b,-boite(q-vec3(.190,.270,0.),vec3(.070,.016,.1))); b=max(b,-boite(q-vec3(.120,.375,0.),vec3(.018,.040,.1))); b=max(b,-boite(q-vec3(.120,.165,0.),vec3(.018,.040,.1))); d=min(d,b);
+  vec2 r=dore(d*.9,tore(q-vec3(0.,.775,0.),.036,.013)); return s<r.x?vec2(s,9.):r; }
+vec2 scene(vec3 p){
+  float i=clamp(floor(p.x/PAS+.5),-2.,2.), ax=abs(p.x); vec3 q=vec3(p.x-i*PAS,p.y,p.z);
+  float creux=length(vec3(q.x,max(p.y-NAIS,0.),p.z))-RN; vec2 r=vec2(max(max(p.z,-p.y-.3),-max(creux,TAB-p.y)),3.); // le mur et ses niches en demi-coupole
+  { float a=p.y<NAIS?abs(q.x)-RN:length(vec2(q.x,p.y-NAIS))-RN; float c=max(abs(a-.062)-.026,abs(p.z)-.030)-.008; c=min(c,max(abs(a-.018)-.012,abs(p.z)-.014)-.006); r=mini(r,vec2(max(c,TAB-p.y),6.));
+    float x=abs(q.x); vec3 k=vec3(q.x,p.y-TAB+.034,p.z); float t=boite(k,vec3(.655,.026,.150))-.008; t=min(t,boite(k+vec3(0.,.055,0.),vec3(.630,.020,.115))-.010); t=min(t,boite(k+vec3(0.,.095,0.),vec3(.605,.012,.088))-.008); // la tablette
+    float d=boite(vec3(q.x,p.y-.74,p.z),vec3(.585,.48,.062))-.006; d=max(d,-(boite(vec3(q.x,p.y-.780,p.z-.075),vec3(.530,.410,.020))-.004)); r=mini(r,vec2(min(t,d),6.)); }
+  { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, c=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(c,5.)); }
+  { vec3 k=vec3(ax-3.94,p.y,p.z); float s=max(pilastre(k,.235,.10),.30-p.y); s=min(s,boite(k-vec3(0.,.10,0.),vec3(.33,.10,.20))-.012); s=min(s,boite(k-vec3(0.,.235,0.),vec3(.29,.022,.155))-.018); s=min(s,boite(k-vec3(0.,.30,0.),vec3(.255,.018,.125))-.012);
+    s=min(s,boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.085))-.008); s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.098))-.010); r=mini(r,vec2(s,6.)); }
+  { vec3 o=q-vec3(0.,TAB,-.10); float b=boite(o-vec3(0.,.60,.03),vec3(.42,.60,.36)); if(b>.08) r=mini(r,vec2(b,9.)); else r=mini(r,i<-1.5?amphore(o):i<-.5?pieces(o):i<.5?laurier(o):i<1.5?sablier(o):clef(o)); }
+  return r; }
+const vec3 IVOIRE=vec3(1.035,1.,.925);
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
+  if(m>9.5){ brillant=.30; rug=.22; return vec3(.78,.50,.17); }
+  if(m>8.5){ brillant=.035; rug=.10; return marbre(p*2.2+vec3(4.,1.,7.),.9)*IVOIRE*1.04; }
+  if(m>5.5) return marbre(p*.9+vec3(0.,3.,0.),p.y>.36&&p.y<1.2&&abs(p.x)<3.6?.35:.9)*IVOIRE*1.01;
+  if(m>4.5) return marbre(p*.9,.6)*IVOIRE;
+  if(m>2.5){ if(p.z<-.02) return marbre(p*1.6+vec3(6.,2.,3.),1.2)*vec3(.60,.635,.76); // le fond des niches, une pierre plus sombre : l'objet s'en détache
+    return marbre(p*1.25+vec3(2.,4.,1.),2.1)*IVOIRE; }
+  if(n.y>.6){ brillant=.26; rug=.010; vec2 c=vec2(p.x/PAS+.5,p.z/1.30); vec2 e=(.5-abs(fract(c)-.5))*vec2(PAS,1.30); float g=h3(vec3(floor(c),3.)); // les dalles, chacune avec ses veines
+    return marbre(p*1.25+vec3(9.+g*7.,0.,2.+g*11.),2.6)*IVOIRE*(.80+.14*g)*mix(.62,1.,smoothstep(.003,.010,min(e.x,e.y))); }
+  return marbre(p*.9,.5)*IVOIRE; }
+`;
+
+/* ---------- CRM/ERP : le grand escalier ----------
+   Quatre paliers de marbre qui montent vers la droite, vus de côté, au-dessus de la mer de nuages, la nuit. y=0 : la terrasse. */
+LIEUX.escalier = `
+const float FIN=40., FIN_OMBRE=16.;
+#define REBONDS 5
+const float X0=-3.62, PALIER=1.495, VOLEE=.42, H0=.42, MARCHE=.14, PROF=2.6;
+const vec3 SOLEIL=normalize(vec3(-.66,.60,.45)); const float LARGEUR=.02; const vec3 ECLAT=vec3(.36,.43,.66)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .010; } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ if(d.z>0.) return mix(vec3(.022,.032,.074),vec3(.040,.034,.070),.5+.5*d.x)*(1.+2.*max(dot(d,vec3(-.62,.60,.50)),0.));
+  vec2 k=d.xy/max(-d.z,.05); const vec4 P=PANORAMA; return pow(textureLod(uPose,vec2(P.x+(k.x-P.y)/P.z,P.w-k.y*16./(9.*P.z)),0.).rgb,vec3(2.2))*LUEUR; }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.020,.032,.090); }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
+vec2 scene(vec3 p){
+  float z=abs(p.z+PROF*.5)-PROF*.5, s=1e3, nez=1e3;
+  for(int i=0;i<10;i++){ int v=(i+2)/3; float k=i==0?0.:float((i-1)-3*(v-1)); float x=X0+(i==0?0.:float(v)*(PALIER+VOLEE)-VOLEE+k*VOLEE*.5), h=H0+float(i)*MARCHE;
+    s=min(s,max(x-p.x,p.y-h+.038)); float fin=i==9?30.:x+(i%3==0?PALIER:VOLEE*.5); vec2 q=vec2(max(x-.022-p.x,p.x-fin),abs(p.y-h+.019)-.019); nez=min(nez,min(max(q.x,q.y),0.)+length(max(q,0.))); }
+  float bloc=max(s,z); 
+  if(abs(bloc)<.06&&p.z>-.03){ float r=floor((p.y+.001)/.42), j=min(abs(fract(p.y/.42+.5)-.5)*.42,abs(fract((p.x-X0)/.92+.5*mod(r,2.)+.5)-.5)*.92); bloc+=.012*(1.-smoothstep(.002,.014,j)); } // l'appareil de pierre
+  vec2 r=vec2(bloc,1.); r=mini(r,vec2(max(nez,abs(p.z+PROF*.5)-PROF*.5-.026)-.008,6.));
+  r=mini(r,vec2(max(max(X0-.03-p.x,p.y-.13),z-.045)-.006,6.)); // la plinthe
+  { float l=(BORD+PROF+.5)*.5, c=(BORD-PROF-.5)*.5; float b=boite(vec3(p.x,p.y+.075,p.z-c),vec3(30.,.060,l))-.015, m=boite(vec3(p.x,p.y+.215,p.z-c+.05),vec3(30.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(m,5.)); }
+  return r; }
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.66,.72,.90);
+  if(m>1.5&&m<2.5&&n.y>.6){ brillant=.26; rug=.010; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(.22,.28,.44); }
+  if(n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE; }
+  return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.3)*NUITE*(m>5.5?1.:.86); }
+`;
+
+/* ---------- CRM/ERP : les deux portes ----------
+   Deux portes de pierre côte à côte, quatre panneaux chacune (une ligne du tableau par panneau). Le soleil du matin ne
+   touche que celle de droite. y=0 : le sol ; z=0 : le nu du mur. */
+LIEUX.portes = `
+const float FIN=40., FIN_OMBRE=16.;
+#define REBONDS 6
+const float CX=2.32, DL=1.22, DH=3.06, BAS=.26, RANG=.690; // axe des portes, demi-largeur, hauteur, premier panneau, pas des panneaux
+const vec3 SOLEIL=normalize(vec3(-.60,.52,.61)); const float LARGEUR=.016; const vec3 ECLAT=vec3(1.50,1.27,1.05)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .004; } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5+.6*d.x,0.,1.); vec3 c=mix(vec3(.92,.94,1.06),vec3(.96,.92,.96),g); float k=max(dot(d,vec3(-.70,.40,.59)),0.); return c*(.30+1.05*k*k*k); }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.80,.79,.84); }
+// une haute fenêtre cintrée, derrière nous : sa tache de soleil couvre la porte de droite
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z, w=q-vec2(2.42,2.55); w.x+=(w.y)*.16; float f=w.y<0.?abs(w.x)-1.62:length(w)-1.62;
+  float croix=min(abs(w.x)-.028,min(abs(w.y+.02)-.028,abs(w.y+1.55)-.028)); force*=(1.-smoothstep(-.02,.02,f))*smoothstep(-.012,.012,croix); return SOLEIL; }
+vec2 scene(vec3 p){
+  float c=p.x<0.?-1.:1.; vec3 q=vec3(p.x-c*CX,p.y,p.z); vec2 r=vec2(max(max(p.z,-p.y-.3),-max(max(abs(q.x)-DL,p.y-DH),-p.z-.6)),3.);
+  { float x=abs(q.x); float a=max(x-DL,p.y-DH); float m=max(abs(a-.075)-.075,abs(p.z)-.045)-.010; m=min(m,max(abs(a-.125)-.022,abs(p.z)-.075)-.012); m=min(m,max(abs(a-.018)-.016,abs(p.z)-.060)-.008); m=max(m,-p.y); // le chambranle
+    m=min(m,boite(vec3(q.x,p.y-DH-.27,p.z),vec3(DL+.20,.045,.100))-.012); m=min(m,boite(vec3(q.x,p.y-DH-.355,p.z),vec3(DL+.27,.028,.165))-.012); m=min(m,boite(vec3(q.x,p.y-DH-.405,p.z),vec3(DL+.31,.012,.200))-.008); r=mini(r,vec2(m,6.)); } // la corniche
+  { float k=clamp(floor((p.y-BAS)/RANG),0.,3.); vec3 b=vec3(q.x,p.y-BAS-(k+.5)*RANG,p.z+.20); float cr=max(abs(b.x)-DL+.13,abs(b.y)-RANG*.5+.050); // le battant et ses quatre panneaux
+    float d=max(max(b.z,abs(q.x)-DL+.012),-b.z-.1); d=max(d,-max(cr,-b.z-.030)); d=min(d,max(max(abs(cr+.030)-.012,b.z+.002),-b.z-.05)-.006); r=mini(r,vec2(d,c<0.?11.:12.)); }
+  { vec3 h=vec3(q.x-c*-1.*(DL-.065),p.y-1.60,p.z+.165); float g=length(h)-.030; g=min(g,length(vec2(length(h.xy+vec2(0.,.075))-.070,h.z-.022))-.011); r=mini(r,vec2(g,10.)); } // l'anneau
+  { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, e=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(e,5.)); }
+  { float hors=max(abs(q.x)-DL-.16,-9.); float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); s=max(s,-hors); r=mini(r,vec2(s,6.)); }
+  return r; }
+const vec3 IVOIRE=vec3(1.035,1.,.925);
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
+  if(m>11.5){ brillant=.03; rug=.12; return marbre(p*1.3+vec3(5.,2.,1.),.55)*vec3(1.05,1.,.90); }
+  if(m>10.5){ brillant=.03; rug=.12; return marbre(p*1.3+vec3(1.,6.,4.),.55)*vec3(.80,.86,1.0); }
+  if(m>9.5){ brillant=.32; rug=.20; return vec3(.78,.50,.17); }
+  if(m>5.5) return marbre(p*1.1+vec3(0.,3.,0.),1.1)*IVOIRE*1.01;
+  if(m>4.5) return marbre(p*.9,.6)*IVOIRE;
+  if(m>2.5) return marbre(p*1.15+vec3(3.,7.,2.),abs(p.x)<1.05&&p.y<3.1?.8:2.)*IVOIRE*.97;
+  if(n.y>.6){ brillant=.26; rug=.010; vec2 c=vec2(p.x/1.448+.5,p.z/1.10); vec2 e=(.5-abs(fract(c)-.5))*vec2(1.448,1.10); float g=h3(vec3(floor(c),5.));
+    return marbre(p*1.25+vec3(9.+g*7.,0.,2.+g*11.),2.4)*IVOIRE*(.80+.14*g)*mix(.62,1.,smoothstep(.003,.010,min(e.x,e.y))); }
+  return marbre(p*.9,.5)*IVOIRE; }
+`;
+
+/* ---------- CRM/ERP : la galerie, la nuit ----------
+   Trois cadres sur un mur de marbre sombre, chacun sous sa lampe. L'image posée (uPose) contient les trois écrans côte à
+   côte : le sol poli les reflète. y=0 : le sol ; z=0 : le nu du mur. */
+LIEUX.galerie = `
+const float FIN=40., FIN_OMBRE=16.;
+#define REBONDS 5
+const float PAS=2.46, CL=1.075, CB=2.12, CH=3.464; // écart des cadres, demi-largeur de l'écran, son bas, son haut (16/10)
+const vec3 SOLEIL=normalize(vec3(-.10,.80,.59)); const float LARGEUR=.05; const vec3 ECLAT=vec3(.62,.50,.44)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .006; } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ return mix(vec3(.018,.026,.066),vec3(.030,.024,.054),.5+.5*d.x)*(1.+1.6*max(d.y,0.)); }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.014,.020,.052); }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; float x=q.x-PAS*clamp(floor(q.x/PAS+.5),-1.,1.); vec2 e=vec2(x/1.30,(q.y-3.02)/1.55); float k=exp(-dot(e,e)*1.5); force*=k*smoothstep(4.6,3.9,q.y); return SOLEIL; }
+vec2 scene(vec3 p){
+  float i=clamp(floor(p.x/PAS+.5),-1.,1.); vec3 q=vec3(p.x-i*PAS,p.y-.5*(CB+CH),p.z); vec2 r=vec2(max(p.z,-p.y-.3),3.);
+  { float a=max(abs(q.x)-CL,abs(q.y)-.5*(CH-CB)); float c=max(abs(a-.075)-.060,abs(p.z-.03)-.040)-.010; c=min(c,max(abs(a-.120)-.022,abs(p.z-.04)-.055)-.010); r=mini(r,vec2(c,6.)); r=mini(r,vec2(max(abs(a-.012)-.010,abs(p.z-.03)-.040)-.003,10.)); r=mini(r,vec2(max(a,abs(p.z-.01)-.02),14.)); }
+  { vec3 k=vec3(q.x,p.y-CH-.36,p.z-.20); float l=length(vec2(k.y,k.z)); float x=max(abs(k.x)-.42,l-.030); x=min(x,max(abs(k.x)-.012,boite(vec3(0.,k.y+.02,k.z+.10),vec3(1.,.010,.11)))); r=mini(r,vec2(x*.9,10.)); } // la lampe de tableau
+  { float z=p.z-BORD*.5+.5, l=BORD*.5+.5; float b=boite(vec3(p.x,p.y+.075,z),vec3(14.,.060,l))-.015, e=boite(vec3(p.x,p.y+.215,z+.05),vec3(14.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(e,5.)); }
+  { float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); r=mini(r,vec2(s,5.)); }
+  return r; }
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.115,.135,.250);
+  if(m>13.5){ float i=clamp(floor(p.x/PAS+.5),-1.,1.); vec2 u=vec2((p.x-i*PAS)/(2.*CL)+.5,(CH-p.y)/(CH-CB)); brillant=.03; return pow(textureLod(uPose,vec2((i+1.+clamp(u.x,.004,.996))/3.,u.y),0.).rgb,vec3(2.2))*.95; }
+  if(m>9.5){ brillant=.34; rug=.18; return vec3(.74,.47,.17); }
+  if(m>5.5) return marbre(p*1.4,.8)*vec3(.74,.74,.80);
+  if(m>1.5&&m<2.5&&n.y>.6){ brillant=.34; rug=.012; return marbre(p*1.2+vec3(9.,0.,2.),2.)*NUITE*.7; }
+  return marbre(p*.95+vec3(2.,1.,6.),1.5)*NUITE; }
+`;
+
+/* ---------- CRM/ERP : la niche du prix, au bord du bassin ----------
+   Une grande niche en demi-coupole au milieu du mur, le matin ; devant, une margelle puis un bassin qui déborde sur le ciel.
+   y=0 : la margelle ; z=0 : le nu du mur. */
+LIEUX.bassin = `
+const float FIN=40., FIN_OMBRE=16.;
+#define REBONDS 6
+const float RN=1.56, NAIS=2.20, FOND=.46; // le rayon de la grande niche, la naissance du cintre, sa profondeur (1 : demi-cercle)
+const vec3 SOLEIL=normalize(vec3(-.70,.46,.55)); const float LARGEUR=.020; const vec3 ECLAT=vec3(1.46,1.24,1.08)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .004; } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5+.6*d.x,0.,1.); vec3 c=mix(vec3(1.12,.95,.96),vec3(.74,.88,1.16),g); if(d.y<-.02&&d.z>0.) c=mix(vec3(.52,.68,1.02),vec3(.86,.88,1.0),smoothstep(-.02,-.6,d.y)); float k=max(dot(d,vec3(-.72,.36,.59)),0.); return c*(.28+1.10*k*k*k); }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.80,.79,.86); }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
+vec2 scene(vec3 p){
+  float ax=abs(p.x); vec3 e=vec3(p.x,max(p.y-NAIS,0.),p.z/FOND); float creux=(length(e)-RN)*.52; vec2 r=vec2(max(max(p.z,-p.y-1.),-max(creux,.30-p.y)),3.);
+  { float a=p.y<NAIS?ax-RN:length(vec2(p.x,p.y-NAIS))-RN; float c=max(abs(a-.115)-.050,abs(p.z)-.050)-.012; c=min(c,max(abs(a-.185)-.022,abs(p.z)-.075)-.012); c=min(c,max(abs(a-.030)-.022,abs(p.z)-.025)-.008); r=mini(r,vec2(max(c,.30-p.y),6.));
+    vec3 k=vec3(p.x,p.y-NAIS-RN-.10,p.z); float w=.105+.05*k.y; r=mini(r,vec2((boite(k,vec3(w,.19,.105))-.012)*.9,6.)); } // la clef de l'arc
+  { float m=boite(vec3(p.x,p.y+.02,p.z-.16),vec3(14.,.075,.42))-.014; m=min(m,boite(vec3(p.x,p.y-.17,p.z-.02),vec3(14.,.115,.10))-.010); m=min(m,boite(vec3(p.x,p.y-.295,p.z),vec3(14.,.016,.135))-.010); m=min(m,max(p.z-.52,p.y+.06)); r=mini(r,vec2(m,6.)); } // la margelle et le soubassement
+  r=mini(r,vec2(max(p.y+.26,p.z-BORD),2.));
+  { vec3 k=vec3(ax-3.94,p.y,p.z); float s=max(pilastre(k,.235,.10),.30-p.y); s=min(s,boite(k-vec3(0.,.17,0.),vec3(.33,.12,.20))-.012); s=min(s,boite(k-vec3(0.,.325,0.),vec3(.29,.022,.155))-.018); r=mini(r,vec2(s,6.)); }
+  return r; }
+const vec3 IVOIRE=vec3(1.035,1.,.935);
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
+  if(m>5.5) return marbre(p*1.1+vec3(0.,3.,0.),1.)*IVOIRE*1.01;
+  if(m>2.5){ if(p.z<-.02) return marbre(p*.9+vec3(6.,2.,3.),.7)*vec3(1.02,.97,.96); return marbre(p*1.1+vec3(5.,4.,1.),1.7)*IVOIRE*.97; }
+  if(p.z>BORD-.004) return vec3(.55,.68,.86);
+  brillant=.36; vec2 e=vec2(bruit(vec3(p.x*1.6,p.z*4.2,1.))-bruit(vec3(p.x*1.6+.4,p.z*4.2,1.)),bruit(vec3(p.x*1.6,p.z*4.2,7.))-bruit(vec3(p.x*1.6,p.z*4.2+.4,7.)))*.020; n=normalize(vec3(e.x,1.,e.y)); return mix(vec3(.40,.60,.76),vec3(.60,.70,.84),smoothstep(3.,-3.,p.x)); }
 `;
 
 const DEBRUIT = `#version 300 es
@@ -445,7 +659,7 @@ window.rendreLieu = async (t) => {
     const im = await createImageBitmap(await (await fetch(t.pose.image)).blob(), { premultiplyAlpha: 'premultiply' });
     const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.uniform4f(u('uPoseA'), ...t.pose.pied, t.pose.hauteur); gl.uniform3f(u('uPoseB'), im.width / im.height, t.pose.eclat ?? 1, 1);
+    gl.uniform4f(u('uPoseA'), ...(t.pose.pied ?? [0, 0, 0]), t.pose.hauteur ?? 1); gl.uniform3f(u('uPoseB'), im.width / im.height, t.pose.eclat ?? 1, t.pose.ciel ? 0 : 1);
   } else { tex(1, 1); gl.uniform3f(u('uPoseB'), 1, 1, 0); }
   gl.uniform1i(u('uPose'), 2);
   gl.activeTexture(gl.TEXTURE0);

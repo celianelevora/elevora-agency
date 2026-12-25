@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ---------- dehors, la nuit : une seule arche allumée ---------- */
-.li section.cr-facade { overflow: clip; display: grid; align-items: start; min-height: calc(var(--li-image) * 0.596); padding: clamp(64px, 6vw, 170px) var(--li-marge) calc(var(--li-image) * 0.13); background: #1b1d49; }
+.li section.cr-facade { overflow: clip; display: grid; align-items: start; min-height: calc(var(--li-image) * 0.596); padding: clamp(64px, 6vw, 170px) var(--li-marge) calc(var(--li-image) * 0.13); background: #0f1330; }
 /* l'ombre du rebord de marbre que l'on vient de quitter */
 .cr-facade::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(7, 8, 32, 0.72), rgba(7, 8, 32, 0.34) 34%, rgba(7, 8, 32, 0)); }
 .cr-facade__texte { max-width: min(52%, 1180px); }
@@ -13,31 +13,150 @@
 .cr-facade li { display: grid; grid-template-columns: clamp(196px, 14.4vw, 400px) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
 .cr-facade h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
 
-/* ---------- la salle des modules : cinq niches, puis l'écran posé sur le sol ---------- */
-.li section.cr-niches { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.12); background: #dcd7e2; }
-.cr-niches::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(58, 48, 96, 0.42), rgba(58, 48, 96, 0.17) 34%, rgba(58, 48, 96, 0)); }
+/* ---------- la salle des modules : cinq niches, puis l'écran debout sur le sol poli ---------- */
+.li section.cr-niches { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.12); background: #dcd7dc; }
+.cr-niches::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(30, 32, 66, 0.5), rgba(30, 32, 66, 0.2) 34%, rgba(30, 32, 66, 0)); }
 .cr-niches__sol { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
 .li-fond.cr-niches__mur { display: none; }
-.cr-niches__haut li h3 { font-size: clamp(20px, 1.5vw, 38px); font-weight: 400; line-height: 1.2; }
+.cr-niches__haut ul { display: grid; gap: 14px; margin-top: clamp(24px, 4svh, 40px); }
+.cr-niches__haut li { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 20px; }
+.cr-niches__objet { width: 100%; height: auto; border-radius: 50% 50% 0 0 / 39.3% 39.3% 0 0; }
+.cr-niches__haut li h3 { font-size: clamp(21px, 1.5vw, 41px); font-weight: 400; line-height: 1.2; }
 .cr-niches__haut li .li-texte { margin-top: clamp(4px, 0.4vw, 12px); }
-.cr-niches__haut ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(28px, 5vw, 60px); margin-top: clamp(24px, 4svh, 40px); }
-.cr-niches__haut li { padding: 16px 0; border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
 .cr-niches__bas { display: grid; gap: 30px; margin-top: clamp(40px, 7svh, 70px); }
 .cr-niches__mots h3 { font-size: clamp(28px, min(2.6vw, 5.8svh), 68px); line-height: 1.14; }
 .cr-niches__mots .li-texte { margin-top: clamp(10px, 1.8svh, 22px); }
 .li .cr-niches__legende { margin-top: clamp(12px, 2.2svh, 28px); font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: var(--li-encre); }
-/* l'ombre de contact de l'écran sur le marbre */
-.cr-niches__ecran { position: relative; }
-.cr-niches__ecran::before { content: ''; position: absolute; z-index: -1; left: 2%; right: 2%; bottom: -1.6%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 30, 70, 0.5), rgba(38, 30, 70, 0)); }
+/* l'écran touche le sol : une ombre serrée au pied, puis son reflet dans le marbre poli */
+.cr-niches__ecran { position: relative; -webkit-box-reflect: below 3px linear-gradient(transparent 66%, rgba(0, 0, 0, 0.26)); }
+.cr-niches__ecran::before { content: ''; position: absolute; z-index: -1; left: -1%; right: -1%; bottom: -10px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(38, 32, 52, 0.62), rgba(38, 32, 52, 0)); }
+@media (min-width: 600px) and (max-width: 1179px) {
+  .cr-niches__haut ul { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 34px 28px; }
+  .cr-niches__haut li { grid-column: span 2; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; }
+  .cr-niches__haut li:nth-child(4) { grid-column: 2 / span 2; }
+  .cr-niches__objet { max-width: 190px; }
+}
 @media (min-width: 1180px) {
-  /* tout est calé sur l'image : les textes tombent dans leurs niches à toutes les largeurs */
-  .li section.cr-niches { --li-image: 100vw; height: 72.05vw; padding: 0; }
+  /* tout est calé sur l'image : les textes tombent sur leurs piédestaux à toutes les largeurs */
+  .li section.cr-niches { --li-image: 100vw; height: 82vw; padding: 0; }
   .li-fond.cr-niches__mur { display: block; }
-  .li-fond.cr-niches__sol { display: none; }
-  .cr-niches h2 { position: absolute; top: 5.4vw; left: var(--li-marge); }
-  .cr-niches__haut ul { position: absolute; top: 13.9vw; left: 50%; grid-template-columns: repeat(5, 17.04vw); column-gap: 0; margin: 0; translate: -50% 0; }
-  .cr-niches__haut li { padding: 3.5vw 1.7vw 0 2.9vw; border: 0; box-shadow: none; }
-  .cr-niches__bas { position: absolute; bottom: 7.4vw; left: var(--li-marge); right: var(--li-marge); grid-template-columns: minmax(0, 4fr) minmax(0, 7.4fr); gap: clamp(32px, 4.4vw, 120px); align-items: center; margin: 0; }
+  .li-fond.cr-niches__sol, .cr-niches__objet { display: none; }
+  .cr-niches h2 { position: absolute; top: 4.9vw; left: var(--li-marge); }
+  .cr-niches__haut ul { position: absolute; top: 32.4vw; left: 50%; grid-template-columns: repeat(5, 17.04vw); gap: 0; margin: 0; translate: -50% 0; }
+  .cr-niches__haut li { display: block; padding: 0.95vw 2.55vw 0 2.75vw; }
+  .cr-niches__haut li .li-texte { font-size: clamp(14.5px, 1.05vw, 25px); line-height: 1.46; }
+  .cr-niches__bas { position: absolute; bottom: 8.6vw; left: var(--li-marge); right: var(--li-marge); grid-template-columns: minmax(0, 4fr) minmax(0, 7.4fr); gap: clamp(32px, 4.4vw, 120px); align-items: center; margin: 0; }
+}
+.cr-lien { padding-bottom: 3px; font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.cr-lien:hover { background-size: 34% 1px; }
+/* l'ombre du rebord que l'on vient de quitter : c'est elle qui fait passer du clair au sombre, et du sombre au clair */
+.cr-escalier::after, .cr-portes::after, .cr-galerie::after, .cr-prix::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.075); pointer-events: none; background: linear-gradient(rgba(7, 8, 32, 0.66), rgba(7, 8, 32, 0.28) 36%, rgba(7, 8, 32, 0)); }
+.cr-portes::after, .cr-prix::after { background: linear-gradient(rgba(30, 32, 66, 0.46), rgba(30, 32, 66, 0.18) 36%, rgba(30, 32, 66, 0)); }
+
+/* ---------- le grand escalier : une étape par palier ---------- */
+.li section.cr-escalier { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.34); background: #1b2350; }
+.cr-escalier h2 { max-width: 15em; }
+.cr-escalier__lien { margin-top: clamp(14px, 2.4svh, 30px); }
+.cr-escalier ol { display: grid; gap: clamp(22px, 3.6svh, 34px); max-width: 34em; margin-top: clamp(28px, 5svh, 48px); }
+.cr-escalier h3, .cr-galerie h3, .cr-matin h3 { margin-bottom: clamp(5px, 0.45vw, 12px); font-size: clamp(21px, 1.55vw, 41px); font-weight: 400; line-height: 1.22; }
+@media (min-width: 1180px) {
+  .li section.cr-escalier { --li-image: 100vw; height: 55.96vw; padding: 5.2vw var(--li-marge) 0; }
+  .cr-escalier ol { display: block; max-width: none; margin: 0; }
+  .cr-escalier li { position: absolute; left: calc(7.4vw + var(--i) * 22.54vw); width: 17.2vw; }
+  .cr-escalier li:nth-child(1) { bottom: 18.1vw; }
+  .cr-escalier li:nth-child(2) { bottom: 21.5vw; }
+  .cr-escalier li:nth-child(3) { bottom: 25vw; }
+  .cr-escalier li:nth-child(4) { bottom: 29vw; }
+}
+
+/* ---------- les deux portes : un tableau, un panneau par ligne ---------- */
+.li section.cr-portes { overflow: clip; padding: 0 var(--li-marge) var(--li-air); background: #dfdbdc; }
+.cr-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cr-portes table { width: 100%; border-collapse: collapse; }
+.cr-portes tbody th { font-family: var(--li-serif); font-weight: 400; font-size: clamp(21px, 1.7vw, 44px); line-height: 1.2; color: var(--li-nuit); }
+.cr-portes tbody td { font-size: clamp(16px, 0.55vw + 9px, 25px); line-height: 1.4; font-weight: 500; color: var(--li-nuit); text-wrap: balance; }
+.cr-portes tbody td:last-child { font-weight: 600; }
+.cr-portes .crm-xlink { padding: 0; }
+.cr-portes .crm-xlink__inner { display: block; padding: 0; border: 0; }
+.cr-portes .crm-xlink__text { font-family: var(--li-serif); font-weight: 300; font-size: clamp(24px, min(2.15vw, 4.8svh), 56px); line-height: 1.2; text-wrap: balance; }
+.cr-portes .crm-xlink__text + p { margin-top: clamp(8px, 1.4svh, 18px); }
+.cr-portes .sv-lien { font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); color: var(--li-bleu); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+@media (min-width: 1180px) {
+  /* mêmes mesures que l'image : la porte fait 24,7 % de la page, ses panneaux 7,82 % de haut */
+  .li section.cr-portes { --li-image: 100vw; height: 65.26vw; padding: 0; }
+  .cr-portes h2 { position: absolute; top: 4vw; left: 11.37vw; right: 11.37vw; display: flex; justify-content: space-between; }
+  .cr-portes h2 > span { width: 24.69vw; text-align: center; white-space: nowrap; }
+  .cr-portes table, .cr-portes tbody { display: block; }
+  .cr-portes table { position: absolute; top: 15.77vw; left: 11.37vw; width: 77.26vw; }
+  .cr-portes tbody tr { display: grid; grid-template-columns: 24.69vw 27.88vw 24.69vw; align-items: center; height: 7.817vw; text-align: center; }
+  .cr-portes tbody th { grid-area: 1 / 2; }
+  .cr-portes tbody td { grid-area: 1 / 1; padding: 0 2.3vw; }
+  .cr-portes tbody td:last-child { grid-area: 1 / 3; }
+  .cr-portes .crm-xlink { position: absolute; bottom: 5.4vw; left: var(--li-marge); right: var(--li-marge); text-align: center; }
+}
+@media (max-width: 1179px) {
+  .li-fond.cr-portes__image, .li-fond.cr-galerie__image { position: static; display: block; width: calc(100% + 2 * var(--li-marge)); margin: 0 calc(var(--li-marge) * -1); translate: none; }
+  .cr-portes h2 { margin: clamp(26px, 4svh, 44px) 0 clamp(10px, 2svh, 20px); }
+  .cr-portes tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; padding: 18px 0; border-top: 1px solid var(--li-trait); }
+  .cr-portes tbody th { grid-column: 1 / -1; text-align: left; }
+  .cr-portes tbody td::before { content: attr(data-colonne); display: block; margin-bottom: 2px; font-size: 14px; font-weight: 500; color: var(--li-encre); }
+  .cr-portes .crm-xlink { margin-top: clamp(28px, 5svh, 48px); }
+}
+
+/* ---------- la galerie, la nuit : trois écrans encadrés, une raison sous chacun ---------- */
+.li section.cr-galerie { overflow: clip; padding: 0 var(--li-marge) var(--li-air); background: #171c40; }
+.cr-galerie img:not(.li-fond) { display: block; width: 100%; height: auto; }
+.li .cr-galerie__legende { font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: #fff; }
+@media (min-width: 1180px) {
+  .li section.cr-galerie { --li-image: 100vw; height: 63.48vw; padding: 0; }
+  .cr-galerie h2 { position: absolute; top: 3.3vw; left: 7.4vw; }
+  .cr-galerie__legende { position: absolute; top: 3.75vw; right: 7.4vw; width: 25.5vw; text-align: right; text-wrap: balance; }
+  /* les écrans tombent exactement dans les cadres de l'image */
+  .cr-galerie ul { position: absolute; top: 13.85vw; left: 8.18vw; display: grid; grid-template-columns: repeat(3, 25.44vw); column-gap: 3.66vw; }
+  .cr-galerie li > div { padding: 3vw 0.4vw 0 0; }
+}
+@media (max-width: 1179px) {
+  .li-fond.cr-galerie__image { display: none; }
+  .li section.cr-galerie { padding-top: var(--li-air); }
+  .cr-galerie ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px 36px; margin-top: 34px; }
+  .cr-galerie img:not(.li-fond) { border: 9px solid #b9b9cc; outline: 2px solid #b98a45; outline-offset: -11px; box-shadow: 0 26px 40px -18px rgba(4, 5, 20, 0.8); }
+  .cr-galerie li > div { margin-top: 22px; }
+  .cr-galerie__legende { margin-top: 30px; }
+}
+
+/* ---------- la niche du prix, au bord du bassin ---------- */
+.li section.cr-prix { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.15); background: #e2dcda; }
+.cr-prix__texte { display: grid; gap: clamp(26px, 4.4svh, 40px); }
+.cr-prix__gauche > div { display: grid; gap: 12px; margin-top: clamp(14px, 2.4svh, 28px); }
+.cr-prix__droite h3 { margin-bottom: clamp(8px, 0.7vw, 18px); font-size: clamp(21px, 1.55vw, 41px); font-weight: 400; line-height: 1.22; }
+.cr-prix__droite li { padding: 7px 0; border-top: 1px solid var(--li-trait); }
+.cr-prix__niche { order: 3; display: grid; justify-items: center; align-content: center; gap: clamp(20px, 3.4svh, 40px); height: calc(var(--li-image) * 0.4425); text-align: center; }
+/* le prix ne dépasse jamais un tiers de l'écran : deux lignes de 64 px au plus à 1508 x 685 */
+.li .cr-prix__ht { display: grid; font-family: var(--li-serif); font-weight: 300; font-size: clamp(38px, min(4.1vw, 9.2svh), 108px); line-height: 1.08; font-variant-numeric: lining-nums; white-space: nowrap; }
+.cr-prix__ht small { margin-top: clamp(8px, 1.4svh, 18px); font-family: var(--li-sans); font-weight: 500; font-size: clamp(14px, 0.35vw + 9px, 20px); line-height: 1.4; color: var(--li-encre); }
+.cr-prix__gestes { display: grid; justify-items: center; gap: clamp(14px, 2.2svh, 26px); }
+@media (min-width: 1180px) {
+  .li section.cr-prix { --li-image: 100vw; height: 71.5vw; padding: 0; }
+  .cr-prix h2 { position: absolute; top: 2.7vw; left: 0; right: 0; text-align: center; }
+  .cr-prix__texte { display: block; }
+  .cr-prix__gauche > div, .cr-prix__droite { position: absolute; top: 20.4vw; width: 18.6vw; margin: 0; }
+  .cr-prix__gauche > div { left: 8.7vw; gap: 1.1vw; }
+  .cr-prix__droite { right: 8.7vw; }
+  .cr-prix__droite li { padding: 0.45vw 0; }
+  .cr-prix__niche { position: absolute; top: 17.4vw; left: 50%; width: 32vw; height: 31vw; translate: -50% 0; }
+}
+
+/* ---------- le matin, au-dessus des nuages ---------- */
+.li section.cr-matin { overflow: clip; padding: calc(var(--li-air) * 1.1) var(--li-marge) calc(var(--li-image) * 0.33); background: #1a2260; }
+.cr-matin h2 { max-width: 13em; }
+.cr-matin ul { display: grid; gap: clamp(26px, 4.6svh, 60px) clamp(36px, 4vw, 110px); margin-top: clamp(26px, 5svh, 64px); }
+@media (min-width: 1180px) {
+  .li section.cr-matin { --li-image: 100vw; min-height: 78.12vw; padding-top: 6.2vw; }
+  .cr-matin ul { grid-template-columns: repeat(2, 25.5vw); }
+}
+@media (max-width: 1179px) {
+  /* écran étroit : on regarde la gauche du ciel, la plus calme, et le soleil reste dehors */
+  .cr-matin .li-fond { left: 0; translate: none; }
 }
 @media (max-width: 999px) {
   .cr-facade__texte { max-width: none; }
@@ -45,5 +164,5 @@
   .cr-facade .li-fond { left: calc(var(--li-image) * -0.755 + 50%); translate: none; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
 }
 @media (max-width: 599px) {
-  .cr-facade li, .cr-niches__haut ul { grid-template-columns: minmax(0, 1fr); }
+  .cr-facade li { grid-template-columns: minmax(0, 1fr); }
 }
