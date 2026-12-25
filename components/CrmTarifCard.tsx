@@ -14,14 +14,15 @@ import { fondUrl } from '@/lib/fonds';
 // lib/fonds.ts, « produit-accueil-entete »), au lieu d'un encadré gris plat entre deux listes de prix.
 const CSS = `
 /* Ni ombre floue ni découpe arrondie : la carte graphique mettait 200 ms à les préparer à leur premier passage à l'écran.
-   Les mêmes ombres et le même relief, en dégradés. */
+   Les mêmes ombres et le même relief, en dégradés. L'ombre part du bord de la carte (moitié basse d'un dégradé de 104 px) :
+   rien ne passe derrière la carte, dont le bas est transparent au téléphone. */
 .crm-tcard { position: relative; isolation: isolate; margin-top: clamp(26px,3.4vw,38px);
   padding: clamp(26px,3.4vw,44px) clamp(22px,3vw,40px); border-radius: var(--radius-lg);
   border: 1px solid rgba(255,255,255,.9); background: var(--cream);
   display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: center; }
-.crm-tcard::after { content: ''; position: absolute; z-index: -2; left: 10px; right: 10px; bottom: -52px; height: 104px; pointer-events: none;
-  background: radial-gradient(farthest-side at 100% 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 0 0 / 104px 100% no-repeat,
-    linear-gradient(180deg, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 50% 0 / calc(100% - 208px) 100% no-repeat, radial-gradient(farthest-side at 0 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 100% 0 / 104px 100% no-repeat; }
+.crm-tcard::after { content: ''; position: absolute; z-index: -2; left: 10px; right: 10px; top: 100%; height: 52px; pointer-events: none;
+  background: radial-gradient(farthest-side at 100% 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 0 100% / 104px 200% no-repeat,
+    linear-gradient(180deg, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 50% 100% / calc(100% - 208px) 200% no-repeat, radial-gradient(farthest-side at 0 0, rgba(13,43,80,.4), rgba(13,43,80,.21) 50%, rgba(13,43,80,.075) 72%, rgba(13,43,80,0)) 100% 100% / 104px 200% no-repeat; }
 .crm-tcard::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background: linear-gradient(90deg, var(--cream) 34%, rgba(234,233,238,.72) 62%, rgba(234,233,238,.2) 100%),
     url('${fondUrl('produit-accueil-entete')}') 100% 7% / auto 190% no-repeat; }
