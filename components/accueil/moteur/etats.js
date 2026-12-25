@@ -43,11 +43,18 @@ export function sansBouger(piste, changer) {
 export function auCalme(images = 12) {
   return new Promise((fini) => {
     let y = window.scrollY,
-      stables = 0;
-    const voir = () => {
-      stables = window.scrollY === y ? stables + 1 : 0;
+      stables = 0,
+      lentes = 0,
+      debut;
+    const voir = (t) => {
+      debut ??= t;
+      const pas = Math.abs(window.scrollY - y);
+      stables = pas === 0 ? stables + 1 : 0;
+      lentes = pas <= 8 ? lentes + 1 : 0;
       y = window.scrollY;
-      if (stables >= images) fini();
+      // Qui descend tout doucement sans s'arrêter n'attend pas indéfiniment : après une seconde, trente images de suite à
+      // petits pas suffisent. Un défilement doux, lui, ne reste pas si longtemps lent.
+      if (stables >= images || (lentes >= 30 && t - debut > 1000)) fini();
       else requestAnimationFrame(voir);
     };
     requestAnimationFrame(voir);
