@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import BoutonRose from '@/components/agence/BoutonRose';
 import Soir from './Soir';
 
 /** 08, l'invitation : le temple au soir puis la nuit, et devant lui un seul geste, sur une grille nette. */
@@ -10,9 +10,7 @@ export default function Socle() {
         <h2 id="ga-place-titre">La place est prête.</h2>
         <div className="ga-place__action">
           <p className="ga-texte">Il ne manque que votre nom sur la pierre.</p>
-          <Link href="/demarrer-un-projet" className="ga-bouton">
-            Démarrer un projet
-          </Link>
+          <BoutonRose href="/demarrer-un-projet">Démarrer un projet</BoutonRose>
         </div>
       </div>
       <p className="ga-place__faits">

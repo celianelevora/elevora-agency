@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
+import BoutonRose from '@/components/agence/BoutonRose';
 
 interface Props {
   id: string;
@@ -28,7 +29,7 @@ export default function AppelFinal({ id, titre, texte, action, lien, courriel, l
         </h2>
         <p className="sv-texte" data-revele="monte">{texte}</p>
         <p className="sv-actions" data-revele="monte">
-          <Link href={action.href} className="sv-bouton">{action.texte}</Link>
+          <BoutonRose href={action.href}>{action.texte}</BoutonRose>
           {lien && <Link href={lien.href} className="sv-lien">{lien.texte}</Link>}
         </p>
         <p className="sv-fin__contact" data-revele="monte"><a href={`mailto:${courriel}`}>{courriel}</a><span>{lieu}</span></p>

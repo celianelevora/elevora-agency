@@ -6,6 +6,7 @@
  * Rendue par le serveur, sans état. Le nom du fichier est gardé : les contrôles d'Elevora CRM le lisent.
  */
 import Link from 'next/link';
+import BoutonRose from '@/components/agence/BoutonRose';
 import AppelFinal from '@/components/agence/service/AppelFinal';
 import Comparaison from '@/components/agence/service/Comparaison';
 import EcranCarnet from '@/components/agence/service/EcranCarnet';
@@ -33,7 +34,7 @@ export default function CrmClient() {
 
       {/* 5 — Combien ça coûte */}
       <Prix id="prix" titre={PRIX.titre} ht={PRIX.ht} notes={PRIX.notes} compris={PRIX.compris}>
-        <Link href={PRIX.action.href} className="sv-bouton">{PRIX.action.texte}</Link>
+        <BoutonRose href={PRIX.action.href}>{PRIX.action.texte}</BoutonRose>
         <Link href="/demarrer-un-projet" className="sv-lien"><span>Démarrer un projet</span></Link>
       </Prix>
 

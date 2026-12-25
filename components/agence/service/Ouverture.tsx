@@ -8,6 +8,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
+import BoutonRose from '@/components/agence/BoutonRose';
 
 interface Props {
   /** Le titre de la page (seul h1), une entrée par ligne voulue sur grand écran. */
@@ -40,7 +41,7 @@ export default function Ouverture({ titre, chapeau, action, lien, children, lege
         <div className="sv-ouverture__suite">
           <p className="sv-texte" data-revele="monte">{chapeau}</p>
           <p className="sv-actions" data-revele="monte">
-            <Link href={action.href} className="sv-bouton">{action.texte}</Link>
+            <BoutonRose href={action.href}>{action.texte}</BoutonRose>
             {lien && <Link href={lien.href} className="sv-lien">{lien.texte}</Link>}
           </p>
         </div>
