@@ -43,6 +43,8 @@ export default function CrmClient() {
       {/* 6 — Les questions */}
       <Questions id="questions" {...QUESTIONS} />
       </div>
+
+      {/* 7 — CTA : l'appel final est celui du pied commun, juste après cette page (components/agence/FinAgence.tsx) */}
     </>
   );
 }
