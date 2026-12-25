@@ -165,7 +165,7 @@ void main(){
 }`;
 
 const TABLEAU = TETE + CAMERA + CIEL + `
-uniform sampler2D N0,N1,TI,M; uniform vec2 R,r; uniform float p,arrive,titre,haut,voie; uniform vec4 texte; uniform vec3 page,bas;
+uniform sampler2D N0,N1,TI,M,TS,TN; uniform vec2 R,r; uniform float p,arrive,titre,haut,voie,tmpl; uniform vec4 texte,cadre; uniform vec3 page,bas;
 out vec4 o;
 vec4 doux(sampler2D s,vec2 u){ // agrandissement sans marches
   vec2 q=u*r-.5,f=fract(q); q-=f; vec2 f2=f*f,f3=f2*f;
@@ -213,6 +213,31 @@ void main(){
   vec3 vc=mix(vec3(.66,.84,1.30),vec3(1.95,1.76,1.62),sat(.25+pow(m,3.)*.8));
   tout=mix(tout,vc,v*.86);
   vec3 col=pow(film(tout),vec3(1./2.2));
+  // un temple debout dans la mer (pied de page de l'agence) : même horizon, même air, les nuages de devant (f) le voilent
+  if(tmpl>.5){
+    float cf=1.-f.a; vec3 nue=pow(film(f.rgb/max(cf,.02)),vec3(1./2.2));
+    vec3 air=pow(film(ciel(normalize(vec3(d.x,.02,d.z)))),vec3(1./2.2));
+    vec2 q=(u-cadre.xy)/cadre.zw;
+    // son ombre sur la brume, à l'opposé du soleil, puis sa lueur la nuit
+    vec2 o=(u-vec2(cadre.x+cadre.z*.40,cadre.y+cadre.w*.03))/vec2(cadre.z*.62,cadre.w*.28);
+    col*=1.-.24*exp(-dot(o,o)*1.6)*(1.-cf)*(1.-smoothstep(.35,.9,nuit));
+    col+=vec3(.040,.068,.155)*exp(-dot(o,o)*.6)*smoothstep(.45,1.,nuit);
+    if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){
+      vec2 uvt=vec2(1.-q.x,mix(938./1440.,39./1440.,q.y)); // retourné : éclairé du côté du soleil
+      float lod=max(0.,log2(float(textureSize(TS,0).x)/(cadre.z*R.x))-.35);
+      float w=smoothstep(.12,.70,nuit);
+      vec4 s=textureLod(TS,uvt,lod), nu=textureLod(TN,uvt,lod);
+      vec4 ta=mix(s*vec4(mix(vec3(.97),vec3(.88,.62,.68),smoothstep(.02,.40,nuit)),1.),nu*vec4(.52,.60,.84,1.),w);
+      vec3 tc=ta.rgb/max(ta.a,.001);
+      tc=mix(tc,air,.10+.32*(1.-smoothstep(0.,.55,q.y)));
+      float n2=textureLod(M,vec2(q.x*.42+t*.0007,q.y*.16+.3),0.).b, n3=textureLod(M,vec2(q.x*1.35-t*.0011,q.y*.5),0.).b;
+      col=mix(col,mix(tc,nue,cf),ta.a*smoothstep(.03,.34,q.y+(n2-.5)*.44+(n3-.5)*.16));
+    }
+    // une nappe de brume passe devant son pied
+    vec2 o2=(u-vec2(cadre.x+cadre.z*.5,cadre.y+cadre.w*.13))/vec2(cadre.z*.60,cadre.w*.17);
+    float nappe=exp(-dot(o2,o2)*1.3)*smoothstep(.28,.70,textureLod(M,vec2(u.x*1.1+t*.0016,u.y*1.7),0.).b+.10);
+    col=mix(col,mix(air,nue,.35*cf)*1.04,sat(nappe*.88));
+  }
   // les lettres se mélangent après la mise en lumière : leur bord reste net ; brume et halo passent dessus
   float nuee=(1.-f.a)*.9; vec3 lettre=mix(encre,pow(film(f.rgb/max(1.-f.a,.02)),vec3(1./2.2)),nuee); lettre=mix(lettre,vec3(1.,.97,.92),sat(halo*j*vu*2.));
   lettre=mix(lettre,pow(film(vc),vec3(1./2.2)),v*.7);
@@ -231,6 +256,8 @@ void main(){
 }`;
 
 const FOV = 0.46;
+/** Le temple (rapport hauteur sur largeur de sa découpe, lignes 39 à 938 d'une image 2560 x 1440) et sa distance, en km. */
+const TEMPLE = { rapport: 899 / 2560, loin: 9 };
 const lisse = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 /** Où se trouve la caméra, et où est le soleil, pour une avancée donnée. */
@@ -241,7 +268,7 @@ function pose(e, w, h) {
   const alt = 0.26 + 1.79 * Math.pow(m, 1.2) + 1.6 * n;
   // l'inclinaison place l'horizon : bas dans l'image de jour, presque au pied la nuit
   // `site` imposé : une autre scène (le temple de l'agence) place l'horizon où sa composition le demande
-  const site = e.site ?? (haut ? 0.2 : 0.195) + (1 - m) * 0.2 + n * (haut ? 0.13 : 0.125) + y * 0.012;
+  const site = e.site ?? (haut ? 0.2 : 0.195) + (1 - m) * 0.2 + n * (haut ? 0.13 : 0.125) * (e.bascule ?? 1) + y * 0.012;
   const lacet = x * 0.022;
   const cs = Math.cos(site), ss = Math.sin(site), cl = Math.cos(lacet), sl = Math.sin(lacet);
   // colonnes : droite, haut, avant
@@ -251,7 +278,15 @@ function pose(e, w, h) {
   const az = haut ? 0.17 : Math.min(0.6, ouv[0] * 0.74);
   const el = (haut ? 0.066 : 0.088) - 0.2 * lisse(0, 0.62, n);
   const sol = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
-  return { cam: [7 + x * 0.05, alt + y * 0.02, 18 + t * 0.016], rep, ouv, sol };
+  return { cam: [7 + x * 0.05, alt + y * 0.02, 18 + t * 0.016], rep, ouv, sol, site, lacet, haut, alt };
+}
+
+/** La place du temple à l'écran (u, v depuis le bas à gauche) : posé sur l'horizon, à gauche du texte (au milieu sur téléphone). */
+function cadreTemple(c, w, h) {
+  const large = c.haut ? 0.92 : 0.33;
+  const horizon = 0.5 - Math.tan(c.site + 1.6 * Math.sqrt(0.00042 * c.alt)) / (2 * c.ouv[1]);
+  const centre = (c.haut ? 0.5 : 0.175) - Math.tan(c.lacet) / (2 * c.ouv[0]);
+  return [centre - large / 2, horizon - 0.028, large, large * (w / h) * TEMPLE.rapport];
 }
 
 /**
@@ -299,6 +334,13 @@ export function creerMer(toile, teintes) {
   const TI = texture(gl.TEXTURE_2D, gl.LINEAR, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   const atelier = gl.createFramebuffer();
+  // le temple, au soir et de nuit : vides tant qu'aucune scène ne le demande
+  const [TS, TN] = [0, 1].map(() => {
+    const x = texture(gl.TEXTURE_2D, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return x;
+  });
+  let aTemple = false;
 
   const lier = (g, nom, unite, cible, tex) => {
     gl.activeTexture(gl.TEXTURE0 + unite);
@@ -395,9 +437,22 @@ export function creerMer(toile, teintes) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     },
+    /** Le temple debout dans la mer : deux images détourées (soir, nuit) de même cadrage. */
+    temple(soir, nuitee) {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      for (const [x, image] of [[TS, soir], [TN, nuitee]]) {
+        gl.bindTexture(gl.TEXTURE_2D, x);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      }
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      aTemple = true;
+    },
     /** e : { t, p, n, x, y, arrive, titre, haut } ; haut : la page est encore visible au-dessus de la scène. */
     image(e) {
-      const c = pose(e, toile.width, toile.height);
+      // avec le temple, la nuit bascule moins : il reste sur l'horizon, au-dessus du pied de page
+      const c = pose(aTemple ? { ...e, bascule: 0.45 } : e, toile.width, toile.height);
       img++;
       gl.viewport(0, 0, w, h);
       // 1. les nuages de cette image
@@ -409,7 +464,7 @@ export function creerMer(toile, teintes) {
       lier(g, 'M', 1, gl.TEXTURE_2D, M);
       gl.uniform2f(g.u('R'), w, h);
       gl.uniform1f(g.u('img'), img);
-      gl.uniform1f(g.u('loinTitre'), 3.2);
+      gl.uniform1f(g.u('loinTitre'), aTemple ? TEMPLE.loin : 3.2);
       gl.uniform1i(g.u('pasMax'), pasMax);
       trace();
       // 2. mélangés à ce qu'on savait déjà
@@ -436,6 +491,10 @@ export function creerMer(toile, teintes) {
       lier(g, 'N1', 1, gl.TEXTURE_2D, ici.tx[1]);
       lier(g, 'TI', 2, gl.TEXTURE_2D, TI);
       lier(g, 'M', 3, gl.TEXTURE_2D, M);
+      lier(g, 'TS', 4, gl.TEXTURE_2D, TS);
+      lier(g, 'TN', 5, gl.TEXTURE_2D, TN);
+      gl.uniform1f(g.u('tmpl'), aTemple ? 1 : 0);
+      gl.uniform4fv(g.u('cadre'), aTemple ? cadreTemple(c, toile.width, toile.height) : [0, 0, 1, 1]);
       gl.uniform2f(g.u('R'), toile.width, toile.height);
       gl.uniform2f(g.u('r'), w, h);
       gl.uniform1f(g.u('p'), e.p);

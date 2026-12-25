@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import FlowArt, { FlowSection } from '@/components/ui/story-scroll';
 import { StaggerText } from '@/components/ui/stagger-text';
 import { BlurFade } from '@/components/ui/blur-fade';
@@ -332,29 +331,6 @@ export default function MethodePage() {
         </div>
       </div>
 
-      {/* CTA — Demarrer un projet */}
-      <section className="methode-cta">
-        <div className="container methode-cta-inner">
-          <h2 className="methode-cta-title">
-            <StaggerText text="Tout commence par" /><br />
-            <StaggerText text="un " />
-            <span className="italic"><StaggerText text="échange." /></span>
-          </h2>
-          <BlurFade inView delay={0.14} yOffset={8}>
-            <p className="methode-cta-lead">
-              30 minutes en visio ou en café à Nantes. Vous nous racontez votre
-              projet, on vous dit ce qu'on en pense. Aucun engagement.
-            </p>
-          </BlurFade>
-          <Link href="/demarrer-un-projet" className="methode-cta-link">
-            Prendre rendez-vous
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Link>
-        </div>
-      </section>
     </>
   );
 }
