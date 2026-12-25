@@ -27,9 +27,9 @@
 }
 .ga section { position: relative; margin: 0; }
 .ga h2, .ga h3 { font-family: var(--ga-serif); font-weight: 300; letter-spacing: 0; margin: 0; max-width: none; color: inherit; text-wrap: balance; }
-.ga h2 { font-size: clamp(38px, 4.9vw, 104px); line-height: 1.08; }
+.ga h2 { font-size: clamp(34px, 3.2vw, 104px); line-height: 1.08; }
 .ga p { margin: 0; }
-.ga-texte { font-size: clamp(17px, 0.42vw + 13px, 22px); line-height: 1.62; font-weight: 500; text-wrap: pretty; }
+.ga-texte { font-size: clamp(16px, 0.35vw + 11px, 22px); line-height: 1.62; font-weight: 500; text-wrap: pretty; }
 
 /* Le lien sobre : une ligne qui se tire sous le mot. */
 .ga-lien {
@@ -126,7 +126,7 @@
 .ga-temple__banc--aube { opacity: calc(1 - var(--nuit, 0)); }
 
 .ga-temple__titre { min-height: 82vh; min-height: 82svh; padding: clamp(112px, 15svh, 170px) var(--ga-marge) 0; text-align: center; }
-.ga .ga-temple h2 { font-size: clamp(36px, 7vw, 68px); line-height: 1.1; color: var(--ga-nuit); text-shadow: 0 1px 0 rgba(255, 244, 232, 0.85), 0 0 18px rgba(255, 236, 216, 0.8); transition: color 0.4s, text-shadow 0.4s; }
+.ga .ga-temple h2 { font-size: clamp(34px, 7vw, 48px); line-height: 1.1; color: var(--ga-nuit); text-shadow: 0 1px 0 rgba(255, 244, 232, 0.85), 0 0 18px rgba(255, 236, 216, 0.8); transition: color 0.4s, text-shadow 0.4s; }
 .ga .ga-temple .est-pose h2 { color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.95), 0 0 8px rgba(8, 8, 30, 0.9), 0 0 22px rgba(8, 8, 30, 0.85), 0 0 44px rgba(8, 8, 30, 0.65); }
 
 .ga-temple__liste { list-style: none; margin: 0; padding: 0 0 120px; }
@@ -203,7 +203,7 @@
   .ga-temple__liste { padding: 0; }
   .est-pose .ga-temple__monde, .ga-temple__ciel--aube, .ga-temple__banc--aube { transition: none; }
   .ga-temple__titre { position: absolute; z-index: 1; top: clamp(120px, 19svh, 230px); left: 0; right: 0; min-height: 0; padding: 0; transition: opacity 0.4s; pointer-events: none; }
-  .ga .ga-temple h2, .ga .ga-temple .est-pose h2 { white-space: nowrap; text-wrap: nowrap; font-size: clamp(44px, 4.6vw, 128px); line-height: 1; }
+  .ga .ga-temple h2, .ga .ga-temple .est-pose h2 { white-space: nowrap; text-wrap: nowrap; font-size: clamp(34px, 3.2vw, 88px); line-height: 1; }
   /* pendant un métier, le titre laisse la place */
   [data-moment]:not([data-moment='-1']) .ga-temple__titre { opacity: 0; }
   .ga-metier { position: absolute; inset: 0; min-height: 0; padding-bottom: 7vh; --brume: 44%; opacity: 0; pointer-events: none; transition: opacity 0.22s; }
@@ -230,7 +230,7 @@
 /* ---------- 04, pour qui ----------
    Une page claire : le temple s'efface dans cette teinte, le chantier en sort. Rien par-dessus, rien derrière le texte. */
 .ga .ga-suite { position: relative; background: var(--ga-brume); color: var(--ga-nuit); }
-.ga .ga-suite h2 { font-size: clamp(38px, 5.6vw, 150px); line-height: 1.04; }
+.ga .ga-suite h2 { font-size: clamp(34px, 3.2vw, 96px); line-height: 1.04; }
 .ga-suite__cible { display: none; }
 .ga .ga-qui { padding: clamp(48px, 7vh, 100px) var(--ga-marge) clamp(70px, 11vh, 170px); }
 /* En économie de données la colonne est une image fixe : la partie suivante reste alors à sa place.
@@ -243,14 +243,14 @@
      contenu de son parent */
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite::before { content: ''; display: block; height: calc(var(--ecran) * 0.9 + var(--titre-haut)); }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite { padding-top: 0; background: linear-gradient(transparent calc(var(--ecran) * 1.9), var(--ga-brume) calc(var(--ecran) * 1.9)); }
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__tete { position: sticky; bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(38px, 5.6vw, 150px)); opacity: var(--entree, 1); }
+  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__tete { position: sticky; bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 96px)); opacity: var(--entree, 1); }
   .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite { background: linear-gradient(transparent calc(var(--ecran) * 1.2), var(--ga-brume) calc(var(--ecran) * 1.42)); }
   .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite__tete { bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 88px)); }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__corps { margin-top: calc(var(--ecran) * 0.05); pointer-events: auto; }
   .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__cible { display: block; position: absolute; top: calc(var(--ecran) * 0.9 + var(--titre-haut)); left: 0; }
 }
 .ga-qui__corps { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 160px); margin-top: clamp(44px, 9vh, 120px); padding-top: clamp(28px, 4.6vh, 60px); border-top: 1px solid rgba(26, 26, 46, 0.22); }
-.ga-qui__texte { display: grid; align-content: start; gap: 1em; max-width: 36em; font-size: clamp(18px, 0.9vw + 6px, 30px); line-height: 1.55; font-weight: 500; }
+.ga-qui__texte { display: grid; align-content: start; gap: 1em; max-width: 36em; font-size: clamp(16px, 0.45vw + 9px, 26px); line-height: 1.55; font-weight: 500; }
 .ga-qui__signature { scroll-margin-top: 112px; font-size: clamp(15px, 0.45vw + 9px, 21px); line-height: 1.55; font-weight: 500; }
 .ga .ga-qui__nom { font-family: var(--ga-serif); font-style: italic; font-weight: 500; font-size: clamp(27px, 2vw, 52px); line-height: 1.2; margin-bottom: 12px; }
 .ga-qui__signature .ga-lien { margin-top: 14px; }
@@ -302,7 +302,7 @@
   .ga-methode__scene { background: url('/agence/temple/chantier/fin.webp') 62% 50% / cover no-repeat; }
   .ga-chantier > *, .ga-methode__invite { display: none; }
 }
-.ga .ga-methode h3 { font-size: clamp(34px, 3.5vw, 78px); line-height: 1.1; }
+.ga .ga-methode h3 { font-size: clamp(30px, 3.1vw, 78px); line-height: 1.1; }
 .ga-methode h3::before { content: counter(etape); display: block; margin-bottom: 0.18em; font-size: 0.62em; font-style: italic; color: #ffd9b0; font-variant-numeric: lining-nums; }
 .ga-methode li .ga-texte { margin-top: 22px; color: #fff; }
 .ga-methode__duree { margin-top: 18px !important; font-size: clamp(16px, 0.3vw + 12px, 19px); color: #ecebf7; }
