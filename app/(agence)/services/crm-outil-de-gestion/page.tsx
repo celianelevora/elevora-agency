@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
 import { serviceSchema, breadcrumbSchema, faqSchema, metaPage } from '@/lib/seo';
 import Ouverture from '@/components/agence/service/Ouverture';
-import Constat from '@/components/agence/service/Constat';
+import Facade from '@/components/agence/crm/Facade';
 import EcranOutil from '@/components/agence/service/EcranOutil';
 import '@/components/agence/service/service.css';
+import '@/components/agence/lieux/lieux.css';
+import '@/components/agence/crm/crm.css';
 import { CONSTAT, OUVERTURE, QUESTIONS } from './textes';
 import CrmClient from './CrmClient';
 
@@ -39,9 +41,11 @@ export default function Page() {
         <Ouverture titre={OUVERTURE.titre} chapeau={OUVERTURE.chapeau} action={OUVERTURE.action} lien={OUVERTURE.lien} legende={OUVERTURE.legende}>
           <EcranOutil description={OUVERTURE.ecran} />
         </Ouverture>
-        <Constat id="pour-qui" {...CONSTAT} />
-        <CrmClient />
       </div>
+      <div className="li li--suite">
+        <Facade id="pour-qui" {...CONSTAT} />
+      </div>
+      <CrmClient />
     </>
   );
 }

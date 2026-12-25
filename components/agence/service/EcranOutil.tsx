@@ -1,5 +1,5 @@
 /**
- * Le grand visuel de la page CRM/ERP : l'outil d'un atelier, son menu à lui, et la même journée sur le téléphone.
+ * Le grand visuel de la page CRM/ERP : l'outil d'un atelier et son menu à lui.
  * Mêmes données fictives, mêmes icônes, même police et mêmes couleurs que les écrans du logiciel (lib/produit-demo.ts,
  * lib/produit-journee.ts). Dessiné par la page, à la taille exacte du cadre : net partout, visible dès l'arrivée, sans
  * script. Le menu reprend les six familles de modules citées plus bas dans la page.
@@ -93,20 +93,6 @@ export default function EcranOutil({ description }: { description: string }) {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-        <div className="eo__tel" aria-hidden="true">
-          <div className="eo-tel__ecran">
-            <p className="eo-tel__date">Mercredi 20 janvier</p>
-            <p className="eo-tel__titre">Ma journée</p>
-            {PASSAGES.slice(0, 2).map((p, i) => (
-              <div key={p.heure} className={`eo-tel__carte${i ? '' : ' est-ici'}`}>
-                <p><b>{p.heure}</b>{p.quoi}</p>
-                <strong>{p.client}</strong>
-                <small>{p.objet}</small>
-                {!i && <span>Commencer</span>}
-              </div>
-            ))}
           </div>
         </div>
       </div>
