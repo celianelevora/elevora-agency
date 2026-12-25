@@ -13,7 +13,9 @@
 .li section.ta-mur { overflow: clip; padding: calc(var(--li-air) + 6svh) var(--li-marge) calc(var(--li-image) * 0.16 + var(--li-air)); background: #dcd7e2; }
 .ta-mur__haut { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
 .ta-mur__sol { -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
-.li-fond.ta-mur__drap { left: calc(50% - var(--li-image) / 2); width: calc(var(--li-image) * 0.25); transform: none; }
+.li-fond.ta-mur__drap { left: calc(50% - var(--li-image) / 2); width: calc(var(--li-image) * 0.25); translate: none; }
+/* les deux lumières de la salle : le rose vient de gauche, le bleu de droite */
+.ta-mur::before { content: ''; position: absolute; z-index: -1; inset: 0; mix-blend-mode: multiply; background: linear-gradient(98deg, rgba(255, 196, 212, 0.62), rgba(255, 226, 234, 0) 42%, rgba(222, 234, 255, 0) 60%, rgba(188, 212, 250, 0.6)); -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
 .ta-mur__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(26px, 5.4svh, 60px); }
 /* un trait gravé dans la pierre : l'ombre, puis l'arête éclairée */
 .li a.ta-prix {
@@ -40,10 +42,18 @@
 .ta-mur__note strong { font-weight: 650; color: var(--li-nuit); }
 
 /* ---------- la nuit : un texte sous chaque arche, dans leur mesure exacte ---------- */
-.li section.ta-nuit { min-height: calc(var(--li-image) * 0.6363); padding: clamp(56px, calc(var(--li-image) * 0.06), 170px) 0 0; background: #0f1330; }
-.ta-nuit h2 { padding: 0 var(--li-marge); text-align: center; }
-.ta-nuit ul { position: absolute; top: calc(var(--li-image) * 0.262); left: 50%; display: grid; grid-template-columns: repeat(3, 1fr); width: calc(var(--li-image) * 0.8727); transform: translateX(-50%); }
-.ta-nuit li { display: grid; gap: clamp(8px, 1.4svh, 18px); justify-self: center; align-content: start; width: calc(var(--li-image) * 0.193); text-align: center; }
+.li section.ta-nuit { overflow: clip; padding: var(--li-air) var(--li-marge) calc(var(--li-image) * 0.3); background: #1e2050; }
+/* sous chaque corniche, son ombre : c'est elle qui fait passer du clair au sombre */
+.ta-nuit::after, .ta-draps::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--li-image) * 0.085); pointer-events: none; background: linear-gradient(rgba(7, 8, 32, 0.72), rgba(7, 8, 32, 0.34) 34%, rgba(7, 8, 32, 0)); }
+.ta-draps::after { background: linear-gradient(rgba(58, 48, 96, 0.42), rgba(58, 48, 96, 0.17) 34%, rgba(58, 48, 96, 0)); }
+.ta-nuit h2 { text-align: center; }
+.ta-nuit ul { display: grid; gap: clamp(26px, 4svh, 44px); max-width: 34em; margin: clamp(32px, 5svh, 56px) auto 0; }
+.ta-nuit li { display: grid; gap: clamp(8px, 1.4svh, 18px); align-content: start; text-align: center; }
+@media (min-width: 1180px) {
+  .li section.ta-nuit { --li-image: 100vw; min-height: 62.6vw; padding: clamp(56px, 5.6vw, 160px) 0 0; }
+  .ta-nuit ul { position: absolute; top: 26.4vw; left: 50%; grid-template-columns: repeat(3, 1fr); gap: 0; width: 81.6vw; max-width: none; margin: 0; translate: -50% 0; }
+  .ta-nuit li { justify-self: center; width: 16.6vw; }
+}
 .ta-nuit h3 { font-size: clamp(21px, 1.55vw, 40px); font-weight: 400; line-height: 1.2; }
 
 /* ---------- entre les draps ---------- */
@@ -55,16 +65,26 @@
 .ta-draps .li-texte a { color: var(--li-nuit); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* ---------- le sol, presque de l'eau ---------- */
-.li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.2); background: linear-gradient(#e2dfe8, var(--li-perle)); }
+.li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.12); background: linear-gradient(#e2dfe8, var(--li-perle)); }
 .ta-eau .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); mask-image: linear-gradient(transparent, #000 22%, #000 76%, transparent 99%); }
-.ta-eau__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
+.ta-eau__tete { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 18px clamp(36px, 6vw, 160px); margin-bottom: clamp(28px, 6svh, 70px); }
 .ta-eau ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(26px, 5svh, 60px) clamp(36px, 6vw, 160px); }
 
 @media (max-width: 767px) {
+  /* au téléphone, on se tient plus à gauche : la statue reste dans le cadre, sous le texte */
+  .li section.ta-voute { align-items: start; padding-top: calc(var(--li-entete) + 44px); }
+  .ta-voute .li-fond { left: calc(var(--li-image) * -0.02); translate: none; }
+  .ta-voute__texte { gap: 14px; }
+  .ta-mur .li-fond { left: calc(var(--li-image) * -0.12); translate: none; }
+  .li .ta-mur__drap { display: none; }
+  .li section.ta-draps { padding-inline: var(--li-marge); }
+  .ta-nuit .li-fond, .ta-draps .li-fond { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+  .ta-draps .li-fond { left: calc(var(--li-image) * -0.055); translate: none; }
   .ta-mur__tete, .ta-eau__tete, .ta-draps ul, .ta-eau ul { grid-template-columns: minmax(0, 1fr); }
   .li a.ta-prix { grid-template-columns: minmax(0, 1fr) 26px; row-gap: 10px; }
   .ta-prix__quoi { grid-column: 1 / -1; }
   .ta-prix__combien { justify-items: start; text-align: left; }
+  .ta-prix--grand .ta-prix__combien b { font-size: clamp(25px, 7.5vw, 44px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ta-fleche { transition: none; }

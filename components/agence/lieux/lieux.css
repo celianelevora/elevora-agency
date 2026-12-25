@@ -30,13 +30,13 @@
 .li-accent { font-style: italic; color: var(--li-framboise); }
 .li .li-sombre { --li-trait: rgba(255, 255, 255, 0.24); color: #fff; }
 .li-sombre .li-accent { color: #f3a9c6; }
-.li-sombre .li-texte { color: rgba(255, 255, 255, 0.9); }
 .li .li-sombre a:focus-visible { outline-color: #fff; }
 .li .li-texte { font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.6; font-weight: 500; color: var(--li-encre); text-wrap: pretty; }
+.li .li-sombre .li-texte { color: rgba(255, 255, 255, 0.94); }
 .li a:focus-visible { outline: 3px solid var(--li-bleu); outline-offset: 5px; border-radius: 4px; }
 
 /* une image de lieu : posée derrière la pièce, à l'échelle de la page, jamais étirée */
-.li-fond { position: absolute; z-index: -1; left: 50%; width: var(--li-image); max-width: none; height: auto; transform: translateX(-50%); pointer-events: none; }
+.li-fond { position: absolute; z-index: -1; left: 50%; width: var(--li-image); max-width: none; height: auto; translate: -50% 0; pointer-events: none; }
 .li-fond--haut { top: 0; }
 .li-fond--bas { bottom: 0; }
 
@@ -45,6 +45,6 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .li-loin { animation: li-loin linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-    @keyframes li-loin { to { transform: translate(-50%, 9svh); } }
+    @keyframes li-loin { to { transform: translateY(9svh); } }
   }
 }
