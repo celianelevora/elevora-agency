@@ -18,7 +18,7 @@ interface Props {
 export default function Fond({ src, largeur, hauteur, bord = 'haut', tailles = [], vite, className = '' }: Props) {
   const srcSet = [...tailles.map((l) => `${src.replace(/\.webp$/, `-${l}.webp`)} ${l}w`), `${src} ${largeur}w`].join(', ');
   return (
-    <picture>
+    <picture className="li-cadre">
       <img
         className={`li-fond li-fond--${bord} ${className}`} alt="" aria-hidden="true" decoding="async"
         src={src} srcSet={tailles.length ? srcSet : undefined} sizes={tailles.length ? 'max(100vw, 150vh)' : undefined}
