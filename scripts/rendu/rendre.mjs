@@ -51,6 +51,15 @@ const TACHES = {
   'banc-aube': { scene: 'banc', aube: 1, exposition: 0.78, largeur: 3840, hauteur: 540, echantillons: 14, camera: partie(TEMPLE, -0.5, 0.5, 2, 0.5), vers: 'public/agence/temple/banc-aube.webp', qualite: 82 },
 };
 
+// la fin du jour : la pierre des questions, la mer de nuages, le temple au loin
+const MER_CAM = { pos: [0, 3.2, 0], avant: [0, 0, -1], droite: [1, 0, 0], haut: [0, 1, 0], demi: [0.62, 0.62 * (9 / 16)], decalage: [0, 0] };
+TACHES.pierre = { scene: 'pierre', exposition: 0.82, largeur: 2048, hauteur: 1280, echantillons: 16, camera: MER_CAM, vers: 'public/agence/temple/pierre.webp', qualite: 74 };
+for (const [n, aube, exposition] of [['soir', 1, 0.68], ['nuit', 0, 0.86]]) {
+  TACHES['mer-' + n] = { scene: 'mer', aube, exposition, largeur: 2560, hauteur: 1440, echantillons: 10, camera: MER_CAM, vers: 'public/agence/temple/mer-' + n + '.webp', qualite: 80 };
+}
+TACHES['loin-soir'] = temple(1, 0.62, { scene: 'soir', largeur: 2560, hauteur: 1440, echantillons: 40, camera: TEMPLE, vers: 'public/agence/temple/loin-soir.webp' });
+TACHES['loin-nuit'] = temple(0, 1.15, { scene: 'soir', largeur: 2560, hauteur: 1440, echantillons: 40, camera: TEMPLE, vers: 'public/agence/temple/loin-nuit.webp' });
+
 // les états du chantier (ce qui est présent)
 const chantier = (defines, reste) => temple(1, 0.62, { scene: "chantier", largeur: 1920, hauteur: 1080, echantillons: 32, camera: CHANTIER, defines: { POSES: 0, ...defines }, vers: "scripts/rendu/sources/chantier-essai.webp", qualite: 92, ...reste });
 TACHES["chantier-essai"] = chantier({ POSES: 1, SUSPENDU: 1, HAUT: "4.55", ATTENTE: 1, OUTILS: 1, TRACE: 1 });

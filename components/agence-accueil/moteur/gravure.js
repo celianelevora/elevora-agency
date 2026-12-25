@@ -43,7 +43,7 @@ void main(){
 const LUMIERE = `#version 300 es
 precision highp float; out vec4 c;
 uniform sampler2D u_marbre,u_creux; uniform vec2 u_ecran,u_foyer; uniform vec4 u_boite; uniform float u_ech,u_haut,u_ombre,u_nuit;
-uniform vec3 u_encre,u_accent,u_teinte;
+uniform vec3 u_encre,u_accent,u_teinte,u_jour;
 uniform float u_joints[8]; uniform int u_nj;
 vec4 creux(vec2 p){ vec2 u=(p-u_boite.xy)/u_boite.zw; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return vec4(0.); return textureLod(u_creux,u,0.); }
 void main(){
@@ -76,7 +76,7 @@ void main(){
   pierre=mix(pierre,pigment,dedans*.93);
   pierre*=1.-.30*jt;
   float amb=mix(.80,.30,u_nuit), force=mix(.29,1.25,u_nuit);
-  vec3 lum=vec3(amb)*mix(vec3(.985,.985,1.02),vec3(.82,.86,1.12),u_nuit)+u_teinte*force*jour*voile*halo*mix(mix(.78,1.,ombre),1.,u_nuit);
+  vec3 lum=vec3(amb)*mix(u_jour,vec3(.82,.86,1.12),u_nuit)+u_teinte*force*jour*voile*halo*mix(mix(.78,1.,ombre),1.,u_nuit);
   lum*=mix(mix(.965,1.,ombre),1.,u_nuit);
   // la lumière accroche la pente éclairée des lettres
   vec3 col=pierre*lum+dedans*mix(vec3(.13,.13,.17),vec3(.30,.28,.34),u_nuit)*pow(jour,3.)*voile*halo*smoothstep(.15,.9,length(pente));
@@ -203,7 +203,7 @@ const rvb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
  * Pose la paroi dans `section` : la toile couvre `hote`, les textes gravés sont les `[data-grave]` de la section.
  * `nuit` : marbre sombre. `suivre` : la lumière suit la souris (faux en mouvement réduit).
  */
-export function poserParoi({ section, hote, suivre = true, nuit = false, joints = () => /** @type {number[]} */ ([]), surPret = () => {}, surPerte = () => {} }) {
+export function poserParoi({ section, hote, suivre = true, nuit = false, dore = false, joints = () => /** @type {number[]} */ ([]), surPret = () => {}, surPerte = () => {} }) {
   const toile = document.createElement('canvas');
   toile.setAttribute('aria-hidden', 'true');
   const gl = toile.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
@@ -274,8 +274,8 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, joints 
     gl.useProgram(pm.p);
     gl.uniform2f(pm.u.u_pos, 300, 900);
     gl.uniform1f(pm.u.u_ech, ech);
-    gl.uniform3fv(pm.u.u_fond, nuit ? rvb('#2E2E4A').map((c) => c * 0.62) : rvb('#E9E6ED').map((c) => c * 1.03));
-    gl.uniform3fv(pm.u.u_veine, nuit ? rvb('#B8B8B8').map((c) => c * 0.62) : [0.6, 0.6, 0.7]);
+    gl.uniform3fv(pm.u.u_fond, nuit ? rvb('#2E2E4A').map((c) => c * 0.62) : rvb(dore ? '#ECDFC8' : '#E9E6ED').map((c) => c * 1.03));
+    gl.uniform3fv(pm.u.u_veine, nuit ? rvb('#B8B8B8').map((c) => c * 0.62) : dore ? [0.7, 0.55, 0.39] : [0.6, 0.6, 0.7]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -358,7 +358,8 @@ export function poserParoi({ section, hote, suivre = true, nuit = false, joints 
     gl.uniform1f(u.u_nuit, nuit ? 1 : 0);
     gl.uniform3fv(u.u_encre, nuit ? rvb('#E9E6ED') : [0.17, 0.17, 0.28]);
     gl.uniform3fv(u.u_accent, nuit ? rvb('#E8527E') : [0.72, 0.1, 0.35]);
-    gl.uniform3fv(u.u_teinte, nuit ? [1, 0.97, 1] : [1.02, 1, 0.985]);
+    gl.uniform3fv(u.u_teinte, nuit ? [1, 0.97, 1] : dore ? [1.12, 0.98, 0.78] : [1.02, 1, 0.985]);
+    gl.uniform3fv(u.u_jour, dore ? [1.02, 0.975, 0.91] : [0.985, 0.985, 1.02]);
     gl.uniform1i(u.u_nj, traits.length);
     if (traits.length) gl.uniform1fv(u.u_joints, traits);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

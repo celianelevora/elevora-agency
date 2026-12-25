@@ -532,7 +532,104 @@ const CHANTIER = enPierre(CHANTIER_FORMES + TEMPLE.match(/\/\/ toutes les colonn
   .replace('SOLEIL=normalize(vec3(.86,.27,.43))', 'SOLEIL=normalize(vec3(.72,.46,.52))')
   .replace('vec3(6.2,3.5,1.55)', '\n#ifdef CHAUD\n    vec3(8.4,4.5,1.6)\n#else\n    vec3(6.3,4.0,2.15)\n#endif\n    ');
 
-const FRAGMENTS = { cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC, parvis: PARVIS, bloc: BLOC, chantier: CHANTIER };
+/* ---------- la fin du jour (parties « questions » et « votre projet ») ----------
+   La face d'une grande pierre sous une lumière rasante ; la mer de nuages du soir et de la nuit ; le temple vu
+   du large, sa colonne rebâtie debout. */
+const PIERRE = COMMUN + `
+float haut(vec2 q){ vec3 p=vec3(q,0.);
+  float h=.034*(fbm(p*.9)-.5)+.014*(fbm(p*3.7+5.)-.5);
+  h-=.015*smoothstep(.70,.95,bruit(vec3(mat2(.8,.6,-.6,.8)*q*9.+3.,bruit(p*5.)*2.)))*smoothstep(.45,.72,fbm(p*1.6+7.));
+  h-=.004*smoothstep(.72,.90,fbm(p*14.));
+  // les coups de ciseau, en petits traits de biais
+  h+=.006*(fbm(vec3(q.x*3.+q.y*11.,q.y*2.3-q.x*.7,5.))-.5);
+  h+=.0014*fbm(p*41.);
+  return h; }
+void main(){
+  demarrer(); vec2 q=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5)/uRes.y*4.2;
+  float e=.0028; float h=haut(q);
+  vec3 n=normalize(vec3(haut(q-vec2(e,0))-haut(q+vec2(e,0)), haut(q-vec2(0,e))-haut(q+vec2(0,e)), 2.*e));
+  vec3 L=disque(normalize(vec3(-.72,.52,.34)),.04);
+  float ombre=1.; for(int i=1;i<uN*4;i++){ float t=float(i)*float(i)*.00075; if(haut(q+L.xy*t)>h+L.z*t){ ombre=.28; break; } }
+  vec3 p=vec3(q,0.);
+  vec3 c=vec3(.66,.585,.475)*(.86+.28*fbm(p*1.15));
+  c=mix(c,vec3(.60,.42,.23),smoothstep(.48,.72,fbm(p*.5+11.))*.45);
+  c=mix(c,vec3(.33,.31,.29),smoothstep(.62,.78,fbm(p*1.7+3.))*.35);
+  float t=fbm(p*.8);
+  float veine=pow(1.-abs(sin(dot(p,vec3(.9,1.7,.7))*2.3+t*9.)),14.)*.7+pow(1.-abs(sin(dot(p,vec3(-1.6,1.1,.3))*6.1+fbm(p*2.6)*9.)),22.)*.45;
+  c=mix(c,c*vec3(.60,.58,.62),clamp(veine*smoothstep(.34,.66,fbm(p*.9+4.)),0.,1.));
+  c*=(.90+.20*bruit(vec3(q*27.,0.)))*(.93+.14*bruit(vec3(q*71.,3.)));
+  vec3 col=c*(max(dot(n,L),0.)*ombre*vec3(1.85,1.42,.92)+vec3(.34,.31,.33)*(.55+.45*n.z));
+  ecrire(col,1.); }`;
+
+/* la mer de nuages, vue d'un peu plus haut : le couchant puis la nuit. uAube=1 le soir, 0 la nuit. */
+const MER = COMMUN + `
+const vec3 COUCHANT=normalize(vec3(-.40,.045,-.92)), ASTRE_NUIT=normalize(vec3(-.45,.34,-.82));
+vec3 ciel(vec3 d){
+  float h=max(d.y,0.);
+  vec3 dh=normalize(vec3(d.x,0,d.z)+1e-4);
+  if(uAube>.5){
+    float cote=max(dot(dh,normalize(vec3(COUCHANT.x,0,COUCHANT.z))),0.);
+    vec3 horizon=mix(vec3(.62,.30,.42),vec3(1.75,.80,.26),pow(cote,3.));
+    vec3 c=mix(horizon,vec3(.70,.32,.40),smoothstep(.01,.09,h));
+    c=mix(c,vec3(.23,.14,.38),smoothstep(.06,.19,h));
+    c=mix(c,vec3(.028,.035,.14),smoothstep(.17,.42,h));
+    float s=max(dot(d,COUCHANT),0.);
+    c+=vec3(3.6,1.8,.55)*pow(s,380.)+vec3(.85,.38,.14)*pow(s,26.);
+    // de longs voiles de nuages hauts, pris par le dessous
+    float v=fbm(vec3(d.x*3.2,d.y*26.,d.z*3.2)+vec3(3.,1.,7.));
+    float voile=smoothstep(.54,.78,v)*smoothstep(.03,.10,h)*(1.-smoothstep(.16,.30,h));
+    c=mix(c,mix(vec3(.50,.20,.34),vec3(2.0,.82,.34),pow(cote,2.)),voile*.75);
+    return c; }
+  vec3 c=mix(vec3(.052,.076,.20),vec3(.020,.028,.098),smoothstep(0.,.14,h));
+  c=mix(c,vec3(.0045,.007,.030),smoothstep(.12,.45,h));
+  float s=max(dot(d,ASTRE_NUIT),0.); c+=vec3(.10,.15,.30)*pow(s,30.)+vec3(.05,.07,.13)*pow(s,6.);
+  // les étoiles : rares, de tailles inégales
+  vec3 g=d*260.; vec3 i=floor(g); float a=h3(i);
+  if(a>.9925 && d.y>.02){ vec3 f=g-i-.5-.5*(vec3(h3(i+1.),h3(i+2.),h3(i+3.))-.5); float r=length(f);
+    c+=mix(vec3(.75,.82,1.),vec3(1.,.9,.78),h3(i+9.))*smoothstep(.42,.05,r)*(.25+2.2*pow(h3(i+4.),6.))*smoothstep(.02,.12,h); }
+  return c; }
+float dens(vec3 p){
+  if(p.y>.9||p.y<-2.4) return 0.;
+  vec3 q=p*vec3(.30,.55,.30);
+  float grande=fbm(p*.055+vec3(19.,0.,4.));
+  float n=fbm(q+fbm(q*.7)*.9)+.34*fbm(q*2.9+3.)-.17;
+  float seuil=.53+p.y*.20-(grande-.5)*.75;
+  return clamp((n-seuil)*4.2,0.,1.); }
+void main(){
+  demarrer(); vec3 o,d; rayon(o,d);
+  vec3 L=uAube>.5?normalize(vec3(-.42,.15,-.89)):ASTRE_NUIT;
+  vec3 fond=ciel(d);
+  if(d.y>-.001){ ecrire(fond,1.); return; }
+  vec3 clair=uAube>.5?vec3(2.1,.88,.42):vec3(.080,.118,.28), sombre=uAube>.5?vec3(.095,.060,.205):vec3(.006,.010,.032);
+  float t=(.9-o.y)/d.y; t+=rnd()*max(.14,t*.014); float acc=0., loin=0.; vec3 cc=vec3(0);
+  for(int i=0;i<uM;i++){
+    vec3 p=o+d*t; if(acc>.985||p.y<-2.4||t>240.) break;
+    float pas=max(.13,t*.016);
+    float x=dens(p);
+    if(x>0.){ float l=dens(p+L*.35), l2=dens(p+L*1.1), l3=dens(p+vec3(0.,.5,0.));
+      float e=exp(-1.9*l-1.4*l2-1.0*l3);
+      float a=(1.-acc)*clamp(x*pas*2.4,0.,1.);
+      vec3 s=mix(sombre,clair,e*(.30+.70*smoothstep(-1.7,.5,p.y)));
+      cc+=a*s; loin+=a*t; acc+=a; }
+    t+=pas; }
+  // sous la nappe, le creux d'ombre ; au loin, les nuages se fondent dans l'air de l'horizon
+  float dist=acc>.01?loin/acc:t;
+  vec3 col=cc+(1.-acc)*sombre*1.15;
+  vec3 air=ciel(normalize(vec3(d.x,.002,d.z)));
+  col=mix(col,air,1.-exp(-max(dist-14.,0.)*.016));
+  col=mix(col,air,smoothstep(-.035,-.001,d.y));
+  ecrire(min(col,vec3(7)),1.);
+}`;
+
+/* le temple vu du large : la même ruine, la colonne rompue rebâtie et coiffée, plus claire que les anciennes */
+const SOIR = TEMPLE
+  .replace('ESSAI(vec4(-12.55,-.3,.80,2.5),9.,1.)', 'ESSAI(vec4(-12.55,-.3,.82,0.),9.,1.)')
+  .replace("// le pied plus sombre, humide", "// la colonne neuve : sans patine\n  if(p.x<-11.3 && m<1.5 && p.y>0.) c=mix(c,vec3(.66,.585,.47)*(.86+.28*fbm(p*1.6)),.55);\n  // le pied plus sombre, humide")
+  .replace('SOLEIL=normalize(vec3(.86,.27,.43))', 'SOLEIL=normalize(vec3(-.84,.19,.50))')
+  .replace('vec3(6.2,3.5,1.55)', 'vec3(7.4,3.2,1.35)')
+  .replace('vec3(.52,.44,.56):vec3(.030,.052,.130),mh>4.5?.30:0.', 'vec3(.46,.24,.40):vec3(.030,.052,.130),mh>4.5?.34:.06');
+
+const FRAGMENTS = { pierre: PIERRE, mer: MER, soir: SOIR, cloche: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC, parvis: PARVIS, bloc: BLOC, chantier: CHANTIER };
 
 /** La fiche, dessinée à plat puis posée sur la carte (mêmes mots qu'avant). */
 function fiche() {

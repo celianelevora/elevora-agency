@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { calme, sansRelief, useApproche } from './outils';
 
 /** Une paroi de marbre (24/12/2026) : les titres `data-grave` de `children` y sont creusés (moteur/gravure.js). */
-export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section', inscription }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div'; inscription?: string }) {
+export default function Paroi({ children, className = '', id, titre, balise: Balise = 'section', inscription, ton }: { children: ReactNode; className?: string; id?: string; titre?: string; balise?: 'section' | 'div'; inscription?: string; ton?: 'dore' }) {
   const section = useRef<HTMLElement & HTMLDivElement>(null);
   const hote = useRef<HTMLDivElement>(null);
   // un texte gravé qui change (le socle) se regrave sans refaire la pierre
@@ -20,6 +20,7 @@ export default function Paroi({ children, className = '', id, titre, balise: Bal
       section: el,
       hote: hote.current,
       suivre: !calme(),
+      dore: ton === 'dore',
       joints: () => {
         const o = el.getBoundingClientRect().top;
         return [...el.querySelectorAll<HTMLElement>('[data-joint]')].map((e) => Math.round(e.getBoundingClientRect().top - o));

@@ -12,7 +12,7 @@ const ENGAGEMENTS = [
 /** 06, pourquoi Elevora : une stèle, six lignes, rien qui bouge que la lumière. */
 export default function Engagements() {
   return (
-    <Paroi className="ga-stele" id="engagements" titre="ga-stele-titre">
+    <Paroi ton="dore" className="ga-stele" id="engagements" titre="ga-stele-titre">
       <h2 id="ga-stele-titre" data-grave="">
         Ce que nous promettons <br />
         est gravé.

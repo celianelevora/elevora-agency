@@ -9,6 +9,7 @@ export async function deriver(nom, fichier, qualite) {
   const dossier = path.dirname(fichier);
   const { width: l, height: h } = await sharp(fichier).metadata();
   const webp = { quality: qualite, alphaQuality: 92, effort: 5 };
+  if (/^(loin-soir|loin-nuit|mer-soir|mer-nuit)$/.test(nom)) await sharp(fichier).resize(Math.round(l / 2)).webp(webp).toFile(path.join(dossier, nom + '-1280.webp'));
   if (/^(temple-nuit|banc-nuit|banc-aube)$/.test(nom)) await sharp(fichier).resize(Math.round(l / 2)).webp(webp).toFile(path.join(dossier, nom + '-1920.webp'));
   if (nom !== 'temple-aube') return;
   const bornes = [0, 0.318, 0.5, 0.682, 1], f = 0.025;

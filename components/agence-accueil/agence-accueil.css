@@ -5,6 +5,7 @@
    ============================================================ */
 .ga {
   --ga-perle: #e9e6ed;
+  --ga-ivoire: #ebdfca;
   --ga-nuit: #1a1a2e;
   --ga-nuit-f: #0d0d1a;
   --ga-nuit-c: #2e2e4a;
@@ -46,6 +47,8 @@
 
 /* ---------- la paroi gravée ---------- */
 .ga-paroi { position: relative; isolation: isolate; overflow: hidden; background: var(--ga-perle); }
+.ga .ga-paroi.ga-stele { background: var(--ga-ivoire); }
+.ga .ga-paroi.ga-stele::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 18vh; height: 18svh; background: linear-gradient(rgba(235, 223, 202, 0), var(--ga-ivoire)); pointer-events: none; }
 .ga-paroi__pierre { position: absolute; inset: 0; z-index: -1; }
 .ga-paroi__pierre canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s linear; }
 .est-gravee .ga-paroi__pierre canvas { opacity: 1; }
@@ -271,7 +274,7 @@
    Le chantier de la colonne (Chantier.tsx) : au même endroit que le temple, le matin venu. Depuis la statue, le ciel
    monte par fondu derrière un banc de nuages ; en bas, les nuages rendent la main au marbre. */
 .ga .ga-methode { --seuil: 30svh; --ciel: rgba(17, 30, 92, 0.9); position: relative; isolation: isolate; padding: 0; background: none; }
-.ga .ga-methode::after { content: ''; position: absolute; z-index: 0; inset: auto 0 0; height: 26vh; height: 26svh; background: linear-gradient(rgba(237, 235, 242, 0), var(--ga-perle)); pointer-events: none; }
+.ga .ga-methode::after { content: ''; position: absolute; z-index: 0; inset: auto 0 0; height: 26vh; height: 26svh; background: linear-gradient(rgba(236, 224, 202, 0), var(--ga-ivoire)); pointer-events: none; }
 .ga-methode__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .ga-chantier { background: #24479c; -webkit-mask-image: linear-gradient(transparent, #000 var(--joint, 0px)); mask-image: linear-gradient(transparent, #000 var(--joint, 0px)); }
 .ga-chantier__ciel, .ga-chantier__ciel img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -294,7 +297,7 @@
 @media (max-width: 767px) { .ga-methode__seuil { left: -120%; width: 340%; } }
 /* le marbre qui suit reprend la teinte des nuages avant de montrer son grain : pas de trait entre les deux */
 .ga #methode + #pourquoi .ga-stele .ga-paroi__pierre { z-index: -2; }
-.ga #methode + #pourquoi .ga-stele::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 22vh; background: linear-gradient(var(--ga-perle), rgba(233, 230, 237, 0)); pointer-events: none; }
+.ga #methode + #pourquoi .ga-stele::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 22vh; background: linear-gradient(var(--ga-ivoire), rgba(235, 223, 202, 0)); pointer-events: none; }
 .ga #pour-qui + #methode .ga-methode { margin-top: calc(var(--seuil) * -1); }
 .ga #pour-qui + #methode .ga-methode.est-peinte { margin-top: 0; }
 .ga-methode__textes { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100lvh; padding: 0 var(--ga-marge); pointer-events: none; text-shadow: 0 1px 2px rgba(8, 12, 48, 0.75), 0 0 18px rgba(8, 12, 48, 0.55); }
@@ -348,33 +351,68 @@
 .ga .ga-stele h3 { font-size: clamp(27px, 2.05vw, 48px); line-height: 1.15; font-weight: 400; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
 .ga-stele .ga-texte { margin-top: 14px; max-width: 38rem; }
 
-/* ---------- 07, les questions ---------- */
-.ga .ga-questions { padding: clamp(110px, 16vh, 190px) var(--ga-marge) clamp(110px, 15vh, 180px); overflow: hidden; background: var(--ga-perle); isolation: isolate; }
-.ga-questions__corps { max-width: min(62vw, 1400px); }
-.ga-questions__liste { margin-top: clamp(40px, 7vh, 84px); }
-.ga-questions details { border-top: 1px solid rgba(46, 46, 74, 0.24); }
-.ga-questions details:last-child { border-bottom: 1px solid rgba(46, 46, 74, 0.24); }
-.ga-questions summary { display: flex; align-items: baseline; justify-content: space-between; gap: 28px; padding: clamp(18px, 2.5vh, 28px) 0; cursor: pointer; list-style: none; }
+/* ---------- 07, les questions : le mur du temple, en fin d'après-midi ---------- */
+.ga .ga-questions { --joint: clamp(5px, 0.45vw, 10px); display: grid; grid-template-columns: minmax(0, 1fr) min(30vw, 560px); gap: var(--joint); padding: clamp(40px, 6vh, 80px) var(--joint) clamp(60px, 9vh, 120px); overflow: hidden; isolation: isolate; interpolate-size: allow-keywords;
+  background: linear-gradient(rgba(74, 48, 32, 0) calc(100% - 180px), #4a3020 calc(100% - 4px)), linear-gradient(rgba(74, 48, 24, 0.66), rgba(58, 36, 18, 0.72)), url('/agence/temple/pierre.webp') 0 0 / 1400px auto, #6d5134; }
+/* la lumière basse : elle vient de la gauche, et la colonnade y couche ses ombres */
+.ga-questions::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 220px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 220px), transparent calc(100% - 20px));
+  background: linear-gradient(104deg, rgba(255, 214, 140, 0) 30%, rgba(214, 150, 96, 0.34) 100%), repeating-linear-gradient(112deg, rgba(150, 96, 70, 0) 0 250px, rgba(150, 96, 70, 0.2) 300px 400px, rgba(150, 96, 70, 0) 450px 620px); }
+/* le haut se fond dans le marbre d'où l'on vient, le bas dans le soir qui suit */
+.ga-questions::before { content: ''; position: absolute; z-index: 4; inset: 0 0 auto; height: clamp(180px, 30vh, 340px); pointer-events: none; background: linear-gradient(var(--ga-ivoire) 6%, rgba(235, 223, 202, 0.88) 24%, rgba(235, 223, 202, 0.45) 56%, rgba(235, 223, 202, 0)); }
+.ga-questions__corps { display: flex; flex-direction: column; gap: var(--joint); min-width: 0; }
+.ga-mur__rang--haut { height: clamp(96px, 15vh, 180px); }
+.ga-mur__rang--haut .ga-bloc { order: 0; }
+.ga-mur__rang--haut .ga-bloc:first-child { flex: 0 0 38%; }
+.ga-mur__rang--haut .ga-bloc:last-child { flex: 1; --px: -420px; }
+.ga-mur__rang { display: flex; gap: var(--joint); }
+.ga-bloc { flex: 0 0 var(--bloc, 6%); }
+/* les blocs muets changent de place et de largeur d'une assise à l'autre, comme dans un vrai mur */
+.ga-questions__liste { display: contents; }
+.ga-mur__rang:nth-child(odd) .ga-bloc { order: -1; }
+.ga-mur__rang:nth-child(1) { --bloc: 9%; }
+.ga-questions__liste .ga-mur__rang:nth-child(2n) { --bloc: 4%; }
+.ga-questions__liste .ga-mur__rang:nth-child(3n) { --bloc: 13%; }
+.ga-questions__liste .ga-mur__rang:nth-child(5n) { --bloc: 8%; }
+.ga-dalle, .ga-bloc { position: relative; isolation: isolate; background: url('/agence/temple/pierre.webp') var(--px, 0) var(--py, 0) / 1400px auto, #cfb893;
+  box-shadow: inset 2px 2px 0 rgba(255, 244, 222, 0.8), inset -2px -3px 2px rgba(96, 62, 30, 0.5), 0 3px 5px rgba(36, 20, 6, 0.45); }
+.ga-bloc { filter: brightness(0.9) saturate(1.05); }
+.ga-mur__rang:nth-child(3n + 1) > * { --px: -310px; --py: -140px; }
+.ga-mur__rang:nth-child(3n + 2) > * { --px: -760px; --py: -420px; }
+.ga-mur__rang:nth-child(3n) > * { --px: -120px; --py: -660px; }
+.ga-mur__rang > .ga-bloc { background-position: calc(var(--px, 0px) - 540px) calc(var(--py, 0px) - 260px); }
+.ga-dalle { flex: 1; min-width: 0; margin: 0; }
+.ga-dalle--linteau { padding: clamp(30px, 5.5vh, 64px) var(--ga-marge) clamp(30px, 5vh, 58px) calc(var(--ga-marge) * 0.6); }
+.ga .ga-questions h2 { color: var(--ga-nuit); text-shadow: 0 1px 0 rgba(255, 246, 226, 0.85), 0 -1px 0 rgba(84, 54, 26, 0.35); }
+/* la dalle ouverte se dégage du mur et prend le soleil : seules l'opacité et la position bougent */
+.ga-questions details { transition: transform 0.45s var(--ga-doux); }
+.ga-questions details::before, .ga-questions details::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s var(--ga-doux); }
+.ga-questions details::before { background: radial-gradient(120% 130% at 8% 0%, rgba(255, 250, 232, 0.96), rgba(255, 236, 196, 0.82) 45%, rgba(255, 220, 160, 0.42)); }
+.ga-questions details::after { box-shadow: 0 0 0 1px rgba(255, 238, 200, 0.8), 0 22px 34px -10px rgba(34, 18, 4, 0.75), 0 0 60px rgba(255, 196, 112, 0.45); }
+.ga-questions details:hover::before { opacity: 0.34; }
+.ga-questions details[open] { z-index: 3; transform: translate(-3px, -5px) scale(1.006); }
+.ga-questions details[open]::before, .ga-questions details[open]::after { opacity: 1; }
+.ga-questions summary { display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: clamp(72px, 10.5vh, 116px); padding: 16px clamp(22px, 2.6vw, 52px); cursor: pointer; list-style: none; }
 .ga-questions summary::-webkit-details-marker { display: none; }
-.ga .ga-questions h3 { font-size: clamp(22px, 1.5vw, 34px); line-height: 1.25; font-weight: 400; transition: color 0.25s; }
+.ga .ga-questions h3 { font-size: clamp(22px, 1.6vw, 36px); line-height: 1.25; font-weight: 400; color: var(--ga-nuit); text-shadow: 0 1px 0 rgba(255, 246, 226, 0.8), 0 -1px 0 rgba(84, 54, 26, 0.3); }
 .ga-questions h3 span { white-space: nowrap; }
-.ga .ga-questions summary:hover h3 { color: var(--ga-bleu); }
-.ga-questions summary:focus-visible { outline: 3px solid var(--ga-bleu); outline-offset: 4px; }
-.ga-questions summary i { position: relative; flex: none; width: 18px; height: 18px; align-self: center; }
+.ga-questions summary:focus-visible { outline: 3px solid var(--ga-nuit); outline-offset: -8px; }
+.ga-questions summary i { position: relative; flex: none; width: 18px; height: 18px; color: var(--ga-nuit); }
 .ga-questions summary i::before, .ga-questions summary i::after { content: ''; position: absolute; inset: 8px 0 auto; height: 1.5px; background: currentColor; transition: transform 0.35s var(--ga-doux); }
 .ga-questions summary i::after { transform: rotate(90deg); }
 .ga-questions details[open] summary i::after { transform: rotate(0); }
-.ga-questions details .ga-texte { max-width: 46rem; padding-bottom: clamp(24px, 3.6vh, 40px); }
+.ga-questions details .ga-texte { max-width: 52rem; padding: 0 clamp(22px, 2.6vw, 52px) clamp(24px, 3.6vh, 40px); color: #2b1f1a; }
 .ga-questions details::details-content { height: 0; opacity: 0; overflow: clip; transition: height 0.4s var(--ga-doux), opacity 0.3s, content-visibility 0.4s allow-discrete; }
-.ga-questions { interpolate-size: allow-keywords; }
 .ga-questions details[open]::details-content { height: auto; opacity: 1; }
-.ga-questions__suite { margin-top: 36px !important; }
+.ga .ga-questions__suite { padding: clamp(24px, 3.6vh, 40px) clamp(22px, 2.6vw, 52px); color: var(--ga-nuit); }
 .ga-questions__suite .ga-lien { margin-left: 8px; }
-/* 760 points de large : au plus 606 px, un point d'image par point d'écran à 125 % */
-.ga-questions__statue { position: absolute; z-index: -1; right: 0; top: clamp(40px, 8vh, 90px); width: min(606px, 32vw); aspect-ratio: 760 / 2000; background: url('/agence/statue-questions.webp') 100% 0 / 100% auto no-repeat; }
+/* la niche : un renfoncement d'ombre dans le mur, la statue dedans */
+.ga-questions__niche { position: relative; margin-top: clamp(96px, 15vh, 180px); overflow: hidden; background: linear-gradient(108deg, rgba(44, 26, 14, 0.9), rgba(120, 82, 46, 0.55) 58%, rgba(196, 148, 92, 0.6)), url('/agence/temple/pierre.webp') -600px -300px / 1400px auto, #6d5134; box-shadow: inset 14px 18px 40px rgba(20, 10, 2, 0.75), inset -2px -2px 0 rgba(255, 232, 190, 0.55); }
+/* 760 points de large : au plus 560 px, un point d'image par point d'écran à 125 % */
+.ga-questions__statue { position: absolute; right: 0; bottom: 0; width: min(100%, 560px); aspect-ratio: 760 / 2000; max-height: 96%; background: url('/agence/statue-questions.webp') 100% 100% / auto 100% no-repeat; filter: sepia(0.5) saturate(0.95) brightness(0.98) drop-shadow(18px 10px 18px rgba(24, 12, 2, 0.55)); }
 /* une lueur descend sur le marbre, puis se repose */
-.ga-questions__statue span { position: absolute; inset: 0; overflow: hidden; mix-blend-mode: soft-light; -webkit-mask: url('/agence/statue-questions.webp') 100% 0 / 100% auto no-repeat; mask: url('/agence/statue-questions.webp') 100% 0 / 100% auto no-repeat; }
-.ga-questions__statue span::before { content: ''; position: absolute; inset: -40% 0 auto; height: 40%; background: linear-gradient(172deg, rgba(255, 255, 255, 0) 5%, rgba(255, 238, 246, 0.95) 45%, rgba(190, 214, 255, 0.9) 60%, rgba(255, 255, 255, 0) 95%); animation: ga-lueur 13s linear infinite paused; }
+.ga-questions__statue span { position: absolute; inset: 0; overflow: hidden; mix-blend-mode: soft-light; -webkit-mask: url('/agence/statue-questions.webp') 100% 100% / auto 100% no-repeat; mask: url('/agence/statue-questions.webp') 100% 100% / auto 100% no-repeat; }
+.ga-questions__statue span::before { content: ''; position: absolute; inset: -40% 0 auto; height: 40%; background: linear-gradient(172deg, rgba(255, 255, 255, 0) 5%, rgba(255, 236, 190, 0.95) 45%, rgba(255, 190, 130, 0.9) 60%, rgba(255, 255, 255, 0) 95%); animation: ga-lueur 13s linear infinite paused; }
 .ga-questions__statue.est-vue span::before { animation-play-state: running; }
 @keyframes ga-lueur { from { transform: translateY(0); } 58%, to { transform: translateY(360%); } }
 
@@ -404,12 +442,15 @@
 .ga-bouton:active { transform: translateY(1px); }
 
 @media (max-width: 1023px) {
-  .ga-questions__corps { max-width: none; }
-  .ga .ga-questions h2 { max-width: 56vw; min-height: 44vw; display: flex; align-items: flex-end; }
-  .ga-questions__statue { width: 36vw; top: 84px; bottom: 0; aspect-ratio: auto; overflow: hidden; }
-  /* le buste s'arrête à la première ligne, comme posé derrière un rebord */
-  .ga-questions__liste { margin: 32px calc(var(--ga-marge) * -1) 0; padding: 0 var(--ga-marge); background: var(--ga-perle); }
-  .ga-questions__suite { margin: 0 calc(var(--ga-marge) * -1) !important; padding: 36px var(--ga-marge) 0; background: var(--ga-perle); }
+  /* au téléphone et sur tablette, la niche passe au-dessus du mur */
+  .ga .ga-questions { grid-template-columns: minmax(0, 1fr); padding-top: 110px; }
+  /* la niche se creuse dans le linteau, à droite du titre */
+  .ga-questions__niche { position: absolute; z-index: 2; top: 110px; right: var(--joint); width: 34%; height: 232px; margin: 0; }
+  .ga .ga-questions .ga-dalle--linteau { display: flex; align-items: flex-end; min-height: 232px; padding-right: 37%; }
+  .ga-questions__statue { top: 6px; bottom: auto; height: 190%; max-height: none; width: auto; }
+  .ga-mur__rang--haut { display: none; }
+  .ga-bloc { --bloc: 0px; display: none; }
+  .ga-mur__rang:nth-child(2n) .ga-bloc { display: block; flex-basis: 5%; }
   .ga-place__pied { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .ga-place__note { text-align: center; }
   .ga-place__faits { max-width: 34rem; }
@@ -425,5 +466,5 @@
   .ga-methode__invite { display: none; }
   .ga-questions__statue span { display: none; }
   .ga-questions details::details-content { transition: opacity 0.15s; }
-  .ga-questions summary i::after, .ga-bouton { transition: none; }
+  .ga-questions details, .ga-questions summary i::after, .ga-bouton { transition: none; }
 }
