@@ -13,16 +13,6 @@ export const PAGE_SECURITE = {
     { ancre: 'sauvegardes', q: 'Et si des données se perdent ?', r: 'Une copie chiffrée est faite chaque jour et gardée 30 jours.', fort: 'Une copie chiffrée est faite chaque jour' },
     { ancre: 'depart', q: 'Et si je pars ?', r: '30 jours en lecture seule pour tout exporter, puis suppression au 90e jour.', fort: '30 jours en lecture seule' },
   ],
-  // La fiche dessinée au milieu des questions : la même cliente inventée que sous la cloche.
-  planche: {
-    sigle: 'ÉD', societe: 'Les Épis Dorés', nom: 'Nadia Courtil',
-    cachets: ['PARIS', 'SUISSE'], equipe: ['SB', 'LM', 'VR'], exporter: 'Tout exporter',
-    champs: [
-      { nom: 'Téléphone', valeur: '06 00 00 00 00' },
-      { nom: 'Devis en cours', valeur: 'Façade de vitrine' },
-      { nom: 'Dernier échange', valeur: 'Mardi, 16 h 20' },
-    ],
-  },
   trajet: {
     vous: 'Votre écran', vousTexte: 'Les échanges sont protégés par TLS.',
   },

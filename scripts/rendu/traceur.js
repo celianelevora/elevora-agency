@@ -1,6 +1,6 @@
 /*
  * Lancer de rayons des images du site (24/12/2026). Tout est calculé ici, une fois ; le site ne reçoit que des images.
- * Scènes : la fiche sous sa cloche (cloche, verre), et la même vue à travers le verre givré (givre) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
+ * Scènes : la fiche sous sa cloche (cloche, verre), et la même vue à travers le verre givré (givre) ; la fiche des six questions (planche, planche-givre) ; la ruine du temple (temple) et le banc de nuages à son pied (banc), de nuit et à l'aube.
  * Chargé dans la page par rendre.mjs : window.rendre(tache) rend une image PNG (adresse data:).
  */
 (() => {
@@ -57,7 +57,15 @@ vec3 studio(vec3 d){
 // ce que voit le métal poli : la même pièce, mais avec du sombre à l'horizon et sous l'objet ; sans lui, le laiton paraît plat
 vec3 piece(vec3 d){ float s=smoothstep(.02,.42,d.y); return studio(d)*mix(vec3(.10,.12,.19),vec3(1.05),s)+vec3(.30,.33,.42)*smoothstep(-.35,-.8,d.y); }
 `;
-const FICHE = COMMUN + STUDIO + `
+// des cristaux accolés, chacun avec sa direction (cloche et planche givrées)
+const CRISTAUX = `
+vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+float cristal(vec2 u, float f){ vec2 g=u*f, i=floor(g), c=vec2(0); float d1=9., d2=9.;
+  for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 q=i+vec2(a,b), s=q+h2(q); float e=distance(s,g); if(e<d1){ d2=d1; d1=e; c=s; } else if(e<d2) d2=e; }
+  float an=h2(floor(c)+7.).x*3.14159; vec2 r=mat2(cos(an),-sin(an),sin(an),cos(an))*(g-c);
+  return (bruit(vec3(r.x*1.5,r.y*17.,c.x*9.))*.65+bruit(vec3(r.x*3.,r.y*44.,c.y*9.))*.35)*.85+.30*smoothstep(.09,0.,d2-d1); }
+`;
+const FICHE = COMMUN + STUDIO + CRISTAUX + `
 const vec3 FC=vec3(-.05,.94,.12);
 mat3 tourne(){ float a=.26, b=-.05; mat3 y=mat3(cos(a),0,-sin(a), 0,1,0, sin(a),0,cos(a)); mat3 x=mat3(1,0,0, 0,cos(b),sin(b), 0,-sin(b),cos(b)); return y*x; }
 float carte(vec3 p){ vec3 q=vec3(abs(p.x),abs(p.y),p.z); vec2 b=vec2(.694,.879); float r=.085;
@@ -87,11 +95,6 @@ float marche(vec3 o, vec3 d, out float m){ float t=0.; for(int i=0;i<140;i++){ v
 const vec3 SOL=normalize(vec3(-.55,.72,.45));
 /* le givre : des cristaux accolés, chacun avec sa direction ; ils blanchissent le verre et dispersent ce qu'on voit derrière */
 uniform int uGivre; float voile=0.; vec3 blanc=vec3(0);
-vec2 h2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
-float cristal(vec2 u, float f){ vec2 g=u*f, i=floor(g), c=vec2(0); float d1=9., d2=9.;
-  for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 q=i+vec2(a,b), s=q+h2(q); float e=distance(s,g); if(e<d1){ d2=d1; d1=e; c=s; } else if(e<d2) d2=e; }
-  float an=h2(floor(c)+7.).x*3.14159; vec2 r=mat2(cos(an),-sin(an),sin(an),cos(an))*(g-c);
-  return (bruit(vec3(r.x*1.5,r.y*17.,c.x*9.))*.65+bruit(vec3(r.x*3.,r.y*44.,c.y*9.))*.35)*.85+.30*smoothstep(.09,0.,d2-d1); }
 bool givrer(inout vec3 o, inout vec3 d){
   const float R=1.18; float A=dot(d.xz,d.xz), B=dot(o.xz,d.xz), D=B*B-A*(dot(o.xz,o.xz)-R*R), t=1e9; vec3 n;
   if(D>0.){ float u=(-B-sqrt(D))/A; vec3 p=o+d*u; if(p.y>.02 && p.y<=1.2){ t=u; n=vec3(p.x,0,p.z)/R; } }
@@ -178,6 +181,92 @@ void main(){
         vec3 n=normalize(k.xyy*bourrelet(p+k.xyy)+k.yyx*bourrelet(p+k.yyx)+k.yxy*bourrelet(p+k.yxy)+k.xxx*bourrelet(p+k.xxx));
         float f=.12+.88*pow(1.-clamp(dot(-d,n),0.,1.),4.); c+=tr*(studio(reflect(d,n))*f+vec3(.12,.2,.3)*(1.-f)*.35); tr*=vec3(.72,.82,.86)*(1.-f); break; } u+=h; if(u>12.) break; }
   float a=1.-dot(tr,vec3(.333)); ecrire(min(c,vec3(5)), a);
+}`;
+
+const PLANCHE = COMMUN + STUDIO + CRISTAUX + `
+/* la planche des six questions : une plaque de pierre, la fiche et ses copies, une vitre tenue par quatre plots de laiton.
+   Repère : la plaque fait 2 de large et 3,226 de haut ; les trois hauteurs interrogées sont à 27, 55 et 83 % depuis le haut. */
+uniform int uGivre; float voile=0.; vec3 blanc=vec3(0);
+const float ZV=.30, Y1=.742, Y2=-.161, Y3=-1.064; const vec2 CARTE=vec2(.79,1.37); const float CX=.05;
+vec2 mini(vec2 a, vec2 b){ return a.x<b.x?a:b; }
+float rect(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+float plaque(vec3 p, vec2 b, float r, float e, float a){ vec2 w=vec2(rect(p.xy,b,r)+a, abs(p.z)-e+a); return min(max(w.x,w.y),0.)+length(max(w,0.))-a; }
+float tambour(vec3 p, float r, float e, float a){ vec2 w=vec2(length(p.xy)-r+a, abs(p.z)-e+a); return min(max(w.x,w.y),0.)+length(max(w,0.))-a; }
+vec2 scene(vec3 p){
+  vec2 r=vec2(plaque(p,vec2(1.,1.613),.075,.080,.024),1.);
+  // les quatre plots : une tige, une tête bombée par-dessus la vitre
+  vec3 q=vec3(abs(p.x)-.905,abs(p.y)-1.518,p.z);
+  r=mini(r,vec2(min(tambour(q-vec3(0,0,.19),.030,.13,.004),max(length(q-vec3(0,0,.255))-.098,-(q.z-ZV-.012))),2.));
+  // les copies, décalées à gauche, puis la fiche
+  r=mini(r,vec2(plaque(p-vec3(CX-.128,-.02,.090),CARTE-vec2(0,.075),.05,.007,.003),5.));
+  r=mini(r,vec2(plaque(p-vec3(CX-.066,-.01,.108),CARTE-vec2(0,.038),.05,.007,.003),4.));
+  r=mini(r,vec2(plaque(p-vec3(CX,0,.126),CARTE,.05,.007,.003),3.));
+  if(p.z<.13) return r;
+  // l'équipe : trois pastilles d'émail
+  float e=min(min(tambour(p-vec3(.3439,Y1,.150),.086,.014,.006),tambour(p-vec3(.4893,Y1,.162),.086,.014,.006)),tambour(p-vec3(.6346,Y1,.174),.086,.014,.006));
+  // le mot de passe, le repère de l'IA, le bouton d'export
+  e=min(e,plaque(p-vec3(-.345,Y2,.142),vec2(.284,.088),.040,.012,.005));
+  e=min(e,plaque(p-vec3(.524,Y2,.142),vec2(.205,.082),.026,.012,.005));
+  e=min(e,plaque(p-vec3(.459,Y3,.150),vec2(.270,.088),.088,.022,.012));
+  r=mini(r,vec2(e,6.));
+  // le cadenas de laiton, posé sur le mot de passe
+  { vec3 c=p-vec3(-.535,Y2-.022,.200); float corps=plaque(c,vec2(.090,.074),.022,.042,.014);
+    vec2 s=vec2(length(vec2(c.x,max(c.y-.095,0.)))-.050,c.z); float anse=c.y<.095?length(vec2(abs(c.x)-.050,c.z))-.0145:length(s)-.0145; if(c.y<.05) anse=max(anse,.05-c.y);
+    r=mini(r,vec2(min(corps,anse),2.)); }
+  return r; }
+vec3 normale(vec3 p){ vec2 k=vec2(1,-1)*.0005; return normalize(k.xyy*scene(p+k.xyy).x+k.yyx*scene(p+k.yyx).x+k.yxy*scene(p+k.yxy).x+k.xxx*scene(p+k.xxx).x); }
+float marche(vec3 o, vec3 d, out float m){ float t=0.; for(int i=0;i<150;i++){ vec2 s=scene(o+d*t); if(s.x<.00025){ m=s.y; return t; } t+=s.x*.95; if(t>18.) break; } m=0.; return -1.; }
+const vec3 SOL=normalize(vec3(-.50,.62,.72));
+void poser(vec3 c, float a){ ecrire(c*(1.-voile)+blanc*voile, a*(1.-voile)+voile); }
+void main(){
+  demarrer(); vec3 o,d; rayon(o,d); vec3 vitre=vec3(0), filtre=vec3(1);
+  float tv=(ZV-o.z)/d.z; vec3 pv=o+d*tv; float bord=rect(pv.xy,vec2(.962,1.575),.05);
+  if(uGivre==1){
+    // les têtes des plots sont devant la vitre : elles ne se givrent pas
+    float md; float td=marche(o,d,md); if(bord>0. || (td>0. && td<tv)){ ecrire(vec3(0),0.); return; }
+    float c=smoothstep(.22,.74,cristal(pv.xy+5.,4.6)*.55+cristal(pv.xy+9.7,12.)*.45), epais=smoothstep(.26,.62,fbm(pv*2.1+3.));
+    voile=.74+.20*c*(.5+.5*epais);
+    blanc=mix(vec3(.085,.20,.54),vec3(.96,1.02,1.12),smoothstep(-.06,.80,c*(.60+.5*epais)))*.98;
+    o=pv; d=disque(d,.55+.2*c); }
+  float m; float t=marche(o,d,m);
+  // la vitre : la fenêtre de l'atelier s'y reflète à peine, sa tranche accroche la lumière
+  if(uGivre==0 && bord<0. && (t<0. || t>tv)){
+    vec3 r=normalize(vec3(d.xy+pv.xy*.10,-d.z)); vec2 f=vec2(dot(r.xy,vec2(.94,.34)),dot(r.xy,vec2(-.34,.94)))-vec2(.115,.100);
+    float carreau=smoothstep(.062,.058,abs(f.x))*smoothstep(.105,.101,abs(f.y))*smoothstep(.0016,.0040,abs(f.x))*smoothstep(.0016,.0040,abs(f.y-.02));
+    // (reflet retenu au-dessus du papier : il effacerait le nom)
+    vitre=vec3(.105,.110,.120)*carreau*(.55+.45*smoothstep(-.1,.1,f.y))*(m>2.5?.16:1.)+vec3(.012,.016,.024);
+    float tranche=smoothstep(-.013,-.009,bord); vitre+=vec3(.30,.40,.50)*tranche*(.55+.45*smoothstep(-1.,1.,pv.y-pv.x)); filtre=mix(vec3(.985,.99,.995),vec3(.60,.74,.82),tranche); }
+  float tMur=(-.26-o.z)/d.z;
+  if(t<0.){
+    // mur invisible : seule l'ombre de la plaque reste
+    vec3 p=o+d*tMur, n=vec3(0,0,1); float mm;
+    float a=marche(p+n*.002,cosinus(n),mm)>0.?1.:0., s=marche(p+n*.002,disque(SOL,.16),mm)>0.?1.:0.;
+    float fondu=smoothstep(.26,.02,rect(p.xy-vec2(.03,-.05),vec2(1.,1.613),.1)), k=(a*.38+s*.34)*fondu;
+    poser(vec3(.016,.034,.085)*k, k); return; }
+  vec3 col=vec3(0), flux=vec3(1); vec3 p=o+d*t; float poli=0.;
+  for(int k=0;k<4;k++){
+    vec3 n=normale(p), alb, metal=vec3(1.); float brillant=0., rug=.3, eclat=0.;
+    if(m<1.5){ alb=pierre(p*1.25+vec3(4.2,1.3,.4)); brillant=.045+.955*pow(1.-clamp(dot(-d,n),0.,1.),5.); rug=.03; eclat=.9; }
+    else if(m<2.5){ alb=vec3(.40,.25,.09); metal=vec3(1.,.69,.32); brillant=.93; rug=.12; eclat=1.15;
+      vec2 s=p.xy-vec2(-.535,Y2-.030); if(p.z>.15 && rect(p.xy-vec2(-.535,Y2-.022),vec2(.1,.084),.02)<0.){ brillant=.50; rug=.26; alb=vec3(.92,.63,.24); }
+      if(p.z>.236 && min(length(s-vec2(0,.010))-.0135,rect(s-vec2(0,-.012),vec2(.0055,.020),.003))<0.){ alb=vec3(.02,.016,.012); brillant=.03; } }
+    else {
+      vec2 dec=m>5.5||m<3.5?vec2(0):m<4.5?vec2(-.066,-.01):vec2(-.128,-.02);
+      vec2 uv=vec2((p.x-dec.x-CX)/(2.*CARTE.x)+.5, .5-(p.y-dec.y)/(2.*CARTE.y));
+      vec3 img=m>3.5&&m<5.5?vec3(.80,.86,.96):pow(texture(uTex,uv).rgb,vec3(2.2));
+      alb=img*(m<3.5||m>5.5?.95:m<4.5?.80:.66);
+      if(n.z>.5 && (m<3.5||m>5.5)) col+=flux*img*.46;
+      if(m>5.5){ brillant=.05+.6*pow(1.-clamp(dot(-d,n),0.,1.),4.); rug=.10; eclat=1.; } }
+    if(rnd()<brillant){ d=disque(reflect(d,n),rug); flux*=metal; if(dot(d,n)<0.) d=reflect(d,n); poli=eclat; }
+    else {
+      vec3 l=disque(SOL,.16); float nl=dot(n,l); float mm;
+      if(nl>0. && marche(p+n*.0012,l,mm)<0.) col+=flux*alb*nl*vec3(.66,.62,.55);
+      flux*=alb; d=cosinus(n); poli=0.; }
+    o=p+n*.0012; t=marche(o,d,m);
+    // le métal voit la fenêtre en face de lui : sans elle, ses têtes seraient mates
+    if(t<0.){ col+=flux*(poli>0.?(piece(normalize(d+vec3(0,.12,0)))+vec3(2.4,2.3,2.15)*fenetre(d,normalize(vec3(-.42,.50,.76)),vec2(.22,.30)))*poli:studio(d)*(d.y<0.?.8:.62)); break; }
+    p=o+d*t; }
+  poser(min(col,vec3(6))*filtre+vitre,1.);
 }`;
 
 /* ---------- le temple au-dessus des nuages : une ruine de calcaire, et le banc de nuages qui noie son pied ---------- */
@@ -359,7 +448,7 @@ void main(){
   ecrire(cc,acc);
 }`;
 
-const FRAGMENTS = { cloche: FICHE, givre: FICHE, verre: VERRE, temple: TEMPLE, banc: BANC };
+const FRAGMENTS = { cloche: FICHE, givre: FICHE, verre: VERRE, planche: PLANCHE, 'planche-givre': PLANCHE, temple: TEMPLE, banc: BANC };
 
 /** La fiche, dessinée à plat puis posée sur la carte. Teintes plus foncées qu'à l'écran : la lumière de la scène les éclaircit. */
 function fiche() {
@@ -383,6 +472,44 @@ function fiche() {
   g.fillStyle = '#0c4d36'; g.beginPath(); g.arc(114, 1002, 48, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 36px ${sans}`; g.textAlign = 'center'; g.fillText('SB', 114, 1015); g.textAlign = 'left';
   g.fillStyle = '#2b3250'; g.font = `500 30px ${sans}`; g.fillText('Suivie par', 184, 988); g.fillStyle = '#0b0d14'; g.font = `600 35px ${sans}`; g.fillText('Sami Brossard', 184, 1032);
   g.fillStyle = '#a5e0c6'; g.beginPath(); g.roundRect(560, 962, 274, 80, 40); g.fill(); g.fillStyle = '#04352a'; g.font = `700 33px ${sans}`; g.textAlign = 'center'; g.fillText('Client fidèle', 697, 1014); g.textAlign = 'left';
+  return c;
+}
+
+/** La fiche de la planche : la même cliente, avec de la place aux endroits interrogés (1000 x 1734 px pour 1,58 x 2,74). */
+function fichePlanche() {
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 1734;
+  const g = c.getContext('2d');
+  const css = getComputedStyle(document.querySelector('.cl') ?? document.body);
+  const sans = css.getPropertyValue('--font-cl-poppins').trim() || css.fontFamily, serif = css.getPropertyValue('--serif').trim() || 'serif', titre = css.getPropertyValue('--sans').trim() || 'sans-serif';
+  const ecrire = (texte, x, y, police, couleur, cale = 'left') => { g.fillStyle = couleur; g.font = police; g.textAlign = cale; g.fillText(texte, x, y); };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 1000, 1734);
+  g.fillStyle = '#23498f'; g.beginPath(); g.roundRect(70, 72, 136, 136, 36); g.fill();
+  ecrire('ÉD', 138, 159, `600 53px ${sans}`, '#fff', 'center');
+  ecrire('Les Épis Dorés', 242, 140, `600 76px ${serif}`, '#14161f'); ecrire('Nadia Courtil', 244, 200, `500 38px ${sans}`, '#2b3250');
+  // les deux cachets, encrés à la main : l'encre manque par endroits
+  const cachet = (x, y, mot, couleur, tour) => {
+    const k = document.createElement('canvas'); k.width = k.height = 260; const h = k.getContext('2d');
+    h.translate(130, 130); h.rotate(tour); h.strokeStyle = h.fillStyle = couleur;
+    h.lineWidth = 7; h.beginPath(); h.arc(0, 0, 102, 0, 7); h.stroke(); h.lineWidth = 3; h.beginPath(); h.arc(0, 0, 87, 0, 7); h.stroke();
+    h.font = `700 34px ${titre}`; h.textAlign = 'center'; h.letterSpacing = '3px'; h.fillText(mot, 1, 12);
+    for (const s of [-1, 1]) { h.beginPath(); h.moveTo(-34, s * 38); h.lineTo(34, s * 38); h.stroke(); }
+    h.globalCompositeOperation = 'destination-out'; let n = 7;
+    const r = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 520; i++) { h.globalAlpha = r() * 0.6; h.beginPath(); h.arc(r() * 260 - 130, r() * 260 - 130, r() * 2.6, 0, 7); h.fill(); }
+    g.drawImage(k, x - 130, y - 130);
+  };
+  cachet(172, 397, 'PARIS', '#1f427f', -0.16); cachet(362, 405, 'SUISSE', '#6b2b49', 0.12);
+  // l'équipe
+  [['SB', '#124a38'], ['LM', '#6e2a4c'], ['VR', '#23498f']].forEach(([n, k], i) => { const x = 686 + i * 92; g.fillStyle = k; g.beginPath(); g.arc(x, 397, 55, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x, 397, 47, 0, 7); g.stroke(); ecrire(n, x, 410, `600 36px ${sans}`, '#fff', 'center'); });
+  const champ = (y, nom, valeur) => { g.fillStyle = '#d5deef'; g.fillRect(70, y - 62, 860, 3); ecrire(nom, 70, y, `500 34px ${sans}`, '#2b3250'); ecrire(valeur, 70, y + 56, `700 45px ${sans}`, '#0b0d14'); };
+  champ(610, 'Téléphone', '06 00 00 00 00'); champ(755, 'E-mail', 'nadia@epis-dores.exemple');
+  champ(1160, 'Devis en cours', 'Façade de vitrine'); champ(1305, 'Dernier échange', 'Mardi, 16 h 20');
+  // le mot de passe (le cadenas est en relief), le repère envoyé à l'IA, l'export
+  g.fillStyle = '#0b1838'; g.beginPath(); g.roundRect(69, 912, 362, 114, 26); g.fill();
+  for (let i = 0; i < 6; i++) { g.fillStyle = '#e6eeff'; g.beginPath(); g.arc(236 + i * 31, 969, 9, 0, 7); g.fill(); }
+  g.fillStyle = '#a9c4f7'; g.beginPath(); g.roundRect(669, 916, 262, 106, 17); g.fill(); ecrire('PERSONNE 1', 800, 983, `700 37px ${sans}`, '#0a1d49', 'center');
+  g.fillStyle = '#23498f'; g.beginPath(); g.roundRect(587, 1483, 344, 114, 57); g.fill(); ecrire('Tout exporter', 735, 1553, `600 37px ${sans}`, '#fff', 'center');
+  g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(888, 1520); g.lineTo(888, 1550); g.moveTo(875, 1538); g.lineTo(888, 1551); g.lineTo(901, 1538); g.moveTo(870, 1562); g.lineTo(906, 1562); g.stroke();
   return c;
 }
 
@@ -428,13 +555,14 @@ window.rendre = async (t) => {
   };
   gl.activeTexture(gl.TEXTURE1);
   if (FRAGMENTS[t.scene] === FICHE) texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fiche(), gl.LINEAR);
+  if (FRAGMENTS[t.scene] === PLANCHE) texture(gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fichePlanche(), gl.LINEAR);
   gl.activeTexture(gl.TEXTURE0);
   const acc = [0, 1].map(() => { const x = texture(gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.NEAREST); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); return { x, f }; });
   const c = t.camera;
   gl.uniform2f(u('uRes'), t.largeur, t.hauteur); gl.uniform2f(u('uHalf'), c.demi[0], c.demi[1]); gl.uniform2f(u('uShift'), ...(c.decalage ?? [0, 0]));
   gl.uniform3f(u('uCam'), ...c.pos); gl.uniform3f(u('uR'), ...c.droite); gl.uniform3f(u('uU'), ...c.haut); gl.uniform3f(u('uF'), ...c.avant);
   gl.uniform1i(u('uOct'), 5); gl.uniform1i(u('uN'), 4); gl.uniform1i(u('uM'), 230); gl.uniform1i(u('uE'), 6);
-  gl.uniform1i(u('uGivre'), t.scene === 'givre' ? 1 : 0); gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1);
+  gl.uniform1i(u('uGivre'), /givre$/.test(t.scene) ? 1 : 0); gl.uniform1f(u('uAube'), t.aube ?? 0); gl.uniform1i(u('uPrec'), 0); gl.uniform1i(u('uTex'), 1);
   gl.viewport(0, 0, t.largeur, t.hauteur); gl.enable(gl.SCISSOR_TEST);
   const cote = t.tuile ?? 256, un = new Float32Array(4);
   for (let s = 0; s < t.echantillons; s++) {
