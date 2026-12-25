@@ -53,7 +53,7 @@ TACHES['crm-arches'] = arches({ hauteur: 1640, exposition: 1.7, saturation: 1.05
 TACHES['crm-modules'] = etage({ lieu: 'modules', haut: 0.441, bas: -0.74, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.', BORD: '3.9' },
   decoupes: Object.fromEntries([-2, -1, 0, 1, 2].map((i) => [`crm-module-${i + 3}`, [0.5 + (i * 1.448 - 0.66) / 8.496, (3.952 - 2.98) / 6.968, 1.32 / 8.496, 1.68 / 6.968]])), largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });
 // le grand escalier, la nuit : un palier par étape
-TACHES['crm-escalier'] = etage({ lieu: 'escalier', haut: 0.2376, bas: -0.5684, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'public/agence/temple/mer-nuit.webp', ciel: true }, defines: { FORCE: '1.', LAMPES: '.050', BORD: '.6', LUEUR: '.36', PANORAMA: 'vec4(.62,0.,1.9,.36)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
+TACHES['crm-escalier'] = etage({ lieu: 'escalier', pas: 420, haut: 0.2376, bas: -0.5684, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'public/agence/temple/mer-nuit.webp', ciel: true }, defines: { FORCE: '1.', LAMPES: '.115', BORD: '.6', LUEUR: '.36', PANORAMA: 'vec4(.62,0.,1.9,.36)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
 // le rebord de marbre sous le grand écran de l'ouverture, seul, sur fond transparent
 TACHES['crm-rebord'] = etage({ haut: -0.215, bas: -0.385, exposition: 1.75, defines: { FORCE: '0.', SEUL: 'id==2.||id==5.' }, largeurs: [1600], vers: 'public/agence/lieux/crm-rebord.webp' });
 // les deux portes, le matin : l'abonnement à gauche, le sur-mesure à droite, sous le soleil

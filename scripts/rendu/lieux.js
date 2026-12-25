@@ -498,12 +498,12 @@ vec2 scene(vec3 p){
     float h=clamp((q.y-.085)/.085,0.,1.); r=mini(r,vec2(max(l-.020*sqrt(max(1.-h,0.))*(.55+1.2*h*(1.-h)*2.),abs(q.y-.128)-.043)*.6,40.)); }
   { float l=(BORD+PROF+.5)*.5, c=(BORD-PROF-.5)*.5; float b=boite(vec3(p.x,p.y+.075,p.z-c),vec3(30.,.060,l))-.015, m=boite(vec3(p.x,p.y+.215,p.z-c+.05),vec3(30.,.050,l))-.02; r=mini(r,vec2(b,2.)); r=mini(r,vec2(m,5.)); }
   return r; }
-vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.92,.87,.79);
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.97,.88,.75);
   if(m>9.5&&m<10.5){ brillant=.30; rug=.22; return vec3(.70,.44,.17); }
   if(m>1.5&&m<2.5&&n.y>.6){ brillant=.26; rug=.010; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(.34,.36,.44); }
-  if(n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE*1.12; }
-  if(n.x<-.6) return marbre(p*1.2,.6)*NUITE*1.04; // les contremarches prennent la lune
-  return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.5)*NUITE*(m>5.5?.84:.62); }
+  if(m>5.5&&n.y>.6){ brillant=.06; rug=.05; return marbre(p*1.2,.9)*NUITE*1.10; }
+  if(n.x<-.6&&p.z<-.03) return marbre(p*1.2,.6)*NUITE*1.04; // les contremarches prennent la lune
+  return marbre(p*.9+vec3(1.,2.,4.),m>5.5?.5:1.5)*NUITE*(m>5.5?.84:.66); }
 `;
 
 /* ---------- CRM/ERP : les deux portes ----------
