@@ -10,7 +10,7 @@
 .cr-facade__texte { max-width: min(52%, 1180px); }
 .cr-facade h2 + .li-texte { margin-top: clamp(14px, 2.6svh, 32px); max-width: 34em; }
 .cr-facade ul { margin-top: clamp(22px, 4.4svh, 54px); }
-.cr-facade li { display: grid; grid-template-columns: minmax(0, 13.5em) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
+.cr-facade li { display: grid; grid-template-columns: clamp(196px, 14.4vw, 400px) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
 .cr-facade h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
 
 /* ---------- la salle des modules : cinq niches, puis l'écran posé sur le sol ---------- */

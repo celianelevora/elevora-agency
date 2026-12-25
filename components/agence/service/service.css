@@ -11,7 +11,7 @@
   --sv-framboise: #c9266a;
   --sv-bordeaux: #8a1245;
   --sv-bleu: #1b4f8a;
-  --sv-marge: clamp(24px, 6.4vw, 176px);
+  --sv-marge: clamp(24px, 7.4vw, 220px);
   --sv-gouttiere: clamp(24px, 3.2vw, 88px);
   --sv-air: clamp(96px, 19svh, 240px);
   --sv-trait: rgba(26, 26, 46, 0.18);
