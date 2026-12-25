@@ -1,5 +1,8 @@
 import { DUREE_ESSAI_JOURS, NOM_PRODUIT, QUE_NOM_PRODUIT } from '@/lib/produit';
 
+/** Un nombre ne se sépare jamais de son unité en fin de ligne. */
+const lier = (t: string) => t.replace(/(\d) (?=\d{3}\b|%|€|jours\b|semaines\b)/g, '$1\u00a0').replace(/€ HT/g, '€\u00a0HT');
+
 /** Les questions de l'accueil : la page les affiche et les donne aux moteurs de recherche, mot pour mot. */
 export const QUESTIONS = [
   {
@@ -40,4 +43,4 @@ export const QUESTIONS = [
     answer:
       'Bien sûr. On est basés à Nantes mais on accompagne des indépendants et PME partout en France. Tout se gère à distance, avec des points réguliers en visio.',
   },
-];
+].map((q) => ({ ...q, answer: lier(q.answer) }));

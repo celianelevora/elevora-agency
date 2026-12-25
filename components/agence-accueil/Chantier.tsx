@@ -4,7 +4,8 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import pieces from './chantier-pieces.json';
 import { base, large, moment, PIED, POULIE, regard, voir, palier, type Moment } from './chantier-plan';
-import { BANC, CIEL, DOSSIER } from './temple-images';
+import { borne } from './outils';
+import { CIEL, DOSSIER } from './temple-images';
 
 const D = `${DOSSIER}/chantier`;
 const ETATS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -25,7 +26,7 @@ const fixe = (a: number): Moment => {
 };
 
 /**
- * Le chantier derrière la méthode : la colonne rompue du temple se rebâtit à mesure qu'on lit. Des images calculées à
+ * Le chantier derrière la méthode : la colonne se rebâtit à mesure qu’on lit, et rien n’y disparaît. Des images calculées à
  * l'avance (scripts/rendu), la même pierre et les mêmes nuages que le temple ; seules les pièces qui montent bougent.
  */
 export default function Chantier({ section, liste }: { section: RefObject<HTMLElement | null>; liste: RefObject<HTMLOListElement | null> }) {
@@ -47,6 +48,33 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
     const boucle = sc.querySelector<HTMLElement>('.ga-chantier__crochet')!;
     const grand = window.matchMedia('(min-width: 1024px)');
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // le départ vers la partie suivante, comme pour le temple : mêmes écrans que dans la feuille de style
+    const depart = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
+    const suite = document.querySelector<HTMLElement>('.ga-promesses');
+    const repere = el.closest<HTMLElement>('[data-roman-section]');
+    let descente = 0;
+    const partir = (reste: number) => {
+      const dernier = liste.current?.lastElementChild as HTMLElement | null | undefined;
+      if (!depart.matches) {
+        descente = 0;
+        sc.style.removeProperty('--pale');
+        suite?.style.removeProperty('--entree');
+        if (dernier) dernier.style.opacity = dernier.style.visibility = '';
+        repere?.setAttribute('data-roman-tone', 'dark');
+        return;
+      }
+      // la dernière étape s'en va seule, puis la colonne descend et sort, net, pendant que le ciel pâlit
+      const mot = borne((reste - 0.9) / 0.3);
+      if (dernier) {
+        dernier.style.opacity = mot.toFixed(3);
+        dernier.style.visibility = mot > 0.003 ? '' : 'hidden';
+      }
+      descente = borne((1 - reste) / 0.75);
+      const pale = borne((1.1 - reste) / 0.85);
+      sc.style.setProperty('--pale', pale.toFixed(3));
+      suite?.style.setProperty('--entree', borne((0.95 - reste) / 0.3).toFixed(3));
+      repere?.setAttribute('data-roman-tone', pale > 0.5 ? '' : 'dark');
+    };
 
     let vivant = true, vue = false, attendu = 0, vu = -1, instant = 0, net = true, chargees = false;
     let L = 0, H0 = 0, W = 0, H = 0, seuil = 0;
@@ -56,7 +84,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       H0 = sc.clientHeight;
       H = Math.max(H0 * (grand.matches ? 1.06 : 0.82), (L * 9) / 16 / (grand.matches ? 1.45 : 1));
       W = (H * 16) / 9;
-      seuil = Math.max(0, -parseFloat(getComputedStyle(el).marginTop) || 0);
+      seuil = innerHeight * 0.55;
       monde.style.width = `${W}px`;
       monde.style.height = `${H}px`;
     };
@@ -93,6 +121,9 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         tx = Math.max(tx, L - W * v.s);
         ty = Math.max(ty, H0 - H * v.s);
       }
+      // en partant, elle s'écarte aussi un peu du titre qui arrive à gauche
+      tx += Math.min(1, descente * 2.5) * L * 0.3;
+      ty += descente * H0;
       monde.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${v.s.toFixed(4)})`;
 
       // les états : l'un vient par-dessus l'autre ; le tracé se dévoile au compas, la lumière descend
@@ -158,8 +189,9 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       net = false;
       if (vu === but) instant = 0;
       else if (vue) attendu = requestAnimationFrame(peindre);
-      // en arrivant de la statue, le ciel du chantier monte par fondu : aucune coupure
+      // en arrivant de la partie claire, le chantier sort de la brume par un long fondu : ni trait ni bande
       sc.style.setProperty('--joint', `${Math.min(seuil, Math.max(0, cadre.top + seuil)).toFixed(1)}px`);
+      partir((cadre.bottom - innerHeight) / innerHeight);
       poser(vu);
     };
     const demander = () => {
@@ -180,6 +212,8 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
     const vigie = new IntersectionObserver(([e]) => {
       vue = e.isIntersecting;
       if (vue) { demander(); return; }
+      // passé d'un bond (ancre, rail) : le titre suivant doit se lire
+      suite?.style.removeProperty('--entree');
       cancelAnimationFrame(attendu);
       attendu = 0;
       instant = 0;
@@ -200,6 +234,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       removeEventListener('scroll', demander);
       reduit.removeEventListener('change', regler);
       sc.classList.remove('est-posee');
+      suite?.style.removeProperty('--entree');
     };
   }, [section, liste]);
 
@@ -209,6 +244,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         <source media="(max-aspect-ratio: 4/5)" srcSet={CIEL.aubeDebout} />
         <img src={CIEL.aube} alt="" loading="lazy" decoding="async" draggable={false} />
       </picture>
+      <span className="ga-chantier__brume" />
       <div className="ga-chantier__monde">
         {ETATS.map((i) => (
           <img key={i} data-etat={i} data-src={`${D}/etat-${i}.webp`} alt="" decoding="async" draggable={false} />
@@ -219,9 +255,7 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         {[0, 1, 2, 3, 4].map((j) => (
           <img key={j} data-piece={j} data-src={`${D}/piece-${j}.webp`} style={place((pieces as unknown as Record<string, Rect>)[`piece-${j}`])} alt="" decoding="async" draggable={false} />
         ))}
-        <img className="ga-chantier__banc" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="140vw" alt="" loading="lazy" decoding="async" draggable={false} />
       </div>
-      <img className="ga-chantier__nuees" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="130vw" alt="" loading="lazy" decoding="async" draggable={false} />
     </div>
   );
 }

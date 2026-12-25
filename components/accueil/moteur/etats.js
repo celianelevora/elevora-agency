@@ -34,6 +34,26 @@ export function sansBouger(piste, changer) {
   if (y > window.innerHeight * 0.5 && apres !== avant) window.scrollTo({ top: y + apres - avant, behavior: 'instant' });
 }
 
+/**
+ * Attend que la page ne défile plus. La scène prend sa hauteur pendant que le visiteur est peut-être déjà plus bas :
+ * au milieu d’un défilement doux (touche Fin, lien d’ancre, repère), la compensation le couperait et le laisserait
+ * des milliers de points plus haut. Compté en images et non en temps : sur une machine lente, deux images d’un même
+ * défilement peuvent être très espacées.
+ */
+export function auCalme(images = 12) {
+  return new Promise((fini) => {
+    let y = window.scrollY,
+      stables = 0;
+    const voir = () => {
+      stables = window.scrollY === y ? stables + 1 : 0;
+      y = window.scrollY;
+      if (stables >= images) fini();
+      else requestAnimationFrame(voir);
+    };
+    requestAnimationFrame(voir);
+  });
+}
+
 /** La place gardée au retour du navigateur (CoquilleAccueil) est rendue : la scène a pris la sienne. */
 export function rendrePlace(piste) {
   delete piste.dataset.retour;

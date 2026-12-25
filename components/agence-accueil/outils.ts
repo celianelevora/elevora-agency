@@ -9,6 +9,8 @@ export function sansRelief(): boolean {
   return typeof WebGL2RenderingContext === 'undefined';
 }
 
+export const borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
 export const calme = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lance `poser` quand `ref` arrive à moins d'un écran de la vue, et nettoie en quittant la page. */

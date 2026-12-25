@@ -10,7 +10,7 @@ import { creerCadrage, creerPartitions, ARRETS, OU, REPOS } from './partitions';
 import { creerEcrans } from './ecrans/index';
 import { creerFragments } from './ecrans/fragments';
 import { creerPlacement } from './ecrans-places';
-import { rendrePlace, sansBouger } from './etats';
+import { auCalme, rendrePlace, sansBouger } from './etats';
 import { creerNavigation, defiler } from './navigation';
 import { MESURES as M } from './statue';
 
@@ -538,6 +538,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
 
   // ---------- la scène s'ouvre : la piste prend sa hauteur, la suite de la page garde sa place sous les yeux ----------
   // (au retour du navigateur, elle a déjà cette hauteur : rien ne bouge)
+  await auCalme();
+  if (abandon()) return null;
   sansBouger(piste, () => {
     etats.classe('anime', true);
     rendrePlace(piste);

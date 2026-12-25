@@ -41,7 +41,7 @@ const crochet = (b: Point): Point => [b[0], b[1] + 2.05, b[2]];
 
 export type Moment = {
   /** image du chantier : la partie entière est dessous, la suivante vient par-dessus à la hauteur de la fraction.
-      0 rompue · 1 tracé · 2 outils · 3 à 6 un à quatre tambours · 7 chapiteau · 8 lumière du matin */
+      0 fût nu (deux tambours) · 1 tracé · 2 outils · 3 à 6 un à quatre tambours · 7 chapiteau · 8 lumière du matin */
   image: number;
   attente: number;
   /** le tambour (0 à 3) ou le chapiteau (4) en l'air, à cette place */
