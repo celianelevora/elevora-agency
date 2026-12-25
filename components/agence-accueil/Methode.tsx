@@ -28,7 +28,7 @@ const ETAPES = [
     titre: 'On livre, on reste là',
     texte: 'Mise en ligne, formation à la gestion, puis trente jours de suivi inclus. C’est là que se taillent les derniers détails.',
     nom: 'Mise en route',
-    duree: 'puis 30 jours de suivi',
+    duree: 'puis 30\u00a0jours de suivi',
   },
 ];
 

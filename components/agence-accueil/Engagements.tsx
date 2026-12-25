@@ -40,7 +40,7 @@ const ICONES = {
 };
 
 const ENGAGEMENTS: [keyof typeof ICONES, string, string][] = [
-  ['devis', 'Le prix annoncé est le prix payé', 'Un devis ferme, sans ligne cachée ni surcoût en cours de route. Par défaut, 30 % à la signature et le solde à la livraison.'],
+  ['devis', 'Le prix annoncé est le prix payé', 'Un devis ferme, sans ligne cachée ni surcoût en cours de route. Par défaut, 30\u00a0% à la signature et le solde à la livraison.'],
   ['cle', 'Le code vous appartient', 'Après paiement intégral du prix, les droits sur les livrables, code source compris, vous sont cédés.'],
   ['lieu', 'Vous parlez à ceux qui codent', 'Tout est fait par nous. Aucun développement n’est sous-traité à l’étranger.'],
   ['heure', 'Trente jours à vos côtés', 'Après la mise en ligne, on reste joignables pour les corrections, les ajustements et la formation. C’est inclus.'],

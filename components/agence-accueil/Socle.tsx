@@ -16,7 +16,7 @@ export default function Socle() {
         </div>
       </div>
       <p className="ga-place__faits">
-        Premier échange gratuit et sans engagement. Pour un site, devis ferme sous 5 jours ; pour un CRM/ERP, un premier
+        Premier échange gratuit et sans engagement. Pour un site, devis ferme sous 5&nbsp;jours ; pour un CRM/ERP, un premier
         chiffrage puis un audit.
       </p>
     </section>
