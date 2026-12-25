@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, faqSchema, metaPage } from '@/lib/seo';
 import Ouverture from '@/components/agence/service/Ouverture';
 import Constat from '@/components/agence/service/Constat';
 import EcranOutil from '@/components/agence/service/EcranOutil';
 import '@/components/agence/service/service.css';
-import { CONSTAT, OUVERTURE } from './textes';
+import { CONSTAT, OUVERTURE, QUESTIONS } from './textes';
 import CrmClient from './CrmClient';
 
 const description =
@@ -32,6 +32,7 @@ export default function Page() {
             { name: 'Accueil', path: '/' },
             { name: 'CRM/ERP sur mesure', path: '/services/crm-outil-de-gestion' },
           ]),
+          faqSchema([...QUESTIONS.questions]),
         ]}
       />
       <div className="sv">
@@ -39,8 +40,8 @@ export default function Page() {
           <EcranOutil description={OUVERTURE.ecran} />
         </Ouverture>
         <Constat id="pour-qui" {...CONSTAT} />
+        <CrmClient />
       </div>
-      <CrmClient />
     </>
   );
 }

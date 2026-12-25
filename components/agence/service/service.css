@@ -13,6 +13,10 @@
   --sv-bleu: #1b4f8a;
   --sv-marge: clamp(24px, 6.4vw, 176px);
   --sv-gouttiere: clamp(24px, 3.2vw, 88px);
+  --sv-air: clamp(96px, 19svh, 240px);
+  --sv-trait: rgba(26, 26, 46, 0.18);
+  /* la couleur du pied de page commun (.site-footer, app/globals.css) : à changer avec lui */
+  --sv-pied: #0c0c0c;
   --sv-entete: 76px;
   --sv-serif: var(--font-playfair), 'Noto Serif Display', Georgia, serif;
   --sv-sans: var(--font-montserrat), 'Montserrat', Arial, sans-serif;
@@ -28,19 +32,19 @@
 /* sans poids : chaque pièce de la page garde la main sur ses marges */
 :where(.sv) :is(p, ul, figure) { margin: 0; padding: 0; }
 :where(.sv) ul { list-style: none; }
-.sv-texte { font-size: clamp(17px, 0.42vw + 13px, 24px); line-height: 1.6; font-weight: 500; text-wrap: pretty; }
+.sv-texte { font-size: clamp(17px, 0.62vw + 10px, 28px); line-height: 1.6; font-weight: 500; text-wrap: pretty; }
 
 /* ---------- l'action et le lien ---------- */
 .sv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(22px, 2vw, 40px); }
 .sv-bouton {
   display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 14px clamp(26px, 2vw, 40px); border-radius: 999px;
-  background: var(--sv-framboise); color: #fff; font-weight: 600; font-size: clamp(16px, 0.3vw + 12px, 20px); line-height: 1.2; text-decoration: none;
+  background: var(--sv-framboise); color: #fff; font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.2; text-decoration: none;
   transition: background-color 0.25s, transform 0.25s var(--sv-doux);
 }
 .sv-bouton:hover { background: #b01f5b; }
 .sv-bouton:active { transform: scale(0.98); }
 .sv-lien {
-  display: inline-block; padding: 9px 0; font-weight: 600; font-size: clamp(16px, 0.3vw + 12px, 20px); color: inherit; text-decoration: none;
+  display: inline-block; padding: 9px 0; font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); color: inherit; text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.5s var(--sv-doux);
 }
 .sv-lien:hover { background-size: 34% 1px; }
@@ -57,36 +61,141 @@
 /* les étoiles seulement : elles s'éteignent avant l'horizon de l'image */
 .sv-ouverture__ciel { position: absolute; z-index: -1; inset: 0 0 auto; opacity: 0.7; }
 .sv-ouverture__ciel img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(#000 18%, transparent 50%); mask-image: linear-gradient(#000 18%, transparent 50%); }
-.sv-ouverture__bande { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; column-gap: var(--sv-gouttiere); }
-.sv .sv-ouverture h1 { font-size: clamp(46px, min(7.1vw, 17svh), 184px); line-height: 1.02; }
+.sv-ouverture__bande { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; column-gap: var(--sv-gouttiere); }
+.sv .sv-ouverture h1 { font-size: clamp(46px, min(6.35vw, 17svh), 176px); line-height: 1.04; }
 .sv-ligne { display: block; }
 .sv-ouverture__suite { display: grid; gap: clamp(18px, 2.6svh, 34px); padding-bottom: 0.6em; }
 .sv .sv-ouverture__visuel { margin-top: clamp(36px, 7svh, 84px); }
-.sv-ouverture__visuel figcaption { margin-top: -2.6em; font-size: clamp(15px, 0.3vw + 10px, 19px); font-weight: 500; line-height: 1.5; color: var(--sv-nuit); }
+.sv-ouverture__visuel figcaption { margin-top: -2.6em; font-size: clamp(15px, 0.45vw + 8.5px, 21px); font-weight: 500; line-height: 1.5; color: var(--sv-nuit); }
 
 /* ---------- pour qui ---------- */
-.sv .sv-constat { padding: clamp(72px, 13svh, 170px) var(--sv-marge) clamp(88px, 16svh, 200px); }
+.sv .sv-constat { padding: clamp(72px, 13svh, 170px) var(--sv-marge) var(--sv-air); }
 .sv-constat__grille { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: calc(var(--sv-gouttiere) * 1.6); align-items: start; }
 .sv .sv-constat h2 { font-size: clamp(38px, 4.9vw, 124px); line-height: 1.08; }
 .sv-constat h2 + p { margin-top: clamp(24px, 4svh, 48px); max-width: 36em; }
 .sv-constat ul { display: grid; }
-.sv-constat li { padding: clamp(24px, 3.6svh, 44px) 0; border-top: 1px solid rgba(26, 26, 46, 0.18); }
+.sv-constat li { padding: clamp(24px, 3.6svh, 44px) 0; border-top: 1px solid var(--sv-trait); }
 .sv-constat li:first-child { padding-top: clamp(0px, 0.5vw, 14px); border-top: 0; }
 .sv .sv-constat h3 { font-size: clamp(26px, 2.2vw, 50px); line-height: 1.15; font-weight: 400; }
-.sv-constat h3 + p { margin-top: 10px; color: var(--sv-encre); }
+
+/* ---------- ce que ça contient : cinq colonnes, puis le module en gros plan ---------- */
+.sv :is(.sv-modules, .sv-etapes, .sv-face, .sv-raisons, .sv-prix, .sv-questions) { padding: 0 var(--sv-marge) var(--sv-air); }
+.sv :is(.sv-modules, .sv-etapes, .sv-face, .sv-raisons, .sv-questions) h2 { font-size: clamp(38px, 4.9vw, 124px); line-height: 1.08; }
+.sv :is(.sv-modules, .sv-etapes, .sv-raisons, .sv-questions) h3 { font-size: clamp(26px, 2vw, 46px); line-height: 1.15; font-weight: 400; }
+.sv h3 + .sv-texte { margin-top: clamp(10px, 0.68vw, 18px); color: var(--sv-encre); }
+.sv-modules ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--sv-gouttiere); margin-top: clamp(40px, 7svh, 90px); }
+.sv-modules li { padding-top: clamp(18px, 2.4svh, 30px); border-top: 1px solid var(--sv-trait); }
+.sv-gros { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: calc(var(--sv-gouttiere) * 1.4); align-items: center; margin-top: clamp(72px, 13svh, 170px); }
+.sv .sv-gros h3 { font-size: clamp(32px, 3.3vw, 84px); line-height: 1.1; font-weight: 300; }
+.sv .sv-gros h3 + .sv-texte { margin-top: clamp(16px, 2.4svh, 30px); color: inherit; }
+.sv-gros__legende { margin-top: clamp(20px, 3.4svh, 44px); font-size: clamp(15px, 0.45vw + 8.5px, 21px); line-height: 1.55; font-weight: 500; color: var(--sv-encre); }
+
+/* ---------- comment ça se passe : des marches qui montent ---------- */
+.sv-etapes { --pas: clamp(30px, 6.4svh, 80px); }
+.sv-etapes h2 { max-width: 17em; }
+.sv-etapes ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--sv-gouttiere); margin: clamp(36px, 5svh, 70px) 0 0; padding: 0; list-style: none; }
+.sv-etapes li { position: relative; margin-top: calc((var(--n) - 1 - var(--i)) * var(--pas)); padding-top: clamp(20px, 3svh, 36px); }
+.sv-etapes li::before { content: ''; position: absolute; top: 0; left: calc(var(--sv-gouttiere) / -2); right: calc(var(--sv-gouttiere) / -2); border-top: 1px solid var(--sv-nuit); }
+.sv-etapes li:first-child::before { left: 0; }
+.sv-etapes li:last-child::before { right: 0; }
+.sv-etapes li + li::after { content: ''; position: absolute; top: 0; left: calc(var(--sv-gouttiere) / -2); height: calc(var(--pas) + 1px); border-left: 1px solid var(--sv-nuit); }
+.sv-etapes ol + p { margin-top: clamp(28px, 5svh, 60px); }
+
+/* ---------- l'abonnement ou le sur-mesure : le titre se pose sur les colonnes ---------- */
+.sv .sv-face { padding-bottom: 0; }
+.sv-face h2, .sv-face tr, .crm-xlink__inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4.5fr) minmax(0, 4.5fr); column-gap: var(--sv-gouttiere); }
+.sv .sv-face h2 { font-size: clamp(28px, 4vw, 104px); }
+.sv-face h2 > span:first-child { grid-column: 2; }
+.sv-face__nous { color: var(--sv-framboise); }
+.sv-face table { display: block; width: 100%; margin-top: clamp(24px, 4svh, 52px); border-collapse: collapse; }
+.sv-face tbody { display: block; }
+.sv-face tbody tr { align-items: baseline; padding: clamp(20px, 3svh, 38px) 0; border-top: 1px solid var(--sv-trait); }
+.sv-face :is(th, td) { padding: 0; text-align: left; font-size: clamp(18px, 1.32vw, 32px); line-height: 1.4; font-weight: 500; color: var(--sv-encre); text-wrap: balance; }
+.sv-face tbody th { font-family: var(--sv-serif); font-weight: 400; font-size: clamp(22px, 1.7vw, 40px); line-height: 1.2; color: var(--sv-nuit); }
+.sv-face td:last-child { font-weight: 700; color: var(--sv-nuit); }
+.sv .sv-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* l'encart du logiciel (components/CrmCrossLink.tsx), aligné sur la colonne « En abonnement » */
+.sv .crm-xlink { padding: clamp(28px, 4.6svh, 56px) var(--sv-marge) var(--sv-air); }
+.crm-xlink__inner { padding-top: clamp(24px, 4svh, 48px); border-top: 1px solid var(--sv-trait); }
+.crm-xlink__inner > * { grid-column: 2 / -1; }
+.crm-xlink__text { font-family: var(--sv-serif); font-weight: 300; font-size: clamp(26px, 2.5vw, 60px); line-height: 1.2; text-wrap: balance; }
+.crm-xlink__text + p { margin-top: 12px; }
+
+/* ---------- pourquoi : la dernière raison pèse le plus ---------- */
+.sv-raisons ul { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; column-gap: calc(var(--sv-gouttiere) * 1.4); row-gap: clamp(32px, 5.4svh, 68px); margin-top: clamp(40px, 7svh, 90px); }
+.sv-raisons li:last-child { grid-column: 2; grid-row: 1 / 3; }
+.sv .sv-raisons li:last-child h3 { margin-top: -0.14em; font-size: clamp(34px, 4.3vw, 110px); line-height: 1.08; font-weight: 300; }
+.sv-raisons li:last-child p { max-width: 40em; margin-top: clamp(18px, 3svh, 36px); }
+
+/* ---------- combien ça coûte : le prix d'un bord à l'autre ---------- */
+.sv .sv-prix h2 { font-size: clamp(26px, 2.5vw, 60px); line-height: 1.2; }
+.sv-prix__ht { margin-top: clamp(4px, 1svh, 16px); font-family: var(--sv-serif); font-weight: 300; font-size: 8.7vw; line-height: 1.12; white-space: nowrap; font-variant-numeric: lining-nums; letter-spacing: -0.01em; }
+.sv-prix__ht small { display: block; margin-top: 0.6em; font-family: var(--sv-sans); font-weight: 500; font-size: clamp(17px, 0.62vw + 10px, 28px); line-height: 1.5; letter-spacing: 0; color: var(--sv-encre); }
+.sv-prix__suite { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--sv-gouttiere) * 1.6); margin-top: clamp(36px, 6svh, 80px); padding-top: clamp(28px, 4.4svh, 56px); border-top: 1px solid var(--sv-trait); }
+.sv-prix__suite p + p { margin-top: 0.8em; }
+.sv-prix__suite .sv-actions { margin-top: clamp(24px, 4svh, 48px); }
+.sv .sv-prix h3 { font-size: clamp(26px, 2vw, 46px); line-height: 1.15; font-weight: 400; }
+.sv-prix ul { columns: 2; column-gap: var(--sv-gouttiere); margin-top: 16px; }
+.sv-prix li { padding: 7px 0; break-inside: avoid; color: var(--sv-encre); }
+
+/* ---------- les questions ---------- */
+.sv-questions ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 7svh, 90px) calc(var(--sv-gouttiere) * 1.8); margin-top: clamp(40px, 7svh, 90px); }
+.sv-questions li p { max-width: 40em; }
+
+/* ---------- le dernier mot : du jour à la nuit, jusqu'à la couleur du pied de page ---------- */
+.sv .sv-fin {
+  isolation: isolate; color: #fff; text-align: center; padding: clamp(320px, 66svh, 780px) var(--sv-marge) clamp(120px, 19svh, 240px);
+  /* beaucoup d'arrêts, calculés sur une courbe continue : aucun pli visible entre deux teintes */
+  background: linear-gradient(#e9e6ed 0%, #e6e5ed 4%, #e0e1ed 8%, #d6dced 12%, #c2d4ec 16%, #abc8e9 20%, #91b7e2 24%, #73a1d6 28%, #598ac7 32%, #4372b4 36%, #305b9f 40%, #213f7d 45%, #1a2a5c 50%, #161b43 56%, #12132d 63%, #0e0e19 70%, var(--sv-pied) 78%);
+}
+.sv .sv-fin h2 { font-size: clamp(38px, 5.4vw, 138px); line-height: 1.08; }
+.sv-fin h2 + p { max-width: 38em; margin: clamp(20px, 3.4svh, 42px) auto 0; }
+.sv-fin .sv-actions { justify-content: center; margin-top: clamp(26px, 4.4svh, 54px); }
+.sv-fin__contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 32px; margin-top: clamp(26px, 4.4svh, 54px); font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 500; }
+.sv-fin__contact a { color: inherit; text-decoration: none; }
+.sv-fin__contact a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.sv .sv-fin a:focus-visible { outline-color: #fff; }
 
 @media (max-width: 1180px) {
+  .sv-modules ul { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 40px; }
+  .sv-modules li { grid-column: span 2; }
+  .sv-modules li:nth-child(n + 4) { grid-column: span 3; }
+  .sv-gros { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .sv-ouverture__bande { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 3.4svh, 40px); }
   .sv-ouverture__suite { max-width: 42em; }
 }
 @media (max-width: 1023px) {
   .sv-constat__grille { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
   .sv .sv-ouverture h1 { font-size: clamp(46px, 9.4vw, 96px); }
+  .sv-prix__suite { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .sv-etapes ol { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .sv-etapes li { margin-top: 0; }
+  .sv-etapes li:nth-child(odd)::before { left: 0; }
+  .sv-etapes li:nth-child(even)::before { right: 0; }
+  .sv-etapes li + li::after { content: none; }
+  .sv-raisons ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sv-raisons li:last-child { grid-column: 1 / -1; grid-row: auto; }
+}
+/* sous cette largeur, la fenêtre dessinée n'a plus de téléphone ni de marge sous elle (ecran-outil.css, 700px) */
+@media (max-width: 803px) {
+  .sv-ouverture__visuel figcaption { margin-top: 18px; }
 }
 @media (max-width: 767px) {
   .sv .sv-ouverture h1 { font-size: clamp(42px, 12.6vw, 72px); }
   .sv-bouton { width: 100%; }
-  .sv-ouverture__visuel figcaption { margin-top: 18px; }
+  .sv-modules ul, .sv-etapes ol, .sv-raisons ul, .sv-questions ul { grid-template-columns: minmax(0, 1fr); }
+  .sv-modules li, .sv-modules li:nth-child(n + 4) { grid-column: auto; }
+  .sv-modules ul, .sv-etapes ol { row-gap: 26px; }
+  .sv-etapes li::before, .sv-etapes li:nth-child(n)::before { left: 0; right: 0; }
+  .sv .sv-face h2 { display: block; font-size: 38px; }
+  .sv-face tbody tr { display: block; }
+  .sv-face td { display: block; margin-top: 14px; }
+  .sv-face td::before { content: attr(data-colonne); display: block; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--sv-encre); }
+  .sv .crm-xlink__inner { display: block; }
+  .sv-prix__ht { font-size: 13.4vw; line-height: 1.05; }
+  .sv-prix__ht > span { display: block; }
+  .sv-prix ul { columns: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sv *, .sv *::before, .sv *::after { transition-duration: 0.15s !important; transition-property: opacity, color, background-color !important; }
