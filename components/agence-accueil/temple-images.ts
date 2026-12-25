@@ -41,3 +41,10 @@ export const CIEL = {
   nuitDebout: `${DOSSIER}/ciel-nuit-debout.webp`,
   aubeDebout: `${DOSSIER}/ciel-aube-debout.webp`,
 };
+/* la dernière partie : la mer de nuages du soir puis de la nuit, et le temple vu du large, colonne rebâtie */
+export const LOIN = {
+  merSoir: tailles('mer-soir', 2560, 1280),
+  merNuit: tailles('mer-nuit', 2560, 1280),
+  soir: tailles('loin-soir', 2560, 1280),
+  nuit: tailles('loin-nuit', 2560, 1280),
+};

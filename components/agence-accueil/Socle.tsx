@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type ChangeEvent, type CSSProperties } from 'react';
 import Paroi from './Paroi';
+import Soir from './Soir';
 
 /** « Votre entreprise », en cadratins. */
 const LARGEUR_DEPART = 7.4;
@@ -25,14 +26,14 @@ export default function Socle() {
   };
   return (
     <section className="ga-place ga-sombre" id="projet" aria-labelledby="ga-place-titre">
-      <div className="ga-place__nef" aria-hidden="true" />
+      <Soir />
       <div className="ga-place__tete">
         <h2 id="ga-place-titre">La place est prête.</h2>
         <p className="ga-texte">Il ne manque que votre nom sur la pierre.</p>
       </div>
       <div className="ga-socle" style={{ '--n': Math.max(5, largeur) } as CSSProperties}>
         <span className="ga-socle__dessus" aria-hidden="true" />
-        <Paroi balise="div" className="ga-socle__face" inscription={grave}>
+        <Paroi ton="dore" balise="div" className="ga-socle__face" inscription={grave}>
           <p className="ga-socle__nom" data-grave="" aria-hidden="true">
             {grave}
           </p>
