@@ -67,9 +67,9 @@ TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.56, bas: -0.47, oeil: 1.5
    demi : la demi-largeur vue ; haut, bas : ce qu'on voit au-dessus et au-dessous de l'horizon. */
 const methode = ({ lieu, pos, demi, x = 0, haut, bas, vers, ...reste }) => ({ lieu, exposition: 1.35, saturation: 1.05, debruit: 0.35, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / (2 * demi)), echantillons: 100, pas: 260,
   camera: { pos, lentille: [0, 9], demi: [demi, (haut - bas) / 2], decalage: [x, (haut + bas) / 2] }, defines: { FORCE: '1.', ...reste.defines }, largeurs: [1600], vers: `public/agence/lieux/${vers}.webp`, ...Object.fromEntries(Object.entries(reste).filter(([k]) => k !== 'defines')) });
-TACHES['methode-chemin'] = methode({ lieu: 'chemin', pos: [-0.6, 1.65, 0], demi: 0.67, x: -0.279, haut: 0.66, bas: -0.60, vers: 'methode-chemin' });
+TACHES['methode-chemin'] = methode({ lieu: 'chemin', pos: [-0.6, 1.65, 0], demi: 0.67, x: -0.279, haut: 0.42, bas: -0.75, vers: 'methode-chemin' });
 TACHES['methode-montee'] = methode({ lieu: 'montee', pos: [0, 1.5, 7], demi: 0.66, haut: 0.52, bas: -0.36, vers: 'methode-montee' });
 TACHES['methode-rive'] = methode({ lieu: 'rive', pos: [0, 1.1, 9], demi: 0.84, haut: 0.70, bas: -0.42, exposition: 1.7, vers: 'methode-rive' });
 TACHES['methode-chantier'] = methode({ lieu: 'chantier', pos: [0, 1.5, 10], demi: 0.60, haut: 0.50, bas: -0.30, vers: 'methode-chantier' });
-TACHES['methode-amphore'] = methode({ lieu: 'amphore', pos: [0, 1.7, 7], demi: 0.62, haut: 0.50, bas: -0.33, vers: 'methode-amphore' });
+TACHES['methode-amphore'] = methode({ lieu: 'amphore', pos: [0, 1.7, 7], demi: 0.84, haut: 0.70, bas: -0.42, vers: 'methode-amphore' });
 TACHES['methode-porte'] = methode({ lieu: 'entrouverte', pos: [0, 1.6, 8], demi: 0.62, haut: 0.50, bas: -0.33, exposition: 1.5, vers: 'methode-porte' });

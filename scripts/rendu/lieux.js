@@ -716,7 +716,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 LIEUX.chantier = `
 const float FIN=90., FIN_OMBRE=26.;
 #define REBONDS 6
-const float PAS=1.36, HC=3.35, RC=.285;
+const float PAS=1.36, HC=2.72, RC=.255;
 const vec3 SOLEIL=normalize(vec3(-.56,.66,.50)); const float LARGEUR=.012; const vec3 ECLAT=vec3(2.25,1.95,1.55)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .005+.012*exp(-max(p.y+1.2,0.)*1.2); } float brumeur(vec3 q){ return 1.; }
 vec3 ciel(vec3 o, vec3 d){ if(d.z>0.) return mix(vec3(.94,.90,.86),vec3(.72,.86,1.16),.5+.5*d.x)*(.55+.5*max(d.y,0.));
@@ -754,15 +754,15 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 LIEUX.amphore = `
 const float FIN=40., FIN_OMBRE=18.;
 #define REBONDS 6
-const float CX=2.25, RN=1.62, NAIS=2.55, SO=.86; // l'axe, le rayon de la niche, sa naissance, la hauteur du socle
+const float CX=2.05, RN=1.60, NAIS=2.42, SO=.88; // l'axe, le rayon de la niche, sa naissance, la hauteur du socle
 const vec3 SOLEIL=normalize(vec3(-.66,.40,.64)); const float LARGEUR=.018; const vec3 ECLAT=vec3(2.35,1.42,1.10)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .004; } float brumeur(vec3 q){ return 1.; }
 vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5+.6*d.x,0.,1.); vec3 c=mix(vec3(1.22,.80,.78),vec3(.92,.74,.92),g); float k=max(dot(d,vec3(-.68,.36,.64)),0.); return c*(.46+1.0*k*k*k); }
 vec3 air(vec3 o, vec3 d, float t){ return vec3(.96,.74,.74); }
 // une haute fenêtre cintrée derrière nous : sa tache de soleil tombe sur la niche
-vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*(p.z-.3), w=q-vec2(CX-.12,2.85); w.x+=w.y*.10; float f=w.y<0.?abs(w.x)-1.75:length(w)-1.75; force*=.16+.84*(1.-smoothstep(-.03,.03,f)); return SOLEIL; }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*(p.z-.3), w=q-vec2(CX-.12,2.60); w.x+=w.y*.10; float f=w.y<0.?abs(w.x)-1.75:length(w)-1.75; force*=.16+.84*(1.-smoothstep(-.03,.03,f)); return SOLEIL; }
 float oeuf(vec2 q, vec2 r){ float a=length(q/r), b=length(q/(r*r)); return a*(a-1.)/max(b,1e-4); }
-float amphore(vec3 q){ float l=length(q.xz), a=atan(q.z,q.x); const float K=2.62; vec3 s=q/K; float ls=l/K; // la même que celle de CRM/ERP, en bien plus grand, le ventre godronné
+float amphore(vec3 q){ float l=length(q.xz), a=atan(q.z,q.x); const float K=2.35; vec3 s=q/K; float ls=l/K; // la même que celle de CRM/ERP, en bien plus grand, le ventre godronné
   float god=.0065*(1.-abs(sin(a*14.)))*smoothstep(.30,.42,s.y)*smoothstep(.86,.74,s.y);
   float d=oeuf(vec2(ls,s.y-.60),vec2(.262,.37))+god; d=doux2(d,max(ls-.070-.060*smoothstep(.98,1.12,s.y),abs(s.y-.99)-.13),.075); d=doux2(d,max(ls-.050,abs(s.y-.19)-.11),.09);
   d=min(d,max(ls-.130,abs(s.y-.060)-.026)-.006); d=min(d,max(ls-.160,abs(s.y-.020)-.018)-.004); d=min(d,length(vec2(ls-.128,s.y-1.12))-.022); d=min(d,length(vec2(ls-.086,s.y-1.0))-.012); d=min(d,length(vec2(ls-.150,s.y-.900))-.008);
@@ -770,9 +770,9 @@ float amphore(vec3 q){ float l=length(q.xz), a=atan(q.z,q.x); const float K=2.62
 vec2 scene(vec3 p){
   vec3 q=vec3(p.x-CX,p.y,p.z); float ax=abs(q.x); vec3 e=vec3(q.x,max(p.y-NAIS,0.),p.z/.62); float creux=(length(e)-RN)*.55; vec2 r=vec2(max(max(p.z,-p.y-.3),-max(creux,-p.y)),3.);
   { float a=p.y<NAIS?ax-RN:length(vec2(q.x,p.y-NAIS))-RN; float c=max(abs(a-.110)-.055,abs(p.z)-.045)-.012; c=min(c,max(abs(a-.190)-.020,abs(p.z)-.075)-.010); c=min(c,max(abs(a-.028)-.020,abs(p.z)-.022)-.008); r=mini(r,vec2(max(c,-p.y),6.)); }
-  { vec3 b=vec3(q.x,p.y,p.z-.62); float s=boite(b-vec3(0.,SO*.5,0.),vec3(1.62,SO*.5-.02,.56))-.010; s=min(s,boite(b-vec3(0.,SO-.03,0.),vec3(1.72,.030,.66))-.012); s=min(s,boite(b-vec3(0.,.07,0.),vec3(1.74,.07,.68))-.012); r=mini(r,vec2(s,11.)); } // le socle, où l'on grave
-  { vec3 b=vec3(q.x-.08,p.y-SO,p.z-.62); float g=boite(b-vec3(0.,1.55,0.),vec3(.95,1.60,.80)); r=mini(r,g>.25?vec2(g-.02,9.):vec2(amphore(b),9.)); }
-  r=mini(r,vec2(drap(vec3(4.75-p.x,p.y,p.z),.62,1.15,.30,13.),8.));
+  { vec3 b=vec3(q.x,p.y,p.z-.62); float s=boite(b-vec3(0.,SO*.5,0.),vec3(1.58,SO*.5-.02,.56))-.010; s=min(s,boite(b-vec3(0.,SO-.03,0.),vec3(1.67,.028,.65))-.012); s=min(s,boite(b-vec3(0.,.04,0.),vec3(1.67,.04,.65))-.012); r=mini(r,vec2(s,11.)); } // le socle, où l'on grave
+  { vec3 b=vec3(q.x-.08,p.y-SO,p.z-.62); float g=boite(b-vec3(0.,1.40,0.),vec3(.85,1.45,.72)); r=mini(r,g>.25?vec2(g-.02,9.):vec2(amphore(b),9.)); }
+  r=mini(r,vec2(drap(vec3(5.25-p.x,p.y,p.z),.70,1.15,.30,13.),8.));
   { float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); s=max(s,-(ax-RN-.21)<0.?-9.:.0+RN+.21-ax); r=mini(r,vec2(s,5.)); }
   r=mini(r,vec2(p.y,2.)); return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 ROSE=vec3(1.02,.76,.745);

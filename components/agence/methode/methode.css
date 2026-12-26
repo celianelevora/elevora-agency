@@ -1,0 +1,65 @@
+/* ============================================================
+   MÉTHODE : un chemin (26/12/2026). L'ouverture, puis quatre pages qui se déroulent, chacune un endroit, puis la porte.
+   Préfixe me-. Les mesures en --li-image suivent l'image : le texte posé sur la pierre reste sur la pierre à toute taille.
+   ============================================================ */
+
+/* ---------- les pages qui se déroulent (Deroule.tsx) ---------- */
+.me-pages { position: relative; overflow-x: clip; }
+.me-page { position: relative; }
+.me-page__feuille { position: relative; transform-origin: 0 100%; }
+.me-page__ombre { position: absolute; z-index: 2; inset: 0; opacity: 0; pointer-events: none; background: rgba(12, 12, 34, 0.5); }
+/* chaque page reste en place le temps d'être lue (la marge), puis pendant que la suivante la couvre */
+.me-pages[data-deroule] .me-page:not(:last-child) { position: sticky; top: min(0px, calc(100dvh - var(--h, 100dvh))); margin-bottom: 26svh; }
+.me-pages[data-deroule] .me-page__feuille { will-change: transform; }
+
+/* ---------- l'ouverture : le chemin ---------- */
+.li section.me-chemin { overflow: clip; background: #e4e3ee; min-height: calc(var(--li-image) * 0.84); padding: 0 var(--li-marge) clamp(48px, 9svh, 110px); }
+.me-chemin__texte { display: grid; align-content: center; gap: clamp(16px, 3.2svh, 38px); width: min(100%, 41vw); min-height: min(100svh, 66vw); padding: calc(var(--li-entete) + 2svh) 0 6svh; }
+.me-chemin .li-texte { max-width: 34em; color: var(--li-nuit); }
+.li .me-reperes { display: flex; flex-wrap: wrap; gap: 6px clamp(18px, 1.9vw, 52px); font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
+.me-chemin__suite { display: grid; gap: clamp(14px, 2.6svh, 32px); width: min(100%, 41vw); }
+
+/* ---------- une étape ---------- */
+.li section.me-etape { overflow: clip; display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 2.4svh) var(--li-marge) 4svh; }
+.me-etape__texte { width: min(100%, 35.5vw); }
+.me-etape__tete { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 1.7vw, 46px); }
+.me-etape__numero { font-family: var(--li-serif); font-weight: 300; font-size: clamp(66px, min(6.6vw, 14.8svh), 176px); line-height: 0.9; font-variant-numeric: lining-nums; color: var(--li-framboise); }
+.li-sombre .me-etape__numero { color: #f3a9c6; }
+.me-etape__tete .me-ligne { display: block; }
+.me-etape__mention { margin: clamp(12px, 2.4svh, 28px) 0 clamp(6px, 1.2svh, 14px) !important; font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
+.me-etape__points { margin-top: clamp(12px, 2.4svh, 30px) !important; }
+.me-etape__points li { padding: clamp(5px, 0.95svh, 12px) 0; border-top: 1px solid var(--li-trait); }
+.li .me-etape__points li { color: inherit; }
+.li .me-emporte h3 { font-size: clamp(19px, 1.4vw, 36px); font-weight: 400; line-height: 1.25; }
+.me-emporte li { font-size: clamp(16px, 0.5vw + 8.6px, 22px); line-height: 1.5; font-weight: 550; }
+
+.me-etape--montee { background: #dcd6ea; }
+.me-etape--rive { background: #0c1236; }
+.me-etape--chantier { background: #e6e2e2; }
+.me-etape--amphore { background: #ecd3d2; }
+
+/* ce que le client emporte, gravé dans l'architecture : la position vient de la caméra de l'image (lieux-taches.mjs) */
+@media (min-width: 1180px) {
+  .me-emporte, .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { position: absolute; left: calc(50% + var(--x) * var(--li-image)); bottom: calc(var(--y) * var(--li-image)); }
+  .li .me-etape--montee .me-emporte { position: static; }
+  .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { translate: 0 50%; white-space: nowrap; }
+  .me-etape--montee .me-emporte > h3 { --x: 0.058; --y: 0.212; }
+  .me-etape--montee .me-emporte li:nth-child(1) { --x: 0.026; --y: 0.1858; }
+  .me-etape--montee .me-emporte li:nth-child(2) { --x: -0.012; --y: 0.1564; }
+  .me-etape--montee .me-emporte li:nth-child(3) { --x: -0.052; --y: 0.1234; }
+  .me-etape--rive .me-emporte { --x: 0.1; --y: 0.03; }
+  .me-etape--chantier .me-emporte, .me-etape--amphore .me-emporte { text-align: center; translate: -50% 50%; white-space: nowrap; }
+  .me-etape--chantier .me-emporte { --x: 0.263; --y: 0.0833; }
+  .me-etape--amphore .me-emporte { --x: 0.21; --y: 0.108; }
+}
+
+/* ---------- la porte ---------- */
+.li section.me-porte { overflow: clip; display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 8svh; background: #0b0f2c; }
+.me-porte__texte { width: min(100%, 41vw); }
+.me-porte__texte > .li-texte { margin: clamp(14px, 2.8svh, 34px) 0 clamp(20px, 4svh, 48px); max-width: 33em; }
+.me-porte li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding: clamp(11px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
+.li .me-porte h3 { font-size: clamp(20px, 1.5vw, 38px); font-weight: 400; line-height: 1.25; }
+
+@media (max-width: 1179px) {
+  .me-chemin__texte, .me-chemin__suite, .me-etape__texte, .me-porte__texte { width: min(100%, 40rem); }
+}
