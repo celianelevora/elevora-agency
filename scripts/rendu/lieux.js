@@ -513,7 +513,7 @@ vec3 ciel(vec3 o, vec3 d){ return mix(vec3(.022,.032,.074),vec3(.040,.034,.070),
 vec3 air(vec3 o, vec3 d, float t){ return vec3(.020,.028,.078); }
 vec3 lampe(float x){ float v=clamp(floor((x-X0+.42)/(PALIER+VOLEE)),0.,3.); return vec3(X0+v*(PALIER+VOLEE)+.30,H0+v*3.*MARCHE,-.42); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=ECLAT*2.; return SOLEIL; }
-  vec3 l=lampe(X0+floor(rnd()*4.)*(PALIER+VOLEE)+.1)+vec3(0.,.215,0.)+(vec3(rnd(),rnd(),rnd())-.5)*.05-p; float d=length(l); portee=d; force=vec3(1.,.50,.19)*8.*LAMPES/(d*d+.012); if(p.z<.02-PROF) force*=7.; return l/d; } // le mur garde un halo derrière chaque lampe
+  bool mur=p.z<.02-PROF; vec3 l=lampe(mur?X0+floor(rnd()*4.)*(PALIER+VOLEE)+.1:p.x)+vec3(0.,.215,0.)+(vec3(rnd(),rnd(),rnd())-.5)*.05-p; float d=length(l); portee=d; force=vec3(1.,.52,.24)*LAMPES*(mur?56./(d*d+.012):13./(d*d+.16)); return l/d; } // le sol reçoit sa lampe, le mur garde un halo derrière chacune
 vec2 scene(vec3 p){
   float z=abs(p.z+PROF*.5)-PROF*.5, s=1e3, nez=1e3;
   for(int i=0;i<10;i++){ int v=(i+2)/3; float k=i==0?0.:float((i-1)-3*(v-1)); float x=X0+(i==0?0.:float(v)*(PALIER+VOLEE)-VOLEE+k*VOLEE*.5), h=H0+float(i)*MARCHE;
@@ -732,12 +732,12 @@ LIEUX.montee = `
 const float FIN=50., FIN_OMBRE=24.;
 #define REBONDS 6
 const float X0=1.72, PM=.50, HM=.335, LZ=1.55; // la première contremarche, la profondeur et la hauteur d'une marche, la largeur de l'escalier
-const vec3 SOLEIL=normalize(vec3(-.62,.55,.56)); const float LARGEUR=.012; const vec3 ECLAT=vec3(2.05,1.42,1.40)*FORCE, ECLAT_AIR=vec3(0.);
+const vec3 SOLEIL=normalize(vec3(-.74,.60,.31)); const float LARGEUR=.012; const vec3 ECLAT=vec3(1.95,1.36,1.22)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .002; } float brumeur(vec3 q){ return 1.; }
-vec3 ciel(vec3 o, vec3 d){ return mix(vec3(1.02,.80,1.02),vec3(.54,.58,1.16),.5+.5*d.x)*(.46+.50*max(d.y,0.)); }
+vec3 ciel(vec3 o, vec3 d){ return mix(vec3(1.02,.80,1.02),vec3(.54,.58,1.16),.5+.5*d.x)*(.34+.42*max(d.y,0.)); }
 vec3 air(vec3 o, vec3 d, float t){ return vec3(1.1,.95,1.15); }
 // le soleil gagne la pièce peu à peu, de la gauche du mur vers l'escalier : aucune ligne derrière le texte
-vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.10+.90*smoothstep(-2.6,2.2,q.x); return SOLEIL; }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.10+.90*smoothstep(-2.4,3.4,q.x); return SOLEIL; }
 vec2 scene(vec3 p){
   vec2 r=vec2(p.z,3.); r=mini(r,vec2(p.y,2.)); { float s=boite(vec3(p.x,p.y-.13,p.z),vec3(14.,.13,.050))-.008; s=min(s,boite(vec3(p.x,p.y-.275,p.z),vec3(14.,.016,.062))-.010); r=mini(r,vec2(s,5.)); }
   float s=1e3, nez=1e3, z=abs(p.z-LZ*.5)-LZ*.5;
@@ -752,7 +752,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   if(m>7.5){ brillant=.10; rug=.03; return marbre(p*2.4+vec3(4.,1.,7.),1.3)*vec3(1.06,1.,1.03); }
   if(m>5.5) return marbre(p*1.1,.6)*vec3(1.06,1.,1.05);
   if(m>4.5) return marbre(p*.9,.4)*LILAS;
-  if(m>2.5) return marbre(p*.7+vec3(5.,3.,1.),.06)*LILAS*.97;
+  if(m>2.5) return marbre(p*.7+vec3(5.,3.,1.),.06)*vec3(.80,.70,.90);
   if(m>1.5){ brillant=.16; rug=.014; return marbre(p*1.1+vec3(9.,0.,2.),1.2)*LILAS*.96; }
   return marbre(p*.95+vec3(1.,2.,4.),.8)*vec3(1.03,.97,1.03); }
 `;
