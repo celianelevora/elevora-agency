@@ -1,6 +1,8 @@
 /**
  * MÉTHODE, une étape = une page = un endroit : la montée, la rive de nuit, le chantier, l'amphore.
- * Le texte tient à gauche, dans le calme de l'image ; ce que le client emporte est posé dans l'architecture, à droite.
+ * Le décor est à droite, le texte à gauche, sur le mur nu et sur trois colonnes : ce que l'on fait (deux colonnes), puis ce
+ * avec quoi le client repart, toujours à la même place et dessiné pareil (retour de Célian du 26/12/2026 : plus rien d'écrit
+ * sur les marches, les socles ou les autels).
  */
 import type { ReactNode } from 'react';
 import Fond from '@/components/agence/lieux/Fond';
@@ -28,17 +30,18 @@ export default function Etape({ lieu, sombre, numero, titre, mention, texte, poi
           <span className="me-etape__numero" aria-hidden="true">{numero}</span>
           <h2 id={id}>{titre}</h2>
         </div>
-        <p className="me-etape__mention">{mention}</p>
-        <p className="li-texte">{texte}</p>
-        <ul className="me-etape__points">
-          {points.map((p) => <li key={p} className="li-texte">{p}</li>)}
-        </ul>
-      </div>
-      <div className="me-emporte">
-        <h3>{emporte.titre}</h3>
-        <ul>
-          {emporte.quoi.map((q) => <li key={q}>{q}</li>)}
-        </ul>
+        <div className="me-etape__intro">
+          <p className="me-etape__mention">{mention}</p>
+          <p className="li-texte">{texte}</p>
+        </div>
+        <div className="me-etape__fait">
+          <h3>Ce que l’on fait</h3>
+          <ul>{points.map((p) => <li key={p} className="li-texte">{p}</li>)}</ul>
+        </div>
+        <div className="me-etape__emporte">
+          <h3>{emporte.titre}</h3>
+          <ul>{emporte.quoi.map((q) => <li key={q} className="li-texte">{q}</li>)}</ul>
+        </div>
       </div>
     </section>
   );

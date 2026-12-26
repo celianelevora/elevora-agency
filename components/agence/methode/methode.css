@@ -1,6 +1,8 @@
 /* ============================================================
    MÉTHODE : un chemin (26/12/2026). L'ouverture, puis quatre pages qui se déroulent, chacune un endroit, puis la porte.
-   Préfixe me-. Les mesures en --li-image suivent l'image : le texte posé sur la pierre reste sur la pierre à toute taille.
+   Préfixe me-.
+   Même langage que la page CRM/ERP (choix de Célian du 26/12/2026) : un très grand titre dans une zone calme, une phrase, puis
+   les informations en colonnes sur une grille de trois. Le décor est à droite, jamais sous un mot.
    ============================================================ */
 
 /* ---------- les pages qui se déroulent (Deroule.tsx) ---------- */
@@ -12,69 +14,75 @@
 .me-pages[data-deroule] .me-page:not(:last-child) { position: sticky; top: min(0px, calc(100dvh - var(--h, 100dvh))); margin-bottom: 26svh; }
 .me-pages[data-deroule] .me-page__feuille { will-change: transform; }
 
-/* ---------- l'ouverture : le chemin ---------- */
-.li section.me-chemin { overflow: clip; background: #e4e3ee; min-height: calc(var(--li-image) * 0.76); padding: 0 var(--li-marge) clamp(48px, 9svh, 110px); }
-.me-chemin__texte { display: grid; align-content: center; gap: clamp(16px, 3.2svh, 38px); width: min(100%, 41vw); min-height: min(100svh, 66vw); padding: calc(var(--li-entete) + 2svh) 0 6svh; }
-.li .me-chemin h1 { width: min(100%, 43.5vw); font-size: clamp(40px, min(4.45vw, 9.8svh), 116px); }
+.li {
+  --me-corps: clamp(42px, min(4.2vw, 9.6svh), 120px); /* les grands titres */
+  --me-haut: calc(var(--li-entete) + 4.6svh); /* où ils commencent : sous l'en-tête, avec de l'air */
+}
+.li :is(.me-etape, .me-porte) h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+
+/* ---------- l'ouverture : le chemin, puis l'introduction des étapes sur la pierre nue ---------- */
+.li section.me-chemin { overflow: clip; padding: 0; background: #d9d2dc; }
+.me-chemin__salle { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: center; min-height: 100svh; padding: var(--me-haut) var(--li-marge) 8vw; }
+.me-chemin__texte { display: grid; gap: clamp(16px, 3.4svh, 40px); }
+.li .me-chemin h1 { font-size: clamp(42px, min(4.8vw, 10.6svh), 128px); line-height: 1.04; }
 .me-colle { white-space: nowrap; }
-.me-chemin .li-texte { max-width: 34em; color: var(--li-nuit); }
+.me-chemin .li-texte { max-width: 32em; font-size: clamp(17px, 0.55vw + 9.4px, 25px); color: var(--li-nuit); }
 .li .me-reperes { display: flex; flex-wrap: wrap; gap: 6px clamp(18px, 1.9vw, 52px); font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
-.me-chemin__suite { display: grid; gap: clamp(14px, 2.6svh, 32px); width: min(100%, 41vw); }
+.me-chemin__suite { display: grid; gap: clamp(16px, 3svh, 36px); padding: clamp(40px, 9svh, 110px) var(--li-marge) clamp(56px, 12svh, 150px); }
+.li .me-chemin h2 { font-size: var(--me-corps); line-height: 1.06; }
 
 /* ---------- une étape ---------- */
-.li section.me-etape { overflow: clip; display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 2.4svh) var(--li-marge) 4svh; }
-.me-etape__texte { width: min(100%, 35.5vw); }
+.li section.me-etape { overflow: clip; min-height: 100svh; padding: var(--me-haut) var(--li-marge) calc(var(--li-image) * 0.064); }
 .me-etape__tete { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 1.7vw, 46px); }
-.me-etape__numero { font-family: var(--li-serif); font-weight: 300; font-size: clamp(66px, min(6.6vw, 14.8svh), 176px); line-height: 0.9; font-variant-numeric: lining-nums; color: var(--li-framboise); }
+.li .me-etape h2 { font-size: var(--me-corps); line-height: 1.06; }
+.me-etape__numero { font-family: var(--li-serif); font-weight: 300; font-size: calc(var(--me-corps) * 1.72); line-height: 0.9; font-variant-numeric: lining-nums; color: var(--li-framboise); }
 .li-sombre .me-etape__numero { color: #f3a9c6; }
 .me-etape__tete .me-ligne { display: block; }
-.me-etape__mention { margin: clamp(12px, 2.4svh, 28px) 0 clamp(6px, 1.2svh, 14px) !important; font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
-.me-etape__points { margin-top: clamp(12px, 2.4svh, 30px) !important; }
-.me-etape__points li { padding: clamp(5px, 0.95svh, 12px) 0; border-top: 1px solid var(--li-trait); }
-.li .me-etape__points li { color: inherit; }
-.li .me-emporte h3 { font-size: clamp(19px, 1.4vw, 36px); font-weight: 400; line-height: 1.25; }
-.me-emporte li { font-size: clamp(16px, 0.5vw + 8.6px, 22px); line-height: 1.5; font-weight: 550; }
+.me-etape__intro { max-width: 33em; margin-top: clamp(14px, 2.6svh, 32px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
+.me-etape__mention { font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
+.me-etape__mention + .li-texte { margin-top: clamp(4px, 0.9svh, 12px); }
+.li .me-etape :is(.me-etape__intro, li).li-texte, .li .me-etape__intro .li-texte { color: inherit; }
+.me-etape :is(.me-etape__fait, .me-etape__emporte) { margin-top: clamp(24px, 4.4svh, 54px); }
+.me-etape :is(.me-etape__fait, .me-etape__emporte) ul { margin-top: clamp(8px, 1.4svh, 18px); }
+.me-etape li { padding: clamp(6px, 0.95svh, 12px) 0; border-top: 1px solid var(--li-trait); line-height: 1.42; }
+.li .me-etape__emporte li { font-weight: 600; }
 
-.me-etape--montee { background: #dcd6ea; }
-.me-etape--rive { background: #0c1236; }
-.me-etape--chantier { background: #e6e2e2; }
-.me-etape--amphore { background: #ecd3d2; }
+.me-etape--montee { background: #d6cbe2; }
+.me-etape--rive { background: #141b44; }
+.me-etape--chantier { background: #e2dace; }
+.me-etape--amphore { background: #e6c3bf; }
 
-/* ce que le client emporte, gravé dans l'architecture : la position vient de la caméra de l'image (lieux-taches.mjs) */
+/* ---------- la porte : la salle d'abord, entière ; la lumière gagne le sol, puis la brume claire du pied ---------- */
+.li section.me-porte { overflow: clip; min-height: 146svh; padding: var(--me-haut) var(--li-marge) 60svh; background: #0b0f2c; }
+.me-porte .li-fond--bas { bottom: 42svh; }
+.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 50svh; background: linear-gradient(rgba(236, 198, 226, 0), rgba(236, 198, 226, 0.62) 17%, #ecc6e2 33%, var(--li-perle)); }
+.li .me-porte h2 { font-size: var(--me-corps); line-height: 1.06; }
+.me-porte__texte > .li-texte { max-width: 32em; margin-top: clamp(14px, 2.8svh, 34px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
+.me-porte ul { display: grid; gap: clamp(18px, 3svh, 30px); margin-top: clamp(30px, 7svh, 80px); }
+.me-porte h3 + .li-texte { margin-top: clamp(4px, 0.8svh, 10px); }
+
 @media (min-width: 1180px) {
-  .me-emporte, .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { position: absolute; left: calc(50% + var(--x) * var(--li-image)); bottom: calc((var(--y) - var(--creux, 0)) * var(--li-image)); }
-  .li .me-etape--montee .me-emporte { position: static; }
-  .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { translate: 0 50%; white-space: nowrap; }
-  .me-etape--montee .me-emporte > h3 { --x: 0.056; --y: 0.1667; }
-  .me-etape--montee .me-emporte li:nth-child(1) { --x: 0.026; --y: 0.1425; }
-  .me-etape--montee .me-emporte li:nth-child(2) { --x: -0.007; --y: 0.1155; }
-  .me-etape--montee .me-emporte li:nth-child(3) { --x: -0.044; --y: 0.0853; }
-  .me-etape--rive .me-emporte { --x: 0.0755; --y: 0.1243; width: calc(var(--li-image) * 0.236); text-wrap: balance; translate: -50% 50%; text-align: center; color: #0b0f2c; }
-  .me-etape--chantier .me-emporte, .me-etape--amphore .me-emporte { text-align: center; translate: -50% 50%; }
-  .li .me-emporte h3 { margin-bottom: 0.3em; }
-  :is(.me-etape--chantier, .me-etape--amphore) .me-emporte :is(h3, li) { white-space: nowrap; }
-  .me-etape--chantier .me-emporte { --x: 0.2321; --y: 0.0788; }
-  .me-etape--amphore .me-emporte { --x: 0.2097; --y: 0.0781; }
+  .me-chemin__texte { width: 52vw; }
+  .me-chemin__suite { grid-template-columns: 50.8vw minmax(0, 1fr); align-items: end; gap: 2vw; }
+  /* trois colonnes de 16,2 % de l'écran, comme la façade de CRM/ERP */
+  .me-etape__texte { display: grid; grid-template-columns: repeat(3, 16.2vw); column-gap: 2vw; }
+  .me-etape__tete, .me-etape__intro { grid-column: 1 / -1; }
+  .me-etape__fait { grid-column: span 2; }
+  .me-etape__fait ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2vw; }
+  .me-porte__texte { width: 52.6vw; }
+  .me-porte ul { grid-template-columns: repeat(3, 16.2vw); gap: 2vw; }
 }
-/* écran très large : l'image descend un peu, pour que le haut du décor reste sous l'en-tête ; les textes gravés la suivent */
-@media (min-aspect-ratio: 5/2) {
-  .me-etape--montee, .me-etape--rive, .me-porte { --creux: 0.032; }
-  .me-etape--amphore { --creux: 0.024; }
-  .me-etape--chantier { --creux: 0.014; }
-  .me-etape .li-fond--bas { bottom: calc(var(--creux) * var(--li-image) * -1); }
-}
-
-/* ---------- la porte ---------- */
-.li section.me-porte { overflow: clip; display: grid; align-items: center; min-height: 130svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 8svh; background: #0b0f2c; }
-/* la lumière de la porte gagne tout le sol, puis la brume claire du pied : on sort par là */
-.li section.me-porte { padding-bottom: 38svh; }
-.me-porte .li-fond--bas { bottom: calc(30svh - var(--creux, 0) * var(--li-image)); }
-.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46svh; background: linear-gradient(rgba(236, 198, 226, 0), rgba(236, 198, 226, 0.62) 17%, #ecc6e2 33%, var(--li-perle)); }
-.me-porte__texte { width: min(100%, 41vw); }
-.me-porte__texte > .li-texte { margin: clamp(14px, 2.8svh, 34px) 0 clamp(20px, 4svh, 48px); max-width: 33em; }
-.me-porte li { display: grid; grid-template-columns: minmax(0, clamp(176px, 12.4vw, 340px)) minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding: clamp(11px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
-.li .me-porte h3 { font-size: clamp(20px, 1.5vw, 38px); font-weight: 400; line-height: 1.25; }
-
 @media (max-width: 1179px) {
-  .me-chemin__texte, .me-chemin__suite, .me-etape__texte, .me-porte__texte { width: min(100%, 40rem); }
+  /* écran étroit : le texte sur le mur nu, puis le décor en grand, posé en bas de la page et cadré sur son objet */
+  .me-chemin__salle, .li section.me-etape, .li section.me-porte { --me-loupe: 238vw; --me-axe: 0.823; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: clamp(28px, 5svh, 48px); padding-bottom: 0; }
+  .me-chemin__texte, .me-etape__texte, .me-porte__texte { order: -1; max-width: 40rem; }
+  .me-chemin__suite { max-width: calc(40rem + 2 * var(--li-marge)); }
+  :is(.me-chemin__salle, .me-etape, .me-porte) .li-fond { position: relative; inset: auto; display: block; flex-shrink: 0; width: var(--me-loupe); height: calc(var(--me-loupe) * 0.37); margin-left: calc(50vw - var(--li-marge) - var(--me-loupe) * var(--me-axe)); object-fit: cover; object-position: 50% 100%; translate: none; }
+  .li section.me-etape--rive { --me-axe: 0.83; }
+  .li section.me-etape--amphore { --me-axe: 0.802; }
+  .li section.me-porte { --me-axe: 0.712; min-height: 0; padding-bottom: 40svh; }
+  .me-porte::after { height: 44svh; }
+}
+@media (min-width: 640px) and (max-width: 1179px) {
+  .me-chemin__salle, .li section.me-etape, .li section.me-porte { --me-loupe: 150vw; }
 }
