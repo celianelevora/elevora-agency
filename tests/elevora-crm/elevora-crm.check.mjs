@@ -518,9 +518,13 @@ ok(() => {
   assert.ok(!Object.keys(TAILLES_V3).some((c) => /^IA/.test(c)), 'aucune taille pour la famille IA');
   // Règle du serveur pour la famille IA, relue dans son code.
   const sitePricing = lire('src/Signup/SitePricing.php');
-  assert.ok(sitePricing.includes("'size' => $module->family === 'IA' ? null : $size"), 'serveur : aucune taille pour la famille IA');
-  assert.ok(sitePricing.includes("'pricing_mode' => $module->family === 'IA' ? ($code === 'IA3' ? 'free' : ($code === 'IA5' ? 'subscription' : 'usage')) : 'monthly'"), 'serveur : mode de paiement de la famille IA');
-  for (const c of vendusIA) assert.equal(modeModuleIa(c), c === 'IA3' ? 'free' : c === 'IA5' ? 'subscription' : 'usage', `mode de ${c}`);
+  assert.ok(sitePricing.includes("'size' => $module->family === 'IA' && $module->requiresVolume ? null : $size"), 'serveur : aucune taille pour l\'IA à volume');
+  assert.ok(sitePricing.includes("'pricing_mode' => $module->family === 'IA' && $module->requiresVolume ? ($code === 'IA3' ? 'free' : ($code === 'IA5' ? 'subscription' : 'usage')) : 'monthly'"), 'serveur : mode de paiement de la famille IA');
+  for (const c of vendusIA) assert.equal(modeModuleIa(c), c === 'IA3' ? 'free' : c === 'IA5' ? 'subscription' : c === 'IA10' ? 'monthly' : 'usage', `mode de ${c}`);
+  // Planificateur automatique (IA10) : famille IA sans volume, donc un module au mois en taille moyenne (décision du 23/12/2026).
+  assert.deepEqual([mods.IA10.requires_volume, mods.IA10.price_size, modeModuleIa('IA10')], [false, 'medium', 'monthly'], 'IA10 au mois');
+  const ia10 = catalogueGrilleV3([{ code: 'IA10', famille: 'IA', nom: 'x', phrase: 'x', requiert: [] }]).modules[0];
+  assert.deepEqual([ia10.size, ia10.monthly_ht_cents], ['medium', GRILLE_V3.modules.parTaille.medium], 'IA10 : prix du module moyen');
   // f. Le catalogue de repli a la forme et les montants du serveur : mêmes offres, étapes et curseur que le jeu d'exemple (qui imite le serveur, groupes 3 à 6).
   const instantane = JSON.parse(readFileSync(join(ROOT, 'lib/modules-produit.ts'), 'utf8').split('export const MODULES: ModuleProduit[] = ')[1].replace(/;\s*$/, ''));
   const enVente = instantane.filter((m) => m.enVente);

@@ -83,9 +83,9 @@ export const TAILLES_V3: Readonly<Record<string, 'small' | 'medium' | 'large'>> 
   I1: 'small',
 };
 
-/** Mode de paiement d'un module de la famille IA, comme le serveur (SitePricing::catalog) : IA3 inclus, IA5 (Bulle) abonnement à part, les autres à l'usage. */
-export function modeModuleIa(code: string): 'free' | 'usage' | 'subscription' {
-  return code === 'IA3' ? 'free' : code === 'IA5' ? 'subscription' : 'usage';
+/** Mode de paiement d'un module de la famille IA, comme le serveur (SitePricing::catalog) : IA3 inclus, IA5 (Bulle) abonnement à part, IA10 (Planificateur, sans volume d'IA) au mois en taille moyenne le jour où il est en vente, les autres à l'usage. */
+export function modeModuleIa(code: string): 'free' | 'usage' | 'subscription' | 'monthly' {
+  return code === 'IA3' ? 'free' : code === 'IA5' ? 'subscription' : code === 'IA10' ? 'monthly' : 'usage';
 }
 
 /** Module tel que le site le connaît (instantané `lib/modules-site.ts`), avant prix. */
@@ -183,6 +183,8 @@ function tauxEnPourcent(pointsDeBase: number): string {
 export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
   const e = GRILLE_V3.entreprise;
   const g = GRILLE_V3.modules;
+  const modeDe = (m: ModuleRepli) => (m.famille === 'IA' ? modeModuleIa(m.code) : 'monthly');
+  const tailleDe = (m: ModuleRepli) => (m.code === 'IA10' ? 'medium' : TAILLES_V3[m.code]);
   const totals: Record<string, { ht_cents: number; ttc_cents: number }> = {};
   const yearlyTotals: Record<string, { ht_cents: number; ttc_cents: number }> = {};
   for (let s = 1; s <= e.licencesMax; s++) {
@@ -195,11 +197,11 @@ export function catalogueGrilleV3(modules: readonly ModuleRepli[]): Catalog {
       code: m.code,
       name: m.nom,
       family: m.famille,
-      size: m.famille === 'IA' ? null : TAILLES_V3[m.code],
+      size: modeDe(m) === 'monthly' ? tailleDe(m) : null,
       description: m.phrase,
-      monthly_ht_cents: m.famille === 'IA' ? null : g.parTaille[TAILLES_V3[m.code]],
+      monthly_ht_cents: modeDe(m) === 'monthly' ? g.parTaille[tailleDe(m)] : null,
       requires: [...m.requiert],
-      pricing_mode: m.famille === 'IA' ? modeModuleIa(m.code) : 'monthly',
+      pricing_mode: modeDe(m),
     }));
   return {
     offers: [
