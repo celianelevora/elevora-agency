@@ -133,7 +133,7 @@ float eclat(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 g=step(f.yzx,f), l=1.-g, 
 float casse(vec3 q, vec3 b, float graine){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.12) return boite(q,b);
   for(int i=0;i<14;i++){ float f=graine+float(i)*3.17; vec3 n=normalize(vec3(al(f),al(f+1.3),al(f+2.9))*2.-1.); d=max(d,dot(q,n)-dot(abs(n),b)*(.79+.17*al(f+5.1))); }
   vec3 k=mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60)*q+graine;
-  return (d+(eclat(k*5.2)-.5)*.070+(eclat(k*13.+4.)-.5)*.018)*.62; }
+  return (d+(eclat(k*5.2)-.5)*.070+(eclat(k*13.+4.)-.5)*.018)*.44; }
 vec2 scene(vec3 p){
   vec2 r=vec2(p.z,3.); r=mini(r,vec2(sol(p),2.));
   { float s=boite(vec3(p.x,p.y-.10,p.z),vec3(14.,.10,.040))-.008; r=mini(r,vec2(s,6.)); }
