@@ -13,6 +13,7 @@
   --li-air: clamp(64px, 13svh, 150px);
   --li-trait: rgba(26, 26, 46, 0.2);
   --li-entete: 76px;
+  --li-accueil: calc(var(--li-entete) + clamp(52px, 6.6svh, 96px)); /* où commence le grand titre d'accueil : voir .li-accueil */
   --li-serif: var(--font-playfair), 'Noto Serif Display', Georgia, serif;
   --li-sans: var(--font-montserrat), 'Montserrat', Arial, sans-serif;
   /* la largeur des grandes images : toute la page, ou davantage quand l'écran est haut, pour que la pièce le remplisse */
@@ -36,6 +37,15 @@
 .li .li-texte { font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.6; font-weight: 500; color: var(--li-encre); text-wrap: pretty; }
 .li .li-sombre .li-texte { color: #fff; }
 .li a:focus-visible { outline: 3px solid var(--li-bleu); outline-offset: 5px; border-radius: 4px; }
+
+/* LE NIVEAU DU TITRE D'ACCUEIL (Célian, 26/12/2026 : « tous au même niveau »). La première partie de chaque page porte la classe
+   li-accueil : son h1 commence à --li-accueil du haut de l'écran, avec la même taille et la même interligne partout. Cette règle passe
+   devant celles des pages (d'où les classes répétées) : aucune page ne fixe sa propre marge du haut ni la taille de son h1. */
+.li.li.li .li-accueil { padding-top: var(--li-accueil); align-content: start; }
+.li.li.li .li-accueil h1 { font-size: clamp(42px, min(4.8vw, 10.6svh), 124px); line-height: 1.08; }
+@media (min-width: 1180px) {
+  .li { --li-accueil: clamp(calc(var(--li-entete) + 52px), 26svh, 340px); }
+}
 
 /* une image de lieu : posée derrière la pièce, à l'échelle de la page, jamais étirée */
 .li-fond { position: absolute; z-index: -1; left: 50%; width: var(--li-image); max-width: none; height: auto; translate: -50% 0; pointer-events: none; }
