@@ -430,7 +430,7 @@ export const MODULES: ModuleProduit[] = [
     "phrase": "Les contrats récurrents qui se suivent et se facturent tout seuls.",
     "puces": [
       "Fréquence de passage et prestations incluses",
-      "Rappels avant chaque passage et avant le renouvellement",
+      "Rappels programmés avant un passage ou un renouvellement",
       "Facture récurrente liée au contrat"
     ],
     "enVente": false,
@@ -901,11 +901,11 @@ export const MODULES: ModuleProduit[] = [
     "code": "BA10",
     "famille": "BA",
     "nom": "Dépannage et astreinte",
-    "phrase": "Les urgences en tête de liste, au bon tarif.",
+    "phrase": "Les urgences en tête de liste, vos tarifs à portée de main.",
     "puces": [
       "Demandes urgentes remontées",
       "Technicien d'astreinte de la semaine",
-      "Tarifs de nuit et de week-end, déplacement par zone"
+      "Tarifs de nuit, de week-end et de déplacement en référence"
     ],
     "enVente": false,
     "requiert": [
@@ -971,9 +971,9 @@ export const MODULES: ModuleProduit[] = [
     "code": "EN4",
     "famille": "EN",
     "nom": "Révision annuelle des prix",
-    "phrase": "Les contrats revalorisés chaque année, avec un message au client.",
+    "phrase": "Les contrats revalorisés, avec un message prêt pour le client.",
     "puces": [
-      "Règle de révision par contrat",
+      "Nouveau prix calculé d'après votre taux",
       "Message préparé"
     ],
     "enVente": false,
@@ -1048,7 +1048,7 @@ export const MODULES: ModuleProduit[] = [
     "puces": [
       "Offre, compromis, conditions, acte",
       "Rappels avant chaque échéance",
-      "Pièces manquantes relancées"
+      "Rappel des pièces manquantes chaque semaine"
     ],
     "enVente": false,
     "requiert": [
@@ -1218,7 +1218,7 @@ export const MODULES: ModuleProduit[] = [
     "phrase": "Votre barème d'annulation appliqué tout seul.",
     "puces": [
       "Barème selon la date d'annulation",
-      "Avoir et remboursement préparés"
+      "Avoir préparé, remboursement calculé"
     ],
     "enVente": false,
     "requiert": [
@@ -1373,7 +1373,7 @@ export const MODULES: ModuleProduit[] = [
     "nom": "Temps passé et honoraires",
     "phrase": "Chaque heure comptée, chaque heure facturée.",
     "puces": [
-      "Taux horaire par intervenant",
+      "Intervenant et taux horaire sur chaque relevé",
       "Forfait, temps passé ou résultat",
       "Provision sur honoraires"
     ],
@@ -1389,7 +1389,7 @@ export const MODULES: ModuleProduit[] = [
     "nom": "Secret professionnel",
     "phrase": "Un accès aux dossiers strictement limité.",
     "puces": [
-      "Accès par dossier et par rôle",
+      "Accès selon le rôle et le référent du dossier",
       "Journal des consultations"
     ],
     "enVente": false,
