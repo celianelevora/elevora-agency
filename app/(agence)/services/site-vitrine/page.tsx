@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, faqSchema, metaPage } from '@/lib/seo';
+import '@/components/agence/lieux/lieux.css';
+import '@/components/agence/crm/crm.css';
+import '@/components/agence/vitrine/vitrine.css';
+import { PRIX, QUESTIONS } from './textes';
 import VitrineClient from './VitrineClient';
 
 const description =
@@ -17,16 +21,21 @@ export default function Page() {
     <>
       <StructuredData
         data={[
-          serviceSchema({
-            name: 'Création de site vitrine',
-            description,
-            path: '/services/site-vitrine',
-            serviceType: 'Création de site internet',
-          }),
+          {
+            ...serviceSchema({
+              name: 'Création de site vitrine',
+              description,
+              path: '/services/site-vitrine',
+              serviceType: 'Création de site internet',
+            }),
+            // « à partir de », hors taxes : le même montant que celui de la page
+            offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: PRIX.ht, priceCurrency: 'EUR', valueAddedTaxIncluded: false } },
+          },
           breadcrumbSchema([
             { name: 'Accueil', path: '/' },
             { name: 'Création de site vitrine', path: '/services/site-vitrine' },
           ]),
+          faqSchema([...QUESTIONS.questions]),
         ]}
       />
       <VitrineClient />
