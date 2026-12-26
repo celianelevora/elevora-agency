@@ -1,13 +1,13 @@
 /**
  * Les mots de la page « Site e-commerce », dans l'ordre de lecture. Ce sont ceux de la page d'avant le 26/12/2026 ; seuls changent
  * le prix (hors taxes en grand, toutes taxes comprises à côté) et le titre de la liste (« Ce que le prix comprend », à la place de
- * « Tout est compris », promesse trop large), par décision du 26/12/2026. Rien d'inventé : ni client, ni chiffre, ni avis.
+ * « Tout est compris », promesse trop large), par décision du 26/12/2026, et six mots de métier passés en français simple. Rien d'inventé : ni client, ni chiffre, ni avis.
  */
 const LANCER = { href: '/contact', texte: 'Lancer ma boutique' } as const;
 
 export const OUVERTURE = {
   titre: ['Vendez en ligne.', 'Vraiment.'],
-  chapeau: 'Une boutique sur mesure pensée pour vendre, fidéliser et scaler. Une boutique à votre nom, pensée pour votre marque.',
+  chapeau: 'Une boutique sur mesure pensée pour vendre, fidéliser et grandir. Une boutique à votre nom, pensée pour votre marque.',
   action: LANCER,
   lien: { href: '/methode', texte: 'Voir la méthode' },
   mentions: ['Stripe', 'Stocks & commandes', 'À partir de 1\u00a0700\u00a0€\u00a0HT'],
@@ -20,7 +20,7 @@ export const POUR_QUI = {
   profils: [
     { mot: 'Histoire', titre: 'Créateurs & marques', texte: 'Vous fabriquez, vous créez, vous vendez. Votre boutique doit raconter votre histoire autant que vendre vos produits.' },
     { mot: 'Indépendance', titre: 'Commerces physiques', texte: 'Vous voulez vendre en ligne depuis votre propre boutique, à votre nom.' },
-    { mot: 'Scalabilité', titre: 'Marques en croissance', texte: 'Votre catalogue s’étend, vos volumes augmentent. On construit une base technique qui suit votre rythme sans casser.' },
+    { mot: 'Solidité', titre: 'Marques en croissance', texte: 'Votre catalogue s’étend, vos volumes augmentent. On construit une base technique qui suit votre rythme sans casser.' },
   ],
 } as const;
 
@@ -36,9 +36,9 @@ export const CONTROLE = {
 export const CONVERSION = {
   titre: ['Une boutique pensée pour la', 'conversion.'],
   points: [
-    { titre: 'Tunnel de conversion optimisé', texte: 'Chaque étape du parcours d’achat est pensée pour réduire les abandons de panier et maximiser vos ventes.' },
-    { titre: 'Fiches produit qui vendent', texte: 'Photos, descriptions, avis, cross-selling. La fiche produit est votre meilleur vendeur, on la soigne.' },
-    { titre: 'Mobile-first absolu', texte: 'Votre boutique est pensée d’abord pour le téléphone, puis adaptée à chaque écran.' },
+    { titre: 'Un achat sans détour', texte: 'Chaque étape du parcours d’achat est pensée pour réduire les abandons de panier et maximiser vos ventes.' },
+    { titre: 'Fiches produit qui vendent', texte: 'Photos, descriptions, avis, produits associés. La fiche produit est votre meilleur vendeur, on la soigne.' },
+    { titre: 'Le téléphone avant tout', texte: 'Votre boutique est pensée d’abord pour le téléphone, puis adaptée à chaque écran.' },
   ],
 } as const;
 
@@ -50,7 +50,7 @@ export const FONCTIONS = {
     { titre: 'Gestion des stocks', texte: 'Stocks, commandes, clients, le tout centralisé.' },
     { titre: 'Transporteurs intégrés', texte: 'Colissimo, Mondial Relay, Chronopost. Livraison fluide.' },
     { titre: 'Codes promo & ventes', texte: 'Campagnes, réductions, ventes flash en quelques clics.' },
-    { titre: 'Analytics ventes', texte: 'Tableau de bord clair\u00a0: CA, paniers, conversions.' },
+    { titre: 'Suivi des ventes', texte: 'Tableau de bord clair\u00a0: CA, paniers, conversions.' },
   ],
 } as const;
 

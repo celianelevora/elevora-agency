@@ -124,3 +124,14 @@
   /* le mur allongé et le haut de l'image se fondent */
   .bo .bo-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
 }
+@media (min-width: 1180px) and (max-width: 1499px) {
+  /* un peu de mur en plus au-dessus de l'auvent : il ne passe plus sous l'en-tête */
+  .li.bo .bo-etal { min-height: calc(100vw * var(--bo-ratio) + 44px); }
+}
+/* écran très large et bas (2752 x 1032) : les textes y prennent moins de place que le décor. On retire du mur nu, jamais un objet */
+@media (min-width: 1180px) and (min-aspect-ratio: 5/2) {
+  .li.bo .bo-devanture { min-height: 91vw; }
+  .bo-controle { min-height: 39vw; }
+  .li.bo .bo-depart { min-height: 50.5vw; }
+  .li.bo .bo-piece .bo-mur { min-height: 36vw; }
+}
