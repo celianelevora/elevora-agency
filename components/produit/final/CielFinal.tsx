@@ -152,8 +152,20 @@ export default function CielFinal({ temple, page }: Props) {
       window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + window.innerHeight * (course() * 0.54 - 0.6), behavior: 'smooth' });
     };
 
-    const proche = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    // La préparation occupe la carte graphique par à-coups : elle se fait pendant une pause du défilement, et n'attend plus
+    // quand la scène va entrer à l'écran.
+    let defile = performance.now(), veille = 0;
+    const loin = () => section.getBoundingClientRect().top > window.innerHeight * 1.1;
+    const immobile = async () => { while (vivant && loin() && performance.now() - defile < 200) await new Promise((r) => window.setTimeout(r, 80)); };
+    const bouge = () => {
+      defile = performance.now();
+      window.clearTimeout(veille);
+      if (!lancee && window.scrollY > window.innerHeight * 0.4) veille = window.setTimeout(charger, 350);
+    };
+    let lancee = false;
+    const charger = () => {
+      if (lancee || !vivant) return;
+      lancee = true;
       proche.disconnect();
       if (eco || typeof WebGL2RenderingContext === 'undefined') return;
       void import('./mer').then(async ({ creerMer }) => {
@@ -161,19 +173,25 @@ export default function CielFinal({ temple, page }: Props) {
         mer = creerMer(cv, page ? { page, bas: TEINTES.bas } : TEINTES);
         if (!mer) return;
         mer.finesse(qualite);
-        if (!(await mer.preparer(() => vivant)) || !vivant || !mer) return;
+        if (!(await mer.preparer(() => vivant, immobile)) || !vivant || !mer) return;
         if (temple) {
           const grand = window.innerWidth * Math.min(2, window.devicePixelRatio || 1) * 0.3 > 1100 ? 1 : 0;
+          // décodées hors du fil principal, puis envoyées une par une
           const images = await Promise.all([temple.soir[grand], temple.nuit[grand]].map(async (src) => {
-            const image = new Image();
-            image.src = src;
-            await image.decode();
-            return image;
+            const reponse = await fetch(src);
+            if (!reponse.ok) throw new Error(src);
+            return createImageBitmap(await reponse.blob(), { premultiplyAlpha: 'premultiply' });
           })).catch(() => null);
+          for (const [i, image] of (images ?? []).entries()) {
+            await immobile();
+            await new Promise((r) => requestAnimationFrame(r));
+            if (vivant && mer) mer.temple(i, image);
+            image.close();
+          }
           if (!vivant || !mer) return;
-          if (images) mer.temple(images[0], images[1]);
         }
         await document.fonts?.ready;
+        await immobile();
         if (!vivant || !mer) return;
         prete = true;
         peindre();
@@ -181,8 +199,10 @@ export default function CielFinal({ temple, page }: Props) {
         poserTitre();
         lancer();
       });
-    }, { rootMargin: '200% 0px' });
+    };
+    const proche = new IntersectionObserver(([e]) => { if (e.isIntersecting) charger(); }, { rootMargin: '200% 0px' });
     proche.observe(section);
+    window.addEventListener('scroll', bouge, { passive: true });
     const ecran = new IntersectionObserver(([e]) => { vue = e.isIntersecting; lancer(); });
     ecran.observe(section);
     window.addEventListener('pointermove', souris, { passive: true });
@@ -195,6 +215,8 @@ export default function CielFinal({ temple, page }: Props) {
       cancelAnimationFrame(demande);
       cancelAnimationFrame(suite);
       window.clearTimeout(attente);
+      window.clearTimeout(veille);
+      window.removeEventListener('scroll', bouge);
       proche.disconnect();
       ecran.disconnect();
       window.removeEventListener('pointermove', souris);
