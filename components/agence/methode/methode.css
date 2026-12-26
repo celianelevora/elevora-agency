@@ -22,9 +22,8 @@
 
 /* ---------- l'ouverture : le chemin, puis l'introduction des étapes sur la pierre nue ---------- */
 .li section.me-chemin { overflow: clip; padding: 0; background: #d9d2dc; }
-.me-chemin__salle { position: relative; isolation: isolate; overflow: clip; background: var(--me-mur); display: grid; align-items: center; min-height: 100svh; padding: var(--me-haut) var(--li-marge) 8vw; }
+.me-chemin__salle { position: relative; isolation: isolate; overflow: clip; background: var(--me-mur); display: grid; min-height: 100svh; padding: 0 var(--li-marge) 8vw; }
 .me-chemin__texte { display: grid; gap: clamp(16px, 3.4svh, 40px); }
-.li .me-chemin h1 { font-size: clamp(42px, min(4.8vw, 10.6svh), 128px); line-height: 1.04; }
 .me-colle { white-space: nowrap; }
 .me-chemin .li-texte { max-width: 32em; font-size: clamp(17px, 0.55vw + 9.4px, 25px); color: var(--li-nuit); }
 .li .me-reperes { display: flex; flex-wrap: wrap; gap: 6px clamp(18px, 1.9vw, 52px); font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }

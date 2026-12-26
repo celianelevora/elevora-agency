@@ -16,7 +16,7 @@
 
 /* 1. L'atelier : le titre sur le mur, la maquette du temple à droite */
 /* le texte s'arrête au-dessus de la plinthe : 14 % de la largeur de l'image */
-.eq section.eq-ouverture { align-content: end; padding-bottom: max(13svh, 13.4vw); }
+.eq section.eq-ouverture { padding-bottom: max(13svh, 13.4vw); }
 .eq-ouverture h1 { max-width: 8.6em; }
 .eq-ouverture .li-texte { margin-top: clamp(20px, 3.6svh, 40px); max-width: 31em; font-size: clamp(17px, 0.55vw + 9.5px, 25px); }
 

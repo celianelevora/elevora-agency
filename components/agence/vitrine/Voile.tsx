@@ -19,7 +19,7 @@ interface Props {
 
 export default function Voile({ id, titre, chapeau, action, lien, mentions, complement }: Props) {
   return (
-    <section className="li-piece vi-piece vi-voile" aria-labelledby={id}>
+    <section className="li-piece li-accueil vi-piece vi-voile" aria-labelledby={id}>
       <Fond src="/agence/lieux/vitrine-voile.webp" largeur={2752} hauteur={1549} bord="bas" tailles={[1600]} vite className="vi-image" />
       <div className="vi-texte">
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span> {titre[2]}</h1>

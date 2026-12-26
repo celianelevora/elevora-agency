@@ -126,7 +126,7 @@ export default function AgencePage() {
       <StructuredData data={breadcrumbSchema([{ name: 'Accueil', path: '/' }, { name: "L'agence", path: '/agence' }])} />
 
       {/* 1. L'atelier */}
-      <section className="li-piece eq-piece eq-ouverture">
+      <section className="li-piece li-accueil eq-piece eq-ouverture">
         <Fond {...image('atelier', 1559)} vite />
         <Revele>
           <h1 data-revele="lignes">

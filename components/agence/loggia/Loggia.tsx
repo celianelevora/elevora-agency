@@ -17,7 +17,7 @@ export default function Loggia({ image, titre, phrase, children }: { image: stri
           <img src={src} srcSet={`${src.replace('.webp', '-1600.webp')} 1600w, ${src} 2752w`} sizes="max(100vw, 197vh)" width={2752} height={1376} alt="" decoding="async" fetchPriority="high" />
         </picture>
       </div>
-      <div className="lo-devant">
+      <div className="lo-devant li-accueil">
         <Revele className="lo-tete">
           <h1 data-revele="lignes">{titre}</h1>
           <p className="li-texte" data-revele="monte">{phrase}</p>

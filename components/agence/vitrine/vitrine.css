@@ -53,7 +53,6 @@
 .vi-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(16px, 2.6svh, 32px); }
 
 @media (max-width: 1179px) {
-  .li.vi .vi-voile { padding-top: calc(var(--li-entete) + 50px); }
   .vi .vi-texte { order: -1; }
   .li.vi .vi-piece .vi-technos { order: 1; padding: 44px 0 56px; }
   .li.vi .vi-piece :is(.vi-questions, .vi-appel) { order: -1; padding-top: 64px; }
@@ -84,7 +83,6 @@
   .vi-glisse { --vi-ratio: 0.65443; --vi-objets: 15.4vw; }
   .vi-lumieres { --vi-ratio: 0.80959; --vi-objets: 52.4vw; }
   .vi-devoilee { --vi-ratio: 1.27653; }
-  .li.vi .vi-voile { padding-top: calc(var(--li-entete) + clamp(40px, 8svh, 90px)); }
   .vi-voile .vi-texte { width: 50vw; }
   .vi-reserve .vi-colonnes { grid-template-columns: repeat(3, 25.2vw); gap: 3.98vw; }
   .vi-lumieres .vi-colonnes { grid-template-columns: repeat(4, 19.2vw); gap: 2.7vw; }

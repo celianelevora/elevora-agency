@@ -58,7 +58,6 @@
 .bo-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(16px, 2.6svh, 32px); }
 
 @media (max-width: 1179px) {
-  .li.bo .bo-etal { padding-top: calc(var(--li-entete) + 50px); }
   .bo .bo-texte { order: -1; }
   /* l'image de la pièce, posée sous le texte : --bo-loupe sa largeur, --bo-x ce qu'on en cache à gauche, --bo-h la hauteur gardée, --bo-y d'où elle est comptée (100 % : du bas) */
   .bo .bo-image { position: static; display: block; width: var(--bo-loupe); height: calc(var(--bo-loupe) * var(--bo-h)); margin: 30px 0 0 calc(var(--li-marge) * -1 - var(--bo-x)); translate: none; object-fit: cover; object-position: 50% var(--bo-y, 100%); -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
@@ -96,7 +95,7 @@
   /* la hauteur de chaque pièce est celle de son image, calée en bas. --bo-objets : la place du décor, comptée du bas, que le texte
      n'atteint jamais ; si le texte est plus long que le mur, c'est le mur qui s'allonge au-dessus de l'image */
   .li.bo .bo-piece { --li-image: 100vw; padding: var(--cr-haut) var(--li-marge) calc(var(--bo-objets) + 1.2vw); min-height: calc(100vw * var(--bo-ratio)); }
-  .li.bo .bo-etal { --bo-ratio: 0.59012; --bo-objets: 14.3vw; padding-top: calc(var(--li-entete) + clamp(40px, 8svh, 90px)); }
+  .li.bo .bo-etal { --bo-ratio: 0.59012; --bo-objets: 14.3vw; }
   .bo-etal .bo-texte { width: 48vw; }
 
   /* deux étages : le second texte commence à la hauteur de la boutique */

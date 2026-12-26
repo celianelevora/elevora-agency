@@ -9,7 +9,7 @@ import Fond from '@/components/agence/lieux/Fond';
 export default function Chemin() {
   return (
     <section className="li-piece me-chemin">
-      <div className="me-chemin__salle">
+      <div className="me-chemin__salle li-accueil">
         <Fond src="/agence/lieux/methode-chemin.webp" largeur={2752} hauteur={1701} bord="bas" tailles={[1600]} vite />
         <Revele className="me-chemin__texte">
           <h1 data-revele="lignes">
