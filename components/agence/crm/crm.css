@@ -13,46 +13,18 @@
 .cr-facade li { display: grid; grid-template-columns: clamp(196px, 14.4vw, 400px) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
 .cr-facade h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
 
-/* ---------- façade : les deux essais du 26/12/2026 (RETOURS-7), la même image ----------
-   Le décor donne le lieu, le texte a sa zone : la nuit gagne la gauche du mur, l'image monte pour que la corniche passe
-   au-dessus et que le sol commence aux quatre cinquièmes de l'écran. */
 @media (min-width: 1180px) {
-  :is(.cr-facade--a, .cr-facade--b) { --cr-sol: 80svh; --cr-haut: calc(var(--li-image) * 0.1526 + var(--cr-sol)); }
-  .cr-facade--a { --cr-sol: 75svh; }
-  /* l'image passe sous l'ombre : ni arc ni joint de pierre derrière une ligne de texte */
-  :is(.cr-facade--a, .cr-facade--b) .li-fond { z-index: -2; }
-  :is(.cr-facade--a, .cr-facade--b)::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 24, 70, 0.95) 34%, rgba(20, 24, 70, 0.86) 50%, rgba(20, 24, 70, 0) 68%); }
-  /* A : le titre dans l'ombre, les trois arguments au sol */
-  .li section.cr-facade--a { display: block; height: var(--cr-haut); min-height: 0; padding: 0 var(--li-marge); }
-  .cr-facade--a .cr-facade__texte { max-width: none; }
-  .li .cr-facade--a h2 { padding-top: calc(var(--li-entete) + 4.6svh); max-width: 56vw; font-size: clamp(44px, min(4.2vw, 9.6svh), 120px); line-height: 1.06; }
-  :is(.cr-facade--a, .cr-facade--b) h2 .li-accent { display: block; }
-  .cr-facade--a h2 + .li-texte { margin-top: clamp(16px, 3.4svh, 40px); max-width: 32em; font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
-  .cr-facade--a ul { position: absolute; top: calc(var(--cr-sol) + 3svh); left: var(--li-marge); display: grid; grid-template-columns: repeat(3, 16.2vw); gap: 2vw; margin: 0; }
-  .cr-facade--a li { display: block; padding: 0; border: 0; }
-  .cr-facade--a li .li-texte { margin-top: clamp(4px, 0.8svh, 10px); line-height: 1.5; }
-  /* B : le titre dans l'ombre, un argument à la fois dans la lumière */
-  .li section.cr-facade--b { display: block; min-height: 0; padding: 0; }
-  .cr-facade--b::before, .cr-facade--b::after { display: none; }
-  .cr-facade--b .cr-facade__scene { position: relative; height: var(--cr-haut); overflow: clip; isolation: isolate; }
-  .cr-facade--b .cr-facade__scene::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 24, 70, 0.95) 34%, rgba(20, 24, 70, 0.86) 52%, rgba(20, 24, 70, 0) 68%); }
-  .cr-facade--b .cr-facade__texte { position: absolute; inset: calc(var(--li-entete) + 14svh) auto auto var(--li-marge); display: grid; grid-template-columns: 24vw 25vw; column-gap: 4.6vw; max-width: none; }
-  .li .cr-facade--b h2 { grid-area: 1 / 1; font-size: clamp(34px, min(2.9vw, 6.5svh), 80px); }
-  .cr-facade--b h2 + .li-texte { grid-area: 2 / 1; max-width: 21em; }
-  .cr-facade--b ul { grid-area: 1 / 2 / 3; margin: 0; }
-  .cr-facade--b li { display: block; padding: 0 0 3.4svh; border: 0; }
-  .cr-facade--b h3 { font-size: clamp(30px, min(3.1vw, 6.9svh), 86px); font-weight: 300; line-height: 1.12; white-space: nowrap; }
-  .cr-facade--b li .li-texte { margin-top: 1.6svh; max-width: 19.5em; font-size: clamp(17px, 0.6vw + 9px, 26px); }
-}
-@media (min-width: 1180px) and (prefers-reduced-motion: no-preference) {
-  /* la scène tient le temps de trois arguments, puis repart avec le rebord de marbre */
-  .li section.cr-facade--b[data-defile] { height: calc(var(--cr-haut) + 150svh); }
-  .cr-facade--b[data-defile] .cr-facade__scene { position: sticky; top: 0; --petit: clamp(46px, 8.6svh, 92px); --ouvert: clamp(150px, 24svh, 250px); }
-  .cr-facade--b[data-defile] li { position: absolute; padding: 0; width: 25vw; translate: 0 calc(var(--i) * var(--petit) + clamp(0, var(--i) - var(--actif), 1) * var(--ouvert)); transition: translate 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-  .cr-facade--b[data-defile] h3 { transform-origin: 0 60%; scale: 0.56; color: #aab0e0; transition: scale 0.8s cubic-bezier(0.16, 1, 0.3, 1), color 0.5s; }
-  .cr-facade--b[data-defile] li .li-texte { opacity: 0; transition: opacity 0.25s; }
-  .cr-facade--b[data-defile] li[data-actif] h3 { scale: 1; color: #fff; }
-  .cr-facade--b[data-defile] li[data-actif] .li-texte { opacity: 1; transition: opacity 0.6s 0.22s; }
+  /* le sol commence aux trois quarts de l'écran ; la nuit gagne la gauche du mur : ni arc ni joint de pierre derrière un mot */
+  .li section.cr-facade { --cr-sol: 75svh; display: block; height: calc(var(--li-image) * 0.1526 + var(--cr-sol)); min-height: 0; padding: 0 var(--li-marge); }
+  .cr-facade .li-fond { z-index: -2; }
+  .cr-facade::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 24, 70, 0.95) 34%, rgba(20, 24, 70, 0.86) 50%, rgba(20, 24, 70, 0) 68%); }
+  .cr-facade__texte { max-width: none; }
+  .li .cr-facade h2 { padding-top: calc(var(--li-entete) + 4.6svh); max-width: 56vw; font-size: clamp(44px, min(4.2vw, 9.6svh), 120px); line-height: 1.06; }
+  .cr-facade h2 .li-accent { display: block; }
+  .cr-facade h2 + .li-texte { margin-top: clamp(16px, 3.4svh, 40px); max-width: 32em; font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
+  .cr-facade ul { position: absolute; top: calc(var(--cr-sol) + 3svh); left: var(--li-marge); display: grid; grid-template-columns: repeat(3, 16.2vw); gap: 2vw; margin: 0; }
+  .cr-facade li { display: block; padding: 0; border: 0; }
+  .cr-facade li .li-texte { margin-top: clamp(4px, 0.8svh, 10px); line-height: 1.5; }
 }
 
 /* ---------- la salle des modules : cinq niches, puis l'écran debout sur le sol poli ---------- */
@@ -258,7 +230,8 @@
 }
 @media (max-width: 999px) {
   .cr-facade__texte { max-width: none; }
-  .li section.cr-facade { padding-bottom: calc(var(--li-image) * 0.42); }
+  /* le dernier argument finit au-dessus de l'arc de pierre */
+  .li section.cr-facade { padding-top: calc(var(--li-entete) + 40px); padding-bottom: calc(var(--li-image) * 0.475); }
   .cr-facade .li-fond { left: max(calc(var(--li-image) * -0.755 + 50%), calc(100% - var(--li-image))); translate: none; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
 }
 @media (max-width: 599px) {
