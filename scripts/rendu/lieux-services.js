@@ -164,7 +164,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
    Grand jour. À droite, un haut massif de pierre ; la lyre est debout dessus, sans voile ; le voile pend du massif jusqu'au
    sol. À gauche, le même mur nu du haut en bas : le prix en haut, les questions en bas. */
 L.devoilee = TETE + jour({ s: '-.64,.50,.58', e: '1.95,1.62,1.32', g: '1.08,1.00,.96', d: '.78,.90,1.14', base: '.40' }) + LYRE + `
-const float XM=1.55, HM=3.05, ZM=1.10, K=1.55;
+const float XM=1.55, HM=4.15, ZM=1.10, K=1.55;
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.12+.88*smoothstep(.6,3.0,q.x); return SOLEIL; } // le jour gagne le mur peu à peu : aucune ligne derrière les mots
 vec2 scene(vec3 p){
   vec2 r=vec2(max(p.z,-p.y-.4),3.); r=plinthe(p,rebord(p,r));

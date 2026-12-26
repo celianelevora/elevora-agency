@@ -18,10 +18,10 @@ const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 
 /* Site vitrine : la salle du voile */
 piece('vitrine-voile', { lieu: 'voile', oeil: 1.25, haut: 3.9 });
-piece('vitrine-reserve', { lieu: 'reserve', oeil: 1.5, haut: 4.6, ...NUIT });
+piece('vitrine-reserve', { lieu: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
 piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 3.1, haut: 6.6, bord: 1.2, ...NUIT });
-piece('vitrine-devoilee', { lieu: 'devoilee', oeil: 3.6, recul: 10, haut: 8, bord: 2.3, fondu: [[93, 1], [100, 0]] });
+piece('vitrine-devoilee', { lieu: 'devoilee', oeil: 4.2, recul: 10, haut: 9.15, bord: 2.3, fondu: [[93, 1], [100, 0]] });
 
 /* E-commerce : la halle du marchand */
 piece('boutique-etal', { lieu: 'etal', oeil: 1.35, haut: 4.1, pas: 320 });
