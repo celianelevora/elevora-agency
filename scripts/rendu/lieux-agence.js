@@ -78,7 +78,9 @@ float coin(vec3 i){ return fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453);
 float eclat(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 g=step(f.yzx,f), l=1.-g, a=min(g,l.zxy), b=max(g,l.zxy);
   float u=dot(f,a), v=dot(f,b-a), w=dot(f,1.-b); return coin(i)*(1.-u)+coin(i+a)*(u-v)+coin(i+b)*(v-w)+coin(i+1.)*w; }
 vec3 tournee(vec3 q){ return mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60)*q; }
-float taille(vec3 p){ vec3 k=tournee(p)+.55*vec3(bruit(p*1.3),bruit(p*1.3+5.),bruit(p*1.3+9.)); return (eclat(k*1.55)-.5)*.17+(eclat(k*4.4+4.)-.5)*.055; }
+/* deux grilles tournees autrement et deformees par la meme fonction a facettes : des cassures irregulieres, aux aretes droites */
+float taille(vec3 p){ vec3 k=tournee(p)+.55*vec3(eclat(p*.8),eclat(p*.8+5.),eclat(p*.8+9.)); vec3 j=tournee(tournee(k.zxy));
+  return (min(eclat(k*1.35),eclat(j*1.10+3.))-.34)*.22+(eclat(j*3.9+4.)-.5)*.045; }
 /* q : depuis le centre du bloc ; coupe : ce que les cassures laissent (1 = rien n'a saute) */
 float bloc(vec3 q, vec3 b, float graine, float coupe, float relief){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.30) return boite(q,b)-.13;
   for(int i=0;i<12;i++){ float f=graine+float(i)*3.17; vec3 n=normalize(vec3(al(f),al(f+1.3),al(f+2.9))*2.-1.); d=max(d,dot(q,n)-dot(abs(n),b)*(coupe+(1.-coupe)*al(f+5.1))); }
@@ -93,7 +95,7 @@ vec2 scene(vec3 p){
   r=mini(r,vec2(bloc(p-vec3(9.6,1.02,3.9),vec3(4.4,1.00,1.0),41.,.915,1.),7.));
   r=mini(r,vec2(bloc(p-vec3(2.95,.60,.5),vec3(1.0,.60,1.1),53.,.860,1.),8.));
   { float s=p.y+brut(p*vec3(.7,1.,.7),.014); r=mini(r,vec2(s*.9,2.)); }
-  { vec3 q=p-vec3(2.75,.56,5.6); q.xz=tourne(.42)*q.xz; r=mini(r,vec2(bloc(q,vec3(.92,.54,.56),67.,.930,.62),3.)); } // la première pierre
+  { vec3 q=p-vec3(2.75,.56,5.6); q.xz=tourne(.42)*q.xz; r=mini(r,vec2(bloc(q,vec3(.92,.54,.56),67.,.945,.48),3.)); } // la première pierre
   { vec3 q=p-vec3(1.12,.05,6.0); float e=bloc(q,vec3(.11,.07,.09),71.,.80,.30); q=p-vec3(.78,.035,5.5); e=min(e,bloc(q,vec3(.07,.05,.07),83.,.80,.25)); q=p-vec3(4.05,.07,6.1); e=min(e,bloc(q,vec3(.14,.09,.11),97.,.80,.35)); r=mini(r,vec2(e,9.)); }
   return r; }
 /* aucune veine : un grain fin, et chaque bloc a sa propre teinte */
@@ -101,7 +103,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   float nuage=fbm(p*1.3+m*7.), grain=bruit(p*24.+m*3.);
   n=normalize(n+(vec3(bruit(p*19.),bruit(p*19.+7.),bruit(p*19.+13.))-.5)*(m<1.5?.10*smoothstep(-1.,3.,p.x):m<2.5?.06:.24));
   vec3 c = m<1.5 ? vec3(.80,.72,.70) : m<2.5 ? vec3(.80,.75,.74) : m<3.5 ? vec3(.93,.87,.81) : m<4.5 ? vec3(.80,.70,.62) : m<5.5 ? vec3(.72,.65,.62) : m<6.5 ? vec3(.86,.77,.69) : m<7.5 ? vec3(.77,.69,.64) : m<8.5 ? vec3(.88,.80,.72) : vec3(.82,.74,.68);
-  return c*(.91+.18*nuage)*(.94+.12*grain); }
+  float net=step(2.5,m)*step(m,3.5); return c*mix(.91+.18*nuage,.96+.08*nuage,net)*(.94+.12*grain); } // la pierre taillée : une teinte plus franche
 `;
 
 /* ---------- Agence, les fondateurs : la machine, la nuit ----------
