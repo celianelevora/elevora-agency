@@ -704,11 +704,11 @@ vec2 scene(vec3 p){
     vec2 a=vec2(ax,q.y-NA); float l=a.y<0.?1e3:length(a); float e=max(abs(l-RI-.27)-.27,abs(q.z)-.33)-.010; e=min(e,max(abs(l-RI-.56)-.045,abs(q.z)-.40)-.012); e=min(e,max(abs(l-RI-.16)-.022,abs(q.z)-.365)-.008); e=min(e,max(abs(l-RI-.36)-.022,abs(q.z)-.365)-.008); if(a.y>-.02) m=min(m,max(e,-a.y));
     r=mini(r,vec2(m,1.)); }
   { vec3 k=p-vec3(2.42,.02,1.1); r=mini(r,vec2(max(cannele(k.xz,.34,20.,.034),abs(k.y-.10)-.46),1.)); k=p-vec3(-.95,.0,1.2); k.xz=tour(.5)*k.xz; k.xy=tour(.16)*k.xy; r=mini(r,vec2(boite(k,vec3(.26,.18,.22))-.02,1.)); k=p-vec3(2.10,0.,2.3); k.xz=tour(-.3)*k.xz; k.xy=tour(-.22)*k.xy; r=mini(r,vec2(boite(k,vec3(.17,.13,.15))-.02,1.)); // un tambour, deux éclats
-    k=p-vec3(.60,.36,3.1); k.xz=tour(.05)*k.xz; r=mini(r,vec2(boite(k,vec3(1.06,.62,.34))-.016,11.)); } // une grande pierre tombée debout dans l'eau, où l'on grave
+    k=p-vec3(.60,.40,3.0); k.xz=tour(.15)*k.xz; float b=boite(k,vec3(1.04,.56,.34))-.012; b=max(b,-(boite(k-vec3(0.,.02,.40),vec3(.955,.405,.075))-.006)); b=min(b,boite(k-vec3(0.,.555,0.),vec3(1.13,.040,.42))-.014); b=min(b,boite(k-vec3(0.,.490,0.),vec3(1.085,.020,.375))-.012); b=min(b,boite(k-vec3(0.,-.42,0.),vec3(1.12,.060,.41))-.014); b=min(b,boite(k-vec3(0.,-.335,0.),vec3(1.075,.018,.37))-.010); r=mini(r,vec2(b,11.)); } // un autel debout dans l'eau, corniche et plinthe, où l'on grave
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>6.5&&m<7.5){ brillant=.42; float f=exp(-length(p.xz-uCam.xz)*.05); vec2 e=vec2(bruit(vec3(p.x*1.4,p.z*4.0,1.))-bruit(vec3(p.x*1.4+.4,p.z*4.0,1.)),bruit(vec3(p.x*1.4,p.z*4.0,7.))-bruit(vec3(p.x*1.4,p.z*4.0+.4,7.)))*.045*f; n=normalize(vec3(e.x,1.,e.y)); return vec3(.010,.018,.070); }
-  return m>10.5?marbre(p*.9+vec3(3.,1.,2.),.35)*vec3(.86,.91,1.04):marbre(p*1.1+vec3(3.,1.,2.),1.3)*vec3(.80,.86,1.0); }
+  return m>10.5?marbre(p*1.3+vec3(3.,4.,2.),.75)*vec3(.90,.93,1.04):marbre(p*1.1+vec3(3.,1.,2.),1.3)*vec3(.80,.86,1.0); }
 `;
 
 /* ---------- Étape 3 : le chantier ----------
@@ -738,7 +738,7 @@ vec2 scene(vec3 p){
     vec2 w=vec2(q.x-PAS*2.+.62,q.y-HC-1.02); const vec2 N=normalize(vec2(-.30,1.)); float pente=dot(w,N); float fr=max(max(pente,-w.y),abs(q.z)-.58); fr=max(fr,-max(max(pente+.17,.02-w.y),.34-q.z)); e=min(e,fr*.95); t=min(t,e); }
   t=min(t,boite(q-vec3(14.+PAS*2.35,HC*.5+.25,-3.0),vec3(14.,HC*.5+.25,.4))); // le mur du fond
   r=mini(r,vec2(t,1.));
-  { vec3 b=p-vec3(2.62,-.10,1.28); r=mini(r,vec2(boite(b,vec3(1.72,.52,.42))-.014,11.)); b=p-vec3(-.02,-.40,.55); r=mini(r,vec2(rond(b.xzy.xzy,.30,.21),1.)); } // la pierre d'attente, un tambour posé
+  { vec3 b=p-vec3(2.62,-.10,1.28); float g=boite(b,vec3(1.72,.52,.42))-.014; g=max(g,-max(max(abs(b.z-.434)-.022,-(boite(vec3(b.xy,0.),vec3(1.60,.40,1.))-.02)),-b.z)); r=mini(r,vec2(g,11.)); b=p-vec3(-.02,-.40,.55); r=mini(r,vec2(rond(b.xzy.xzy,.30,.21),1.)); } // la pierre d'attente, un tambour posé
   { vec3 b=p-vec3(1.98,2.55,-1.15); float g=boite(b,vec3(.36,.22,.26))-.012; g=min(g,max(length(vec2(abs(b.x)-.20*max(0.,1.-(b.y-.22)/.55),b.z))-.010,max(.2-b.y,b.y-.77))); g=min(g,max(length(b.xz)-.011,.75-b.y)); r=mini(r,vec2(g*.9,b.y>.235?12.:1.)); } // un bloc que l'on hisse
   return r; }
 const vec3 IVOIRE=vec3(1.05,1.,.90);
@@ -782,7 +782,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   if(m>7.5) return vec3(.93,.66,.68);
   if(m>5.5) return marbre(p*1.1,.7)*vec3(1.06,.91,.88);
   if(m>4.5) return marbre(p*.9,.5)*vec3(1.05,.87,.835);
-  if(m>2.5) return marbre(p*.7+vec3(11.,2.,6.),p.z<-.02?.4:.55)*ROSE*(p.z<-.02?.93:1.);
+  if(m>2.5) return marbre(p*.7+vec3(11.,2.,6.),p.z<-.02?.35:.30)*ROSE*(p.z<-.02?.93:1.);
   brillant=.22; rug=.014; return marbre(p*1.1+vec3(9.,0.,2.),1.8)*vec3(1.03,.85,.815)*.96; }
 `;
 
