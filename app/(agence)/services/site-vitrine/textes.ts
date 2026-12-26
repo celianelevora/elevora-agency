@@ -1,7 +1,7 @@
 /**
  * Les mots de la page « Site vitrine », dans l'ordre de lecture. Ce sont ceux de la page d'avant le 26/12/2026 ; seuls changent
- * le prix (hors taxes en grand, toutes taxes comprises à côté) et la question sur le tarif (« à partir de 625 € HT »), par décision
- * du 26/12/2026. Rien d'inventé : ni client, ni chiffre, ni avis.
+ * le prix (hors taxes en grand, toutes taxes comprises à côté) la question sur le tarif (« à partir de 625 € HT ») et le titre de
+ * la liste (« Ce que le prix comprend », à la place de « Tout est compris », promesse trop large), par décision du 26/12/2026. Rien d'inventé : ni client, ni chiffre, ni avis.
  */
 const DEMARRER = { href: '/contact', texte: 'Démarrer mon projet' } as const;
 const PORTFOLIO = { href: '/portfolio', texte: 'Voir notre portfolio' } as const;
@@ -63,7 +63,7 @@ export const PRIX = {
   action: { href: '/contact', texte: 'Demander un devis' },
   paiement: { titre: 'Le paiement', texte: 'Paiement en deux fois\u00a0: 30\u00a0% à la commande, le solde à la livraison. Devis ferme, sans engagement.' },
   compris: {
-    titre: 'Tout est compris',
+    titre: 'Ce que le prix comprend',
     points: ['Design 100\u00a0% sur mesure', 'Jusqu’à 6 pages soignées', 'Référencement (SEO) natif', 'Back-office pour tout modifier', 'Responsive mobile & tablette', 'Nom de domaine + e-mail pro', 'Formation à la prise en main', 'Suivi 30 jours après livraison'],
   },
 } as const;

@@ -20,7 +20,7 @@ const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 piece('vitrine-voile', { lieu: 'voile', voile: 'ouverture', oeil: 1.25, haut: 3.9 });
 piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
-piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 3.1, haut: 6.6, bord: 1.2, ...NUIT });
+piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
 piece('vitrine-devoilee', { lieu: 'devoilee', voile: 'devoilee', oeil: 4.2, recul: 10, haut: 9.15, bord: 2.3, fondu: [[93, 1], [100, 0]] });
 
 /* E-commerce : la halle du marchand */

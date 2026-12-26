@@ -16,7 +16,7 @@ interface Props {
 export default function Lumieres({ id, titre, etapes, technos }: Props) {
   return (
     <div className="li-sombre vi-piece vi-lumieres">
-      <Fond src="/agence/lieux/vitrine-lumieres.webp" largeur={2752} hauteur={2532} bord="bas" tailles={[1600]} className="vi-image" />
+      <Fond src="/agence/lieux/vitrine-lumieres.webp" largeur={2752} hauteur={2228} bord="bas" tailles={[1600]} className="vi-image" />
       <section className="vi-texte" aria-labelledby={id}>
         <Revele debut="top 98%">
           <Titre id={id} mots={titre} className="vi-grand" />

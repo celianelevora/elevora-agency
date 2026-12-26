@@ -60,7 +60,8 @@ const LYRE = `
 vec2 lyre(vec3 q){ float ax=abs(q.x);
   float d=boite(q-vec3(0.,.035,0.),vec3(.205,.028,.115))-.008; d=min(d,boite(q-vec3(0.,.092,0.),vec3(.150,.018,.082))-.008);
   vec3 g=q-vec3(0.,.375,0.); g.x/=1.+.75*clamp(g.y,-.26,.22); float c=galet(g,vec3(.268,.255,.088)); c=doux2(c,cyl(q-vec3(0.,.145,0.),.075,.05,.01),.06); // la caisse, plus large en haut, sur son col
-  float t=clamp((q.y-.50)/.82,0.,1.), xc=.205+.205*sin(t*2.70); d=min(d,doux2(c,max(length(vec2(ax-xc,q.z))-.042+.014*t,abs(q.y-.90)-.42)*.75,.085)); // les deux bras, nés de la caisse
+  float t=clamp((q.y-.50)/.81,0.,1.), u=clamp((t-.70)/.30,0.,1.), k=u*u*(3.-2.*u), x0=.205+.205*sin(t*2.70), xc=mix(x0,.295,k)-.10*smoothstep(.52,.36,q.y), pente=(.5535*cos(t*2.70)*(1.-k)+(.295-x0)*u*(1.-u)*20.)/.81; // le bras finit droit, au bord et à la grosseur de sa volute : aucun ressaut
+  d=min(d,doux2(c,max(length(vec2((ax-xc)/sqrt(1.+pente*pente),q.z))-.042+.016*t+.024*smoothstep(.52,.38,q.y),abs(q.y-.840)-.470)*.75,.085)); // les deux bras, nés de la caisse, où ils rentrent en s'amincissant
   d=min(d,max(length(vec2(length(vec2(ax-.370,q.y-1.32))-.075,q.z))-.026,1.31-q.y)); d=min(d,length(vec3(ax-.445,q.y-1.31,q.z))-.036); // leur volute
   float o=max(length(q.yz-vec2(1.13,0.))-.020,ax-.45); o=min(o,length(vec3(ax-.455,q.y-1.13,q.z))-.031);
   float i=clamp(floor(q.x/.056+.5),-3.,3.); o=min(o,max(length(vec2(q.x-i*.056,q.z-.030-.075*smoothstep(1.13,.50,q.y)))-.0050,abs(q.y-.815)-.315)); // sept cordes, tendues du joug au chevalet
@@ -146,7 +147,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
    La nuit. Une longue tablette à mi-mur ; dessus, la même petite lyre, quatre fois : à peine visible, puis éclairée, puis en
    pleine lumière. Une étape au-dessus de chacune. Sous la tablette, le mur nu reprend pour la partie suivante. */
 L.lumieres = TETE + nuit({ s: '-.60,.62,.51', e: '.26,.27,.50', g: '.034,.030,.088', d: '.040,.028,.080' }) + LYRE + `
-const float TAB=2.95, PAS=1.795, X0=-3.02, K=.64;
+const float TAB=2.20, PAS=1.795, X0=-3.02, K=.64;
 float rang(float x){ return clamp(floor((x-X0)/PAS+.5),0.,3.); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=ECLAT*2.*(p.z<.03?.30:1.); return SOLEIL; }
   float i=rang(p.x), f=.05+.150*i*i; f*=smoothstep(PAS*.50,PAS*.16,abs(p.x-X0-i*PAS)); vec3 l=vec3(X0+i*PAS-.16,TAB+1.18,.66)+(vec3(rnd(),rnd(),rnd())-.5)*.07-p; float d=length(l); portee=d; force=mix(vec3(.62,.60,.86),vec3(1.,.68,.40),i/3.)*f*2.*1.55*FORCE/(d*d+.10)*(p.z<.03?.42*smoothstep(TAB+1.02,TAB+.42,p.y)*smoothstep(TAB-1.2,TAB,p.y):1.); return l/d; }
