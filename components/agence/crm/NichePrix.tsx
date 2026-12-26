@@ -26,7 +26,7 @@ interface Props {
 export default function NichePrix({ id, titre, ht, precision, notes, compris, children }: Props) {
   return (
     <section className="li-piece cr-prix" aria-labelledby={id}>
-      <Fond src="/agence/lieux/crm-bassin.webp" largeur={2752} hauteur={1761} bord="bas" tailles={[1600]} className="cr-prix__image" />
+      <Fond src="/agence/lieux/crm-bassin.webp" largeur={2752} hauteur={2045} bord="bas" tailles={[1600]} className="cr-prix__image" />
       <Revele className="cr-prix__texte">
         <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre[0]} /> <span className="li-accent"><Mots texte={titre[1]} /></span></h2>
         <p className="cr-prix__ht" data-revele="monte">

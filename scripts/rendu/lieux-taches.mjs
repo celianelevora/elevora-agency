@@ -54,15 +54,15 @@ TACHES['crm-modules'] = etage({ lieu: 'modules', oeil: 1.95, haut: 0.4576, bas: 
   decoupes: Object.fromEntries([-2, -1, 0, 1, 2].map((i) => [`crm-module-${i + 3}`, [0.5 + (i * 1.51 - 0.588) / 8.496, (4.65 - 2.788) / 4.8, 1.176 / 8.496, 1.588 / 4.8]])), largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });
 TACHES['crm-etabli'] = etage({ lieu: 'etabli', haut: 0.2965, bas: -0.398, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.', BORD: '1.9' }, largeurs: [1600], vers: 'public/agence/lieux/crm-etabli.webp' });
 // le grand escalier, la nuit : un palier par étape
-TACHES['crm-escalier'] = etage({ lieu: 'escalier', pas: 420, haut: 0.3627, bas: -0.555, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, defines: { FORCE: '1.', LAMPES: '.115', BORD: '.6' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
+TACHES['crm-escalier'] = etage({ lieu: 'escalier', pas: 420, haut: 0.3627, bas: -0.555, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, defines: { FORCE: '1.', LAMPES: '.19', BORD: '.6' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
 // le rebord de marbre sous le grand écran de l'ouverture, seul, sur fond transparent
 TACHES['crm-rebord'] = etage({ haut: -0.215, bas: -0.385, exposition: 1.75, defines: { FORCE: '0.', SEUL: 'id==2.||id==5.' }, largeurs: [1600], vers: 'public/agence/lieux/crm-rebord.webp' });
 // les deux portes, le matin : l'abonnement à gauche, le sur-mesure à droite, sous le soleil
 TACHES['crm-portes'] = etage({ lieu: 'portes', haut: 0.613, bas: -0.251, oeil: 1.5, recul: 9.17, exposition: 1.62, saturation: 1.05, defines: { FORCE: '1.', BORD: '2.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-portes.webp' });
 // la galerie, la nuit : trois écrans encadrés (les mêmes que dans la page, pour leur reflet dans le sol)
-TACHES['crm-galerie'] = etage({ lieu: 'galerie', haut: 0.52, bas: -0.36, oeil: 1.5, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'scripts/rendu/sources/crm-galerie.webp', ciel: true }, defines: { FORCE: '1.', BORD: '.7' }, largeurs: [1600], vers: 'public/agence/lieux/crm-galerie.webp' });
+TACHES['crm-galerie'] = etage({ lieu: 'galerie', haut: 0.52, bas: -0.36, oeil: 1.5, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'scripts/rendu/sources/crm-galerie.webp', ciel: true }, defines: { FORCE: '1.', BORD: '.7' }, fondu: [[74, 1], [100, 0]], largeurs: [1600], vers: 'public/agence/lieux/crm-galerie.webp' });
 // la niche du prix, au bord du bassin : la maquette d'un petit temple
-TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.5166, bas: -0.405, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '1.5' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
+TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.665, bas: -0.405, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '1.5' }, fondu: [[0, 0], [16, 1]], largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
 // les questions : la bibliothèque, la nuit
 TACHES['crm-bibliotheque'] = etage({ lieu: 'bibliotheque', pas: 220, haut: 0.62, bas: -0.46, oeil: 1.9, exposition: 1.7, saturation: 1.05, debruit: 0.35, defines: { FORCE: '1.', BORD: '1.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bibliotheque.webp' });
 
@@ -74,6 +74,6 @@ const methode = ({ lieu, pos, demi, x = 0, haut, bas, vers, ...reste }) => ({ li
 TACHES['methode-chemin'] = methode({ lieu: 'chemin', pos: [3.72, 1.5, 8], demi: 0.72, x: -0.465, haut: 0.62, bas: -0.27, exposition: 1.28, defines: { BORD: '1.5' }, vers: 'methode-chemin' });
 TACHES['methode-montee'] = methode({ lieu: 'montee', pos: [0, 1.5, 8], demi: 0.72, haut: 0.70, bas: -0.26, exposition: 1.25, saturation: 1.1, vers: 'methode-montee' });
 TACHES['methode-rive'] = methode({ lieu: 'rive', pos: [0, 1.1, 9], demi: 0.84, haut: 0.88, bas: -0.24, exposition: 1.6, vers: 'methode-rive' });
-TACHES['methode-chantier'] = methode({ lieu: 'chantier', pos: [0, 1.5, 8], demi: 0.72, haut: 0.70, bas: -0.26, exposition: 1.12, saturation: 1.1, vers: 'methode-chantier' });
+TACHES['methode-chantier'] = methode({ lieu: 'chantier', pos: [0, 1.5, 8], demi: 0.72, haut: 0.70, bas: -0.26, exposition: 0.98, saturation: 1.1, vers: 'methode-chantier' });
 TACHES['methode-amphore'] = methode({ lieu: 'amphore', pos: [0, 1.7, 7], demi: 0.84, haut: 0.79, bas: -0.33, vers: 'methode-amphore' });
 TACHES['methode-porte'] = methode({ lieu: 'entrouverte', pos: [0, 1.6, 8], demi: 0.84, haut: 0.82, bas: -0.30, exposition: 1.5, vers: 'methode-porte' });

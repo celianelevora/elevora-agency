@@ -97,7 +97,7 @@
 .ec-pieces .eo-t span { font-weight: 400; color: #59607a; }
 .ec-jauge { display: block; flex-shrink: 0; height: 0.5em; margin: 0.7em 0 0.2em; border-radius: 1em; background: #e1e7f3; overflow: hidden; }
 .ec-jauge i { display: block; height: 100%; border-radius: inherit; background: #45b592; }
-.ec-piece { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 6.8em 4em 7.4em; align-items: center; gap: 0.6em; padding: 0.5em 0; font-variant-numeric: tabular-nums; }
+.ec-piece { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 6.4em 3.9em 7em; align-items: center; gap: 0.5em; padding: 0.5em 0; font-variant-numeric: tabular-nums; }
 .ec-piece + .ec-piece { border-top: 1px solid #eef1f8; }
 .ec-piece:last-child { padding-bottom: 0; }
 .ec-piece small { font-weight: 400; }
