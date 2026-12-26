@@ -74,7 +74,7 @@
 .qf__page:has(li:nth-child(6):hover, li:nth-child(6) a:focus-visible) .qf__feuille { border-bottom-left-radius: 0; }
 .qf__page:has(li:nth-child(6):hover, li:nth-child(6) a:focus-visible) .qf__tiroir::after { opacity: 0; }
 .qf__page:has(li:hover, a:focus-visible) li:not(:hover, :has(a:focus-visible)) .qf__etage { opacity: 0.26; }
-.qf__page:has(li:hover, a:focus-visible) li:not(:hover, :has(a:focus-visible)) a { opacity: 0.5; }
+.qf__page:has(li:hover, a:focus-visible) li:not(:hover, :has(a:focus-visible)) a { opacity: 0.8; } /* encore lisible : 4,5 au moins (26/12/2026) */
 .qf li:is(:hover, :has(a:focus-visible))::before, .qf li:is(:hover, :has(a:focus-visible)) + li::before { opacity: 0; }
 .qf li:is(:hover, :has(a:focus-visible)) .qf__q { color: var(--cl-italique); }
 

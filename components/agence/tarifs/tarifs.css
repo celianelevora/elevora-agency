@@ -20,7 +20,7 @@
 /* les deux lumières de la salle : le rose vient de gauche, le bleu de droite */
 .ta-mur::before { content: ''; position: absolute; z-index: -1; inset: 0; background: radial-gradient(44% 62% at 0 62%, rgba(226, 110, 150, 0.27), rgba(226, 110, 150, 0)), radial-gradient(42% 62% at 100% 62%, rgba(97, 142, 222, 0.27), rgba(97, 142, 222, 0)); }
 /* devant l'image, derrière les textes : le mur s'apaise, ses joints ne passent plus dans une ligne de texte (26/12/2026) */
-.ta-mur::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(229, 225, 236, 0) 2.5%, rgba(229, 225, 236, 0.74) 8%, rgba(229, 225, 236, 0.74) 92%, rgba(229, 225, 236, 0) 97.5%); -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent); }
+.ta-mur::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(229, 225, 236, 0) 2.5%, rgba(229, 225, 236, 0.93) 8%, rgba(229, 225, 236, 0.93) 92%, rgba(229, 225, 236, 0) 97.5%); -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent); }
 .ta-mur__tete { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34em); align-items: end; gap: 18px clamp(32px, 6vw, 160px); margin-bottom: clamp(26px, 5.4svh, 60px); }
 /* un trait gravé dans la pierre : l'ombre, puis l'arête éclairée */
 .li a.ta-prix {
