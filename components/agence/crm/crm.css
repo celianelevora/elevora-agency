@@ -266,3 +266,9 @@
 @media (max-width: 599px) {
   .cr-facade li { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* au doigt : les liens soulignés ont une zone à toucher plus haute que leur ligne */
+@media (max-width: 1179px) {
+  .cr-lien { position: relative; }
+  .cr-lien::after { content: ''; position: absolute; inset: -12px 0 -10px; }
+}

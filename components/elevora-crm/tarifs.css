@@ -311,7 +311,7 @@
   .tf-volume__reperes span { padding: 0 3px; }
   /* les trois prix restent sous les yeux, on touche une offre pour y aller */
   .tf-choix { position: relative; }
-  .tf-trio { position: sticky; z-index: 5; top: 70px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 18px -6px 16px; padding: 6px 6px 7px; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(27, 66, 140, 0.6); }
+  .tf-trio { position: sticky; z-index: 5; top: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 18px -6px 16px; padding: 6px 6px 7px; border-radius: 22px; background: #fff; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(27, 66, 140, 0.6); }
   .tf-trio a { display: grid; justify-items: center; padding: 8px 2px; border-radius: 16px; color: var(--cl-encre); text-decoration: none; transition: background-color 0.35s, color 0.35s; }
   .tf-trio a.est-reco { background: #17305f; color: #fff; }
   .tf-trio span { font-size: 14px; font-weight: 600; line-height: 1.35; }
@@ -324,7 +324,7 @@
   /* les trois offres restent visibles : colonnes fixes et textes resserrés */
   .tf-table { padding: 0 4px 4px; }
   .tf-table table { table-layout: fixed; font-size: 12px; }
-  .tf-table thead th { top: 65px; padding: 8px 2px; }
+  .tf-table thead th { top: 64px; padding: 8px 2px; }
   .tf-table thead th:first-child { width: 37%; padding-left: 8px; }
   .tf-table thead button { padding: 0 2px; font: 600 11.5px var(--sans); }
   .tf-table tbody th { width: auto; padding: 9px 4px 9px 8px; font-size: 11.5px; }

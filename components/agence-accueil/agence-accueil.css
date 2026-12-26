@@ -447,3 +447,18 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
   .ga-questions details::details-content { transition: opacity 0.15s; }
   .ga-questions summary i::after { transition: none; }
 }
+
+/* petits écrans larges (1024 à 1279 px) : le texte des étapes s'arrête avant les pieds de la grue */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ga-methode__textes > *, .ga-methode__etapes li > div { max-width: 31vw; }
+  .ga .ga-methode h2 { white-space: normal; }
+}
+@media (max-width: 1023px) {
+  /* le titre de la méthode se lit sur la nuit, pas sur la grue et les nuages */
+  .ga-methode__tete { position: relative; }
+  .ga-methode__tete::before { content: ''; position: absolute; z-index: -1; left: calc(var(--ga-marge) * -1); width: 100vw; bottom: 0; height: calc(12vh + 20rem); background: linear-gradient(rgba(17, 30, 92, 0), rgba(17, 30, 92, 0.78) 90px, rgba(17, 30, 92, 0.78) 80%, rgba(17, 30, 92, 0)); }
+  /* le bas de l'image se fond dans le ciel : plus de coupure nette sous la grue */
+  .ga-chantier__monde { -webkit-mask-image: linear-gradient(#000 74%, transparent 99%); mask-image: linear-gradient(#000 74%, transparent 99%); }
+  /* le voile des étapes commence plus haut : le numéro et le titre sont dessus */
+  .ga-methode__etapes li > div::before { inset: -100px calc(var(--ga-marge) * -1) -20px; }
+}

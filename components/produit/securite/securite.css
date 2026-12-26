@@ -249,3 +249,9 @@
   .dr__ecran li, .dr__c i { transition-duration: 0.15s; }
   .ma mark { animation-duration: 0.15s; }
 }
+
+/* au téléphone, les libellés passent sur trois ou quatre lignes : des coins moins ronds, sans bourrelet */
+@media (max-width: 720px) {
+  .fc__barre span:first-child { border-radius: 22px 10px 10px 22px; }
+  .fc__barre span:last-child { border-radius: 10px 22px 22px 10px; }
+}
