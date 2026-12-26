@@ -373,9 +373,15 @@ ok(() => {
   const faq = copy.slice(copy.indexOf("q: 'Et la facture électronique ?'"), copy.indexOf('remplace-t-il mon comptable'));
   assert.ok((faq.match(/SUPER PDP/g) || []).length >= 4 && faq.includes('Le module n\'est pas vendu tant que ce raccordement n\'est pas en service.'), 'FAQ selon SUPER PDP');
   assert.ok(!faq.includes('votre plateforme de réception ne change pas.'), 'la réception chez SUPER PDP est proposée');
-  for (const f of ['app/(agence)/services/application-web-mobile/AppClient.tsx', 'app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx']) {
+  for (const f of ['app/(agence)/services/application-web-mobile/AppClient.tsx']) {
     assert.ok(!/>Sur devis</.test(read(f)) && read(f).includes('>Démarrer un projet</span></Link>'), f);
   }
+  // 26/12/2026 : sur CRM/ERP, sous le prix, « Discuter de mon outil » et « Démarrer un projet » disaient la même chose. Consigne de relecture du
+  //   25/12 au soir : le bouton rose reste, le second lien devient « Voir tous les tarifs ». « Démarrer un projet » reste sur la page par le pied commun.
+  const crmErp = 'app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx';
+  assert.ok(!/>Sur devis</.test(read(crmErp)), `${crmErp} : jamais « Sur devis »`);
+  assert.ok(/<Link href="\/tarifs"[^>]*>Voir tous les tarifs<\/Link>/.test(read(crmErp)), `${crmErp} : lien « Voir tous les tarifs »`);
+  assert.ok(/<BoutonRose [^>]*href="\/demarrer-un-projet">Démarrer un projet<\/BoutonRose>/.test(read('components/agence/FinAgence.tsx')) && read('app/(agence)/layout.tsx').includes('<FinAgence />'), 'pied commun des pages de l’agence : « Démarrer un projet »');
   assert.ok(read('app/(agence)/tarifs/page.tsx').includes('amount: "Démarrer un projet",'), 'Tarifs : Démarrer un projet');
   // 20/12/2026 : la carte « CRM/ERP sur mesure » et la FAQ du produit parlent d'un projet de l'agence : plus de « sur devis ».
   //   Seule la carte du configurateur au-delà du volume maximum (quoteCard) garde « Sur devis » (vrai devis du SaaS).
