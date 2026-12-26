@@ -626,7 +626,7 @@
 .acc.anime .cta {
   pointer-events: auto;
 }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
   .acc.anime .etape {
     width: min(33vw, 640px);
     top: 50%;
@@ -652,7 +652,8 @@
     transform: none;
   }
 }
-@media (max-width: 760px) {
+/* tablette tenue debout comprise : le moteur y compose en hauteur, le texte doit suivre */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .acc.anime .etape {
     left: 22px;
     right: 22px;
