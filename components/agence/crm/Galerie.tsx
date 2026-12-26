@@ -1,6 +1,7 @@
 /**
- * CRM/ERP, une galerie la nuit : trois détails d'Elevora CRM, encadrés en grand, chacun sous sa lampe, et une raison sous
- * chaque cadre. Le mur, les cadres et les reflets sont dans l'image ; les détails (Details.tsx) sont posés dessus, nets.
+ * CRM/ERP, une galerie la nuit : trois détails d'Elevora CRM, encadrés en grand, chacun sous sa lampe. Les cadres d'abord,
+ * sous l'en-tête, puis le titre et les trois raisons sur le mur nu, chacune à l'aplomb d'un cadre. Le mur et les cadres sont
+ * dans l'image ; les détails (Details.tsx) sont posés dedans, nets.
  */
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
@@ -21,20 +22,20 @@ interface Props {
 export default function Galerie({ id, titre, raisons, vues, legende }: Props) {
   return (
     <section className="li-piece li-sombre cr-galerie" aria-labelledby={id}>
-      <Fond src="/agence/lieux/crm-galerie.webp" largeur={2752} hauteur={1584} bord="bas" tailles={[1600]} className="cr-galerie__image" />
+      <Fond src="/agence/lieux/crm-galerie.webp" largeur={2752} hauteur={1682} tailles={[1600]} className="cr-galerie__image" />
       <Revele className="cr-galerie__texte">
-        <h2 id={id} data-revele="lignes"><Mots texte={titre} /></h2>
-        <ul>
+        <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre} /></h2>
+        <ul role="list">
           {raisons.map((r, i) => {
             const Detail = DETAILS[i];
             return (
-            <li key={r.titre}>
-              <Detail description={vues[i]} />
-              <div data-revele="monte">
-                <h3>{r.titre}</h3>
-                <p className="li-texte">{r.texte}</p>
-              </div>
-            </li>
+              <li key={r.titre}>
+                <Detail description={vues[i]} />
+                <div className="cr-galerie__raison" data-revele="monte">
+                  <h3 className="cr-sous">{r.titre}</h3>
+                  <p className="li-texte">{r.texte}</p>
+                </div>
+              </li>
             );
           })}
         </ul>

@@ -30,8 +30,8 @@ TACHES['tarifs-voute'] = nef({ largeur: 2752, hauteur: 1835, echantillons: 100, 
 // le mur entier, jusque derrière le sol des prix ; un soleil plus net, pour que l'ombre des feuilles se lise
 TACHES['tarifs-mur'] = nef({ largeur: 2752, hauteur: 3164, echantillons: 100, debruit: 0.16, camera: { ...fenetre(0.72, -0.235, -1.89), lentille: [0, 6] }, ombres: OMBRES_MUR, defines: { SOCLE: 'vec3(-3.5,0.,2.35)', PENOMBRE: '.013', FENETRE: '1.24', JOINTS: '.25' }, pose: null, fondu: [[90, 1], [100, 0]], largeurs: [1600], vers: 'public/agence/lieux/tarifs-mur.webp' });
 /* les étages du dessous : même distance au mur, même échelle, l'oeil à hauteur de chaque sol */
-const etage = ({ haut, bas, oeil = 1.35, ...reste }) => ({ lieu: 'etage', exposition: 1.5, saturation: 1.15, debruit: 0.2, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / 1.44), echantillons: 100,
-  camera: { pos: [0, oeil, 5.9], lentille: [0, 6], demi: [0.72, (haut - bas) / 2], decalage: [0, (haut + bas) / 2] }, ...reste });
+const etage = ({ haut, bas, oeil = 1.35, recul = 5.9, ...reste }) => ({ lieu: 'etage', exposition: 1.5, saturation: 1.15, debruit: 0.2, largeur: 2752, hauteur: Math.round(2752 * (haut - bas) / 1.44), echantillons: 100,
+  camera: { pos: [0, oeil, recul], lentille: [0, 6], demi: [0.72, (haut - bas) / 2], decalage: [0, (haut + bas) / 2] }, ...reste });
 TACHES['tarifs-sol-des-prix'] = etage({ exposition: 1.72, haut: 0.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.62' }, fondu: [[0, 0], [34, 1]], largeurs: [1600], vers: 'public/agence/lieux/tarifs-sol-des-prix.webp' });
 // le drap de gauche, seul, sur fond transparent : il se pose au même endroit et monte aussi haut que la pièce
 TACHES['tarifs-drap'] = { ...etage({ exposition: 1.72, haut: 1.30, bas: -0.385, defines: { FORCE: '0.', DRAP_G: '.62', SEUL: 'id==8.' }, vers: 'public/agence/lieux/tarifs-drap.webp' }), largeur: 688,
@@ -49,19 +49,22 @@ TACHES['tarifs-nuit'] = arches({ hauteur: 1724, camera: { pos: [0, 1.7, 9.5], le
 TACHES['crm-arches'] = arches({ hauteur: 1640, exposition: 1.7, saturation: 1.05, camera: { pos: [0, 1.7, 9.5], lentille: [0, 9], demi: [0.76, 0.453], decalage: [0, 0.045] },
   pose: { image: 'public/agence/temple/mer-soir.webp', ciel: true },
   defines: { NUIT: '1', JOUR_DERRIERE: '1', 'OUVERTE(i)': '(i==1.)', NOMBRE: '3.', ESPACE: '4.2', DEMI: '1.35', NAISS: '2.6', DECAL: '-.5', BORD: '5.', ARRIERE: '1.7', LUMIERE: 'vec3(.26,.36,-.88)', BLOCS: '1', LUNE: 'vec3(.15,.175,.34)', LUEUR: '.98', CIEL_POIDS: '.3', PANORAMA: 'vec4(.21,.39,.80,.55)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-arches.webp' });
-// la salle des modules : cinq niches, un objet de marbre dans chacune, le sol dallé où l'écran est posé
-TACHES['crm-modules'] = etage({ lieu: 'modules', haut: 0.441, bas: -0.74, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.', BORD: '3.9' },
-  decoupes: Object.fromEntries([-2, -1, 0, 1, 2].map((i) => [`crm-module-${i + 3}`, [0.5 + (i * 1.448 - 0.66) / 8.496, (3.952 - 2.98) / 6.968, 1.32 / 8.496, 1.68 / 6.968]])), largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });
+// la salle des modules : cinq niches, un objet de marbre dans chacune, un mur nu dessus et dessous ; puis le bas de la salle, où l'écran est posé
+TACHES['crm-modules'] = etage({ lieu: 'modules', oeil: 1.95, haut: 0.4576, bas: -0.3560, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.' },
+  decoupes: Object.fromEntries([-2, -1, 0, 1, 2].map((i) => [`crm-module-${i + 3}`, [0.5 + (i * 1.51 - 0.588) / 8.496, (4.65 - 2.788) / 4.8, 1.176 / 8.496, 1.588 / 4.8]])), largeurs: [1600], vers: 'public/agence/lieux/crm-modules.webp' });
+TACHES['crm-etabli'] = etage({ lieu: 'etabli', haut: 0.2965, bas: -0.398, exposition: 1.18, saturation: 1.05, defines: { FORCE: '1.', BORD: '1.9' }, largeurs: [1600], vers: 'public/agence/lieux/crm-etabli.webp' });
 // le grand escalier, la nuit : un palier par étape
-TACHES['crm-escalier'] = etage({ lieu: 'escalier', pas: 420, haut: 0.2376, bas: -0.5684, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'public/agence/temple/mer-nuit.webp', ciel: true }, defines: { FORCE: '1.', LAMPES: '.115', BORD: '.6', LUEUR: '.36', PANORAMA: 'vec4(.62,0.,1.9,.36)' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
+TACHES['crm-escalier'] = etage({ lieu: 'escalier', pas: 420, haut: 0.3627, bas: -0.555, oeil: 2.7, exposition: 1.7, saturation: 1.05, debruit: 0.35, defines: { FORCE: '1.', LAMPES: '.115', BORD: '.6' }, largeurs: [1600], vers: 'public/agence/lieux/crm-escalier.webp' });
 // le rebord de marbre sous le grand écran de l'ouverture, seul, sur fond transparent
 TACHES['crm-rebord'] = etage({ haut: -0.215, bas: -0.385, exposition: 1.75, defines: { FORCE: '0.', SEUL: 'id==2.||id==5.' }, largeurs: [1600], vers: 'public/agence/lieux/crm-rebord.webp' });
 // les deux portes, le matin : l'abonnement à gauche, le sur-mesure à droite, sous le soleil
-TACHES['crm-portes'] = etage({ lieu: 'portes', haut: 0.475, bas: -0.465, oeil: 1.5, exposition: 1.22, saturation: 1.05, defines: { FORCE: '1.', BORD: '2.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-portes.webp' });
+TACHES['crm-portes'] = etage({ lieu: 'portes', haut: 0.613, bas: -0.251, oeil: 1.5, recul: 9.17, exposition: 1.62, saturation: 1.05, defines: { FORCE: '1.', BORD: '2.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-portes.webp' });
 // la galerie, la nuit : trois écrans encadrés (les mêmes que dans la page, pour leur reflet dans le sol)
-TACHES['crm-galerie'] = etage({ lieu: 'galerie', haut: 0.5288, bas: -0.3, oeil: 1.5, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'scripts/rendu/sources/crm-galerie.webp', ciel: true }, defines: { FORCE: '1.', BORD: '.7' }, largeurs: [1600], vers: 'public/agence/lieux/crm-galerie.webp' });
-// la niche du prix, au bord du bassin
-TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.56, bas: -0.47, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '1.9' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
+TACHES['crm-galerie'] = etage({ lieu: 'galerie', haut: 0.52, bas: -0.36, oeil: 1.5, exposition: 1.7, saturation: 1.05, debruit: 0.35, pose: { image: 'scripts/rendu/sources/crm-galerie.webp', ciel: true }, defines: { FORCE: '1.', BORD: '.7' }, largeurs: [1600], vers: 'public/agence/lieux/crm-galerie.webp' });
+// la niche du prix, au bord du bassin : la maquette d'un petit temple
+TACHES['crm-bassin'] = etage({ lieu: 'bassin', haut: 0.5166, bas: -0.405, oeil: 1.5, exposition: 1.25, saturation: 1.08, defines: { FORCE: '1.', BORD: '1.5' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bassin.webp' });
+// les questions : la bibliothèque, la nuit
+TACHES['crm-bibliotheque'] = etage({ lieu: 'bibliotheque', pas: 220, haut: 0.62, bas: -0.46, oeil: 1.9, exposition: 1.7, saturation: 1.05, debruit: 0.35, defines: { FORCE: '1.', BORD: '1.2' }, largeurs: [1600], vers: 'public/agence/lieux/crm-bibliotheque.webp' });
 
 /* Méthode : un chemin. Chaque image couvre une page entière (largeur de l'écran, 1,5 fois sa hauteur au moins).
    demi : la demi-largeur vue ; haut, bas : ce qu'on voit au-dessus et au-dessous de l'horizon. */

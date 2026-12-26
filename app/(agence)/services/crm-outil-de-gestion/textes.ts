@@ -38,13 +38,13 @@ export const MODULES = {
   gros: {
     titre: 'Et votre outil métier',
     texte: 'Un besoin que rien ne couvre\u00a0? On part de zéro avec vous. Sur mesure, et évolutif.',
-    legende: 'Ici, le carnet d’atelier d’une menuiserie\u00a0: l’ouvrage coté, ses pièces et leur avancement. Écran d’exemple.',
+    legende: 'Ici, une menuiserie. Avant chaque pose, tout l’atelier voit qui fait quoi, pour quel jour, et ce qui manque encore. Écran d’exemple, entreprise et clients inventés.',
   },
-  ecran: 'Exemple de module sur mesure, le carnet d’atelier d’une menuiserie\u00a0: une façade de vitrine cotée, ses cinq sortes de pièces et leur avancement, 14 pièces prêtes sur 19.',
+  ecran: 'Exemple de module sur mesure, le carnet d’atelier d’une menuiserie. Chantier\u00a0: la façade de vitrine de la boulangerie Les Épis Dorés, pose le lundi 18 janvier. Pour chaque pièce, qui la fait, pour quel jour et où elle en est\u00a0: 14 pièces prêtes sur 19. Il manque les trois vitrages, livrés jeudi, et les charnières, à commander aujourd’hui.',
 } as const;
 
 export const ETAPES = {
-  titre: 'Livré en 6 à 12 semaines, module par module.',
+  titre: ['Livré en 6 à 12 semaines,', 'module par module.'],
   etapes: [
     { titre: 'Audit préalable', texte: 'Audit et cadrage de vos process, puis un devis ferme.' },
     { titre: 'Maquettes', texte: 'Vous validez les maquettes avant la première ligne de code.' },
@@ -88,13 +88,17 @@ export const GALERIE = {
 } as const;
 
 export const PRIX = {
-  titre: 'Un outil à vous, un budget cadré.',
-  /** Mêmes montants que la page Tarifs (PRINCIPAL) et que l'accueil (Metiers). */
-  ht: [2000, 17500],
-  notes: [
-    'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme.',
-    '30\u00a0% à la signature, le solde à la livraison, sauf autre échéancier prévu au devis.',
-  ],
+  titre: ['Un outil à vous,', 'un budget cadré.'],
+  /** « À partir de » : plus de fourchette (Célian, 26/12/2026). Même montant que la page Tarifs et que l'accueil. */
+  ht: 5000,
+  precision: 'Si Elevora CRM, notre logiciel en abonnement, répond déjà à vos besoins, on vous le dit avant tout devis.',
+  notes: {
+    titre: 'Comment on le fixe',
+    points: [
+      'Le tarif dépend des modules et du périmètre. On le cadre ensemble, puis devis ferme.',
+      '30\u00a0% à la signature, le solde à la livraison, sauf autre échéancier prévu au devis.',
+    ],
+  },
   /** Les CGV (article 10) ajoutent un abonnement annuel pour l'hébergement et la maintenance, que Célian a choisi le 17/12
    *  de ne pas afficher ici : ne jamais écrire « tout est compris » ni compter l'hébergement dans cette liste. */
   compris: {
