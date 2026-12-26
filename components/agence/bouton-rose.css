@@ -1,6 +1,6 @@
 /* Le bouton rose de l'agence. Blanc sur framboise : 4,6 de contraste au plus clair du dégradé, 5,3 au centre. */
 a.bouton-rose {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 56px; padding: 14px clamp(28px, 2.2vw, 46px); border-radius: 999px;
   font-size: clamp(16px, 0.4vw + 11px, 22px); font-weight: 600; line-height: 1.2; letter-spacing: 0.01em;
@@ -14,11 +14,12 @@ a.bouton-rose {
     0 0 38px -10px rgba(224, 89, 143, 0.55);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
 }
-/* le reflet qui passe */
+/* le reflet qui passe : c'est la lumière qui glisse dans une surface fixe. Rien ne sort du bouton, donc pas de découpe
+   (`overflow: hidden` sur ces coins ronds coûtait 100 ms à la carte graphique quand le bouton passait sous l'en-tête). */
 a.bouton-rose::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 72%);
-  transform: translateX(-130%); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.26) 49.4%, transparent 56.4%) 100% 0 / 360% 100% no-repeat;
+  visibility: hidden; transition: background-position 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.7s;
 }
 a.bouton-rose svg { flex: none; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 a.bouton-rose:hover {
@@ -29,7 +30,7 @@ a.bouton-rose:hover {
     0 20px 36px -12px rgba(186, 32, 96, 0.74),
     0 0 52px -8px rgba(224, 89, 143, 0.66);
 }
-a.bouton-rose:hover::before { transform: translateX(130%); }
+a.bouton-rose:hover::before { background-position: 0 0; visibility: visible; transition-delay: 0s; }
 a.bouton-rose:hover svg { transform: translateX(4px); }
 a.bouton-rose:active {
   transform: translateY(1px) scale(0.985); filter: brightness(0.97);
