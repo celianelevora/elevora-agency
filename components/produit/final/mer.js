@@ -381,9 +381,13 @@ export function creerMer(toile, teintes) {
     gl.uniform1f(g.u('t'), e.t);
   };
 
-  /** Attend les programmes sans bloquer la page, puis peint le bruit par petites tranches. */
-  async function preparer(continuer) {
+  /**
+   * Attend les programmes sans bloquer la page, puis peint le bruit par petites tranches. `pause` est attendue avant chaque
+   * étape qui occupe la carte graphique d'un bloc : celui qui appelle peut attendre que la page soit immobile.
+   */
+  async function preparer(continuer, pause) {
     const image = () => new Promise((r) => requestAnimationFrame(r));
+    const souffle = async () => { await image(); if (pause) await pause(); return continuer() && !gl.isContextLost(); };
     for (const { p } of Object.values(prog)) {
       while (parallele && !gl.isContextLost() && !gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR)) { await image(); if (!continuer()) return false; }
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
@@ -419,7 +423,20 @@ export function creerMer(toile, teintes) {
     gl.bindTexture(gl.TEXTURE_2D, M);
     gl.generateMipmap(gl.TEXTURE_2D);
     taille();
-    return true;
+    // un programme n'est vraiment construit qu'à son premier dessin : un pixel chacun, à part, avant que la scène soit à l'écran
+    for (const [g, cible] of [[prog.marche, cibles[0].f], [prog.memoire, cibles[1].f], [prog.tableau, null]]) {
+      if (!(await souffle())) return false;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cible);
+      gl.viewport(0, 0, 1, 1);
+      gl.useProgram(g.p);
+      if (g === prog.marche) { lier(g, 'V', 0, gl.TEXTURE_3D, V); lier(g, 'M', 1, gl.TEXTURE_2D, M); gl.uniform2f(g.u('R'), w, h); gl.uniform1i(g.u('pasMax'), 1); }
+      else if (g === prog.memoire) ['C0', 'C1', 'C2'].forEach((nom, i) => lier(g, nom, i, gl.TEXTURE_2D, cibles[0].tx[i]));
+      if (g === prog.memoire) ['H0', 'H1'].forEach((nom, i) => lier(g, nom, i + 3, gl.TEXTURE_2D, cibles[2].tx[i]));
+      if (g === prog.tableau) [['N0', cibles[1].tx[0]], ['N1', cibles[1].tx[1]], ['TI', TI], ['M', M], ['TS', TS], ['TN', TN]].forEach(([nom, tx], i) => lier(g, nom, i, gl.TEXTURE_2D, tx));
+      trace();
+      gl.flush();
+    }
+    return souffle();
   }
 
   return {
@@ -437,17 +454,13 @@ export function creerMer(toile, teintes) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     },
-    /** Le temple debout dans la mer : deux images détourées (soir, nuit) de même cadrage. */
-    temple(soir, nuitee) {
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      for (const [x, image] of [[TS, soir], [TN, nuitee]]) {
-        gl.bindTexture(gl.TEXTURE_2D, x);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      }
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      aTemple = true;
+    /** Le temple debout dans la mer : deux images détourées de même cadrage, 0 le soir puis 1 la nuit, déjà multipliées par leur transparence. */
+    temple(rang, image) {
+      gl.bindTexture(gl.TEXTURE_2D, rang ? TN : TS);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (rang) aTemple = true;
     },
     /** e : { t, p, n, x, y, arrive, titre, haut } ; haut : la page est encore visible au-dessus de la scène. */
     image(e) {
@@ -465,7 +478,8 @@ export function creerMer(toile, teintes) {
       gl.uniform2f(g.u('R'), w, h);
       gl.uniform1f(g.u('img'), img);
       gl.uniform1f(g.u('loinTitre'), aTemple ? TEMPLE.loin : 3.2);
-      gl.uniform1i(g.u('pasMax'), pasMax);
+      // tant que la couleur de la page couvre la scène, la moitié des calculs suffit : personne ne voit la différence
+      gl.uniform1i(g.u('pasMax'), Math.round(pasMax * (0.5 + 0.5 * lisse(0.08, 0.45, e.arrive ?? 1))));
       trace();
       // 2. mélangés à ce qu'on savait déjà
       const ici = cibles[1 + tour], la = cibles[2 - tour];
