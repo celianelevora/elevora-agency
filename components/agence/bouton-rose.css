@@ -20,7 +20,7 @@ a.bouton-rose {
    le bouton. Sinon la page se fige un quart de seconde la première fois que le bouton défile sous la souris. */
 a.bouton-rose::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)) -130% 0 / 56% 100% no-repeat;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)) -130% 0 / 56% 100% no-repeat;
   visibility: hidden; transition: background-position 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.7s;
 }
 a.bouton-rose svg { flex: none; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
