@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import { NOM_PRODUIT } from '@/lib/produit';
 
 export interface Tarif {
   name: string;
@@ -53,7 +54,13 @@ export default function MurDesPrix({ principal, points, children }: { principal:
           final dépend du périmètre&nbsp;: on l’établit ensemble, sans coût caché.
         </p>
       </Revele>
-      <Revele><Ligne tarif={principal} grande /></Revele>
+      <Revele className="ta-mur__principal">
+        <Ligne tarif={principal} grande />
+        <p className="li-texte ta-mur__avant" data-revele="monte">
+          Le sur-mesure n’est pas toujours nécessaire. Si {NOM_PRODUIT}, notre logiciel en abonnement, répond déjà à votre
+          besoin, on vous le dit avant tout devis.
+        </p>
+      </Revele>
       <Revele className="ta-mur__encart"><div data-revele="monte">{children}</div></Revele>
       <Revele>
         <h3 className="ta-mur__suite" data-revele="monte">Pour compléter</h3>

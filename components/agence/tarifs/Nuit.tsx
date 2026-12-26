@@ -1,4 +1,4 @@
-/** TARIFS, un étage plus bas : trois arches de marbre bleu nuit, une façon de faire sous chacune. */
+/** TARIFS, un étage plus bas : le mur de marbre bleu nuit porte le texte, puis trois arches ouvrent sur le crépuscule. */
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';

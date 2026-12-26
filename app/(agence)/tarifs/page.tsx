@@ -14,18 +14,19 @@ export const metadata: Metadata = metaPage({
   path: '/tarifs',
   title: 'Tarifs CRM/ERP sur mesure et création de site web — Elevora',
   description:
-    'CRM/ERP sur mesure de 2 000 à 17 500 € HT. Landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications après étude.',
+    'CRM/ERP sur mesure à partir de 5 000 € HT. Landing dès 500 € HT, site vitrine 625 € HT, e-commerce 1 700 € HT, applications après étude.',
 });
 
-/* D2 (16/12/2026) : la page ouvre sur le CRM/ERP (fourchette seulement, jamais les paliers),
-   puis le produit, puis les sites et applications « pour compléter ». */
+/* D2 (16/12/2026) : la page ouvre sur le CRM/ERP, puis le produit, puis les sites et applications « pour compléter ».
+   26/12/2026, Célian : plus de fourchette pour le sur-mesure, un seul prix de départ, 5 000 € HT. L'abonnement annuel des
+   CGV (article 10) ne s'affiche pas ici : ne jamais écrire que tout est compris dans ce prix. */
 const PRINCIPAL = [
   {
     name: "CRM/ERP sur mesure",
     desc: "Votre logiciel métier, après un audit : CRM, facturation, RH, extranet.",
-    from: null,
-    amount: "de 2 000 à 17 500 € HT",
-    ttc: "de 2 400 à 21 000 € TTC",
+    from: "À partir de",
+    amount: "5 000 € HT",
+    ttc: "6 000 € TTC",
     href: "/services/crm-outil-de-gestion",
   },
 ];

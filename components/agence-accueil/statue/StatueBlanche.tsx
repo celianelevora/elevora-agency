@@ -1,14 +1,12 @@
 'use client';
 
 /**
- * La statue blanche des questions, en vrai volume : un maillage tiré d'une carte de profondeur (scripts/statue/relief.mjs),
- * des lumières rose et bleue qui tournent lentement et suivent un peu la souris. Au repos, l'image d'origine.
- * Sans 3D, en économie de données ou en mouvement réduit, l'image fixe reste.
+ * Le lieu des questions : le mur de pierre pâle, la grande dalle, le cercle et la statue blanche (public/faq-fond.webp),
+ * qui restent en place pendant qu'on lit. La lumière rose et bleue tourne sur la statue et suit la souris, d'après une
+ * carte de relief (scene.js). Sans 3D, en économie de données ou en mouvement réduit, c'est l'image seule.
  */
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { calme, sansRelief, useApproche } from '../outils';
-
-const IMAGE = '/agence/statue-blanche.webp';
 
 export default function StatueBlanche() {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,10 +17,23 @@ export default function StatueBlanche() {
     return creerStatueBlanche(cadre);
   });
 
+  // le rail de chiffres passe sur la joue : il se retire tant que cette partie tient l'écran
+  useEffect(() => {
+    const partie = ref.current?.closest('section');
+    if (!partie) return;
+    const vigie = new IntersectionObserver((e) => document.documentElement.classList.toggle('ga-devant-statue', e[0].isIntersecting), { rootMargin: '-50% 0px' });
+    vigie.observe(partie);
+    return () => {
+      vigie.disconnect();
+      document.documentElement.classList.remove('ga-devant-statue');
+    };
+  }, []);
+
   return (
-    <div className="ga-statue" ref={ref} aria-hidden="true">
+    <div className="ga-questions__decor" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={IMAGE} width={760} height={2000} alt="" loading="lazy" decoding="async" draggable={false} />
+      <img src="/agence/questions-mur.webp" width={5400} height={2000} alt="" loading="lazy" decoding="async" draggable={false} />
+      <div className="ga-statue" ref={ref} />
     </div>
   );
 }

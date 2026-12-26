@@ -48,34 +48,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
     const boucle = sc.querySelector<HTMLElement>('.ga-chantier__crochet')!;
     const grand = window.matchMedia('(min-width: 1024px)');
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // le départ vers la partie suivante, comme pour le temple : mêmes écrans que dans la feuille de style
-    const depart = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
-    const suite = document.querySelector<HTMLElement>('.ga-promesses');
-    const repere = el.closest<HTMLElement>('[data-roman-section]');
-    let descente = 0;
-    const partir = (reste: number) => {
-      const dernier = liste.current?.lastElementChild as HTMLElement | null | undefined;
-      if (!depart.matches) {
-        descente = 0;
-        sc.style.removeProperty('--pale');
-        suite?.style.removeProperty('--entree');
-        if (dernier) dernier.style.opacity = dernier.style.visibility = '';
-        repere?.setAttribute('data-roman-tone', 'dark');
-        return;
-      }
-      // la dernière étape s'en va seule, puis la colonne descend et sort, net, pendant que le ciel pâlit
-      const mot = borne((reste - 0.9) / 0.3);
-      if (dernier) {
-        dernier.style.opacity = mot.toFixed(3);
-        dernier.style.visibility = mot > 0.003 ? '' : 'hidden';
-      }
-      descente = borne((1 - reste) / 0.75);
-      const pale = borne((1.1 - reste) / 0.85);
-      sc.style.setProperty('--pale', pale.toFixed(3));
-      suite?.style.setProperty('--entree', borne((0.95 - reste) / 0.3).toFixed(3));
-      repere?.setAttribute('data-roman-tone', pale > 0.5 ? '' : 'dark');
-    };
-
     let vivant = true, vue = false, attendu = 0, vu = -1, instant = 0, net = true, chargees = false;
     let L = 0, H0 = 0, W = 0, H = 0, seuil = 0;
 
@@ -122,9 +94,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         tx = Math.max(tx, L - W * v.s);
         ty = Math.max(ty, H0 - H * v.s);
       }
-      // en partant, elle s'écarte aussi un peu du titre qui arrive à gauche
-      tx += Math.min(1, descente * 2.5) * L * 0.3;
-      ty += descente * H0;
       monde.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${v.s.toFixed(4)})`;
 
       // les états : l'un vient par-dessus l'autre ; le tracé se dévoile au compas, la lumière descend
@@ -192,7 +161,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       else if (vue) attendu = requestAnimationFrame(peindre);
       // en arrivant de la partie claire, le chantier sort de la brume par un long fondu : ni trait ni bande
       sc.style.setProperty('--joint', `${Math.min(seuil, Math.max(0, cadre.top + seuil)).toFixed(1)}px`);
-      partir((cadre.bottom - innerHeight) / innerHeight);
       poser(vu);
     };
     const demander = () => {
@@ -213,8 +181,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
     const vigie = new IntersectionObserver(([e]) => {
       vue = e.isIntersecting;
       if (vue) { demander(); return; }
-      // passé d'un bond (ancre, rail) : le titre suivant doit se lire
-      suite?.style.removeProperty('--entree');
       cancelAnimationFrame(attendu);
       attendu = 0;
       instant = 0;
@@ -235,7 +201,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
       removeEventListener('scroll', demander);
       reduit.removeEventListener('change', regler);
       sc.classList.remove('est-posee');
-      suite?.style.removeProperty('--entree');
     };
   }, [section, liste]);
 
@@ -245,7 +210,6 @@ export default function Chantier({ section, liste }: { section: RefObject<HTMLEl
         <source media="(max-aspect-ratio: 4/5)" srcSet={CIEL.aubeDebout} />
         <img src={CIEL.aube} alt="" loading="lazy" decoding="async" draggable={false} />
       </picture>
-      <span className="ga-chantier__brume" />
       <div className="ga-chantier__monde">
         {ETATS.map((i) => (
           <img key={i} data-etat={i} data-src={`${D}/etat-${i}.webp`} alt="" decoding="async" draggable={false} />

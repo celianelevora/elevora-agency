@@ -4,12 +4,13 @@ import StatueBlanche from './statue/StatueBlanche';
 
 /* Les mots à trait d'union sont dans un <span> insécable : « faut-il » ne se coupe pas en fin de ligne. */
 /**
- * 07, les questions : le titre et la liste sur une page claire ; la statue blanche, en volume, à droite, coupée par le
- * bord. Les réponses sont toujours dans la page.
+ * 07, les questions : le titre et la liste sur le mur de pierre pâle ; la statue blanche à droite, coupée par le bord.
+ * Les réponses sont toujours dans la page.
  */
 export default function Questions() {
   return (
     <section className="ga-questions" aria-labelledby="ga-questions-titre">
+      <StatueBlanche />
       <div className="ga-questions__tete">
         <h2 id="ga-questions-titre">Ce que l’on nous demande.</h2>
         <p className="ga-questions__suite">
@@ -18,9 +19,6 @@ export default function Questions() {
             Écrivez-nous
           </Link>
         </p>
-      </div>
-      <div className="ga-questions__cote">
-        <StatueBlanche />
       </div>
       <div className="ga-questions__liste">
         {QUESTIONS.map((q, i) => (

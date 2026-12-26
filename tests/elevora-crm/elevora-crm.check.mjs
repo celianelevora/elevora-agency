@@ -234,7 +234,15 @@ ok(() => {
   const tarifs = read('app/(agence)/tarifs/page.tsx');
   assert.ok(tarifs.includes('import CrmTarifCard from "@/components/CrmTarifCard";') && tarifs.includes('<CrmTarifCard />'));
   const crm = read('app/(agence)/services/crm-outil-de-gestion/CrmClient.tsx');
-  assert.ok(crm.indexOf('<CrmCrossLink />') > 0 && crm.indexOf('<CrmCrossLink />') < crm.indexOf('{/* 7 — CTA'), 'encart avant l\'appel final');
+  // L'appel final est le pied commun, posé par la mise en page après le contenu : l'encart, dans la page, le précède.
+  // Commentaires retirés avant lecture : un pied mis en commentaire ne compte pas.
+  const nu = (p) => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(crm.includes('<CrmCrossLink />'), 'encart présent dans la page');
+  const miseEnPage = nu('app/(agence)/layout.tsx');
+  const contenu = miseEnPage.indexOf('{children}'), appel = miseEnPage.indexOf('<FinAgence />');
+  assert.ok(contenu > 0 && appel > contenu, 'la page se termine par l\'appel final commun');
+  assert.ok(miseEnPage.includes('import FinAgence from "@/components/agence/FinAgence";'), 'appel final commun : le bon composant');
+  assert.ok(/<BoutonRose[^>]*href="\/demarrer-un-projet"/.test(nu('components/agence/FinAgence.tsx')), 'appel final : le bouton mène au démarrage de projet');
   assert.ok(read('app/sitemap.ts').includes("{ url: '/elevora-crm', priority: 0.9, changeFrequency: 'monthly' as const }"));
   const cfg = read('next.config.js');
   assert.ok(/connect-src 'self' \$\{crmApiOrigin\}/.test(cfg), 'API du SaaS autorisée en connect-src');

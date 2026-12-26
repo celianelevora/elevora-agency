@@ -1,47 +1,88 @@
 /**
- * « Six questions, six réponses » : la fiche client de la cloche, cette fois posée sur une plaque de pierre et tenue sous une
- * vitre par quatre plots de laiton. Chaque question tire un fil de laiton jusqu'à l'endroit de la fiche dont elle parle : les
- * cachets (où), l'équipe (qui), le cadenas (mot de passe), le repère (l'IA), les copies (la perte), l'export (le départ). Au
- * survol ou au clavier, la vitre se givre partout sauf là. Les deux images sont calculées à l'avance (scripts/rendu, scènes
- * planche et planche-givre) ; tout ce qu'elles montrent est écrit dans les questions. Aucun script.
+ * « Six questions, six réponses » (reprise du 26/12/2026 : plus de givre, de plaque de pierre ni de fil de laiton). Une seule
+ * page à lire de gauche à droite : la question, sa réponse, puis l'endroit de la fiche client où on la voit. La fiche est la
+ * troisième colonne : une feuille d'un seul tenant, un étage par question. Au survol, au doigt ou au clavier, l'étage concerné
+ * sort de la feuille comme un tiroir et vient chercher sa question ; le reste s'efface un peu. Tout est en HTML, net à toutes
+ * les tailles, sans script. Au téléphone, chaque étage se range sous sa question.
+ * Ce que montre la fiche est écrit dans les réponses (personne et société inventées) : elle est cachée aux lecteurs d'écran.
  */
+import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
+import Icone from '@/components/produit/ciel/icones';
 import { PAGE_SECURITE as T } from '@/lib/produit-securite';
-import planche from './planche.webp';
-import planchePetite from './planche-petite.webp';
-import givre from './planche-givre.webp';
-import givrePetit from './planche-givre-petite.webp';
 import './questions.css';
 
-const TAILLES = '(max-width: 1180px) 460px, (min-height: 900px) 680px, 460px';
+const [NOM, REPERE] = T.ia.masques[0];
+
+/** Un étage de la fiche par question, dans le même ordre. */
+const ETAGES: Record<(typeof T.questions)[number]['ancre'], ReactNode> = {
+  lieux: (
+    <>
+      <p><b>Paris</b><small>La base</small></p>
+      <p><b>Suisse</b><small>Application, fichiers, sauvegardes</small></p>
+    </>
+  ),
+  acces: (
+    <>
+      <span className="qf-equipe"><i className="cl-av cl-av--vert">SB</i><i className="cl-av cl-av--rose">LM</i><i className="cl-av">VR</i></span>
+      <span className="qf-droit">{T.acces.voir}<i className="qf-bouton est-mis" /></span>
+      <span className="qf-droit">{T.acces.modifier}<i className="qf-bouton" /></span>
+    </>
+  ),
+  protections: (
+    <>
+      <span className="qf-code">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</span>
+      <span className="qf-verrou"><Icone nom="cadenas" />Compte verrouillé</span>
+    </>
+  ),
+  ia: (
+    <>
+      <span className="qf-nom">{NOM}</span>
+      <Icone nom="fleche" />
+      <span className="qf-repere">{REPERE}</span>
+    </>
+  ),
+  sauvegardes: (
+    <>
+      <span className="qf-copies">{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ transitionDelay: `${i * 9}ms` }} />)}</span>
+      <small>30 jours</small>
+    </>
+  ),
+  depart: (
+    <>
+      <small>30 jours en lecture seule</small>
+      <span className="qf-export">Tout exporter<Icone nom="entree" /></span>
+    </>
+  ),
+};
 
 /** La réponse, ses mots décisifs en gras. */
 function Reponse({ texte, fort }: { texte: string; fort: string }) {
   const i = texte.indexOf(fort);
-  if (i < 0) return <span className="pl__r">{texte}</span>;
-  return <span className="pl__r">{texte.slice(0, i)}<strong>{fort}</strong>{texte.slice(i + fort.length)}</span>;
+  if (i < 0) return <span className="qf__r">{texte}</span>;
+  return <span className="qf__r">{texte.slice(0, i)}<strong>{fort}</strong>{texte.slice(i + fort.length)}</span>;
 }
 
 export default function Questions() {
   return (
-    <nav className="pl" aria-labelledby="se-questions-titre">
-      <Revele className="container pl__table">
-        <h2 className="cl-titre" id="se-questions-titre" data-revele="lignes"><Mots texte={T.questionsTitre} /></h2>
-        <div className="pl__planche" aria-hidden="true" data-revele="monte">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={planche.src} srcSet={`${planchePetite.src} 600w, ${planche.src} 1200w`} sizes={TAILLES} width={1200} height={1800} alt="" loading="lazy" decoding="async" draggable={false} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="pl__givre" src={givre.src} srcSet={`${givrePetit.src} 600w, ${givre.src} 1200w`} sizes={TAILLES} width={1200} height={1800} alt="" loading="lazy" decoding="async" draggable={false} />
+    <nav className="qf" aria-labelledby="se-questions-titre">
+      {/* titre et six réponses tiennent dans un écran : ils entrent ensemble, sans attendre le défilement */}
+      <Revele className="container qf__page" debut="top 98%">
+        <div className="qf__feuille" aria-hidden="true" data-revele="monte">
+          <i className="cl-av">ÉD</i>
+          <p><b>Les Épis Dorés</b><small>Fiche client</small></p>
         </div>
+        <span className="qf__tiroir" aria-hidden="true" />
+        <h2 className="cl-titre" id="se-questions-titre" data-revele="lignes"><Mots texte={T.questionsTitre} /></h2>
         <ol>
           {T.questions.map((x) => (
-            <li key={x.ancre}>
-              <i className="pl__fil" aria-hidden="true"><b data-revele="trait" /></i>
-              <a href={`#${x.ancre}`} data-revele="monte">
-                <b className="pl__q">{x.q}</b>
+            <li key={x.ancre} data-revele="monte">
+              <a href={`#${x.ancre}`}>
+                <b className="qf__q">{x.q}</b>
                 <Reponse texte={x.r} fort={x.fort} />
               </a>
+              <div className={`qf__etage qf__etage--${x.ancre}`} aria-hidden="true">{ETAGES[x.ancre]}</div>
             </li>
           ))}
         </ol>

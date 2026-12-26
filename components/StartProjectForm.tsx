@@ -243,7 +243,7 @@ export default function StartProjectForm() {
         <div className="form-field">
           <span className="form-label" id="sp-features-label">
             Fonctionnalités nécessaires
-            <span className="form-optional"> (optionnel — cochez ce qui s'applique)</span>
+            <span className="form-optional"> (optionnel : cochez ce qui s'applique)</span>
           </span>
           <div className="form-check-grid" role="group" aria-labelledby="sp-features-label">
             {FEATURES.map((f) => (
@@ -341,7 +341,7 @@ export default function StartProjectForm() {
         <div className="form-field">
           <label className="form-label" htmlFor="sp-attachment">
             Pièce jointe
-            <span className="form-optional"> (optionnel — brief, cahier des charges, mood-board…)</span>
+            <span className="form-optional"> (optionnel : brief, cahier des charges, mood-board…)</span>
           </label>
           <input
             className="form-input"

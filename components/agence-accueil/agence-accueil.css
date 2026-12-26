@@ -237,17 +237,14 @@
    Sur grand écran, la partie monte sur les derniers écrans de la scène qui précède (temple, colonne), transparente :
    son titre se tient à gauche dans le ciel pâle (collé en bas tant que sa place n'est pas arrivée), puis défile. */
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .ga #metiers + #pour-qui, .ga #methode:not(:has(.est-peinte)) + #pourquoi { --ecran: max(100vh, 660px); --ecran: max(100svh, 660px); --titre-haut: calc(var(--ecran) * 0.32); position: relative; z-index: 1; margin-top: calc(var(--ecran) * -1.9); scroll-margin-top: calc(var(--ecran) * -0.9); pointer-events: none; }
-  .ga #methode:not(:has(.est-peinte)) + #pourquoi #engagements { scroll-margin-top: calc(var(--ecran) * -0.9); }
+  .ga #metiers + #pour-qui { --ecran: max(100vh, 660px); --ecran: max(100svh, 660px); --titre-haut: calc(var(--ecran) * 0.32); position: relative; z-index: 1; margin-top: calc(var(--ecran) * -1.9); scroll-margin-top: calc(var(--ecran) * -0.9); pointer-events: none; }
   /* la place laissée au-dessus du titre est un bloc, pas une marge intérieure : un titre collé ne peut pas sortir du
      contenu de son parent */
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite::before { content: ''; display: block; height: calc(var(--ecran) * 0.9 + var(--titre-haut)); }
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite { padding-top: 0; background: linear-gradient(transparent calc(var(--ecran) * 1.9), var(--ga-brume) calc(var(--ecran) * 1.9)); }
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__tete { position: sticky; bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 96px)); opacity: var(--entree, 1); }
-  .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite { background: linear-gradient(transparent calc(var(--ecran) * 1.2), var(--ga-brume) calc(var(--ecran) * 1.42)); }
-  .ga #methode:not(:has(.est-peinte)) + #pourquoi .ga-suite__tete { bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 88px)); }
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__corps { margin-top: calc(var(--ecran) * 0.05); pointer-events: auto; }
-  .ga :is(#metiers + #pour-qui, #methode:not(:has(.est-peinte)) + #pourquoi) .ga-suite__cible { display: block; position: absolute; top: calc(var(--ecran) * 0.9 + var(--titre-haut)); left: 0; }
+  .ga #metiers + #pour-qui .ga-suite::before { content: ''; display: block; height: calc(var(--ecran) * 0.9 + var(--titre-haut)); }
+  .ga #metiers + #pour-qui .ga-suite { padding-top: 0; background: linear-gradient(transparent calc(var(--ecran) * 1.9), var(--ga-brume) calc(var(--ecran) * 1.9)); }
+  .ga #metiers + #pour-qui .ga-suite__tete { position: sticky; bottom: calc(var(--ecran) - var(--titre-haut) - 2.08 * clamp(34px, 3.2vw, 96px)); opacity: var(--entree, 1); }
+  .ga #metiers + #pour-qui .ga-suite__corps { margin-top: calc(var(--ecran) * 0.05); pointer-events: auto; }
+  .ga #metiers + #pour-qui .ga-suite__cible { display: block; position: absolute; top: calc(var(--ecran) * 0.9 + var(--titre-haut)); left: 0; }
 }
 .ga-qui__corps { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 160px); margin-top: clamp(44px, 9vh, 120px); padding-top: clamp(28px, 4.6vh, 60px); border-top: 1px solid rgba(26, 26, 46, 0.22); }
 .ga-qui__texte { display: grid; align-content: start; gap: 1em; max-width: 36em; font-size: clamp(16px, 0.45vw + 9px, 26px); line-height: 1.55; font-weight: 500; }
@@ -260,14 +257,6 @@
    Le chantier de la colonne (Chantier.tsx) : au même endroit que le temple, le matin venu. Depuis la statue, le ciel
    monte par fondu derrière un banc de nuages ; en bas, les nuages rendent la main au marbre. */
 .ga .ga-methode { --ciel: rgba(17, 30, 92, 0.9); position: relative; isolation: isolate; padding: 0; background: var(--ga-brume); }
-.ga .ga-methode::after { content: ''; position: absolute; z-index: 0; inset: auto 0 0; height: 16vh; height: 16svh; background: linear-gradient(rgba(235, 231, 239, 0), var(--ga-brume)); pointer-events: none; }
-/* le ciel pâlit jusqu'à la teinte de la page, derrière la pierre ; l'ombre qui portait le texte s'efface avec */
-.ga-chantier__brume { position: absolute; inset: 0; background: var(--ga-brume); opacity: var(--pale, 0); }
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (min-height: 660px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .ga .ga-methode:not(.est-peinte)::after { content: none; }
-  /* la dernière étape se lit, puis s'en va, avant que la colonne parte (Chantier.tsx) */
-  .ga .ga-methode:not(.est-peinte) .ga-methode__etapes li:last-child { min-height: 0; padding-bottom: 205vh; padding-bottom: 205svh; }
-}
 .ga-methode__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .ga-chantier { background: #24479c; -webkit-mask-image: linear-gradient(transparent, #000 var(--joint, 40vh)); mask-image: linear-gradient(transparent, #000 var(--joint, 40vh)); }
 .ga-chantier__ciel, .ga-chantier__ciel img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -283,7 +272,7 @@
 .ga-chantier__corde { position: absolute; transform-origin: 50% 0; background: repeating-linear-gradient(58deg, #b99560 0 2px, #6f532f 2px 3.5px, #d6b680 3.5px 5px); box-shadow: inset 1px 0 1px rgba(60, 40, 20, 0.55), 1px 1px 2px rgba(20, 14, 30, 0.3); border-radius: 2px; }
 .ga-chantier__crochet { position: absolute; transform: translate(-50%, -20%); border-style: solid; border-color: #8a6a3c #6a4d28 #4d381d #9d7c47; border-radius: 50%; box-sizing: border-box; }
 /* à gauche, l'ombre bleue du matin : le texte s'y lit */
-.ga-chantier::after { content: ''; position: absolute; inset: 0; opacity: calc(1 - var(--pale, 0)); background: linear-gradient(90deg, var(--ciel), rgba(17, 30, 92, 0.72) 27%, rgba(17, 30, 92, 0) 52%); pointer-events: none; }
+.ga-chantier::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ciel), rgba(17, 30, 92, 0.72) 27%, rgba(17, 30, 92, 0) 52%); pointer-events: none; }
 .ga-methode__textes { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100lvh; padding: 0 var(--ga-marge); pointer-events: none; text-shadow: 0 1px 2px rgba(8, 12, 48, 0.75), 0 0 18px rgba(8, 12, 48, 0.55); }
 .ga-methode__textes > * { max-width: min(46vw, 1000px); }
 .ga-methode__textes a { pointer-events: auto; }
@@ -324,48 +313,57 @@
   .ga-chantier::after { inset: 52% 0 0; background: linear-gradient(rgba(17, 30, 92, 0), rgba(17, 30, 92, 0.76) 38%, rgba(17, 30, 92, 0.9)); }
 }
 
-/* ---------- 06, les engagements : une stèle de pierre claire, gravée ; une lumière rasante passe et révèle ---------- */
-.ga .ga-promesses { padding: clamp(56px, 9vh, 140px) var(--ga-marge) clamp(56px, 9vh, 140px); }
-.ga .ga-promesses h2 { font-size: clamp(34px, 3.2vw, 88px); line-height: 1.04; }
-.ga-tablette { position: relative; isolation: isolate; overflow: hidden; margin: clamp(26px, 4.5vh, 70px) 0 0; border-radius: 10px; view-timeline: --tablette block;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(84, 74, 96, 0.16), 0 2px 0 rgba(132, 122, 146, 0.28), 0 34px 60px -38px rgba(52, 40, 82, 0.55); }
-.ga-tablette::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('/agence/temple/pierre.webp') center / cover; filter: saturate(0.22) brightness(1.16) contrast(1.05); }
-.ga-tablette::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(104deg, rgba(228, 224, 236, 0.46) 0%, rgba(228, 224, 236, 0.46) 34%, rgba(255, 250, 242, 0.96) 50%, rgba(228, 224, 236, 0.46) 66%, rgba(228, 224, 236, 0.46) 100%);
-  background-size: 260% 100%; background-position: 24% 0; }
-.ga-tablette__inscriptions { list-style: none; margin: 0; padding: clamp(6px, 0.7vw, 18px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-/* les inscriptions sont séparées par des traits creusés : une arête sombre, puis une arête claire */
-.ga-tablette__inscriptions li { padding: clamp(18px, 1.9vw, 48px) clamp(18px, 2vw, 50px); box-shadow: inset 1px 1px 0 rgba(96, 84, 112, 0.2), inset 2px 2px 0 rgba(255, 255, 255, 0.85); }
-.ga-tablette__inscriptions li:nth-child(3n + 1) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
-.ga-tablette__inscriptions li:nth-child(-n + 3) { box-shadow: inset 1px 0 0 rgba(96, 84, 112, 0.2), inset 2px 0 0 rgba(255, 255, 255, 0.85); }
-.ga-tablette__inscriptions li:first-child { box-shadow: none; }
-.ga .ga-promesses h3 { margin: 0; font-size: clamp(20px, 1.45vw, 38px); line-height: 1.2; font-weight: 500; color: #1f1d36; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95), 0 -1px 0 rgba(58, 44, 78, 0.3); }
-.ga .ga-promesses li p { margin: 10px 0 0; font-size: clamp(16px, 0.45vw + 9px, 22px); line-height: 1.5; font-weight: 500; color: #34324c; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
+/* ---------- 06, les engagements : un mur de marbre presque noir à veines d'or, bord à bord, entre une corniche et un socle de pierre ----------
+   Le joint des deux dalles est au milieu : deux colonnes égales,
+   gouttière à cheval dessus, et le titre sur deux lignes, pour qu'il ne coupe aucun mot. Six inscriptions séparées par un sillon ; la ligne du milieu de l'écran se dore pendant que le mur passe. */
+.ga .ga-suite.ga-promesses { --corniche: clamp(20px, 3.4vh, 40px); overflow: clip; isolation: isolate; padding: calc(var(--corniche) + clamp(74px, 10.5vh, 140px)) var(--ga-marge) calc(var(--corniche) + clamp(16px, 2.6vh, 60px)); background: #0a0c1a; color: #fff; }
+.ga-promesses__pierre { position: absolute; z-index: -2; inset: -4%; pointer-events: none; background: url('/agence/marbre-nuit.webp') center / cover no-repeat; }
+/* la corniche en haut et le socle en bas : de la pierre, avec son arête éclairée et son ombre portée */
+.ga-promesses::before, .ga-promesses::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; height: var(--corniche); background: linear-gradient(#fbfaff 0 2px, rgba(255, 255, 255, 0) 2px 38%, rgba(70, 56, 100, 0.4) 40%, rgba(255, 255, 255, 0.75) 46%, rgba(255, 255, 255, 0) 52% 80%, rgba(58, 44, 90, 0.34)), url('/agence/temple/pierre.webp') center / 900px auto; filter: saturate(0.1) brightness(1.08); }
+.ga-promesses::before { top: 0; box-shadow: 0 14px 26px rgba(2, 4, 20, 0.6); }
+.ga-promesses::after { bottom: 0; box-shadow: 0 -10px 22px rgba(2, 4, 20, 0.45); }
+.ga-promesses__lumiere { position: sticky; z-index: -1; top: 52vh; top: 52svh; display: block; height: 0; pointer-events: none; }
+.ga-promesses__lumiere::before { content: ''; position: absolute; left: calc(var(--ga-marge) * -1); width: 100vw; top: -34vh; height: 68vh;
+  background: radial-gradient(50% 50% at 34% 50%, rgba(255, 214, 160, 0.055), rgba(255, 214, 160, 0) 100%); }
+.ga .ga-promesses h2 { font-size: clamp(34px, min(3.4vw, 7vh), 92px); line-height: 1.06; color: #fff; }
+.ga-inscriptions { list-style: none; margin: clamp(14px, 3vh, 44px) 0 0; padding: 0; }
+/* le sillon : un trait d'ombre, puis l'arête qui prend la lumière */
+.ga-inscriptions li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(48px, 6vw, 170px); padding: clamp(8px, 1.35vh, 24px) 0; border-top: 2px solid rgba(2, 4, 18, 0.72); box-shadow: inset 0 1px 0 rgba(255, 226, 184, 0.17); }
+.ga-inscriptions li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, #f0cf94, #c79a56 55%, rgba(199, 154, 86, 0)); opacity: 0; }
+/* taillés dans la pierre : l'arête du haut est dans l'ombre, celle du bas prend la lumière */
+.ga .ga-inscriptions h3 { margin: 0; font-size: clamp(22px, min(2vw, 4.4vh), 46px); line-height: 1.18; font-weight: 500; color: #ece7dd; text-shadow: 0 -1px 0 rgba(0, 0, 6, 0.95), 0 1px 0 rgba(255, 232, 196, 0.34); }
+.ga .ga-inscriptions p { margin: 0; max-width: 46em; font-size: clamp(16px, min(1.1vw, 2.4vh), 24px); line-height: 1.45; font-weight: 500; color: #cfccd2; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .ga-tablette::after { animation: ga-rasante linear both; animation-timeline: --tablette; animation-range: entry 10% cover 72%; }
-    .ga-tablette__inscriptions li > * { animation: ga-grave linear both; animation-timeline: --tablette; animation-range: entry calc(18% + var(--i) * 12%) entry calc(62% + var(--i) * 12%); }
+    .ga-inscriptions li { view-timeline: --inscription block; }
+    .ga .ga-inscriptions h3, .ga .ga-inscriptions p, .ga-inscriptions li::before { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --inscription; animation-range: cover 34% cover 66%; }
+    .ga .ga-inscriptions p { animation-name: ga-eclaire; }
+    .ga .ga-inscriptions h3 { animation-name: ga-taille; }
+    .ga-inscriptions li::before { animation-name: ga-sillon; }
   }
 }
-@keyframes ga-rasante { from { background-position: 100% 0; } to { background-position: 0% 0; } }
-/* le creux d'abord, puis l'encre de l'ombre quand la lumière arrive */
-@keyframes ga-grave { from { color: #a59fae; } }
+/* les autres inscriptions restent lisibles (plus de 7 pour 1 sur le marbre) ; celle qu'on lit est dorée à la feuille, comme les inscriptions des monuments */
+@keyframes ga-eclaire { 50% { color: #fff; } }
+@keyframes ga-taille { 50% { color: #ffdf9f; text-shadow: 0 -1px 0 rgba(0, 0, 6, 1), 0 1px 0 rgba(255, 240, 210, 0.5); } }
+@keyframes ga-sillon { 50% { opacity: 1; } }
+@media (forced-colors: active) { .ga-promesses::before, .ga-promesses::after, .ga-promesses__lumiere { display: none; } }
 
 /* ---------- 07, les questions : le titre et la statue d'un côté, la liste de l'autre ---------- */
-.ga .ga-questions { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 140px); padding: 0 var(--ga-marge); background: linear-gradient(var(--ga-brume), #f6f5f9 260px); color: var(--ga-nuit); interpolate-size: allow-keywords; }
-.ga-questions__tete { grid-area: 1 / 1; padding-top: clamp(96px, 12vh, 180px); }
+.ga .ga-questions { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 140px); padding: 0 var(--ga-marge); background: #e9e7ed; color: var(--ga-nuit); interpolate-size: allow-keywords; }
+/* le mur et la statue tiennent l'écran pendant que les questions passent devant */
+.ga-questions__decor { grid-area: 1 / 1 / 3 / 3; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; min-height: 620px; margin: 0 calc(var(--ga-marge) * -1); overflow: hidden; pointer-events: none; user-select: none; }
+.ga-questions__decor img { position: absolute; top: 0; right: 0; width: auto; max-width: none; height: 100%; }
+.ga-statue { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 760 / 2000; }
+.ga-statue__toile { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* à l'arrivée, le titre se tient sous l'arête de la grande dalle (à 27 % de la hauteur de l'image) */
+.ga-questions__tete { grid-area: 1 / 1; position: relative; padding-top: max(clamp(96px, 12vh, 180px), calc(27svh + 22px)); }
 .ga .ga-questions h2 { font-size: clamp(34px, 3.2vw, 88px); line-height: 1.06; }
 .ga .ga-questions__suite { margin-top: clamp(12px, 2vh, 28px); font-size: clamp(16px, 0.45vw + 9px, 22px); line-height: 1.55; font-weight: 500; }
 .ga-questions__suite .ga-lien { margin-left: 8px; }
-.ga-questions__liste { grid-area: 2 / 1; min-width: 0; padding: clamp(22px, 4vh, 56px) 0 clamp(80px, 14vh, 190px); }
-/* la statue tient l'écran à droite, coupée par le bord, pendant que les questions défilent */
-.ga-questions__cote { grid-area: 1 / 2 / 3 / 3; position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; min-height: 620px; margin-right: calc(var(--ga-marge) * -1); overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
-.ga-statue { position: relative; width: min(100%, 60vh); width: min(100%, 60svh); margin: clamp(84px, 12vh, 170px) -0.5% 0 auto; aspect-ratio: 760 / 2000; user-select: none; pointer-events: none; }
-.ga-statue img { display: block; width: 100%; height: 100%; }
-.ga-statue__toile { position: absolute; left: -7%; top: -3%; width: 114%; height: 106%; }
-.ga-statue.est-vivante img { visibility: hidden; }
+.ga-questions__liste { grid-area: 2 / 1; position: relative; min-width: 0; padding: clamp(22px, 4vh, 56px) 0 clamp(80px, 14vh, 190px); }
+/* devant la statue, le rail de chiffres se retire : il reviendrait sur son visage ; la souris ou le clavier le rappellent */
+.ga-devant-statue .roman-rail { opacity: 0; transition: opacity 0.3s; }
+.ga-devant-statue .roman-rail:is(:hover, :focus-within) { opacity: 1; }
 .ga-questions details { border-top: 1px solid rgba(26, 26, 46, 0.18); }
 .ga-questions details:last-child { border-bottom: 1px solid rgba(26, 26, 46, 0.18); }
 .ga-questions summary { display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: clamp(66px, 9.5vh, 120px); padding: 14px 0; cursor: pointer; list-style: none; }
@@ -425,26 +423,18 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
 /* quand le bas de la partie arrive en bas de l’écran, le titre reste sous la barre de navigation */
 @media (min-width: 1024px) { .ga .ga-place__tete { padding-top: max(clamp(120px, 20vh, 260px), calc(10svh + 136px)); } }
 
-@media (max-width: 1199px) {
-  .ga-tablette__inscriptions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ga-tablette__inscriptions li:nth-child(n) { box-shadow: inset 1px 1px 0 rgba(96, 84, 112, 0.2), inset 2px 2px 0 rgba(255, 255, 255, 0.85); }
-  .ga-tablette__inscriptions li:nth-child(2n + 1) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
-  .ga-tablette__inscriptions li:nth-child(2) { box-shadow: inset 1px 0 0 rgba(96, 84, 112, 0.2), inset 2px 0 0 rgba(255, 255, 255, 0.85); }
-  .ga-tablette__inscriptions li:first-child { box-shadow: none; }
-}
 @media (max-width: 1023px) {
   .ga-place__action { max-width: 34rem; }
   .ga .ga-questions { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .ga-questions__tete { padding-top: 96px; }
-  .ga-questions__cote { grid-area: 2 / 1; position: relative; height: min(112vw, 520px); min-height: 0; margin-top: 8px; }
-  .ga-statue { width: min(74%, 330px); margin: 0 -1% 0 auto; }
+  .ga-questions__decor { grid-area: 2 / 1; position: relative; height: min(140vw, 600px); min-height: 0; margin-top: 16px; }
   .ga-questions__liste { grid-area: 3 / 1; padding: 0 0 96px; }
 }
 @media (max-width: 767px) {
-  .ga .ga-promesses { padding-top: 88px; padding-bottom: 48px; }
-  .ga-tablette__inscriptions { grid-template-columns: 1fr; }
-  .ga-tablette__inscriptions li:nth-child(n) { box-shadow: inset 0 1px 0 rgba(96, 84, 112, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.85); }
-  .ga-tablette__inscriptions li:first-child { box-shadow: none; }
+  .ga-promesses__pierre { inset: 0; background-image: url('/agence/marbre-nuit-tel.webp'); }
+  .ga-inscriptions li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 0; }
+  /* au téléphone, une veine claire passe derrière le texte : le texte passe au blanc, la pierre reste nue */
+  .ga .ga-inscriptions h3, .ga .ga-inscriptions p { color: #fff; }
   .ga .ga-place { --hz: 73%; min-height: 120svh; }
   .ga-place__tete { padding-top: 132px; }
   .ga-soir__mer { width: max(104vw, 240svh); }
