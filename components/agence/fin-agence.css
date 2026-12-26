@@ -1,8 +1,7 @@
 /* La fin des pages de l'agence : les réglages propres, par-dessus components/produit/final/final.css. */
 .cl.fin.fin--agence { --page: #eae9ee; }
 .fin--agence.fin--vive::before { height: 96px; background: linear-gradient(180deg, rgba(234, 233, 238, 0), var(--page)); }
-.fin--agence .fin__cadre::after { background: linear-gradient(180deg, var(--page), rgba(234, 233, 238, 0) 15%); }
-.fin--agence.fin--vive .fin__cadre::after { background: var(--page); }
+.fin--agence:not(.fin--vive) .fin__cadre::after { background: linear-gradient(180deg, var(--page), rgba(234, 233, 238, 0) 15%); }
 .fin--agence .fin__image { object-position: 50% 100%; }
 /* un titre de fin, pas une affiche : 72 px sur un portable de 1508 x 685 */
 .cl.fin.fin--agence .fin__titre { font-size: clamp(44px, min(4.8vw, 11vh), 150px); line-height: 1; }

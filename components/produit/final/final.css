@@ -1,7 +1,7 @@
 /* LA DERNIÈRE SCÈNE des pages du logiciel : on traverse les nuages, on passe au-dessus au lever du jour, puis la nuit
    monte et devient le pied de page. Volume WebGL (mer.js) posé sur une image fixe tirée de la même scène, qui suffit
    seule. --p : 0 dans la brume, 1 au-dessus. --n : 0 le jour, 1 la nuit (CielFinal.tsx). */
-.cl.fin { --p: 1; --n: 0.25; position: relative; padding: 0; color: #fff; background: #05070f; }
+.cl.fin { --p: 1; --n: 0.25; --page: #e4e5f6; position: relative; padding: 0; color: #fff; background: #05070f; }
 /* la page au-dessus se perd dans la brume : aucune couture. Le voile reste dans la marge du bas de page : il ne couvre jamais un texte */
 .fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: 64px; pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
 .fin__cadre { position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px; background: #1d3f92; }
@@ -17,7 +17,12 @@
 .fin__cadre::before { background: linear-gradient(180deg, rgba(8, 20, 66, 0) 66%, rgba(8, 18, 56, 0.55) 84%, #05070f); }
 .fin__cadre::after { background: linear-gradient(180deg, #e4e5f6, rgba(228, 229, 246, 0) 15%); }
 .fin--vive .fin__cadre::before { background: #05070f; opacity: calc(var(--n) * 0.96); }
-.fin--vive .fin__cadre::after { background: #e4e5f6; opacity: clamp(0, calc((0.5 - var(--p)) * 3), 1); }
+/* le voile part du bord même de la page du dessus et sort de l'écran avec lui : aucune bande derrière le menu (même règle dans mer.js) */
+.fin--vive { --course: 1.45; }
+.fin--vive .fin__cadre::after {
+  --plein: clamp(0%, calc((0.36 - var(--p)) * 400%), 100%); background: linear-gradient(180deg, var(--page) var(--plein), transparent calc(var(--plein) + 42%));
+  translate: 0 min(0px, calc((0.6 - var(--p) * var(--course)) * 100svh));
+}
 .fin--vive.fin--toile .fin__cadre::before, .fin--vive.fin--toile .fin__cadre::after { display: none; }
 
 .fin__dedans {
@@ -59,7 +64,7 @@ body:has(.fin) .site-footer::before {
 body:has(.fin) .site-footer-inner { position: relative; padding-top: clamp(56px, 8vw, 112px); }
 
 @media (max-width: 760px) {
-  .fin--vive { height: 290vh; }
+  .fin--vive { height: 290vh; --course: 1.25; }
   .cl .fin__titre { font-size: clamp(54px, 17.4vw, 104px); }
   .fin__dedans { padding-top: 15svh; }
   .fin__btn.cl-btn { width: 100%; max-width: 380px; padding: 18px 10px; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
