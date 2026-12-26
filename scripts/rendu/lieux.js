@@ -67,6 +67,15 @@ float colonne(vec3 q, float r, float h){
   return min(f,boite(q-vec3(0.,h-r*.18,0.),vec3(r*1.42,r*.17,r*1.42))-.006); }
 `;
 
+/* la pierre de près, à appeler dans matiere() : son grain (la lumière accroche, la couleur varie) et l'ombre des creux et des contacts */
+const PIERRE = `
+float grain(vec3 p){ return .58*bruit(p*34.)+.42*bruit(p*83.+7.); }
+vec3 pierre(vec3 p, inout vec3 n, float force){
+  float a=clamp(scene(p+n*.045).x/.045,0.,1.), b=clamp(scene(p+n*.17).x/.17,0.,1.), creux=mix(.50,1.,a*.45+b*.55);
+  float g=grain(p); const float e=.006; vec3 d=vec3(grain(p+vec3(e,0,0)),grain(p+vec3(0,e,0)),grain(p+vec3(0,0,e)))-g; d/=e; n=normalize(n-force*.0040*(d-dot(d,n)*n));
+  vec3 q=TOUR*p; float trou=smoothstep(.60,.88,.7*bruit(q*39.+3.)+.3*bruit(q*97.)); return vec3(creux*(1.+force*(.15*(g-.5)-.17*trou))); }
+`;
+
 /* l'olivier et le buste : touchés par calcul exact, sans avancer pas à pas */
 const POSES = `
 vec4 pl(int i){ return texelFetch(uPlantes,ivec2(i&1023,i>>10),0); }
@@ -749,12 +758,12 @@ vec2 scene(vec3 p){
   return r; }
 const vec3 LILAS=vec3(.985,.915,1.04);
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
-  if(m>7.5){ brillant=.10; rug=.03; return marbre(p*2.4+vec3(4.,1.,7.),1.3)*vec3(1.06,1.,1.03); }
-  if(m>5.5) return marbre(p*1.1,.6)*vec3(1.06,1.,1.05);
+  if(m>7.5){ vec3 g=pierre(p,n,1.); brillant=.045; rug=.09; return marbre(p*2.1+vec3(4.,1.,7.),1.9)*vec3(1.03,.96,1.00)*g; } // la bille : un marbre veiné, à peine poli
+  if(m>5.5) return marbre(p*1.1,.7)*vec3(1.06,1.,1.05)*pierre(p,n,.8);
   if(m>4.5) return marbre(p*.9,.4)*LILAS;
   if(m>2.5) return marbre(p*.7+vec3(5.,3.,1.),.06)*vec3(.80,.70,.90);
   if(m>1.5){ brillant=.16; rug=.014; return marbre(p*1.1+vec3(9.,0.,2.),1.2)*LILAS*.96; }
-  return marbre(p*.95+vec3(1.,2.,4.),.8)*vec3(1.03,.97,1.03); }
+  return marbre(p*.95+vec3(1.,2.,4.),.9)*vec3(1.03,.97,1.03)*pierre(p,n,.8); }
 `;
 
 /* ---------- Étape 2 : la rive, la nuit ----------
@@ -784,7 +793,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   if(m>6.5){ brillant=.44; vec2 e=vec2(bruit(vec3(p.x*1.4,p.z*4.0,1.))-bruit(vec3(p.x*1.4+.4,p.z*4.0,1.)),bruit(vec3(p.x*1.4,p.z*4.0,7.))-bruit(vec3(p.x*1.4,p.z*4.0+.4,7.)))*.026; n=normalize(vec3(e.x,1.,e.y)); return vec3(.006,.012,.050); }
   if(m>4.5) return marbre(p*.9,.5)*vec3(.17,.20,.40);
   if(m>2.5) return marbre(p*.7+vec3(2.,1.,6.),.05)*vec3(.135,.160,.330);
-  return marbre(p*1.1+vec3(3.,1.,2.),1.1)*vec3(.82,.88,1.02); }
+  float bas=smoothstep(.0,.22,p.y+.05*bruit(p*6.)); return marbre(p*1.3+vec3(3.,1.,2.),1.7)*vec3(.82,.88,1.02)*mix(.50,1.,bas)*pierre(p,n,1.); } // le pied des colonnes, mouillé
 `;
 
 /* ---------- Étape 3 : le chantier ----------
@@ -815,11 +824,11 @@ vec2 scene(vec3 p){
 const vec3 CREME=vec3(1.05,.995,.905);
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>11.5) return vec3(.46,.35,.25);
-  if(m>5.5) return marbre(p*1.0,.6)*CREME;
+  if(m>5.5) return marbre(p*1.0,.7)*CREME*pierre(p,n,.7);
   if(m>4.5) return marbre(p*.9,.4)*CREME*.98;
   if(m>2.5) return marbre(p*.7+vec3(5.,3.,1.),.06)*CREME*vec3(.93,.87,.80);
   if(m>1.5) return marbre(p*1.0+vec3(9.,0.,2.),.9)*CREME*.94;
-  return marbre(p*.9+vec3(2.,3.,1.),.8)*CREME*1.02; }
+  return marbre(p*.9+vec3(2.,3.,1.),.9)*CREME*1.02*pierre(p,n,.8); }
 `;
 
 /* ---------- Étape 4 : l'amphore ----------
@@ -851,7 +860,7 @@ vec2 scene(vec3 p){
   r=mini(r,vec2(p.y,2.)); return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 ROSE=vec3(1.04,.835,.795);
   if(m>10.5) return marbre(p*.9+vec3(1.,5.,2.),.3)*vec3(1.05,.93,.915);
-  if(m>8.5){ brillant=.035; rug=.12; return marbre(p*1.2+vec3(4.,1.,7.),.9)*vec3(1.08,.96,.94); }
+  if(m>8.5){ vec3 g=pierre(p,n,.8); brillant=.035; rug=.12; return marbre(p*1.3+vec3(4.,1.,7.),1.4)*vec3(1.08,.96,.94)*g; }
   if(m>7.5) return vec3(.93,.66,.68);
   if(m>5.5) return marbre(p*1.1,.7)*vec3(1.06,.91,.88);
   if(m>4.5) return marbre(p*.9,.5)*vec3(1.05,.87,.835);
@@ -946,7 +955,7 @@ window.rendreLieu = async (t) => {
   const compiler = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const programme = (src) => { const p = gl.createProgram(); gl.attachShader(p, compiler(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }')); gl.attachShader(p, compiler(gl.FRAGMENT_SHADER, src)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
   const defs = Object.entries(t.defines ?? {}).map(([n, v]) => `#define ${n} ${v}\n`).join('');
-  const prog = programme(COMMUN.replace('#version 300 es\n', () => '#version 300 es\n' + defs) + PIECES + LIEUX[t.lieu] + POSES + CALCUL);
+  const prog = programme(COMMUN.replace('#version 300 es\n', () => '#version 300 es\n' + defs) + PIECES + LIEUX[t.lieu].replace(/^vec3 matiere\(/m, (x) => (LIEUX[t.lieu].includes("pierre(p,n") ? PIERRE : "") + x) + POSES + CALCUL);
   gl.useProgram(prog); const u = (n) => gl.getUniformLocation(prog, n);
   const tex = (l, h, donnees) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, l, h, 0, gl.RGBA, gl.FLOAT, donnees ?? null);
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; };
@@ -974,7 +983,7 @@ window.rendreLieu = async (t) => {
   const cote = t.tuile ?? 256, un = new Float32Array(4); let prepare = 0;
   for (let s = 0; s < t.echantillons; s++) {
     gl.uniform1i(u('uS'), s + (t.graine ?? 0));
-    for (let y = 0; y < H; y += cote) for (let x = 0; x < L; x += cote) { gl.scissor(x, y, cote, cote); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, un); }
+    for (let y = 0; y < H; y += cote) { for (let x = 0; x < L; x += cote) { gl.scissor(x, y, cote, cote); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.FLOAT, un); } await new Promise((f) => setTimeout(f, 6)); } // une pause par rangée : le PC reste utilisable
     await new Promise((f) => setTimeout(f, 4));
     if (s === 0) prepare = performance.now() - depart;
     if (s < 2 || s % 16 === 15) console.log('passage ' + (s + 1) + '/' + t.echantillons + ' ' + Math.round((performance.now() - depart) / 1000) + ' s');

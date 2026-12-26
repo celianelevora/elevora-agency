@@ -57,9 +57,9 @@
 .li section.me-etape { background: var(--me-mur); }
 
 /* ---------- la porte : la salle d'abord, entière ; la lumière gagne le sol, puis la brume claire du pied ---------- */
-.li section.me-porte { overflow: clip; min-height: 146svh; padding: var(--me-haut) var(--li-marge) 60svh; background: #0b0f2c; }
-.me-porte .li-fond--bas { bottom: 37svh; }
-.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 58svh; background: linear-gradient(rgba(236, 198, 226, 0), rgba(236, 198, 226, 0.6) 19%, #ecc6e2 36%, var(--li-perle)); } /* la brume est pleine avant que l'image finisse */
+.li section.me-porte { overflow: clip; min-height: 122svh; padding: var(--me-haut) var(--li-marge) 36svh; background: #0b0f2c; }
+.me-porte .li-fond--bas { bottom: 14svh; }
+.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 36svh; background: linear-gradient(rgba(236, 198, 226, 0), rgba(236, 198, 226, 0.6) 32%, #ecc6e2 59%, var(--li-perle)); } /* la brume est pleine avant que l'image finisse */
 .li .me-porte h2 { font-size: var(--me-corps); line-height: 1.06; }
 .me-porte__texte > .li-texte { max-width: 32em; margin-top: clamp(14px, 2.8svh, 34px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
 .me-porte ul { display: grid; gap: clamp(18px, 3svh, 30px); margin-top: clamp(30px, 7svh, 80px); }
@@ -82,11 +82,11 @@
   .me-chemin__texte, .me-etape__texte, .me-porte__texte { order: -1; max-width: 40rem; }
   .me-chemin__suite { max-width: calc(40rem + 2 * var(--li-marge)); }
   :is(.me-chemin__salle, .me-etape, .me-porte) .li-fond { position: relative; inset: auto; display: block; flex-shrink: 0; width: var(--me-loupe); height: calc(var(--me-loupe) * 0.37); margin-left: calc(100vw - var(--li-marge) - var(--me-loupe) + var(--me-decale, 0vw)); object-fit: cover; object-position: 50% 100%; translate: none; }
-  .li section.me-porte { min-height: 0; --me-decale: 18vw; padding-bottom: 28svh; background: var(--me-mur); }
-  .me-porte::after { height: 44svh; }
+  .li section.me-porte { min-height: 0; --me-decale: 18vw; padding-bottom: 14svh; background: var(--me-mur); }
+  .me-porte::after { height: 30svh; }
   /* le haut du décor se fond dans la couleur du mur */
   .me-chemin__salle::after, .me-etape::after, .me-porte::before { content: ''; position: absolute; z-index: -1; inset: auto 0 calc(var(--me-bas, 0px) + var(--me-loupe) * 0.37 - 110px); height: 112px; background: linear-gradient(var(--me-mur), transparent); pointer-events: none; }
-  .me-porte { --me-bas: 28svh; }
+  .me-porte { --me-bas: 14svh; }
   .me-porte .li-fond { z-index: -2; }
 }
 @media (min-width: 640px) and (max-width: 1179px) {
