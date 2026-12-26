@@ -7,7 +7,7 @@
 /* la dernière vue de la pièce se fond dans la perle du pied commun */
 .lo::after { content: ''; position: absolute; inset: auto 0 0; height: clamp(90px, 18svh, 200px); background: linear-gradient(rgba(234, 233, 238, 0), var(--li-perle)); pointer-events: none; }
 .lo-decor { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: clip; z-index: 0; }
-.lo-decor img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: max(100vw, 197svh); max-width: none; height: auto; }
+.lo-decor img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: max(100vw, 201svh); max-width: none; height: auto; } /* l’image fait 2 pour 1 : à 197 il manquait 13 px en haut d’un téléphone */
 .lo-devant { position: relative; z-index: 1; display: grid; justify-items: center; padding: calc(var(--li-entete) + clamp(40px, 7.8svh, 84px)) 20px clamp(90px, 20svh, 220px); }
 .lo h1 { text-align: center; font-size: clamp(38px, min(4.2vw, 9.4svh), 108px); line-height: 1.06; }
 .lo-tete { display: contents; }

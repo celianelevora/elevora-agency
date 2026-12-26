@@ -84,3 +84,39 @@
 .eq-recit { margin-top: clamp(22px, 4.6svh, 58px); width: 62%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--eq-col); }
 .eq-recit p + p { margin-top: 0.8em; }
 .eq-recit a { display: inline-block; margin-top: 0.8em; font-weight: 600; color: #26302a; text-underline-offset: 5px; }
+
+/* Sous 1180 px (téléphone, tablette, petit portable) : une seule colonne sur le mur uni, et le décor en bande sous le texte.
+   Les images sont larges : posées derrière, leurs objets passeraient sous les mots. */
+@media (max-width: 1179px) {
+  .eq section.eq-piece { --eq-bande: 340px; --eq-mur: #c9bec4; --eq-vue: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 24px; padding: calc(var(--li-entete) + 40px) var(--li-marge) calc(var(--eq-bande) + 8px); background: var(--eq-mur); }
+  .eq section.eq-ouverture { --eq-vue: 95%; }
+  .eq section.eq-origine { --eq-mur: #dbc8bf; }
+  .eq section.eq-fondateurs { --eq-mur: #27214c; --eq-vue: 0%; --eq-bande: 320px; }
+  .eq section.eq-temps { --eq-mur: #c7bac1; --eq-vue: 40%; --eq-bande: 240px; }
+  .eq section.eq-reponses { --eq-mur: #d7c6ce; --eq-vue: 85%; }
+  .eq section.eq-valeurs { --eq-mur: #27293f; --eq-vue: 25%; --eq-bande: 360px; }
+  .eq section.eq-hebergement { --eq-mur: #c8ccc1; --eq-bande: 360px; background: linear-gradient(var(--eq-mur) 60%, var(--li-perle)); }
+  .eq .eq-piece .li-fond { left: 0; bottom: 0; translate: none; width: 100%; height: var(--eq-bande); min-height: 0; object-fit: cover; object-position: var(--eq-vue) bottom; mask-image: linear-gradient(to bottom, transparent 0, #000 34%); }
+  .eq .eq-hebergement .li-fond { mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 72%, transparent); }
+  .eq-ouverture .li-texte { max-width: 34em; }
+  .eq-histoire, .eq-six, .eq-recit { width: 100%; grid-template-columns: minmax(0, 1fr); }
+  .eq-histoire { gap: 1em 0; }
+  .eq-recit { gap: 0.8em 0; }
+  .eq-trois { grid-template-columns: minmax(0, 1fr); gap: 40px 0; }
+  .eq-photo { height: auto; aspect-ratio: 4 / 5; max-height: 440px; }
+  .eq-tete { flex-direction: column; gap: 4px; }
+  .eq-temps ol { grid-template-columns: minmax(0, 1fr); gap: 24px 0; }
+  .eq-valeurs ol { padding-left: 0; }
+  .eq-chiffres { width: 100%; grid-template-columns: 1fr 1fr; gap: 22px 20px; }
+}
+@media (min-width: 600px) and (max-width: 1179px) {
+  .eq-histoire, .eq-six, .eq-recit { grid-template-columns: 1fr 1fr; }
+  .eq-trois article { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 24px; align-content: start; align-items: start; }
+  .eq-photo { grid-row: 1 / span 4; }
+  .eq-trois h3 { margin-top: 0; }
+}
+/* écran moins large que deux fois sa hauteur (1440 x 900) : les roues et le rideau restent hors des mots */
+@media (min-width: 1180px) and (max-aspect-ratio: 2 / 1) {
+  .eq .eq-fondateurs .li-fond { object-position: clamp(-8vw, calc(100vw - 178svh), 0px) bottom; }
+  .eq-chiffres, .eq-recit { width: 58%; }
+}
