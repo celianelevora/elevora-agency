@@ -124,22 +124,32 @@ vec3 air(vec3 o, vec3 d, float t){ return vec3(.86,.84,.92); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ float y=p.y-SOLEIL.y/SOLEIL.z*p.z; force*=1.-smoothstep(-.34,-.04,y); return SOLEIL; } // une longue fenêtre basse : le mur du texte reste sans tache
 const float Z=2.25;
 float fut(vec3 q, float r, float h){ float d=max(cannele(q.xz,mix(r,r*.86,clamp(q.y/h,0.,1.)),20.,.030),max(-q.y,q.y-h)); return d*.9; }
+float al(float n){ return fract(sin(n*91.3458)*47453.5453); }
+float coin(vec3 i){ return fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453); }
+/* interpolation droite sur des tetraedres : chaque face est plate, chaque arete est vive */
+float eclat(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 g=step(f.yzx,f), l=1.-g, a=min(g,l.zxy), b=max(g,l.zxy);
+  float u=dot(f,a), v=dot(f,b-a), w=dot(f,1.-b); return coin(i)*(1.-u)+coin(i+a)*(u-v)+coin(i+b)*(v-w)+coin(i+1.)*w; }
+/* un bloc dont les angles et les aretes ont saute : quatorze plans de cassure, puis le relief du ciseau */
+float casse(vec3 q, vec3 b, float graine){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.12) return boite(q,b);
+  for(int i=0;i<14;i++){ float f=graine+float(i)*3.17; vec3 n=normalize(vec3(al(f),al(f+1.3),al(f+2.9))*2.-1.); d=max(d,dot(q,n)-dot(abs(n),b)*(.79+.17*al(f+5.1))); }
+  vec3 k=mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60)*q+graine;
+  return (d+(eclat(k*5.2)-.5)*.070+(eclat(k*13.+4.)-.5)*.018)*.62; }
 vec2 scene(vec3 p){
   vec2 r=vec2(p.z,3.); r=mini(r,vec2(sol(p),2.));
   { float s=boite(vec3(p.x,p.y-.10,p.z),vec3(14.,.10,.040))-.008; r=mini(r,vec2(s,6.)); }
-  { vec3 q=p-vec3(-3.58,.43,Z); q.xz=tourne(.30)*q.xz; float b=boite(q,vec3(.50,.40,.42)); if(b<.2) b+=brut(q*1.4+3.,.085); r=mini(r,vec2(b*.62,1.)); }
-  { vec3 q=p-vec3(-.82,0.,Z); q.xz=tourne(-.22)*q.xz; float b=boite(q-vec3(0.,.33,0.),vec3(.41,.33,.39)); if(b<.2) b+=brut(q*1.4+8.,.065); float f=fut(q,.315,1.18); float t=doux2(b,f,.09); // au sommet, il reste un peu de pierre brute
-    float h=boite(q-vec3(.04,1.20,0.),vec3(.30,.10,.30)); if(h<.2) h+=brut(q*1.9+1.,.075); t=doux2(t,h,.05); r=mini(r,vec2(t*.62,1.)); }
+  { vec3 q=p-vec3(-3.58,.43,Z); q.xz=tourne(.30)*q.xz; r=mini(r,vec2(casse(q,vec3(.52,.42,.43),3.),1.)); }
+  { vec3 q=p-vec3(-.82,0.,Z); q.xz=tourne(-.22)*q.xz; float b=casse(q-vec3(0.,.33,0.),vec3(.43,.34,.40),8.); float f=fut(q,.315,1.18); float t=min(b,f); // au sommet, il reste un peu de pierre brute
+    t=min(t,casse(q-vec3(.04,1.20,0.),vec3(.32,.12,.31),21.)); r=mini(r,vec2(t,1.)); }
   { vec3 q=p-vec3(2.34,0.,Z); float l=length(q.xz); float d=boite(q-vec3(0.,.055,0.),vec3(.40,.055,.40))-.006; d=min(d,max(l-.30,max(.16-q.y,q.y-.262))); d=min(d,max(l-.26,max(.10-q.y,q.y-.30))); d=min(d,max(l-.21,abs(q.y-1.325)-.03)); /* un noyau : aucun jour entre la base et le fût */ d=min(d,length(vec2(l-.315,q.y-.165))-.055); d=min(d,length(vec2(l-.285,q.y-.255))-.030); d=min(d,fut(q-vec3(0.,.27,0.),.272,1.05));
     d=min(d,length(vec2(l-.236,q.y-1.325))-.016); d=min(d,max(l-mix(.236,.350,smoothstep(1.33,1.44,q.y)),max(1.33-q.y,q.y-1.44))*.75); d=min(d,boite(q-vec3(0.,1.485,0.),vec3(.365,.038,.365))-.006); r=mini(r,vec2(d,1.)); }
-  { float e=1e3; vec3 q=p-vec3(-1.54,.02,Z+.42); e=min(e,boite(q,vec3(.06,.03,.05))+brut(p*3.,.02)); q=p-vec3(-.10,.02,Z+.50); e=min(e,boite(q,vec3(.05,.03,.04))+brut(p*3.,.02)); q=p-vec3(-.24,.01,Z+.72); e=min(e,boite(q,vec3(.03,.02,.03))+brut(p*3.,.015)); r=mini(r,vec2(e*.7,1.)); } // les éclats
+  { float e=casse(p-vec3(-1.54,.03,Z+.42),vec3(.07,.035,.055),31.); e=min(e,casse(p-vec3(-.10,.028,Z+.50),vec3(.055,.032,.045),47.)); e=min(e,casse(p-vec3(-.24,.016,Z+.72),vec3(.038,.022,.033),59.)); r=mini(r,vec2(e,1.)); } // les éclats
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>5.5) return marbre(p*1.1+vec3(0.,3.,0.),.6);
   if(m>2.5) return marbre(p*.7+vec3(3.,7.,2.),.18);
   if(m>1.5){ brillant=.20; rug=.014; return marbre(p*vec3(.9,1.,.9)+vec3(9.,0.,2.),1.6)*.92; }
   float fini=smoothstep(1.3,1.6,p.x), grain=bruit(p*34.), tache=fbm(p*4.6+2.); // la pierre : brute et grenue à gauche, polie une fois debout
-  n=normalize(n+(vec3(bruit(p*26.),bruit(p*26.+7.),bruit(p*26.+13.))-.5)*.62*(1.-fini)+(vec3(grain,bruit(p*34.+5.),bruit(p*34.+11.))-.5)*.10);
+  n=normalize(n+(vec3(bruit(p*70.),bruit(p*70.+7.),bruit(p*70.+13.))-.5)*.34*(1.-fini)+(vec3(grain,bruit(p*34.+5.),bruit(p*34.+11.))-.5)*.10);
   return marbre(p*1.9+vec3(4.,1.,7.),mix(1.9,1.3,fini))*mix(vec3(.80,.685,.60)*(.76+.46*tache)*(.90+.20*grain),vec3(.93,.855,.79),fini); }
 `;
 

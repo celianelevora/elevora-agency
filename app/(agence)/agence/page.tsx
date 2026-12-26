@@ -12,9 +12,9 @@ import '@/components/agence/equipe/equipe.css';
 
 export const metadata: Metadata = metaPage({
   path: '/agence',
-  title: "L'agence Elevora — équipe web nantaise & artisanale",
+  title: "L'agence Elevora : équipe web nantaise & artisanale",
   description:
-    'Découvrez Elevora : trois personnes, une conviction — le web artisanal existe encore. Une équipe nantaise, ses valeurs et sa façon de bâtir vos projets.',
+    'Découvrez Elevora, trois personnes et une conviction : le web artisanal existe encore. Une équipe nantaise, ses valeurs et sa façon de bâtir vos projets.',
 });
 
 const FOUNDERS = [
@@ -275,10 +275,10 @@ export default function AgencePage() {
           <div className="eq-recit">
             <div data-revele="monte">
               <p className="li-texte">On a choisi Infomaniak pour héberger nos sites. Pas pour suivre une tendance : parce que leurs engagements sont vérifiables, certifiés, et concrets.</p>
-              <p className="li-texte">Selon Infomaniak : datacenters en Suisse, alimentés à 100% en énergie renouvelable (hydraulique et solaire). Refroidis par air extérieur depuis 2013, zéro climatisation. Serveurs utilisés 15 ans avant remplacement. Compensation CO₂ à 200% via myclimate.</p>
+              <p className="li-texte">Toujours selon Infomaniak : leur nouveau datacenter D4 revalorise 100% de sa chaleur pour chauffer 6 000 logements à Genève.</p>
             </div>
             <div data-revele="monte">
-              <p className="li-texte">Toujours selon Infomaniak : leur nouveau datacenter D4 revalorise 100% de sa chaleur pour chauffer 6 000 logements à Genève.</p>
+              <p className="li-texte">Selon Infomaniak : datacenters en Suisse, alimentés à 100% en énergie renouvelable (hydraulique et solaire). Refroidis par air extérieur depuis 2013, zéro climatisation. Serveurs utilisés 15 ans avant remplacement. Compensation CO₂ à 200% via myclimate.</p>
               <a className="li-texte" href="https://www.infomaniak.com/fr/ecologie" target="_blank" rel="noopener noreferrer">
                 Voir les engagements d&apos;Infomaniak<span className="sr-only"> (nouvel onglet)</span>
               </a>

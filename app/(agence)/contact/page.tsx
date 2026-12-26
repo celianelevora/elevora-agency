@@ -7,7 +7,7 @@ import { breadcrumbSchema, metaPage } from '@/lib/seo';
 
 export const metadata: Metadata = metaPage({
   path: '/contact',
-  title: 'Contact Elevora — parlons de votre projet web',
+  title: 'Contact Elevora : parlons de votre projet web',
   description:
     'Contactez Elevora, agence web à Nantes. Une question, un devis, un projet en tête ? Remplissez le formulaire : on vous répond sous 48 heures ouvrées.',
 });

@@ -7,7 +7,7 @@ import { breadcrumbSchema, metaPage } from '@/lib/seo';
 
 export const metadata: Metadata = metaPage({
   path: '/demarrer-un-projet',
-  title: 'Démarrer un projet avec Elevora — brief & devis ferme',
+  title: 'Démarrer un projet avec Elevora : brief & devis ferme',
   description:
     'Démarrez votre projet web avec Elevora. Présentez votre besoin via un brief détaillé : on revient vers vous avec une réponse précise et un devis ferme.',
 });
