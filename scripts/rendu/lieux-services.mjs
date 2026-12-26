@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { TACHES } from './lieux-services-taches.mjs';
+import { voile } from './voiles.mjs';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), racine = path.join(ici, '..', '..');
 const noms = (process.argv[2] ?? '').split(',').filter((x) => TACHES[x]);
@@ -22,8 +23,13 @@ if (!noms.length) {
 }
 const apercu = process.argv.includes('--apercu'), sortie = process.env.RENDU_SORTIE, zone = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
 if (zone && !sortie) throw new Error('--zone demande RENDU_SORTIE : un morceau ne doit jamais remplacer une image du site');
-const ancre = 'const LIEUX = {};', moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8');
-if (moteur.split(ancre).length !== 2) throw new Error('lieux.js a changé : « ' + ancre + ' » est introuvable');
+const ancre = 'const LIEUX = {};', ancreVoile = "gl.uniform1i(u('uPose'), 2);", ancreFiltre = 'max(dot(g.xyz,g.xyz),.01)', moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8');
+for (const a of [ancre, ancreVoile, ancreFiltre]) if (moteur.split(a).length !== 2) throw new Error('lieux.js a changé : « ' + a + ' » est introuvable');
+// le débruitage : un point à cheval sur deux plis (pente moyenne courte) prenait la clarté de n'importe quel voisin, d'où des points clairs au bord de l'étoffe
+const filtre = 'max(max(dot(g.xyz,g.xyz),dot(h.xyz,h.xyz)),.01)';
+// un voile (voiles.mjs) : sa grille de distances devient une texture à trois dimensions, lue par la scène sous le nom uVoile
+const poserVoile = `if (window.VOILE) { const w = window.VOILE; gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R16F, ...w.tailles, 0, gl.RED, gl.FLOAT, w.donnees);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, p, gl.LINEAR); for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, p, gl.CLAMP_TO_EDGE); gl.uniform1i(u('uVoile'), 6); }\n  `;
 
 const require = createRequire(process.env.RENDU_MODULES || import.meta.url), sharp = require('sharp');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -37,9 +43,13 @@ try {
   page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
   await page.addScriptTag({ path: path.join(ici, 'lieux-services.js') });
-  await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };') });
+  await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreVoile, () => poserVoile + ancreVoile).replace(ancreFiltre, () => filtre) });
   for (const nom of noms) {
-    const { vers, qualite = 93, largeurs, fondu, ...t } = structuredClone(TACHES[nom]);
+    const { vers, qualite = 93, largeurs, fondu, voile: v, ...t } = structuredClone(TACHES[nom]);
+    if (v) { // rangé en entiers de 16 bits pour le voyage : de 0 à 2 m
+      const g = voile(v), T = g.tailles, vec = (x) => `vec3(${x.map((y) => y.toFixed(6)).join(',')})`, d = Uint16Array.from(g.donnees, (x) => Math.min(65535, Math.round(x * 32767.5))); Object.assign(t.defines, { VA: vec(g.boite[0]), VB: vec(g.boite[1]), VT: vec(T) });
+      await page.evaluate(({ T, s }) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), e = new Uint16Array(b.buffer); window.VOILE = { tailles: T, donnees: Float32Array.from(e, (x) => x / 32767.5) }; }, { T, s: Buffer.from(d.buffer).toString('base64') });
+    } else await page.evaluate(() => { window.VOILE = null; });
     if (zone) { const [x, y, l, h] = zone, c = t.camera, [dx, dy] = c.decalage; Object.assign(t, { largeur: Math.round(t.largeur * l), hauteur: Math.round(t.hauteur * h) }); t.camera = { ...c, demi: [c.demi[0] * l, c.demi[1] * h], decalage: [dx + (2 * x + l - 1) * c.demi[0], dy + (1 - 2 * y - h) * c.demi[1]] }; }
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
     if (process.env.RENDU_LARGEUR) { const k = +process.env.RENDU_LARGEUR / t.largeur; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }

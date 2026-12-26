@@ -17,18 +17,18 @@ const piece = (nom, { lieu, oeil, recul = 5.9, haut, bord = 1.5, bas, mur = 0, f
 const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 
 /* Site vitrine : la salle du voile */
-piece('vitrine-voile', { lieu: 'voile', oeil: 1.25, haut: 3.9 });
-piece('vitrine-reserve', { lieu: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
-piece('vitrine-glisse', { lieu: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
-piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 3.1, haut: 6.6, bord: 1.2, ...NUIT });
-piece('vitrine-devoilee', { lieu: 'devoilee', oeil: 4.2, recul: 10, haut: 9.15, bord: 2.3, fondu: [[93, 1], [100, 0]] });
+piece('vitrine-voile', { lieu: 'voile', voile: 'ouverture', oeil: 1.25, haut: 3.9 });
+piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
+piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
+piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
+piece('vitrine-devoilee', { lieu: 'devoilee', voile: 'devoilee', oeil: 4.2, recul: 10, haut: 9.15, bord: 2.3, fondu: [[93, 1], [100, 0]] });
 
 /* E-commerce : la halle du marchand */
 piece('boutique-etal', { lieu: 'etal', oeil: 1.35, haut: 4.1, pas: 320 });
 piece('boutique-devanture', { lieu: 'devanture', oeil: 3.2, recul: 9, haut: 7.9, bord: 1.4, ...NUIT });
 piece('boutique-comptoir', { lieu: 'comptoir', oeil: 0.95, haut: 4.1 });
-piece('boutique-depart', { lieu: 'depart', oeil: 1.5, haut: 4.9, ...NUIT });
-piece('boutique-quai', { lieu: 'quai', oeil: 1.9, haut: 7.4, mur: -2.4, bas: -0.86, pas: 320, fondu: [[86, 1], [100, 0]] });
+piece('boutique-depart', { lieu: 'depart', oeil: 1.5, haut: 4.2, ...NUIT });
+piece('boutique-quai', { lieu: 'quai', oeil: 1.9, haut: 6.6, mur: -2.4, bas: -1.15, pas: 320, fondu: [[89, 1], [100, 0]] });
 
 /* Landing page : la fontaine */
 piece('landing-source', { lieu: 'source', oeil: 1.5, haut: 4.6, filet: 0.8, ...NUIT });

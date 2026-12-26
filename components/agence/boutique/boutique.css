@@ -1,0 +1,126 @@
+/* ============================================================
+   SITE E-COMMERCE : la halle du marchand (26/12/2026). Préfixe bo-.
+   Un colis noué de framboise va de l'étal à la barque. Le décor est à côté du texte, jamais dessous. Base commune : lieux/lieux.css ;
+   liens, prix et petits titres : crm/crm.css. Sous 1180 px : le texte d'abord, l'image de la pièce dessous, recadrée sur son objet.
+   ============================================================ */
+.li.bo .bo-piece { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: clip; padding: var(--li-air) var(--li-marge) 0; background: var(--bo-mur); }
+.li.bo .bo-piece section { padding: 0; }
+.bo-etal { --bo-mur: #c2ada0; }
+.bo-devanture { --bo-mur: #313a6f; }
+.bo-comptoir { --bo-mur: #c2a99c; }
+.bo-depart { --bo-mur: #2f2b51; }
+.bo-quai { --bo-mur: #d4bfb4; }
+/* sur la pierre à l'ombre, le framboise descend d'un ton : 4,5 pour 1 partout */
+.bo .li-accent { color: #7a0d36; }
+.bo .li-sombre :is(.li-accent, .bo-mot) { color: #f6b3cd; }
+/* l'ombre du rebord que l'on vient de quitter */
+.bo-piece + .bo-piece::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 5vw; pointer-events: none; background: linear-gradient(rgba(36, 22, 48, 0.42), rgba(36, 22, 48, 0.12) 36%, rgba(36, 22, 48, 0)); }
+
+.li .bo-grand { font-size: clamp(36px, min(4vw, 9.2svh), 116px); line-height: 1.06; }
+.li .bo-moyen { line-height: 1.1; }
+.li .bo-chapeau { max-width: 32em; margin-top: clamp(14px, 3svh, 36px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
+.li :is(.bo-suite, .bo-chapeau) { text-wrap: balance; }
+.li .bo-suite { max-width: 34em; margin-top: clamp(10px, 1.8svh, 24px); }
+.li .bo-delai { margin-top: clamp(10px, 1.8svh, 24px); font-weight: 600; }
+.bo-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(22px, 2vw, 48px); margin-top: clamp(20px, 3.6svh, 48px); }
+.bo-petit { font-size: clamp(14px, 0.35vw + 9px, 19px); font-weight: 500; line-height: 1.5; color: var(--li-nuit); }
+.bo-petit a { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.bo-mentions { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2vw, 56px); margin-top: clamp(20px, 4svh, 54px); }
+.li .bo-complement { margin-top: clamp(6px, 1.4svh, 18px); }
+.bo-complement a { display: inline-block; }
+.bo-etal .li-texte, .bo-comptoir .li-texte { color: #302d3a; }
+
+/* trois profils : le mot à gauche, le métier et sa phrase à droite, comme une enseigne et sa légende */
+.bo-mot { font-family: var(--li-serif); font-style: italic; font-weight: 300; font-size: clamp(20px, 1.45vw, 36px); line-height: 1.2; }
+.bo-profils ul { margin-top: clamp(18px, 3.2svh, 40px); }
+.bo-profils li { display: grid; gap: 4px 2vw; padding: clamp(12px, 2svh, 24px) 0; border-top: 1px solid var(--li-trait); }
+.li .bo-profils h3 { font-family: var(--li-sans); font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.4; }
+.bo-profils li .li-texte { margin-top: 0.25em; line-height: 1.5; }
+.bo-controle dl { display: grid; gap: 22px; margin: clamp(22px, 4svh, 50px) 0 0; }
+.bo-controle dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.bo-controle dd { margin: 0; font-family: var(--li-serif); font-weight: 300; font-size: clamp(48px, min(4.9vw, 11svh), 130px); line-height: 1.08; font-variant-numeric: lining-nums; white-space: nowrap; }
+.bo-controle dt { line-height: 1.45; }
+
+.bo-comptoir ul { margin-top: clamp(20px, 3.6svh, 46px); }
+.bo-comptoir li { padding: clamp(12px, 2svh, 26px) 0; border-top: 1px solid rgba(26, 26, 46, 0.26); }
+.bo-comptoir li .li-texte { max-width: 38em; margin-top: 0.25em; line-height: 1.5; }
+.bo-depart ul { display: grid; gap: clamp(22px, 3.6svh, 46px); margin-top: clamp(26px, 4.6svh, 60px); }
+.bo-depart li .li-texte { margin-top: 0.3em; line-height: 1.5; }
+
+/* hors taxes en grand, toutes taxes comprises à côté, plus petit */
+.bo-ht { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.26em; }
+.bo-ht small { margin: 0; white-space: nowrap; }
+.bo-compris ul { margin-top: clamp(6px, 1svh, 12px); }
+.bo-compris li { padding: clamp(6px, 0.95svh, 13px) 0; border-top: 1px solid var(--li-trait); line-height: 1.45; }
+.bo-questions .bo-moyen { margin-bottom: clamp(14px, 2.6svh, 32px); }
+.bo-questions h3 { padding-top: clamp(10px, 1.4svh, 18px); border-top: 1px solid var(--li-trait); }
+.bo-questions h3 + .li-texte { margin: 0.25em 0 clamp(11px, 1.6svh, 20px); line-height: 1.5; }
+.bo-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(16px, 2.6svh, 32px); }
+
+@media (max-width: 1179px) {
+  .li.bo .bo-etal { padding-top: calc(var(--li-entete) + 50px); }
+  .bo .bo-texte { order: -1; }
+  /* l'image de la pièce, posée sous le texte : --bo-loupe sa largeur, --bo-x ce qu'on en cache à gauche, --bo-h la hauteur gardée, --bo-y d'où elle est comptée (100 % : du bas) */
+  .bo .bo-image { position: static; display: block; width: var(--bo-loupe); height: calc(var(--bo-loupe) * var(--bo-h)); margin: 30px 0 0 calc(var(--li-marge) * -1 - var(--bo-x)); translate: none; object-fit: cover; object-position: 50% var(--bo-y, 100%); -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+  .bo-etal .bo-image { --bo-loupe: 250vw; --bo-x: 150vw; --bo-h: 0.56; }
+  .bo-comptoir .bo-image { --bo-loupe: 236vw; --bo-x: 136vw; --bo-h: 0.43; }
+  .bo-depart .bo-image { --bo-loupe: 200vw; --bo-x: 2vw; --bo-h: 0.31; }
+  /* la boutique seule, entre les deux textes ; le mur continue au-dessus et au-dessous */
+  .bo.li .bo-devanture .bo-image { --bo-loupe: 226vw; --bo-x: 3vw; --bo-h: 0.41; --bo-y: 82%; margin-top: 14px; -webkit-mask: linear-gradient(transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(transparent, #000 8%, #000 92%, transparent); }
+  .li.bo .bo-piece .bo-controle { padding: 34px 0 64px; }
+  .bo-quai .bo-mur { display: flex; flex-direction: column; }
+  .bo.li .bo-quai .bo-image { --bo-loupe: 250vw; --bo-x: 150vw; --bo-h: 0.26; --bo-y: 50%; -webkit-mask: linear-gradient(transparent, #000 14%, #000 84%, transparent); mask: linear-gradient(transparent, #000 14%, #000 84%, transparent); }
+  .li.bo .bo-quai { background: linear-gradient(to top, var(--li-perle), var(--bo-mur) 190px); }
+  .bo-compris { margin-top: 34px; }
+  .bo-questions { margin-top: 30px; }
+  .li.bo .bo-piece .bo-appel { padding: 60px 0 110px; }
+}
+/* colonne étroite : « à partir de » passe au-dessus, le TTC reste à côté du HT */
+@media (max-width: 699px), (min-width: 1180px) and (max-width: 1399px) {
+  .bo-ht span { flex-basis: 100%; }
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .bo-etal .bo-image { --bo-loupe: 150vw; --bo-x: 50vw; --bo-h: 0.59; }
+  .bo-comptoir .bo-image { --bo-loupe: 160vw; --bo-x: 60vw; }
+  .bo-depart .bo-image { --bo-loupe: 100vw; --bo-x: 0vw; }
+  .bo.li .bo-devanture .bo-image { --bo-loupe: 170vw; --bo-x: 0vw; }
+  .bo.li .bo-quai .bo-image { --bo-loupe: 150vw; --bo-x: 50vw; }
+  .bo-depart ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; }
+  .bo-controle dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bo-profils li { grid-template-columns: 11em minmax(0, 1fr); }
+  .bo-compris ul { columns: 2; column-gap: 5vw; }
+  .bo-compris li { break-inside: avoid; }
+}
+
+@media (min-width: 1180px) {
+  /* la hauteur de chaque pièce est celle de son image, calée en bas. --bo-objets : la place du décor, comptée du bas, que le texte
+     n'atteint jamais ; si le texte est plus long que le mur, c'est le mur qui s'allonge au-dessus de l'image */
+  .li.bo .bo-piece { --li-image: 100vw; padding: var(--cr-haut) var(--li-marge) calc(var(--bo-objets) + 1.2vw); min-height: calc(100vw * var(--bo-ratio)); }
+  .li.bo .bo-etal { --bo-ratio: 0.59012; --bo-objets: 14.3vw; padding-top: calc(var(--li-entete) + clamp(40px, 8svh, 90px)); }
+  .bo-etal .bo-texte { width: 48vw; }
+
+  /* deux étages : le second texte commence à la hauteur de la boutique */
+  .li.bo .bo-devanture { --bo-ratio: 1.04651; --bo-objets: 11.7vw; padding-left: 46.4vw; }
+  .bo-profils { flex: 1; margin-bottom: 48px; }
+  .bo-controle { min-height: 34.4vw; }
+  .bo-profils li { grid-template-columns: 11.5vw minmax(0, 1fr); align-items: baseline; }
+  .bo-controle dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2vw; }
+
+  .li.bo .bo-comptoir { --bo-ratio: 0.57413; --bo-objets: 10vw; justify-content: center; }
+  .bo-comptoir .bo-texte { width: 48vw; }
+
+  .li.bo .bo-depart { --bo-ratio: 0.60792; --bo-objets: 27.6vw; }
+  .bo-depart ul { grid-template-columns: repeat(3, 25.2vw); column-gap: 3.98vw; }
+
+  /* le quai : le mur s'arrête à la ligne de pierre, l'eau commence sous les reflets */
+  .li.bo .bo-quai { padding: 0; min-height: 0; background: linear-gradient(var(--bo-mur) 45%, var(--li-perle) 90%); }
+  .li.bo .bo-piece .bo-mur { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 48.73vw; padding: var(--cr-haut) var(--li-marge) 2vw; }
+  .bo-quai .bo-image { bottom: -70.42vw; }
+  .bo-mur .bo-texte { display: grid; grid-template-columns: 40.3vw 36vw; justify-content: space-between; align-items: start; }
+  .bo-eau { display: grid; grid-template-columns: 45vw 33vw; justify-content: space-between; margin-top: 26.2vw; padding: 0 var(--li-marge) 8vw; min-height: 44.2vw; align-content: start; }
+  .li.bo .bo-piece .bo-appel { padding-top: 0; }
+}
+@media (min-width: 1180px) and (max-width: 1499px) {
+  /* le mur allongé et le haut de l'image se fondent */
+  .bo .bo-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
+}
