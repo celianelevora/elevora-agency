@@ -688,13 +688,13 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 LIEUX.rive = `
 const float FIN=220., FIN_OMBRE=30.;
 #define REBONDS 5
-const float RI=1.08, NA=2.45; const vec3 PIED=vec3(4.75,0.,0.);
+const float RI=1.08, NA=2.45; const vec3 PIED=vec3(5.02,0.,0.);
 const vec3 SOLEIL=normalize(vec3(-.30,.13,-.94)); const float LARGEUR=.10; const vec3 ECLAT=vec3(1.50,.42,.92)*FORCE, ECLAT_AIR=vec3(.16,.035,.10)*FORCE;
 float BRUME(vec3 p){ return .004+.012*exp(-max(p.y,0.)*1.6); } float brumeur(vec3 q){ return 1.; }
 vec3 ciel(vec3 o, vec3 d){ if(d.z>0.) return mix(vec3(.030,.046,.150),vec3(.050,.040,.130),.5+.5*d.x)*(1.+2.6*max(dot(d,vec3(-.60,.55,.58)),0.));
-  float h=max(d.y,0.), a=d.x/max(-d.z,.05)-.52; vec3 c=mix(vec3(.050,.078,.290),vec3(.012,.024,.115),smoothstep(.0,.42,h)); c+=vec3(1.25,.26,.72)*exp(-h*15.)*exp(-a*a*5.)+vec3(.20,.07,.34)*exp(-h*5.)*exp(-a*a*2.2);
+  float h=max(d.y,0.), a=d.x/max(-d.z,.05)-.55; vec3 c=mix(vec3(.018,.034,.165),vec3(.005,.011,.066),smoothstep(.0,.42,h)); c+=vec3(1.25,.26,.72)*exp(-h*15.)*exp(-a*a*5.)+vec3(.12,.035,.24)*exp(-h*6.)*exp(-a*a*3.4);
   vec3 g=floor(d*430.); float e=h3(g+7.); c+=vec3(.55,.60,.85)*step(.9991,e)*smoothstep(.06,.30,h)*fract(e*7919.); return c; }
-vec3 air(vec3 o, vec3 d, float t){ float a=d.x/max(-d.z,.05)-.52; return mix(vec3(.040,.062,.235),vec3(.34,.11,.36),exp(-a*a*5.)*exp(-max(d.y,0.)*8.)); }
+vec3 air(vec3 o, vec3 d, float t){ float a=d.x/max(-d.z,.05)-.55; return mix(vec3(.015,.028,.135),vec3(.30,.09,.32),exp(-a*a*5.)*exp(-max(d.y,0.)*8.)); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=vec3(.36,.46,.92)*2.*FORCE; return normalize(vec3(-.66,.46,.60)); } force=ECLAT*2.; return SOLEIL; } // la lune, à gauche, ou la lueur
 mat2 tour(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 vec2 scene(vec3 p){
@@ -703,11 +703,11 @@ vec2 scene(vec3 p){
     float m=colonne(vec3(ax-RI-.26,q.y,q.z),.27,NA-.22); m=min(m,boite(vec3(ax-RI-.26,q.y-NA+.13,q.z),vec3(.40,.085,.42))-.012); m=min(m,boite(vec3(ax-RI-.26,q.y-NA+.015,q.z),vec3(.45,.030,.47))-.010);
     vec2 a=vec2(ax,q.y-NA); float l=a.y<0.?1e3:length(a); float e=max(abs(l-RI-.27)-.27,abs(q.z)-.33)-.010; e=min(e,max(abs(l-RI-.56)-.045,abs(q.z)-.40)-.012); e=min(e,max(abs(l-RI-.16)-.022,abs(q.z)-.365)-.008); e=min(e,max(abs(l-RI-.36)-.022,abs(q.z)-.365)-.008); if(a.y>-.02) m=min(m,max(e,-a.y));
     r=mini(r,vec2(m,1.)); }
-  { vec3 k=p-vec3(2.42,.02,1.1); r=mini(r,vec2(max(cannele(k.xz,.34,20.,.034),abs(k.y-.10)-.46),1.)); k=p-vec3(-.95,.0,1.2); k.xz=tour(.5)*k.xz; k.xy=tour(.16)*k.xy; r=mini(r,vec2(boite(k,vec3(.26,.18,.22))-.02,1.)); k=p-vec3(2.10,0.,2.3); k.xz=tour(-.3)*k.xz; k.xy=tour(-.22)*k.xy; r=mini(r,vec2(boite(k,vec3(.17,.13,.15))-.02,1.)); // un tambour, deux éclats
-    k=p-vec3(.60,.40,3.0); k.xz=tour(.15)*k.xz; float b=boite(k,vec3(1.04,.56,.34))-.012; b=max(b,-(boite(k-vec3(0.,.02,.40),vec3(.955,.405,.075))-.006)); b=min(b,boite(k-vec3(0.,.555,0.),vec3(1.13,.040,.42))-.014); b=min(b,boite(k-vec3(0.,.490,0.),vec3(1.085,.020,.375))-.012); b=min(b,boite(k-vec3(0.,-.42,0.),vec3(1.12,.060,.41))-.014); b=min(b,boite(k-vec3(0.,-.335,0.),vec3(1.075,.018,.37))-.010); r=mini(r,vec2(b,11.)); } // un autel debout dans l'eau, corniche et plinthe, où l'on grave
+  { vec3 k=p-vec3(2.78,.02,1.1); r=mini(r,vec2(max(cannele(k.xz,.34,20.,.034),abs(k.y-.10)-.46),1.)); k=p-vec3(-1.30,.0,1.0); k.xz=tour(.5)*k.xz; k.xy=tour(.16)*k.xy; r=mini(r,vec2(boite(k,vec3(.26,.18,.22))-.02,1.)); k=p-vec3(2.40,0.,2.3); k.xz=tour(-.3)*k.xz; k.xy=tour(-.22)*k.xy; r=mini(r,vec2(boite(k,vec3(.17,.13,.15))-.02,1.)); // un tambour, deux éclats
+    k=p-vec3(.72,.50,3.0); k.xz=tour(.12)*k.xz; float b=boite(k,vec3(1.24,.66,.34))-.012; b=max(b,-(boite(k-vec3(0.,.0825,.40),vec3(1.165,.4525,.075))-.006)); b=min(b,boite(k-vec3(0.,.665,0.),vec3(1.33,.040,.42))-.014); b=min(b,boite(k-vec3(0.,.600,0.),vec3(1.285,.020,.375))-.012); b=min(b,boite(k-vec3(0.,-.50,0.),vec3(1.32,.060,.41))-.014); b=min(b,boite(k-vec3(0.,-.415,0.),vec3(1.275,.018,.37))-.010); r=mini(r,vec2(b,11.)); } // un autel debout dans l'eau, corniche et plinthe, où l'on grave
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
-  if(m>6.5&&m<7.5){ brillant=.42; float f=exp(-length(p.xz-uCam.xz)*.05); vec2 e=vec2(bruit(vec3(p.x*1.4,p.z*4.0,1.))-bruit(vec3(p.x*1.4+.4,p.z*4.0,1.)),bruit(vec3(p.x*1.4,p.z*4.0,7.))-bruit(vec3(p.x*1.4,p.z*4.0+.4,7.)))*.045*f; n=normalize(vec3(e.x,1.,e.y)); return vec3(.010,.018,.070); }
+  if(m>6.5&&m<7.5){ brillant=.42; float f=exp(-length(p.xz-uCam.xz)*.05); vec2 e=vec2(bruit(vec3(p.x*1.4,p.z*4.0,1.))-bruit(vec3(p.x*1.4+.4,p.z*4.0,1.)),bruit(vec3(p.x*1.4,p.z*4.0,7.))-bruit(vec3(p.x*1.4,p.z*4.0+.4,7.)))*.045*f; n=normalize(vec3(e.x,1.,e.y)); return vec3(.005,.010,.044); }
   return m>10.5?marbre(p*1.3+vec3(3.,4.,2.),.75)*vec3(.90,.93,1.04):marbre(p*1.1+vec3(3.,1.,2.),1.3)*vec3(.80,.86,1.0); }
 `;
 

@@ -49,7 +49,7 @@
   .me-etape--montee .me-emporte li:nth-child(1) { --x: 0.026; --y: 0.1425; }
   .me-etape--montee .me-emporte li:nth-child(2) { --x: -0.007; --y: 0.1155; }
   .me-etape--montee .me-emporte li:nth-child(3) { --x: -0.044; --y: 0.0853; }
-  .me-etape--rive .me-emporte { --x: 0.0605; --y: 0.107; width: calc(var(--li-image) * 0.19); translate: -50% 50%; text-align: center; color: #0b0f2c; }
+  .me-etape--rive .me-emporte { --x: 0.0755; --y: 0.1243; width: calc(var(--li-image) * 0.236); text-wrap: balance; translate: -50% 50%; text-align: center; color: #0b0f2c; }
   .me-etape--chantier .me-emporte, .me-etape--amphore .me-emporte { text-align: center; translate: -50% 50%; }
   .li .me-emporte h3 { margin-bottom: 0.3em; }
   :is(.me-etape--chantier, .me-etape--amphore) .me-emporte :is(h3, li) { white-space: nowrap; }
@@ -69,10 +69,10 @@
 /* la lumière de la porte gagne tout le sol, puis la brume claire du pied : on sort par là */
 .li section.me-porte { padding-bottom: 38svh; }
 .me-porte .li-fond--bas { bottom: calc(30svh - var(--creux, 0) * var(--li-image)); }
-.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46svh; background: linear-gradient(rgba(236, 190, 226, 0), #ecc6e2 52%, var(--li-perle)); }
+.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46svh; background: linear-gradient(rgba(236, 198, 226, 0), rgba(236, 198, 226, 0.62) 17%, #ecc6e2 33%, var(--li-perle)); }
 .me-porte__texte { width: min(100%, 41vw); }
 .me-porte__texte > .li-texte { margin: clamp(14px, 2.8svh, 34px) 0 clamp(20px, 4svh, 48px); max-width: 33em; }
-.me-porte li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding: clamp(11px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
+.me-porte li { display: grid; grid-template-columns: minmax(0, clamp(176px, 12.4vw, 340px)) minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding: clamp(11px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
 .li .me-porte h3 { font-size: clamp(20px, 1.5vw, 38px); font-weight: 400; line-height: 1.25; }
 
 @media (max-width: 1179px) {

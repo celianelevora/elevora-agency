@@ -10,7 +10,7 @@ const PILIERS = [
 export default function Porte() {
   return (
     <section className="li-piece li-sombre me-porte" aria-labelledby="comprendre">
-      <Fond src="/agence/lieux/methode-porte.webp" largeur={2752} hauteur={1842} bord="bas" tailles={[1600]} />
+      <Fond src="/agence/lieux/methode-porte.webp" largeur={2752} hauteur={1835} bord="bas" tailles={[1600]} />
       <div className="me-porte__texte">
         <h2 id="comprendre">
           Comprendre <span className="li-accent">avant d’agir,</span> c’est faire mieux.
