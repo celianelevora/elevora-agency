@@ -12,7 +12,7 @@ type Metier = {
   cle: string;
   nom: string;
   texte: string;
-  prix: { avant?: string; ht: [number] | [number, number] } | string;
+  prix: { avant: string; ht: number } | string;
   liens: { href: string; texte: string; ht?: number }[];
 };
 
@@ -21,14 +21,14 @@ const METIERS: Metier[] = [
     cle: 'outils',
     nom: 'Outils de gestion',
     texte: 'CRM, facturation, suivi des clients, équipe, opérations. L’outil qui suit votre façon de travailler, sans fonction inutile.',
-    prix: { ht: [2000, 17500] },
+    prix: { avant: 'à partir de', ht: 5000 },
     liens: [{ href: '/services/crm-outil-de-gestion', texte: 'CRM/ERP sur mesure' }],
   },
   {
     cle: 'sites',
     nom: 'Sites web',
     texte: 'Ce que vos clients voient de vous avant de vous appeler. Rapide, lisible, et pensé pour qu’ils vous écrivent.',
-    prix: { avant: 'dès', ht: [500] },
+    prix: { avant: 'dès', ht: 500 },
     liens: [
       { href: '/services/landing-page', texte: 'Page unique', ht: 500 },
       { href: '/services/site-vitrine', texte: 'Site vitrine', ht: 625 },
@@ -53,12 +53,10 @@ const METIERS: Metier[] = [
 
 function Prix({ prix }: { prix: Metier['prix'] }) {
   if (typeof prix === 'string') return <p className="ga-metier__prix">{prix}</p>;
-  const [a, b] = prix.ht;
-  const suite = (x: number, y?: number) => (y ? `de ${euros(x).replace('\u00a0€', '')} à ${euros(y)}` : `${prix.avant} ${euros(x)}`);
   return (
     <p className="ga-metier__prix">
-      {suite(a, b)} HT
-      <small>{suite(a * TVA, b && b * TVA)} TTC</small>
+      {prix.avant} {euros(prix.ht)}{'\u00a0'}HT
+      <small>{euros(prix.ht * TVA)} TTC</small>
     </p>
   );
 }

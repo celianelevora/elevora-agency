@@ -28,7 +28,7 @@ const questions = [
     id: "item-crm",
     title: "Combien coûte un CRM/ERP sur mesure ?",
     content:
-      "De 2 000 à 17 500 € HT selon le projet, après un audit de votre besoin.",
+      `À partir de 5 000 € HT, après un audit de votre besoin. Le sur-mesure n’est pas toujours nécessaire : si ${NOM_PRODUIT}, notre logiciel en abonnement, vous suffit, on vous le dit avant tout devis.`,
   },
   {
     id: "item-produit",

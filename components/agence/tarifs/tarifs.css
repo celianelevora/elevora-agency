@@ -32,6 +32,10 @@
 .ta-prix--grand .ta-prix__quoi strong { font-size: clamp(26px, 2.1vw, 50px); }
 .ta-prix--grand .ta-prix__combien b { font-size: clamp(32px, min(4.25vw, 9.4svh), 108px); }
 .ta-prix--grand .ta-prix__quoi .li-texte { max-width: 21em; }
+/* « À partir de » se lit avec le montant, dans la même écriture */
+.ta-prix--grand .ta-prix__combien small:first-child { font-family: var(--li-serif); font-weight: 400; font-size: clamp(19px, 1.7vw, 42px); line-height: 1.1; }
+/* la précision, entre le sur-mesure et l'encart du logiciel : elle mène de l'un à l'autre */
+.ta-mur__avant { max-width: 45em; margin: 0 0 clamp(18px, 3.2svh, 34px); color: var(--li-nuit); }
 .ta-fleche { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .ta-prix:hover .ta-fleche { transform: translateX(7px); }
 /* l'encart Elevora CRM reste tel quel : ses propres titres et ses propres marges */
