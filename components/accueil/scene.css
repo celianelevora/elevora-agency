@@ -1174,3 +1174,13 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
 
 /* scène hors de l'écran : ses animations attendent, elles reprennent où elles en étaient (moteur/vue.js) */
 .acc .scene[data-hors-vue] * { animation-play-state: paused !important; }
+
+/* tablette tenue debout : la porte de l'agence passe au-dessus de la lame, celle du logiciel reste dans l'écran */
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .acc.lame .agence .monde__interieur {
+    transform: translateY(calc(var(--n) * (84px - 52.5dvh)));
+  }
+  .acc.lame .saas .monde__interieur {
+    transform: translateY(calc(var(--n) * 40px));
+  }
+}
