@@ -70,7 +70,8 @@
 .eq-valeurs .li-texte { grid-column: 2; margin-top: 8px; max-width: 34em; }
 
 /* 7. L'orangerie : les engagements d'Infomaniak, les quatre chiffres en ligne au pied du mur */
-.eq-hebergement { --li-framboise: #3f6147; --li-encre: #37423a; }
+.li.eq { --li-framboise: #8e1242; } /* 4,5 pour 1 sur les fonds les plus soutenus */
+.li .eq-hebergement, .eq-hebergement { --li-framboise: #38583f; --li-encre: #37423a; }
 .eq section.eq-hebergement { padding-bottom: max(clamp(110px, 21svh, 240px), 9.6vw); }
 .eq-hebergement .li-fond { mask-image: linear-gradient(to top, transparent 0, #000 clamp(90px, 17svh, 200px)); }
 .eq-hebergement h2 { max-width: 9.4em; }

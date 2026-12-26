@@ -18,7 +18,7 @@ const face = (lieu, { oeil = [0, 1.5, 6], demi = 0.6, haut = 0.32, bas = -0.36, 
   camera: { pos: oeil, lentille: [0, 6], demi: [demi, (haut - bas) / 2], decalage: [dx, (haut + bas) / 2] }, vers: `public/agence/lieux/${reste.nom}.webp`, largeurs: [1600], ...reste });
 const T = {};
 T['agence-atelier'] = face('atelier', { nom: 'agence-atelier', oeil: [0, 1.52, 6.0], demi: 0.60, haut: 0.32, bas: -0.36, exposition: 1.32, saturation: 1.12 });
-T['agence-carriere'] = face('carriere', { nom: 'agence-carriere', oeil: [0, 1.75, 14], demi: 0.60, haut: 0.42, bas: -0.24, exposition: 1.12, saturation: 1.12 });
+T['agence-carriere'] = face('carriere', { nom: 'agence-carriere', oeil: [0, 1.75, 14], demi: 0.60, haut: 0.42, bas: -0.24, exposition: 1.0, saturation: 1.12, debruit: 0.18, echantillons: 80 });
 T['agence-machine'] = face('machine', { nom: 'agence-machine', oeil: [0, 0, 6], demi: 0.66, haut: 0.36, bas: -0.38, exposition: 1.7 });
 T['agence-temps'] = face('temps', { nom: 'agence-temps', oeil: [0, 1.62, 8.05], demi: 0.90, haut: 0.50, bas: -0.38, exposition: 1.16, saturation: 1.1, echantillons: 72, debruit: 0.28 });
 T['agence-cloitre'] = face('cloitre', { nom: 'agence-cloitre', oeil: [0, 1.65, 7.4], demi: 0.68, haut: 0.42, bas: -0.34, exposition: 1.45, saturation: 1.1 });

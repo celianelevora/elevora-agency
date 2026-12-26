@@ -66,28 +66,42 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 /* ---------- Agence, « D'où vient Elevora » : la carrière ----------
    De grands gradins de marbre brut, sciés, le jour qui rase ; devant, un seul bloc taillé net : la première pierre. */
 L.carriere = SALLE + `
-const vec3 SOLEIL=normalize(vec3(-.80,.50,.30)); const float LARGEUR=.014; const vec3 ECLAT=vec3(1.85,1.38,1.16)*FORCE, ECLAT_AIR=vec3(0.);
-float BRUME(vec3 p){ return .008+.016*exp(-p.y*1.1); } float brumeur(vec3 q){ return 1.; }
-vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5-.6*d.x,0.,1.); vec3 c=mix(vec3(.76,.90,1.26),vec3(1.24,.96,1.00),g); float k=max(dot(d,vec3(-.66,.60,.45)),0.); return c*(.34+.50*k*k); }
-vec3 air(vec3 o, vec3 d, float t){ vec3 p=o+d*min(t,12.); return mix(vec3(.92,.80,.86),vec3(.76,.80,.98),smoothstep(-5.,6.,p.x))*.9; }
+/* un soleil rasant venu de la droite : les faces de gauche restent a l'ombre, les blocs se detachent par leurs ombres portees */
+const vec3 SOLEIL=normalize(vec3(.74,.40,.50)); const float LARGEUR=.006; const vec3 ECLAT=vec3(2.55,1.95,1.55)*FORCE, ECLAT_AIR=vec3(0.);
+float BRUME(vec3 p){ return .002+.005*exp(-p.y*1.1); } float brumeur(vec3 q){ return 1.; }
+vec3 ciel(vec3 o, vec3 d){ float g=clamp(.5-.6*d.x,0.,1.); vec3 c=mix(vec3(1.12,.98,1.04),vec3(.72,.80,1.20),g); float k=max(dot(d,vec3(.55,.66,.51)),0.); return c*(.30+.34*k*k); }
+vec3 air(vec3 o, vec3 d, float t){ return vec3(.86,.78,.86); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
-float gradin(vec3 p, vec3 c, vec3 b){ return boite(p-c,b-.03)-.03; }
+/* la meme pierre taillee au ciseau que pour les Trois temps : des plans de cassure, puis des facettes droites */
+float al(float n){ return fract(sin(n*91.3458)*47453.5453); }
+float coin(vec3 i){ return fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453); }
+float eclat(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 g=step(f.yzx,f), l=1.-g, a=min(g,l.zxy), b=max(g,l.zxy);
+  float u=dot(f,a), v=dot(f,b-a), w=dot(f,1.-b); return coin(i)*(1.-u)+coin(i+a)*(u-v)+coin(i+b)*(v-w)+coin(i+1.)*w; }
+vec3 tournee(vec3 q){ return mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60)*q; }
+float taille(vec3 p){ vec3 k=tournee(p)+.55*vec3(bruit(p*1.3),bruit(p*1.3+5.),bruit(p*1.3+9.)); return (eclat(k*1.55)-.5)*.17+(eclat(k*4.4+4.)-.5)*.055; }
+/* q : depuis le centre du bloc ; coupe : ce que les cassures laissent (1 = rien n'a saute) */
+float bloc(vec3 q, vec3 b, float graine, float coupe, float relief){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.30) return boite(q,b)-.13;
+  for(int i=0;i<12;i++){ float f=graine+float(i)*3.17; vec3 n=normalize(vec3(al(f),al(f+1.3),al(f+2.9))*2.-1.); d=max(d,dot(q,n)-dot(abs(n),b)*(coupe+(1.-coupe)*al(f+5.1))); }
+  return (d+taille(q+graine)*relief)*.40; }
 vec2 scene(vec3 p){
-  float m=p.z; // la paroi, sciée
-  m=min(m,gradin(p,vec3(7.4,2.45,.5),vec3(4.4,2.45,1.2))); m=min(m,gradin(p,vec3(8.9,6.9,.1),vec3(4.4,2.1,.9)));
-  m=min(m,gradin(p,vec3(8.5,1.72,2.3),vec3(4.4,1.72,1.0))); m=min(m,gradin(p,vec3(9.6,1.02,3.9),vec3(4.4,1.02,1.0)));
-  m=min(m,gradin(p,vec3(2.95,.60,.5),vec3(1.0,.60,1.1)));
-  if(m<.12){ float b=brut(p*vec3(.9,1.1,.9),.022); float k=smoothstep(.45,.62,bruit(vec3(floor(p.x/2.4)*3.1,floor(p.y/1.45)*7.7,2.))); // les traits de scie d'un côté, les trous de forage de l'autre
-    float haut=fract(p.y/1.46); k*=smoothstep(2.4,3.2,p.x)*smoothstep(.62,.90,p.z); float forage=k*smoothstep(.50,.62,haut)*.020*smoothstep(.55,1.,cos(p.x*17.)); m+=b+forage+.0035*sin(p.y*46.+2.*bruit(p*1.3))*(1.-k); }
-  vec2 r=vec2(m*.85,1.);
-  { float s=p.y+brut(p*vec3(.7,1.,.7),.018); r=mini(r,vec2(s*.9,2.)); }
-  { vec3 q=p-vec3(2.75,.56,5.6); q.xz=tourne(.42)*q.xz; r=mini(r,vec2(boite(q,vec3(.92,.54,.56))-.012,3.)); } // la première pierre
-  { float e=1e3; vec3 q=p-vec3(1.12,.0,6.0); e=min(e,boite(q,vec3(.10,.07,.08))+brut(p*3.,.02)); q=p-vec3(.78,.0,5.5); e=min(e,boite(q,vec3(.06,.05,.07))+brut(p*3.,.02)); q=p-vec3(4.05,.0,6.1); e=min(e,boite(q,vec3(.13,.09,.10))+brut(p*3.,.03)); r=mini(r,vec2(e*.8,2.)); }
+  // la paroi : calme a gauche, derriere le texte ; taillee a droite, derriere les blocs
+  float w=p.z; if(w<.22) w=(w+taille(p*.8+11.)*mix(.03,.60,smoothstep(-1.5,3.5,p.x)))*.55; else w-=.09;
+  vec2 r=vec2(w,1.);
+  r=mini(r,vec2(bloc(p-vec3(7.4,2.45,.5),vec3(4.4,2.43,1.2),3.,.935,1.),4.));
+  r=mini(r,vec2(bloc(p-vec3(8.9,6.9,.1),vec3(4.4,2.06,.9),17.,.930,1.),5.));
+  r=mini(r,vec2(bloc(p-vec3(8.5,1.72,2.3),vec3(4.4,1.70,1.0),29.,.925,1.),6.));
+  r=mini(r,vec2(bloc(p-vec3(9.6,1.02,3.9),vec3(4.4,1.00,1.0),41.,.915,1.),7.));
+  r=mini(r,vec2(bloc(p-vec3(2.95,.60,.5),vec3(1.0,.60,1.1),53.,.860,1.),8.));
+  { float s=p.y+brut(p*vec3(.7,1.,.7),.014); r=mini(r,vec2(s*.9,2.)); }
+  { vec3 q=p-vec3(2.75,.56,5.6); q.xz=tourne(.42)*q.xz; r=mini(r,vec2(bloc(q,vec3(.92,.54,.56),67.,.930,.62),3.)); } // la première pierre
+  { vec3 q=p-vec3(1.12,.05,6.0); float e=bloc(q,vec3(.11,.07,.09),71.,.80,.30); q=p-vec3(.78,.035,5.5); e=min(e,bloc(q,vec3(.07,.05,.07),83.,.80,.25)); q=p-vec3(4.05,.07,6.1); e=min(e,bloc(q,vec3(.14,.09,.11),97.,.80,.35)); r=mini(r,vec2(e,9.)); }
   return r; }
+/* aucune veine : un grain fin, et chaque bloc a sa propre teinte */
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
-  if(m>2.5){ brillant=.05; rug=.05; return marbre(p*1.4+vec3(2.,5.,1.),1.4)*1.08; }
-  float lit=fbm(vec3(p.x*.25,p.y*1.5+.18*p.x,p.z*.25)+4.); vec3 c=marbre(p*.42+vec3(1.,3.,6.),.12+1.3*smoothstep(1.4,3.4,p.x))*mix(vec3(1.02,.97,.95),vec3(.84,.86,.94),smoothstep(.40,.66,lit)*(.35+.65*smoothstep(1.,3.4,p.x)));
-  if(m>1.5) return c*.96; return c; }
+  float nuage=fbm(p*1.3+m*7.), grain=bruit(p*24.+m*3.);
+  n=normalize(n+(vec3(bruit(p*19.),bruit(p*19.+7.),bruit(p*19.+13.))-.5)*(m<1.5?.10*smoothstep(-1.,3.,p.x):m<2.5?.06:.24));
+  vec3 c = m<1.5 ? vec3(.80,.72,.70) : m<2.5 ? vec3(.80,.75,.74) : m<3.5 ? vec3(.93,.87,.81) : m<4.5 ? vec3(.80,.70,.62) : m<5.5 ? vec3(.72,.65,.62) : m<6.5 ? vec3(.86,.77,.69) : m<7.5 ? vec3(.77,.69,.64) : m<8.5 ? vec3(.88,.80,.72) : vec3(.82,.74,.68);
+  return c*(.91+.18*nuage)*(.94+.12*grain); }
 `;
 
 /* ---------- Agence, les fondateurs : la machine, la nuit ----------
@@ -130,7 +144,7 @@ float coin(vec3 i){ return fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453);
 float eclat(vec3 p){ vec3 i=floor(p), f=fract(p); vec3 g=step(f.yzx,f), l=1.-g, a=min(g,l.zxy), b=max(g,l.zxy);
   float u=dot(f,a), v=dot(f,b-a), w=dot(f,1.-b); return coin(i)*(1.-u)+coin(i+a)*(u-v)+coin(i+b)*(v-w)+coin(i+1.)*w; }
 /* un bloc dont les angles et les aretes ont saute : quatorze plans de cassure, puis le relief du ciseau */
-float casse(vec3 q, vec3 b, float graine){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.12) return boite(q,b);
+float casse(vec3 q, vec3 b, float graine){ vec3 e=abs(q)-b; float d=max(e.x,max(e.y,e.z)); if(d>.12) return boite(q,b)-.06; /* le relief depasse la boite : sans cette marge le rayon entre dans la pierre */
   for(int i=0;i<14;i++){ float f=graine+float(i)*3.17; vec3 n=normalize(vec3(al(f),al(f+1.3),al(f+2.9))*2.-1.); d=max(d,dot(q,n)-dot(abs(n),b)*(.79+.17*al(f+5.1))); }
   vec3 k=mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60)*q+graine;
   return (d+(eclat(k*5.2)-.5)*.070+(eclat(k*13.+4.)-.5)*.018)*.44; }
