@@ -1184,3 +1184,30 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
     transform: translateY(calc(var(--n) * 40px));
   }
 }
+
+/* écran très bas (zoom à 150 % sur un portable) : le texte d'une étape tient entre l'en-tête et le bas */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 600px) {
+  .acc.anime .etape:not(.droite-haut) {
+    width: min(36vw, 640px);
+    top: calc(50% + 34px);
+  }
+  .acc.anime .etape .etape__titre {
+    font-size: clamp(28px, 7vh, 40px);
+  }
+  .acc.anime .etape p {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .acc.anime .etape .action {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .acc.anime .a-droite.jour {
+    left: 61vw;
+    width: 33vw;
+  }
+  .acc.anime .etape .frag {
+    zoom: 0.8;
+  }
+}
