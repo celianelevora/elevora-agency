@@ -327,3 +327,19 @@
   .pa-z::before { transform: none; opacity: 0; transition: opacity 0.15s; }
   .pa-z.est-lu::before { opacity: 0.85; }
 }
+
+/* écrans bas (portables) : la fiche reste collée, elle doit donc tenir entière sous l'en-tête */
+@media (min-width: 1001px) and (max-height: 860px) {
+  .pm__papier { top: 80px; padding-top: 10px; }
+  .pm__papier > .pa { zoom: 0.9; }
+  .pm__papier figcaption { margin-top: 14px; }
+}
+@media (min-width: 1001px) and (max-height: 720px) {
+  .pm__papier > .pa { zoom: 0.82; }
+}
+/* au téléphone, « hébergement » et sa flèche tiennent dans la case */
+@media (max-width: 620px) {
+  .au__case { padding: 12px; }
+  .au__nom { font-size: 19px; gap: 6px; }
+  .au__nom .cl-ic { width: 17px; height: 17px; }
+}
