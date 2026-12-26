@@ -19,12 +19,13 @@
 .cv { position: relative; container-type: inline-size; aspect-ratio: 1; width: min(100%, 880px, calc(100svh - 80px)); justify-self: center; }
 .cv img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cv__cloche { position: absolute; inset: 0; transform-origin: 50% 80%; }
-/* le givre : la même vue à travers le verre givré (image calculée) ; seule la zone touchée se montre (Cloche.tsx) */
-.cv .cv__givre {
-  visibility: hidden; opacity: 0;
-  -webkit-mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 50%, rgba(0, 0, 0, 0.93) 59%, rgba(0, 0, 0, 0.76) 68%, rgba(0, 0, 0, 0.5) 77%, rgba(0, 0, 0, 0.24) 86%, rgba(0, 0, 0, 0.07) 94%, transparent 100%);
-  mask-image: radial-gradient(circle calc(var(--gr, 0) * 1cqw) at calc(var(--gx, 50) * 1cqw) calc(var(--gy, 50) * 1cqw), #000 50%, rgba(0, 0, 0, 0.93) 59%, rgba(0, 0, 0, 0.76) 68%, rgba(0, 0, 0, 0.5) 77%, rgba(0, 0, 0, 0.24) 86%, rgba(0, 0, 0, 0.07) 94%, transparent 100%);
-}
+/* les informations masquées en points, et le reflet sur le verre : dessinés dans le repère de l'image (Cloche.tsx) */
+.cv svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cv__ligne, .cv__reflet { opacity: 0; }
+.cv__ligne rect { fill: #f3f3f3; /* le papier de la fiche, mesuré dans l'image */ }
+.cv__ligne circle { fill: #0d1226; }
+.cv__oeil, .cv__barre { fill: none; stroke: #5b6485; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cv__barre { stroke: #1b4f8a; stroke-width: 3.2; stroke-dasharray: 1; }
 
 /* 2. les questions : questions.css */
 
