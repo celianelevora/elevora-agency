@@ -147,12 +147,15 @@
 .li section.cr-galerie { overflow: clip; padding: var(--li-air) var(--li-marge); background: #1d214a; }
 .li .cr-galerie__legende { font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: #fff; }
 @media (min-width: 1180px) {
-  .li section.cr-galerie { --li-image: 100vw; --cr-lampes: calc(var(--li-entete) + 3.4svh); padding: calc(var(--cr-lampes) + 4.2vw) var(--li-marge) clamp(56px, 10svh, 120px); }
+  .li section.cr-galerie { --li-image: 100vw; --cr-lampes: calc(var(--li-entete) + 3.4svh); padding: calc(var(--cr-lampes) + 4vw) var(--li-marge) clamp(56px, 10svh, 120px); }
   .li-fond.cr-galerie__image { top: calc(var(--cr-lampes) - 9.2vw); }
   /* la liste ne fait pas de case : cadres sur la première ligne, titre sur la deuxième, raisons sur la troisième */
   .cr-galerie__texte { display: grid; grid-template-columns: repeat(3, 27.07vw); column-gap: 2vw; }
   .cr-galerie ul, .cr-galerie li { display: contents; }
-  .cr-detail { grid-row: 1; width: 24.72vw; height: 17.77vw; margin-left: 1.18vw; }
+  /* chaque écran remplit l'ouverture de son cadre, relevée dans l'image */
+  .cr-detail { grid-row: 1; width: 25.2vw; height: 18.1vw; margin-left: 0.93vw; }
+  .cr-galerie li:first-child .cr-detail { margin-left: 0.48vw; }
+  .cr-galerie li:last-child .cr-detail { margin-left: 1.39vw; }
   .cr-galerie .cr-titre { grid-row: 2; grid-column: 1 / -1; margin-top: clamp(40px, 5.4vw, 120px); }
   .cr-galerie__raison { grid-row: 3; margin-top: clamp(18px, 3.6svh, 44px); padding-right: 1.6vw; }
   .cr-galerie__legende { grid-row: 4; grid-column: 1 / -1; margin-top: clamp(22px, 4.4svh, 54px); }
