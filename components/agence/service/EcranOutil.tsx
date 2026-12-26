@@ -26,6 +26,9 @@ const FACTURE = [8, 9.5, 11, 12.5, 11.5, 13.5, 12, 7, 13, 14, 15.5, 14.5];
 const ENCAISSE = [8, 9.5, 10.6, 12, 11.2, 12.4, 11.6, 6.8, 11.9, 12.3, 12.4, 9.68];
 const CHIFFRES: [string, number, string?][] = [['Facturé TTC', 14200000], ['Encaissé', 12838000, 'vert'], ['Impayé', 1362000], ['Dont en retard', 292000, 'rouge']];
 
+/** Le montant de la façade du carnet d’atelier (4,20 m de chêne huilé, une porte, trois vitrages), propre à cet écran. */
+const MONTANTS: Record<string, number> = { 'Les Épis Dorés': 1620000 };
+
 const PASSAGES = [
   { heure: '9 h', quoi: 'Pose', objet: 'Façade de vitrine', client: 'Les Épis Dorés', qui: 'TM' },
   { heure: '14 h', quoi: 'Métré', objet: 'Agencement de la boutique', client: 'Librairie Orvaline', qui: 'TM' },
@@ -87,7 +90,7 @@ export default function EcranOutil({ description }: { description: string }) {
                   <p>{c.etape}</p>
                   {c.cartes.map(([client, objet, montant, proba]) => (
                     <div key={client} className={`eo-carte${proba === 100 ? ' est-gagnee' : ''}`}>
-                      <b>{client}</b><small>{objet}</small><strong>{formatEuros(montant)}</strong>
+                      <b>{client}</b><small>{objet}</small><strong>{formatEuros(MONTANTS[client] ?? montant)}</strong>
                     </div>
                   ))}
                 </div>

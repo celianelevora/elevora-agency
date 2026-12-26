@@ -1,9 +1,17 @@
-import FlowArt, { FlowSection } from '@/components/ui/story-scroll';
-import { StaggerText } from '@/components/ui/stagger-text';
-import { BlurFade } from '@/components/ui/blur-fade';
+/**
+ * MÉTHODE (26/12/2026) : un chemin. L'ouverture montre les quatre portes à passer ; puis quatre pages se déroulent l'une sur
+ * l'autre, chacune un endroit à part (la montée, la rive de nuit, le chantier, l'amphore) ; la fin est une porte entrouverte.
+ * Décors et mise en page : components/agence/methode/. Les mots des étapes restent ici : les contrôles du site les lisent.
+ */
 import StructuredData from '@/components/StructuredData';
 import { howToSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
 import type { Metadata } from 'next';
+import Chemin from '@/components/agence/methode/Chemin';
+import Deroule from '@/components/agence/methode/Deroule';
+import Etape from '@/components/agence/methode/Etape';
+import Porte from '@/components/agence/methode/Porte';
+import '@/components/agence/lieux/lieux.css';
+import '@/components/agence/methode/methode.css';
 
 export const metadata: Metadata = metaPage({
   path: '/methode',
@@ -40,297 +48,40 @@ export default function MethodePage() {
           ],
         })]}
       />
-      {/* HERO custom : texte aligne a GAUCHE, image colonne marbre a DROITE */}
-      <section className="methode-hero">
-        <div className="methode-hero-bg" aria-hidden="true" />
-        <div className="methode-hero-inner">
-          <div className="methode-hero-content">
-            <h1 className="methode-hero-title">
-              <StaggerText text="De l'idée à la mise en ligne," /><br />
-              <StaggerText text="un chemin " />
-              <span className="italic"><StaggerText text="clair et balisé." /></span>
-            </h1>
-            <BlurFade delay={0.16} yOffset={8}>
-              <p className="methode-hero-lead">
-                Un projet digital se passe mal quand le client ne sait pas où il
-                en est, ce qu'on attend de lui, et combien ça va coûter. On a
-                structuré notre méthode pour que ces trois informations soient
-                toujours sur la table.
-              </p>
-            </BlurFade>
-            <BlurFade delay={0.28} yOffset={8}>
-            <div className="methode-hero-chips">
-              <span className="methode-chip">Devis ferme</span>
-              <span className="methode-chip">Livraison annoncée</span>
-              <span className="methode-chip">Suivi 30 jours offert</span>
-            </div>
-            </BlurFade>
-          </div>
-        </div>
-      </section>
-
-      {/* INTRO RAPIDE : pose le decor avant le scroll des etapes */}
-      <section className="methode-intro">
-        <div className="container methode-intro-inner">
-          <h2 className="methode-intro-title">
-            <StaggerText text="Chaque étape a un " />
-            <span className="italic"><StaggerText text="objectif" /></span>
-            <StaggerText text="," /><br />
-            <StaggerText text="une durée et un livrable." />
-          </h2>
-          <BlurFade inView delay={0.12} yOffset={8}>
-            <p className="methode-intro-text">
-              Pas de jargon, pas de zone floue. À la fin de chaque étape, vous
-              savez exactement ce que vous avez en main et ce qui vient ensuite.
-              Vous gardez la main du début à la fin.
-            </p>
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* STORY SCROLL — Les 4 etapes en immersion verticale */}
-      <article>
-        <FlowArt aria-label="Méthode Elevora — 4 étapes">
-
-          {/* ETAPE 01 — CADRAGE : image Penseur lavande clair */}
-          <FlowSection
-            className="methode-step-first"
-            aria-label="Étape 1 — Audit et cadrage"
-            style={{
-              backgroundImage: 'url(/methode-step-1.png)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundColor: '#F4E9F3',
-            }}
-          >
-            <div className="methode-step">
-              <div className="methode-step-left">
-                <span className="methode-step-num methode-step-num-klein">01</span>
-                <h2 className="methode-step-title">
-                  On comprend<br />
-                  <span className="italic methode-italic-klein">avant</span> d'agir.
-                </h2>
-                <span className="methode-step-tag">Audit et cadrage · ~ 1 semaine</span>
-                <p className="methode-step-lead">
-                  D'abord un audit de votre façon de travailler : votre métier,
-                  vos clients, vos outils. Puis le cadrage : on définit les objectifs concrets et les
-                  indicateurs qui diront si c'est réussi.
-                </p>
-                <ul className="methode-step-points">
-                  <li>Audit du besoin : atelier de découverte (2 à 3 heures)</li>
-                  <li>Analyse de la concurrence et des références</li>
-                  <li>Définition des objectifs business chiffrés</li>
-                  <li>Rédaction du brief technique</li>
-                </ul>
-              </div>
-              <div className="methode-step-right">
-                <div className="methode-deliverable">
-                  <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow">Ce avec quoi vous repartez</span>
-                  </div>
-                  <ul className="methode-deliverable-list">
-                    <li><span className="bullet bullet-klein" /> Une note de cadrage qui synthétise tout</li>
-                    <li><span className="bullet bullet-klein" /> Un planning prévisionnel détaillé</li>
-                    <li><span className="bullet bullet-klein" /> Un devis ferme, valable 30 jours</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </FlowSection>
-
-          {/* ETAPE 02 — DESIGN : image colonnes neon bleu nuit */}
-          <FlowSection
-            aria-label="Étape 2 — Conception"
-            style={{
-              backgroundImage: 'url(/methode-step-2.png)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundColor: '#132758',
-            }}
-          >
-            <div className="methode-step methode-step-dark">
-              <div className="methode-step-left">
-                <span className="methode-step-num methode-step-num-pink">02</span>
-                <h2 className="methode-step-title methode-step-title-light">
-                  On dessine.<br />
-                  Vous <span className="italic methode-italic-pink">validez.</span>
-                </h2>
-                <span className="methode-step-tag methode-step-tag-light">Conception · selon le projet</span>
-                <p className="methode-step-lead methode-step-lead-light">
-                  On monte vos pages en maquettes cliquables sur une URL privée.
-                  Vous cliquez, vous naviguez, vous testez en conditions réelles. Deux
-                  allers-retours d’ajustement sont inclus à cette étape.
-                </p>
-                <ul className="methode-step-points methode-step-points-light">
-                  <li>Direction artistique sur 2-3 pistes</li>
-                  <li>Maquettes haute-fidélité cliquables des pages utiles</li>
-                  <li>Aperçu navigable sur URL privée, sur tous vos écrans</li>
-                  <li>Deux allers-retours d’ajustement inclus</li>
-                </ul>
-              </div>
-              <div className="methode-step-right">
-                <div className="methode-deliverable methode-deliverable-dark">
-                  <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-light">Ce avec quoi vous repartez</span>
-                  </div>
-                  <ul className="methode-deliverable-list methode-deliverable-list-light">
-                    <li><span className="bullet bullet-pink" /> Maquettes haute-fidélité cliquables des pages utiles</li>
-                    <li><span className="bullet bullet-pink" /> Charte graphique appliquée à l'ensemble</li>
-                    <li><span className="bullet bullet-pink" /> Aperçu en ligne sur URL privée</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </FlowSection>
-
-          {/* ETAPE 03 — DEVELOPPEMENT : image temple marbre lavande clair (theme clair) */}
-          <FlowSection
-            aria-label="Étape 3 — Construction"
-            style={{
-              backgroundImage: 'url(/methode-step-3.png)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundColor: '#EFE5EC',
-            }}
-          >
-            <div className="methode-step">
-              <div className="methode-step-left">
-                <span className="methode-step-num methode-step-num-pink">03</span>
-                <h2 className="methode-step-title">
-                  Du code <span className="italic methode-italic-pink">propre.</span><br />
-                  Pas de magie.
-                </h2>
-                <span className="methode-step-tag">Construction · selon le projet</span>
-                <p className="methode-step-lead">
-                  Développement par sprints hebdomadaires. Vous voyez votre outil
-                  ou votre site progresser semaine après semaine sur une URL privée. Aucune
-                  surprise à la livraison.
-                </p>
-                <ul className="methode-step-points">
-                  <li>Sprints hebdomadaires avec démos en direct</li>
-                  <li>Code propre, commenté, archivé sur GitHub</li>
-                  <li>Tests sur tous les navigateurs et mobiles</li>
-                  <li>Audit performance et accessibilité avant livraison</li>
-                </ul>
-              </div>
-              <div className="methode-step-right">
-                <div className="methode-deliverable">
-                  <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow">Ce avec quoi vous repartez</span>
-                  </div>
-                  <ul className="methode-deliverable-list">
-                    <li><span className="bullet bullet-pink" /> Démos de progression chaque semaine</li>
-                    <li><span className="bullet bullet-pink" /> Code source propre, cédé après paiement intégral</li>
-                    <li><span className="bullet bullet-pink" /> Performance mesurée avant la livraison</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </FlowSection>
-
-          {/* ETAPE 04 — LIVRAISON : image statue rose pastel apaisee */}
-          <FlowSection
-            aria-label="Étape 4 — Mise en route"
-            style={{
-              backgroundImage: 'url(/methode-step-4.png)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-              backgroundColor: '#FAE3E0',
-            }}
-          >
-            <div className="methode-step">
-              <div className="methode-step-left">
-                <span className="methode-step-num methode-step-num-pink-deep">04</span>
-                <h2 className="methode-step-title">
-                  On vous <span className="italic methode-italic-pink-deep">forme.</span><br />
-                  On reste là.
-                </h2>
-                <span className="methode-step-tag methode-step-tag-pink">Mise en route · ~ 1 semaine + suivi 30j</span>
-                <p className="methode-step-lead">
-                  Mise en ligne, formation à l'administration, suivi 30 jours.
-                  Vous êtes autonome avec votre outil, et on reste joignables sans
-                  facturation cachée.
-                </p>
-                <ul className="methode-step-points">
-                  <li>Mise en ligne sur votre nom de domaine</li>
-                  <li>Formation à la prise en main (site : 1h30, vidéo offerte)</li>
-                  <li>30 jours de suivi corrections inclus</li>
-                  <li>Maintenance de votre site en option, après les 30 jours</li>
-                </ul>
-              </div>
-              <div className="methode-step-right">
-                <div className="methode-deliverable methode-deliverable-pink">
-                  <div className="methode-deliverable-head">
-                    <span className="methode-deliverable-eyebrow methode-deliverable-eyebrow-pink">Ce avec quoi vous repartez</span>
-                  </div>
-                  <ul className="methode-deliverable-list">
-                    <li><span className="bullet bullet-pink-deep" /> Outil ou site en ligne avec votre nom de domaine</li>
-                    <li><span className="bullet bullet-pink-deep" /> Vidéo de formation personnalisée</li>
-                    <li><span className="bullet bullet-pink-deep" /> 30 jours de suivi inclus</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </FlowSection>
-        </FlowArt>
+      <article className="li" aria-label="La méthode Elevora en 4 étapes">
+        <Deroule>
+          <Chemin />
+          <Etape
+            lieu="montee" numero="01" mention="Audit et cadrage · ~ 1 semaine"
+            titre={<><span className="me-ligne">On comprend</span> <span className="me-ligne"><span className="li-accent">avant</span> d’agir.</span></>}
+            texte="D’abord un audit de votre façon de travailler : votre métier, vos clients, vos outils. Puis le cadrage : on définit les objectifs concrets et les indicateurs qui diront si c’est réussi."
+            points={['Audit du besoin : atelier de découverte (2 à 3 heures)', 'Analyse de la concurrence et des références', 'Définition des objectifs business chiffrés', 'Rédaction du brief technique']}
+            emporte={{ titre: 'Ce avec quoi vous repartez', quoi: ['Une note de cadrage qui synthétise tout', 'Un planning prévisionnel détaillé', 'Un devis ferme, valable 30 jours'] }}
+          />
+          <Etape
+            lieu="rive" sombre numero="02" mention="Conception · selon le projet"
+            titre={<><span className="me-ligne">On dessine.</span> <span className="me-ligne">Vous <span className="li-accent">validez.</span></span></>}
+            texte="On monte vos pages en maquettes cliquables sur une URL privée. Vous cliquez, vous naviguez, vous testez en conditions réelles. Deux allers-retours d’ajustement sont inclus à cette étape."
+            points={['Direction artistique sur 2⁠-⁠3 pistes', 'Maquettes haute-fidélité cliquables des pages utiles', 'Aperçu navigable sur URL privée, sur tous vos écrans', 'Deux allers-retours d’ajustement inclus']}
+            emporte={{ titre: 'Ce avec quoi vous repartez', quoi: ['Maquettes haute-fidélité cliquables des pages utiles', 'Charte graphique appliquée à l’ensemble', 'Aperçu en ligne sur URL privée'] }}
+          />
+          <Etape
+            lieu="chantier" numero="03" mention="Construction · selon le projet"
+            titre={<><span className="me-ligne">Du code <span className="li-accent">propre.</span></span> <span className="me-ligne">Pas de magie.</span></>}
+            texte="Développement par sprints hebdomadaires. Vous voyez votre outil ou votre site progresser semaine après semaine sur une URL privée. Aucune surprise à la livraison."
+            points={['Sprints hebdomadaires avec démos en direct', 'Code propre, commenté, archivé sur GitHub', 'Tests sur tous les navigateurs et mobiles', 'Audit performance et accessibilité avant livraison']}
+            emporte={{ titre: 'Ce avec quoi vous repartez', quoi: ['Démos de progression chaque semaine', 'Code source propre, cédé après paiement intégral', 'Performance mesurée avant la livraison'] }}
+          />
+          <Etape
+            lieu="amphore" numero="04" mention="Mise en route · ~ 1 semaine + suivi 30j"
+            titre={<><span className="me-ligne">On vous <span className="li-accent">forme.</span></span> <span className="me-ligne">On reste là.</span></>}
+            texte="Mise en ligne, formation à l’administration, suivi 30 jours. Vous êtes autonome avec votre outil, et on reste joignables sans facturation cachée."
+            points={['Mise en ligne sur votre nom de domaine', 'Formation à la prise en main (site : 1h30, vidéo offerte)', '30 jours de suivi corrections inclus', 'Maintenance de votre site en option, après les 30 jours']}
+            emporte={{ titre: 'Ce avec quoi vous repartez', quoi: ['Outil ou site en ligne avec votre nom de domaine', 'Vidéo de formation personnalisée', '30 jours de suivi inclus'] }}
+          />
+          <Porte />
+        </Deroule>
       </article>
-
-      {/* Widget DynamicIslandTOC retire sur demande utilisateur */}
-
-      {/* BANNIERE IMAGE PURE — Recodee en <div> (et non <section>) pour ne pas
-          heriter du `section { padding: 120px 0 }` global qui creait une bande
-          grise visible entre l'etape 4 et cette image. */}
-      <div className="methode-banner">
-        <div className="methode-banner-bg" aria-hidden="true" />
-        <div className="methode-banner-content">
-          <h2 className="methode-banner-title">
-            <StaggerText text="Comprendre" /><br />
-            <span className="methode-banner-em"><StaggerText text="avant d'agir," /></span><br />
-            <StaggerText text="c'est faire mieux." />
-          </h2>
-          <BlurFade inView delay={0.14} yOffset={8}>
-            <p className="methode-banner-sub">
-              Chaque projet commence par l'écoute et l'analyse. Nous prenons le temps
-              de comprendre vos enjeux pour construire des solutions sur-mesure, utiles et durables.
-            </p>
-          </BlurFade>
-          <div className="methode-banner-pillars">
-            <div className="methode-banner-pillar">
-              <span className="methode-banner-ic" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9.4 10.2a4.6 4.6 0 0 1 9.2 0c0 3.7-3.7 4.3-3.7 7a2.35 2.35 0 0 1-4.7 0" />
-                  <path d="M11.9 10.2a2.1 2.1 0 0 1 4.2 0" />
-                  <path d="M4.3 7.9c-.85 1.7-.85 3.4 0 5.1" />
-                  <path d="M6.9 9c-.46 .98-.46 1.9 0 2.9" />
-                </svg>
-              </span>
-              <h3 className="methode-banner-pillar-t">Écoute active</h3>
-              <p className="methode-banner-pillar-d">On pose les bonnes questions.</p>
-            </div>
-            <div className="methode-banner-pillar">
-              <span className="methode-banner-ic" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12.4" cy="12.4" r="6.6" />
-                  <line x1="17.1" y1="17.1" x2="22.4" y2="22.4" />
-                </svg>
-              </span>
-              <h3 className="methode-banner-pillar-t">Analyse précise</h3>
-              <p className="methode-banner-pillar-d">On identifie vos vrais besoins.</p>
-            </div>
-            <div className="methode-banner-pillar">
-              <span className="methode-banner-ic" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20.9 7.4 16.8 3.3a1.6 1.6 0 0 0-2.3 0L4 13.8 3 21l7.2-1 10.7-10.7a1.6 1.6 0 0 0 0-2.3z" />
-                  <path d="M14 5.8 18.5 10.3" />
-                </svg>
-              </span>
-              <h3 className="methode-banner-pillar-t">Stratégie claire</h3>
-              <p className="methode-banner-pillar-d">On construit un plan d'action concret.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </>
   );
 }

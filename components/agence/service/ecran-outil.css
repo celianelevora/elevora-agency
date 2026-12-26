@@ -74,30 +74,50 @@
 
 /* ---------- le module en gros plan : le carnet d'atelier (EcranCarnet.tsx) ---------- */
 .ec__fen {
-  display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 1em; padding: 1.3em; border-radius: 1.8em; font-size: clamp(12px, 1.72cqi, 30px); line-height: 1.4;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); gap: 0.9em; padding: 1.3em; border-radius: 1.8em; font-size: clamp(12px, 1.78cqi, 30px); line-height: 1.4;
   background: linear-gradient(160deg, #f3f6fc, #e6edf9 52%, #dbe5f6); border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 4px rgba(13, 13, 26, 0.08), 0 2.4em 5em -2em rgba(13, 20, 56, 0.4);
 }
-.ec-tete { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 0.2em; }
-.ec-tete__titre { font-weight: 600; font-size: 1.75em; letter-spacing: -0.01em; }
+.ec-tete, .ec-manque { grid-column: 1 / -1; }
+.ec-tete { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0 0.2em; }
+.ec-tete__titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5em; font-weight: 600; font-size: 1.75em; letter-spacing: -0.01em; }
+.ec-tete__titre small { font-size: 0.6em; font-weight: 400; letter-spacing: 0; }
+.ec-tete__jour { padding: 0.5em 1.1em; border-radius: 99em; background: #15161c; color: #fff; font-weight: 500; white-space: nowrap; }
 .ec-plan { display: flex; flex-direction: column; }
-.ec-plan svg { flex: 1; width: 100%; min-height: 0; margin-top: 0.8em; }
+.ec-chantier { font-weight: 600; font-size: 1.24em; line-height: 1.3; }
+.ec-chantier small { font-size: 0.81em; font-weight: 400; }
+.ec-plan svg:not(.cl-ic) { flex: 1; width: 100%; min-height: 0; margin: 0.7em 0 0.5em; }
+.ec-pose { display: flex; align-items: center; gap: 0.6em; padding: 0.6em 0.9em; border-radius: 0.8em; background: #e4edfb; color: #1f4482; }
 .ec-bois path { fill: #f3e6d3; stroke: #8a6236; stroke-width: 14; }
-.ec-verre path { fill: #dfeafa; stroke: #7f9cc9; stroke-width: 12; }
+.ec-verre path { fill: #fdeef3; stroke: #a8144f; stroke-width: 14; stroke-dasharray: 60 44; }
 .ec-trait path { stroke: #8a6236; stroke-width: 14; }
 .ec-cote path { stroke: #59607a; stroke-width: 12; }
 .ec-cote text { fill: #3f4a6b; font-size: 190px; font-weight: 500; }
+.ec-pieces { display: flex; flex-direction: column; }
 .ec-pieces .eo-t span { font-weight: 400; color: #59607a; }
-.ec-jauge { display: block; height: 0.5em; margin: 0.8em 0 0.3em; border-radius: 1em; background: #e1e7f3; overflow: hidden; }
+.ec-jauge { display: block; flex-shrink: 0; height: 0.5em; margin: 0.7em 0 0.2em; border-radius: 1em; background: #e1e7f3; overflow: hidden; }
 .ec-jauge i { display: block; height: 100%; border-radius: inherit; background: #45b592; }
-.ec-piece { display: grid; grid-template-columns: minmax(0, 1fr) auto 7.4em; align-items: center; gap: 0.8em; padding: 0.62em 0; font-variant-numeric: tabular-nums; }
+.ec-piece { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 6.4em 3.9em 7em; align-items: center; gap: 0.5em; padding: 0.5em 0; font-variant-numeric: tabular-nums; }
 .ec-piece + .ec-piece { border-top: 1px solid #eef1f8; }
 .ec-piece:last-child { padding-bottom: 0; }
 .ec-piece small { font-weight: 400; }
+.ec-qui { display: flex; align-items: center; gap: 0.5em; }
+.ec-qui i { display: grid; place-items: center; width: 1.9em; height: 1.9em; flex-shrink: 0; border-radius: 50%; background: #2f6fd0; color: #fff; font-style: normal; font-weight: 600; font-size: 0.86em; }
+.ec-pour { white-space: nowrap; }
 .ec-piece em { padding: 0.35em 0.4em; border-radius: 99em; font-style: normal; font-weight: 500; font-size: 0.92em; text-align: center; background: #eef1f8; color: #4a5170; }
 .ec-piece .est-pret { background: #e2f5ec; color: #0c6245; }
 .ec-piece .est-cours { background: #e4edfb; color: #27508f; }
+.ec-manque { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0.5em 1.6em; background: #fdf1f5; border-color: #f3cfdc; }
+.ec-manque .eo-t { font-size: 1.12em; color: #a8144f; }
+.ec-manque p:not(.eo-t) { padding-left: 1.4em; border-left: 1px solid #f0c6d5; }
+.ec-manque b, .ec-manque span { display: block; }
+.ec-manque span { color: #59607a; }
+.ec-manque .est-presse span { font-weight: 600; color: #a8144f; }
 @container (max-width: 620px) {
   .ec__fen { grid-template-columns: minmax(0, 1fr); padding: 0.9em; font-size: clamp(12px, 3.7cqi, 20px); }
-  .ec-tete .eo-noir { display: none; }
+  .ec-piece { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.15em 0.9em; }
+  .ec-piece b { grid-row: span 2; }
+  .ec-piece em { grid-column: 2 / -1; font-size: 0.86em; }
+  .ec-manque { grid-template-columns: minmax(0, 1fr); }
+  .ec-manque p:not(.eo-t) { padding: 0.5em 0 0; border-left: 0; border-top: 1px solid #f0c6d5; }
 }

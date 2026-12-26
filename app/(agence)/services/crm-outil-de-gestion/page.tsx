@@ -7,11 +7,11 @@ import EcranOutil from '@/components/agence/service/EcranOutil';
 import '@/components/agence/service/service.css';
 import '@/components/agence/lieux/lieux.css';
 import '@/components/agence/crm/crm.css';
-import { CONSTAT, OUVERTURE, QUESTIONS } from './textes';
+import { CONSTAT, OUVERTURE, PRIX, QUESTIONS } from './textes';
 import CrmClient from './CrmClient';
 
 const description =
-  'CRM/ERP sur mesure pour PME : clients, facturation, RH, extranet, outil métier. Audit du besoin, code source remis. Elevora, à Nantes.';
+  'CRM/ERP sur mesure pour PME : clients, facturation, RH, outil métier. À partir de 5 000 € HT, après un audit du besoin. Elevora, à Nantes.';
 
 export const metadata: Metadata = metaPage({
   path: '/services/crm-outil-de-gestion',
@@ -24,12 +24,16 @@ export default function Page() {
     <>
       <StructuredData
         data={[
-          serviceSchema({
-            name: 'CRM/ERP sur mesure',
-            description,
-            path: '/services/crm-outil-de-gestion',
-            serviceType: "Développement d'outil métier",
-          }),
+          {
+            ...serviceSchema({
+              name: 'CRM/ERP sur mesure',
+              description,
+              path: '/services/crm-outil-de-gestion',
+              serviceType: "Développement d'outil métier",
+            }),
+            // « à partir de », hors taxes : le même montant que celui de la page
+            offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: PRIX.ht, priceCurrency: 'EUR', valueAddedTaxIncluded: false } },
+          },
           breadcrumbSchema([
             { name: 'Accueil', path: '/' },
             { name: 'CRM/ERP sur mesure', path: '/services/crm-outil-de-gestion' },

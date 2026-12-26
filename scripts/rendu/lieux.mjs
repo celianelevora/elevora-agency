@@ -1,6 +1,7 @@
 /*
  * Calcule les lieux des pages de l'agence avec lieux.js, dans un Chrome sans fenêtre, sur la puce graphique de ce PC.
  *   node scripts/rendu/lieux.mjs <tache>[,<tache>] [--apercu]
+ * --zone=x,y,l,h : une partie de l'image seulement (de 0 à 1), à la finesse finale, pour juger une matière ; avec RENDU_SORTIE.
  * --apercu : un tiers de la taille et peu de passages, pour juger un cadrage. Aucun site n'a besoin de tourner.
  * Variables : PLAYWRIGHT_CORE (dossier du paquet playwright-core), RENDU_SORTIE (dossier de sortie), RENDU_PASSAGES, RENDU_LARGEUR.
  */
@@ -30,6 +31,8 @@ try {
   await page.addScriptTag({ path: path.join(ici, 'lieux.js') });
   for (const n of noms) {
     const { vers, qualite = 93, largeurs, decoupes, fondu, ...t } = structuredClone(TACHES[n]);
+    const zone = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
+    if (zone) { const [x, y, l, h] = zone, c = t.camera, [dx, dy] = c.decalage ?? [0, 0]; Object.assign(t, { largeur: Math.round(t.largeur * l), hauteur: Math.round(t.hauteur * h) }); t.camera = { ...c, demi: [c.demi[0] * l, c.demi[1] * h], decalage: [dx + (2 * x + l - 1) * c.demi[0], dy + (1 - 2 * y - h) * c.demi[1]] }; }
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
     // une épreuve à la largeur voulue, pour monter une page avant le calcul final
     if (process.env.RENDU_LARGEUR) { const k = +process.env.RENDU_LARGEUR / t.largeur; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }

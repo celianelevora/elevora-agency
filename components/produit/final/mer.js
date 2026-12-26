@@ -218,6 +218,13 @@ void main(){
     float cf=1.-f.a; vec3 nue=pow(film(f.rgb/max(cf,.02)),vec3(1./2.2));
     vec3 air=pow(film(ciel(normalize(vec3(d.x,.02,d.z)))),vec3(1./2.2));
     vec2 q=(u-cadre.xy)/cadre.zw;
+    // dès que le jour baisse, la brume prend la lumière des nuages voisins, relevée dans l'image : jamais plus claire qu'eux
+    float soir=smoothstep(.02,.26,nuit);
+    if(soir>0.&&q.y<1.){
+      vec3 la=vec3(0.);
+      for(int i=0;i<6;i++){ vec4 s=textureLod(N0,vec2(u.x+(float(i%3)-1.)*.03,cadre.y*(.70-.18*float(i/3))),0.); la+=s.rgb/max(1.-s.a,.25); }
+      air=mix(air,pow(film(la/6.),vec3(1./2.2)),soir*.86);
+    }
     // son ombre sur la brume, à l'opposé du soleil, puis sa lueur la nuit
     vec2 o=(u-vec2(cadre.x+cadre.z*.40,cadre.y+cadre.w*.03))/vec2(cadre.z*.62,cadre.w*.28);
     col*=1.-.24*exp(-dot(o,o)*1.6)*(1.-cf)*(1.-smoothstep(.35,.9,nuit));
@@ -237,6 +244,17 @@ void main(){
     vec2 o2=(u-vec2(cadre.x+cadre.z*.5,cadre.y+cadre.w*.13))/vec2(cadre.z*.60,cadre.w*.17);
     float nappe=exp(-dot(o2,o2)*1.3)*smoothstep(.28,.70,textureLod(M,vec2(u.x*1.1+t*.0016,u.y*1.7),0.).b+.10);
     col=mix(col,mix(air,nue,.35*cf)*1.04,sat(nappe*.88));
+    // le soir, un banc de nuages passe devant sa base : la mer juste en dessous, remontée d'un cran, donc à la même lumière
+    if(soir>0.&&q.y<.6&&u.y>cadre.y*.42){
+      vec2 z=vec2(u.x*ouv.x/ouv.y,u.y);
+      float gros=textureLod(M,z*vec2(.50,.85)+vec2(t*.0012,.10),0.).r, fin=textureLod(M,z*vec2(1.5,2.2)+vec2(t*.0021,.40),0.).r, grain=textureLod(M,z*vec2(3.7,4.6)+vec2(t*.003,.77),0.).r;
+      float large=smoothstep(-.45,0.,q.x)*(1.-smoothstep(.95,1.7,q.x));
+      float crete=-.20+large*(.35+.30*(gros-.5)+.17*(fin-.5)+.08*(grain-.5));
+      // toujours dans l'image (le banc s'arrête à .42) ; retournée sur téléphone, où l'on reconnaîtrait le même nuage deux fois
+      vec4 s=doux(N0,vec2(R.x<R.y?1.-u.x:u.x,u.y-cadre.y*.40));
+      vec3 banc=mix(pow(film(s.rgb/max(1.-s.a,.3)),vec3(1./2.2)),air,.18*smoothstep(crete-.22,crete,q.y));
+      col=mix(col,banc,soir*smoothstep(crete+.045,crete-.045,q.y)*smoothstep(cadre.y*.44,cadre.y*.78,u.y)*smoothstep(.2,.7,1.-s.a));
+    }
   }
   // les lettres se mélangent après la mise en lumière : leur bord reste net ; brume et halo passent dessus
   float nuee=(1.-f.a)*.9; vec3 lettre=mix(encre,pow(film(f.rgb/max(1.-f.a,.02)),vec3(1./2.2)),nuee); lettre=mix(lettre,vec3(1.,.97,.92),sat(halo*j*vu*2.));

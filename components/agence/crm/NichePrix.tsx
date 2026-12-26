@@ -1,7 +1,7 @@
 /**
- * CRM/ERP, le matin : une seule grande niche au bord d'un bassin, et le prix dedans. Hors taxes en grand, toutes taxes
- * comprises en petit dessous (règle de Célian du 24/12/2026). Mêmes montants que la page Tarifs et que l'accueil.
- * `children` : le bouton et le lien.
+ * CRM/ERP, le matin : dans une niche, à droite, la maquette d'un petit temple, sa porte allumée ; à gauche, sur le mur nu, le
+ * prix. « À partir de », hors taxes en grand, toutes taxes comprises en petit dessous (règles de Célian des 24 et 26/12/2026 :
+ * plus de fourchette, plus de prix dans la niche). Même montant que la page Tarifs et que l'accueil. `children` : les liens.
  */
 import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
@@ -13,33 +13,37 @@ const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDi
 
 interface Props {
   id: string;
-  titre: string;
-  /** Hors taxes, en euros : du plus petit au plus grand projet. */
-  ht: readonly [number, number];
-  notes: readonly string[];
+  titre: readonly [string, string];
+  /** Le montant de départ, hors taxes, en euros. */
+  ht: number;
+  /** Quand le logiciel en abonnement suffit : dit avant tout devis. */
+  precision: string;
+  notes: { titre: string; points: readonly string[] };
   compris: { titre: string; points: readonly string[] };
   children: ReactNode;
 }
 
-export default function NichePrix({ id, titre, ht: [bas, haut], notes, compris, children }: Props) {
+export default function NichePrix({ id, titre, ht, precision, notes, compris, children }: Props) {
   return (
     <section className="li-piece cr-prix" aria-labelledby={id}>
-      <Fond src="/agence/lieux/crm-bassin.webp" largeur={2752} hauteur={1968} bord="bas" tailles={[1600]} />
+      <Fond src="/agence/lieux/crm-bassin.webp" largeur={2752} hauteur={2045} bord="bas" tailles={[1600]} className="cr-prix__image" />
       <Revele className="cr-prix__texte">
-        <div className="cr-prix__gauche">
-          <h2 id={id} data-revele="lignes"><Mots texte={titre} /></h2>
-          <div data-revele="monte">{notes.map((n) => <p key={n} className="li-texte">{n}</p>)}</div>
-        </div>
-        <div className="cr-prix__niche" data-revele="monte">
-          <p className="cr-prix__ht">
-            <span>de {nombre(bas)}</span> <span>à {nombre(haut)}&nbsp;€&nbsp;HT</span>
-            <small>de {nombre(bas * TVA)} à {nombre(haut * TVA)}&nbsp;€ TTC</small>
-          </p>
-          <p className="cr-prix__gestes">{children}</p>
-        </div>
-        <div className="cr-prix__droite" data-revele="monte">
-          <h3>{compris.titre}</h3>
-          <ul>{compris.points.map((p) => <li key={p} className="li-texte">{p}</li>)}</ul>
+        <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre[0]} /> <span className="li-accent"><Mots texte={titre[1]} /></span></h2>
+        <p className="cr-prix__ht" data-revele="monte">
+          <span>À partir de</span> {nombre(ht)}&nbsp;€&nbsp;HT
+          <small>{nombre(ht * TVA)}&nbsp;€ TTC</small>
+        </p>
+        <p className="li-texte cr-prix__precision" data-revele="monte">{precision}</p>
+        <p className="cr-prix__gestes" data-revele="monte">{children}</p>
+        <div className="cr-prix__colonnes">
+          <div data-revele="monte">
+            <h3 className="cr-sous">{notes.titre}</h3>
+            {notes.points.map((n) => <p key={n} className="li-texte">{n}</p>)}
+          </div>
+          <div className="cr-prix__compris" data-revele="monte">
+            <h3 className="cr-sous">{compris.titre}</h3>
+            <ul>{compris.points.map((p) => <li key={p} className="li-texte">{p}</li>)}</ul>
+          </div>
         </div>
       </Revele>
     </section>
