@@ -27,8 +27,8 @@ piece('vitrine-devoilee', { lieu: 'devoilee', voile: 'devoilee', oeil: 4.2, recu
 piece('boutique-etal', { lieu: 'etal', oeil: 1.35, haut: 4.1, pas: 320 });
 piece('boutique-devanture', { lieu: 'devanture', oeil: 3.2, recul: 9, haut: 7.9, bord: 1.4, ...NUIT });
 piece('boutique-comptoir', { lieu: 'comptoir', oeil: 0.95, haut: 4.1 });
-piece('boutique-depart', { lieu: 'depart', oeil: 1.5, haut: 4.9, ...NUIT });
-piece('boutique-quai', { lieu: 'quai', oeil: 1.9, haut: 7.4, mur: -2.4, bas: -0.86, pas: 320, fondu: [[86, 1], [100, 0]] });
+piece('boutique-depart', { lieu: 'depart', oeil: 1.5, haut: 4.2, ...NUIT });
+piece('boutique-quai', { lieu: 'quai', oeil: 1.9, haut: 6.6, mur: -2.4, bas: -1.15, pas: 320, fondu: [[89, 1], [100, 0]] });
 
 /* Landing page : la fontaine */
 piece('landing-source', { lieu: 'source', oeil: 1.5, haut: 4.6, filet: 0.8, ...NUIT });

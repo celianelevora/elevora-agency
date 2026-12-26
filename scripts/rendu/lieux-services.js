@@ -192,9 +192,11 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
    ============================================================ */
 const COLIS = `
 // un colis noué, q depuis le centre de sa base, b ses demi-dimensions. 9 : le papier ; 8 : le ruban
+float NOEUD=1.; // 0 pour un colis qui en porte un autre : son noeud traverserait celui du dessus
 vec2 colis(vec3 q, vec3 b){ vec3 k=q-vec3(0.,b.y,0.); float g=boite(k,b-.012)-.012; if(g>.25) return vec2(g-.10,9.);
-  float r=max(boite(k,b-.006)-.012,min(abs(k.x),abs(k.z))-.022); vec3 n=vec3(abs(k.x),k.y-b.y-.010,k.z); n.xz=tourne(.5)*n.xz; // les bandes, puis le noeud
-  r=min(r,max(length(vec2(length((n-vec3(.062,.034,0.)).xy*vec2(.75,1.35))-.046,0.))-.006,abs(n.z)-.020)*.7); r=min(r,length(n*vec3(1.,1.4,1.))-.020); return mini(vec2(g,9.),vec2(r*.9,8.)); }
+  float r=max(boite(k,b-.006)-.012,min(abs(k.x),abs(k.z))-.022); vec3 n=vec3(abs(k.x),k.y-b.y-.012,k.z)/1.35; // les bandes, puis le noeud : deux boucles en goutte, relevées et pincées au centre, deux pans posés sur le couvercle
+  if(NOEUD>.5){ vec3 u=n; u.xz=tourne(.30)*u.xz; u.xy=tourne(.50)*u.xy; float v=clamp(u.x/.125,0.,1.), e=.040*sqrt(v)*(1.05-v*v)*1.25; float o=max(abs(abs(u.y)-e)-.0055,abs(u.z)-mix(.010,.030,v)); o=max(o,max(u.x-.128,-u.x)); r=min(r,o*.62*1.35);
+    vec3 t=n-vec3(.042,-.006,.030); t.xz=tourne(-.80)*t.xz; r=min(r,(boite(t,vec3(.042,.003,.016))-.002)*1.35); r=min(r,(length(n*vec3(1.,1.15,1.))-.021)*1.2); } return mini(vec2(g,9.),vec2(r*.9,8.)); }
 vec3 papier(float t){ return t<.34?vec3(.74,.555,.385):t<.67?vec3(.86,.80,.70):vec3(.83,.60,.55); }
 const vec3 RUBAN=vec3(.56,.060,.215), MIEL=vec3(1.055,.985,.885);
 float citron(vec3 q){ return galet(q,vec3(.076,.058,.058)); }
@@ -203,7 +205,7 @@ float citron(vec3 q){ return galet(q,vec3(.076,.058,.058)); }
 /* ---------- 1. L'étal ----------
    L'après-midi, lumière de miel. À droite, un comptoir de marbre sous un auvent rayé ; dessus, trois colis, une coupe de
    citrons, des étoffes roulées. */
-L.etal = TETE + jour({ s: '-.72,.36,.59', e: '2.05,1.42,.94', g: '1.18,.96,.80', d: '.86,.86,1.02', base: '.36' }) + COLIS + `
+L.etal = TETE + jour({ s: '-.70,.40,.59', e: '2.10,1.40,.86', g: '1.16,.95,.80', d: '.66,.66,.84', base: '.25', cote: '.86' }) + COLIS + `
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.14+.86*smoothstep(-.6,2.4,q.x); return SOLEIL; }
 const float XG=1.02, HC=.98; float gT=0.;
 vec2 pose(vec3 p, vec3 o, vec3 b, float a, float t, vec2 r){ vec3 q=p-o; q.xz=tourne(a)*q.xz; vec2 c=colis(q,b); if(c.x<r.x){ gT=t; return c; } return r; }
@@ -212,16 +214,16 @@ vec2 scene(vec3 p){
   { vec3 b=vec3(p.x-XG-3.,p.y,p.z-.68); float s=boite(b-vec3(0.,.46,0.),vec3(2.94,.46,.40))-.010; float x=mod(b.x+3.,.94)-.47; s=max(s,-(boite(vec3(x,b.y-.50,b.z-.42),vec3(.36,.26,.035)))); // le comptoir et ses panneaux
     s=min(s,boite(b-vec3(0.,HC-.035,0.),vec3(3.04,.030,.50))-.008); s=min(s,boite(b-vec3(0.,.07,0.),vec3(2.99,.07,.45))-.010); r=mini(r,vec2(s,6.)); }
   { vec2 nn=normalize(vec2(.62,1.40)); float d=abs(dot(vec2(p.z,p.y-3.42),nn))-.010; float x=XG-.16-p.x; d=max(d,max(max(p.z-1.40,-p.z),x)); // l'auvent, puis sa frange
-    float v=max(max(abs(p.z-1.40)-.010,x),max(p.y-2.81,2.52+.055*abs(cos(p.x*13.659))-p.y)); d=min(d,v*.8); r=mini(r,vec2(d,12.)); float o=tige(p,vec3(XG-.16,2.80,1.39),vec3(8.,2.80,1.39),.020); o=min(o,tige(p,vec3(XG-.13,2.78,1.39),vec3(XG-.13,1.95,.02),.013)); r=mini(r,vec2(o,10.)); }
+    float v=max(max(abs(p.z-1.40)-.010,x),max(p.y-2.81,2.580-.060*abs(sin(p.x*13.659))-p.y)); d=min(d,v*.8); r=mini(r,vec2(d,12.)); float o=tige(p,vec3(XG-.16,2.80,1.39),vec3(8.,2.80,1.39),.020); o=min(o,tige(p,vec3(XG-.13,2.78,1.39),vec3(XG-.13,1.95,.02),.013)); r=mini(r,vec2(o,10.)); }
   float g=boite(p-vec3(2.75,HC+.40,.70),vec3(1.65,.42,.42)); if(g>.25) return mini(r,vec2(g-.08,9.));
-  r=pose(p,vec3(1.52,HC,.74),vec3(.27,.185,.20),.18,.1,r); r=pose(p,vec3(1.50,HC+.375,.72),vec3(.17,.105,.14),-.25,.5,r); r=pose(p,vec3(2.16,HC,.66),vec3(.17,.31,.16),-.12,.9,r);
+  NOEUD=0.; r=pose(p,vec3(1.52,HC,.74),vec3(.27,.185,.20),.18,.1,r); NOEUD=1.; r=pose(p,vec3(1.50,HC+.375,.72),vec3(.17,.105,.14),-.25,.5,r); r=pose(p,vec3(2.16,HC,.66),vec3(.17,.31,.16),-.12,.9,r);
   { vec3 q=p-vec3(2.80,HC,.74); float l=length(q.xz); float c=max(abs(length(q-vec3(0.,.42,0.))-.300)-.010,q.y-.235); c=min(c,cyl(q-vec3(0.,.055,0.),.040,.060,.006)); c=min(c,cyl(q-vec3(0.,.012,0.),.120,.012,.006)); c=min(c,length(vec2(l-.236,q.y-.235))-.014); r=mini(r,vec2(c*.9,7.)); // la coupe
     float d=citron(q-vec3(-.105,.255,.055)); d=min(d,citron((q-vec3(.045,.250,.115)).zyx)); d=min(d,citron(q-vec3(.115,.262,-.030))); d=min(d,citron((q-vec3(-.030,.262,-.095)).zyx)); d=min(d,citron(q-vec3(.010,.330,.010))); r=mini(r,vec2(d,11.)); }
   { vec3 q=p-vec3(3.55,HC,.70); for(int i=0;i<3;i++){ float f=float(i); vec2 m=i<2?vec2((f-.5)*.215,.105):vec2(0.,.290); vec2 v=vec2(q.x,q.y)-m; float l=length(v), a=atan(v.y,v.x); float e=max(l-.100-.004*sin(a*2.+f),abs(q.z)-.34)-.004; e=max(e,-max(abs(fract(l/.024+a*.15915)-.5)*.024-.004,.332-abs(q.z))); if(e<r.x){ r=vec2(e*.9,13.); gT=f; } } } // les étoffes roulées
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>12.5) return gT<.5?vec3(.72,.40,.44):gT<1.5?vec3(.40,.47,.62):vec3(.88,.80,.70);
-  if(m>11.5) return mod(floor(p.x/.23),2.)<.5?vec3(.90,.86,.79):vec3(.72,.30,.40); // l'auvent, rayé ivoire et framboise passé
+  if(m>11.5) return mod(floor(p.x/.23),2.)<.5?vec3(.88,.83,.74):vec3(.66,.20,.31); // l'auvent, rayé ivoire et framboise
   if(m>10.5){ brillant=.04; rug=.20; return vec3(.88,.66,.13); }
   if(m>9.5){ brillant=.30; rug=.20; return LAITON; }
   if(m>8.5) return papier(gT)*(.93+.12*bruit(p*vec3(30.,90.,30.)));
@@ -241,7 +243,7 @@ const float XB=-2.22; float gT=0.;
 float bas(vec2 q){ vec2 b=abs(q-vec2(XB,1.72))-vec2(1.24,1.02); return max(b.x,b.y); }
 float haut(vec2 q){ q-=vec2(XB,5.10); return q.y<0.?max(abs(q.x)-.60,-q.y-1.05):length(q)-.60; }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=ECLAT*2.; return SOLEIL; }
-  bool etage=p.y>3.55; vec3 l=(etage?vec3(XB+.10,5.05,-.45):vec3(XB+(rnd()<.5?-.55:.55),2.55,-.42))+(vec3(rnd(),rnd(),rnd())-.5)*.10-p; float d=length(l); portee=d; force=vec3(1.,.60,.30)*2.*FORCE*(etage?.62:1.05)/(d*d+.12); return l/d; }
+  bool etage=p.y>3.55; vec3 l=(etage?vec3(XB+.10,5.05,-.45):vec3(XB+(rnd()<.5?-.55:.55),2.50,-.22))+(vec3(rnd(),rnd(),rnd())-.5)*.10-p; float d=length(l); portee=d; force=vec3(1.,.60,.30)*2.*FORCE*(etage?.62:1.25)/(d*d+.16); return l/d; }
 vec2 pose(vec3 p, vec3 o, vec3 b, float a, float t, vec2 r){ vec3 q=p-o; q.xz=tourne(a)*q.xz; vec2 c=colis(q,b); if(c.x<r.x){ gT=t; return c; } return r; }
 vec2 scene(vec3 p){
   float b=bas(p.xy), h=haut(p.xy); float creux=max(min(b,h),-p.z-1.); vec2 r=vec2(max(max(p.z,-p.y-.4),-creux),3.); r=rebord(p,r);
@@ -251,7 +253,7 @@ vec2 scene(vec3 p){
   { vec3 q=p-vec3(XB,2.98,.17); float a=max(length(q.yz)-.085-.004*sin(atan(q.z,q.y)*3.),abs(q.x)-1.36)-.004; r=mini(r,vec2(a,12.)); } // l'auvent, roulé pour la nuit
   float g=boite(p-vec3(XB,1.05,-.42),vec3(1.10,.40,.30)); if(g>.20) return mini(r,vec2(g-.06,9.));
   r=mini(r,vec2(boite(p-vec3(XB,.70,-.45),vec3(1.22,.024,.36)),6.));
-  r=pose(p,vec3(XB-.70,.725,-.42),vec3(.24,.17,.17),.20,.1,r); r=pose(p,vec3(XB-.72,1.066,-.42),vec3(.14,.09,.12),-.30,.9,r); r=pose(p,vec3(XB-.02,.725,-.44),vec3(.15,.29,.14),-.15,.5,r); r=pose(p,vec3(XB+.68,.725,-.40),vec3(.21,.14,.16),.35,.9,r);
+  NOEUD=0.; r=pose(p,vec3(XB-.70,.725,-.42),vec3(.24,.17,.17),.20,.1,r); NOEUD=1.; r=pose(p,vec3(XB-.72,1.066,-.42),vec3(.14,.09,.12),-.30,.9,r); r=pose(p,vec3(XB-.02,.725,-.44),vec3(.15,.29,.14),-.15,.5,r); r=pose(p,vec3(XB+.68,.725,-.40),vec3(.21,.14,.16),.35,.9,r);
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.112,.130,.250);
   if(m>11.5) return mod(floor(p.x/.17),2.)<.5?vec3(.80,.76,.72):vec3(.60,.22,.33);
@@ -268,10 +270,10 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 /* ---------- 3. Le comptoir ----------
    Midi. On est tout près du comptoir (y=0 : son plateau). À droite, une grande balance de laiton : le colis pèse plus que les
    poids. Un mur abricot, nu, au-dessus. */
-L.comptoir = TETE + jour({ s: '-.50,.60,.62', e: '1.85,1.45,1.06', g: '1.12,.94,.84', d: '.94,.86,.92', base: '.40' }) + COLIS + `
+L.comptoir = TETE + jour({ s: '-.54,.52,.66', e: '1.80,1.34,.98', g: '1.16,.96,.86', d: '.70,.64,.72', base: '.25', cote: '.86' }) + COLIS + `
 const vec3 BAL=vec3(2.05,0.,.72); const float K=1.92;
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.16+.84*smoothstep(-1.2,1.8,q.x); return SOLEIL; }
-float balance(vec3 q){ float o=cyl(q-vec3(0.,.026,0.),.23,.026,.010); o=min(o,cyl(q-vec3(0.,.075,0.),.15,.024,.010)); o=min(o,cyl(q-vec3(0.,.54,0.),.022,.46,.004)); o=min(o,length(vec3(length(q.xz)-.012,q.y-.34,0.))-.034); o=min(o,tore(q-vec3(0.,.70,0.),.024,.014)); o=min(o,length(q-vec3(0.,1.06,0.))-.040);
+float balance(vec3 q){ float o=cyl(q-vec3(0.,.026,0.),.23,.026,.010); o=min(o,cyl(q-vec3(0.,.075,0.),.15,.024,.010)); o=min(o,cyl(q-vec3(0.,.54,0.),.022,.46,.004)); o=min(o,length(vec3(length(q.xz)-.012,q.y-.34,0.))-.034); o=min(o,tore(q-vec3(0.,.70,0.),.024,.014)); o=min(o,length(q-vec3(0.,1.030,0.))-.042);
   vec3 b=q-vec3(0.,.97,0.); b.xy=tourne(.075)*b.xy; o=min(o,boite(b,vec3(.55,.016-.010*min(abs(b.x)/.55,1.),.010))-.005); // le fléau penche vers le colis, à gauche
   float s=q.x<0.?-1.:1.; vec3 k=q-vec3(s*.55,.97+s*.041,0.); o=min(o,length(k)-.018); o=min(o,max(abs(length(k-vec3(0.,-.36,0.))-.260)-.006,k.y+.565)); // les plateaux
   for(int i=0;i<3;i++){ float a=2.0944*float(i)+.5; o=min(o,tige(k,vec3(0.),vec3(.150*cos(a),-.565,.150*sin(a)),.0040)); } return o; }
@@ -279,12 +281,12 @@ vec2 scene(vec3 p){
   vec2 r=vec2(max(p.z,-p.y-.4),3.); r=rebord(p,r);
   { float s=boite(vec3(p.x,p.y-.035,p.z),vec3(16.,.035,.030))-.006; r=mini(r,vec2(s,5.)); }
   { vec3 q=p-BAL; float g=boite(q-vec3(0.,1.05,0.),vec3(1.65,1.12,.60)); if(g>.25) r=mini(r,vec2(g-.08,10.)); else { r=mini(r,vec2(balance(q/K)*K*.92,10.));
-    vec3 c=q-vec3(-.55*K,(.97-.041-.612)*K,0.); c.xz=tourne(.3)*c.xz; r=mini(r,colis(c,vec3(.185,.140,.150))); // le colis, sur le plateau de gauche
-    vec3 w=q-vec3(.55*K,(.97+.041-.612)*K,0.); float d=cyl(w-vec3(-.09,.085,.02),.075,.085,.012); d=min(d,length(w-vec3(-.09,.190,.02))-.028); d=min(d,cyl(w-vec3(.09,.055,.05),.055,.055,.010)); d=min(d,length(w-vec3(.09,.128,.05))-.022); d=min(d,cyl(w-vec3(.06,.035,-.09),.040,.035,.008)); r=mini(r,vec2(d,10.)); } }
+    vec3 c=q-vec3(-.55*K,(.97-.041-.574)*K,0.); c.xz=tourne(.3)*c.xz; r=mini(r,colis(c,vec3(.185,.140,.150))); // le colis, sur le plateau de gauche
+    vec3 w=q-vec3(.55*K,(.97+.041-.592)*K,0.); float d=cyl(w-vec3(-.09,.085,.02),.075,.085,.012); d=min(d,length(w-vec3(-.09,.190,.02))-.028); d=min(d,cyl(w-vec3(.09,.055,.05),.055,.055,.010)); d=min(d,length(w-vec3(.09,.128,.05))-.022); d=min(d,cyl(w-vec3(.06,.035,-.09),.040,.035,.008)); r=mini(r,vec2(d,10.)); } }
   { vec3 q=p-vec3(3.42,0.,1.02); q.xz=tourne(-.4)*q.xz; r=mini(r,colis(q,vec3(.30,.13,.21))); }
   return r; }
-vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 ABRICOT=vec3(1.045,.905,.805);
-  if(m>9.5){ brillant=.34; rug=.14; return LAITON*vec3(1.02,1.04,1.1); }
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 ABRICOT=vec3(1.03,.86,.76);
+  if(m>9.5){ brillant=.17; rug=.16; return vec3(.56,.305,.070); }
   if(m>8.5) return papier(p.x>2.9?.9:.1)*(.93+.12*bruit(p*vec3(30.,90.,30.)));
   if(m>7.5){ brillant=.05; rug=.20; return RUBAN; }
   if(m>4.5) return marbre(p*.9,.5)*MIEL;
@@ -297,7 +299,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 L.depart = TETE + nuit({ s: '-.56,.66,.50', e: '.30,.34,.54', g: '.040,.040,.096', d: '.058,.044,.092' }) + HUILE + COLIS + `
 float gT=0.; const float PAS=1.10;
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.5){ force=ECLAT*2.*(p.z<.03?.30:1.); return SOLEIL; }
-  vec3 l=vec3((rnd()<.5?-1.:1.)*3.28,1.02,.80)+(vec3(rnd(),rnd(),rnd())-.5)*.08-p; float d=length(l); portee=d; force=vec3(1.,.55,.27)*2.*FORCE*(p.z<.03?.24*smoothstep(2.9,1.2,p.y):2.10)/(d*d+.35); return l/d; }
+  vec3 l=vec3((rnd()<.5?-1.:1.)*3.28,1.02,.80)+(vec3(rnd(),rnd(),rnd())-.5)*.08-p; float d=length(l); portee=d; force=vec3(1.,.55,.27)*2.*FORCE*(p.z<.03?.24*smoothstep(2.9,1.2,p.y)/(d*d+.35):2.60/(d*d*.55+.50)); return l/d; }
 vec3 taille(float i){ return i<.5?vec3(.27,.17,.20):i<1.5?vec3(.18,.29,.17):i<2.5?vec3(.29,.125,.20):i<3.5?vec3(.22,.22,.19):i<4.5?vec3(.165,.34,.16):vec3(.26,.155,.19); }
 vec2 scene(vec3 p){
   vec2 r=vec2(max(p.z,-p.y-.4),3.); r=plinthe(p,rebord(p,r));
@@ -318,7 +320,7 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 /* ---------- 5. Le quai ----------
    Fin d'après-midi, sur l'eau. Au fond, un haut mur clair et un quai de pierre ; à droite, une barque chargée des colis, prête à
    partir. Devant nous, l'eau calme et claire où s'écrivent les questions. y=0 : l'eau ; le mur est à z=MUR. */
-L.quai = TETE + jour({ s: '-.66,.40,.63', e: '1.90,1.34,1.00', g: '1.20,.98,.88', d: '.84,.90,1.12', base: '.52', cote: '.80' }) + COLIS + `
+L.quai = TETE + jour({ s: '-.66,.40,.63', e: '2.00,1.34,.92', g: '1.10,.86,.74', d: '.66,.74,.98', base: '.36', cote: '.70' }) + COLIS + `
 const float MUR=-2.4, HQ=.52; float gT=0.;
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*(p.z-MUR); force*=.18+.82*smoothstep(-.8,3.4,q.x); return SOLEIL; }
 vec2 pose(vec3 p, vec3 o, vec3 b, float a, float t, vec2 r){ vec3 q=p-o; q.xz=tourne(a)*q.xz; vec2 c=colis(q,b); if(c.x<r.x){ gT=t; return c; } return r; }
@@ -326,16 +328,17 @@ vec2 scene(vec3 p){
   vec2 r=vec2(p.y,7.); r=mini(r,vec2(p.z-MUR,3.));
   { float s=boite(vec3(p.x,p.y-HQ*.5+.5,p.z-MUR-.75),vec3(20.,HQ*.5+.46,.75))-.010; s=min(s,boite(vec3(p.x,p.y-HQ+.045,p.z-MUR-.78),vec3(20.,.045,.80))-.012); r=mini(r,vec2(s,6.)); s=boite(vec3(p.x,p.y-HQ-.12,p.z-MUR),vec3(20.,.12,.05))-.008; r=mini(r,vec2(s,5.)); } // le quai
   { vec3 q=p-vec3(1.02,HQ,MUR+1.20); float b=cyl(q-vec3(0.,.15,0.),.085,.15,.02); b=min(b,cyl(q-vec3(0.,.31,0.),.125,.035,.02)); r=mini(r,vec2(b,10.)); // la bitte d'amarrage et sa corde
-    float u=clamp((p.x-1.10)/.62,0.,1.); vec3 c=vec3(1.10+u*.62,HQ+.20-.10*u-.34*u*(1.-u),MUR+1.22+u*1.05); r=mini(r,vec2((length(p-c)-.013)*.75,13.)); }
-  { vec3 q=p-vec3(2.82,0.,-.12); q.xz=tourne(-.13)*q.xz; float g=boite(q-vec3(0.,.25,0.),vec3(1.60,.50,.55)); if(g>.30) r=mini(r,vec2(g-.08,11.)); else { // la barque
-    float k=q.x/1.5, plat=.30+.20*k*k; float d=galet(q-vec3(0.,.16,0.),vec3(1.52,.42,.47)); float c=galet(q-vec3(0.,.20,0.),vec3(1.44,.38,.42)); float h=max(max(d,-c),q.y-plat); h=min(h,max(abs(d)-.022,abs(q.y-plat)-.020)); r=mini(r,vec2(h*.62,11.)); r=mini(r,vec2(boite(q-vec3(.86,.29,0.),vec3(.12,.016,.36)),14.)); } }
+    float u=clamp((p.z+1.17)/1.25,0.,1.); vec3 c=vec3(1.09+u*.21,.72-.15*u-.30*u*(1.-u),-1.17+u*1.25); /* elle va jusqu'à la pointe de la barque */ r=mini(r,vec2((length(p-c)-.013)*.75,13.)); }
+  { vec3 q=p-vec3(2.82,0.,-.12); q.xz=tourne(-.13)*q.xz; float g=boite(q-vec3(0.,.25,0.),vec3(1.62,.60,.56)); if(g>.30) r=mini(r,vec2(g-.08,11.)); else { // la barque
+    float k=clamp(q.x/1.55,-1.,1.), plat=.31+.24*k*k, v=clamp((plat-q.y)/(plat+.16),0.,1.), lg=1.55-.36*v; k=clamp(q.x/lg,-1.,1.); float w=.50*(1.-pow(abs(k),2.3))*sqrt(1.-.70*v*v); // vue du dessus, deux arcs qui se rejoignent en pointe
+    float d=max(abs(q.z)-w-.012,abs(q.x)-lg), c=max(abs(q.z)-w+.040,.09-q.y); float h=max(max(d,-c),q.y-plat); h=min(h,max(max(abs(abs(q.z)-w+.008)-.034,abs(q.x)-1.56),abs(q.y-plat)-.020)); r=mini(r,vec2(h*.62,11.)); r=mini(r,vec2(boite(q-vec3(.84,.30,0.),vec3(.12,.014,.29)),14.)); } }
   { float g=boite(p-vec3(2.55,.52,-.12),vec3(.95,.62,.42)); if(g>.25) r=mini(r,vec2(g-.08,9.)); else {
-    r=pose(p,vec3(1.98,.06,-.16),vec3(.25,.19,.20),.05,.1,r); r=pose(p,vec3(1.98,.445,-.16),vec3(.17,.11,.15),-.30,.9,r); r=pose(p,vec3(2.56,.05,-.10),vec3(.20,.31,.18),-.20,.5,r); r=pose(p,vec3(3.06,.05,-.06),vec3(.21,.16,.17),.22,.1,r); } }
+    NOEUD=0.; r=pose(p,vec3(1.98,.06,-.16),vec3(.25,.19,.20),.05,.1,r); NOEUD=1.; r=pose(p,vec3(1.98,.445,-.16),vec3(.17,.11,.15),-.30,.9,r); r=pose(p,vec3(2.56,.05,-.10),vec3(.20,.31,.18),-.20,.5,r); r=pose(p,vec3(3.06,.05,-.06),vec3(.21,.16,.17),.22,.1,r); } }
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
   if(m>13.5) return vec3(.62,.44,.29);
   if(m>12.5) return vec3(.70,.57,.42);
-  if(m>10.5){ brillant=.035; rug=.12; return p.y>.26?vec3(.66,.24,.36):vec3(.88,.84,.80); } // une coque ivoire, un liseré framboise
+  if(m>10.5){ brillant=.035; rug=.12; float k=(p.x-2.82)/1.55; return p.y>.20+.24*k*k?vec3(.62,.15,.28):vec3(.84,.79,.72); } // une coque ivoire, un bordé framboise
   if(m>9.5){ brillant=.20; rug=.25; return LAITON*.7; }
   if(m>8.5) return papier(gT)*(.93+.12*bruit(p*vec3(30.,90.,30.)));
   if(m>7.5){ brillant=.05; rug=.20; return RUBAN; }
