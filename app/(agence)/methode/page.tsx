@@ -62,7 +62,7 @@ export default function MethodePage() {
             lieu="rive" sombre numero="02" mention="Conception · selon le projet"
             titre={<><span className="me-ligne">On dessine.</span> <span className="me-ligne">Vous <span className="li-accent">validez.</span></span></>}
             texte="On monte vos pages en maquettes cliquables sur une URL privée. Vous cliquez, vous naviguez, vous testez en conditions réelles. Deux allers-retours d’ajustement sont inclus à cette étape."
-            points={['Direction artistique sur 2-3 pistes', 'Maquettes haute-fidélité cliquables des pages utiles', 'Aperçu navigable sur URL privée, sur tous vos écrans', 'Deux allers-retours d’ajustement inclus']}
+            points={['Direction artistique sur 2⁠-⁠3 pistes', 'Maquettes haute-fidélité cliquables des pages utiles', 'Aperçu navigable sur URL privée, sur tous vos écrans', 'Deux allers-retours d’ajustement inclus']}
             emporte={{ titre: 'Ce avec quoi vous repartez', quoi: ['Maquettes haute-fidélité cliquables des pages utiles', 'Charte graphique appliquée à l’ensemble', 'Aperçu en ligne sur URL privée'] }}
           />
           <Etape
