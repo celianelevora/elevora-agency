@@ -109,6 +109,8 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      // Le voyage du portfolio (26/12/2026) : les noms de ses fichiers portent une empreinte, ils ne changent jamais de contenu.
+      { source: '/portfolio-voyage/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       // 2) Le domaine de PRÉPRODUCTION sert exactement le même contenu que la
       //    prod → Google le voit comme un doublon. X-Robots-Tag: noindex
       //    uniquement quand la requête arrive par test.elevora-agency.com.

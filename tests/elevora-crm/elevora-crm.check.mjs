@@ -1066,10 +1066,25 @@ ok(() => {
   const methode = readFileSync(join(ROOT, 'app/(agence)/methode/page.tsx'), 'utf8');
   assert.ok(!/methode-hero-meta-label|methode-intro-tag/.test(methode), 'méthode : plus de petit titre en tête');
   assert.ok(!/methode-step-tag[^\n]*\n\s*<h2/.test(methode), 'méthode : le nom de l\'étape est sous le titre');
-  assert.ok(!/reali-project-tagline[^\n]*\n\s*<h2/.test(readFileSync(join(ROOT, 'app/(agence)/portfolio/page.tsx'), 'utf8')), 'portfolio : le métier est sous le nom');
+  // 26/12/2026 : le portfolio est le voyage en 3D, fabriqué hors du site (app/(agence)/portfolio/page.html)
+  const voyage = readFileSync(join(ROOT, 'app/(agence)/portfolio/page.html'), 'utf8');
+  assert.equal(voyage.split('class="suite genre"').length - 1, 6, 'portfolio : les six métiers sont là');
+  assert.ok(!/class="suite genre"[^\n]*\n\s*<h[12]/.test(voyage) && !interdits.test(voyage), 'portfolio : le métier est sous le nom');
   assert.equal(methode.split('Ce avec quoi vous repartez').length - 1, 4, 'les quatre encadrés de la méthode');
   assert.ok(methode.includes('Maintenance de votre site en option, après les 30 jours') && !methode.includes('Ce que vous repartez'));
 }, 'petits titres retirés');
+
+// 26/12/2026 : aucun vrai client montré au portfolio, ni dans la page ni dans ses fichiers.
+ok(() => {
+  const vrais = /robin wil|willmote|horizon performance|lily[ -]?berry|embaleo|lala[ -]?k\b|mac[ée][ -]freddy|julie az[ée]ma|crea2helios|aora coaching|\/projets\//i;
+  const lus = (d) => readdirSync(join(ROOT, d)).flatMap((e) => (statSync(join(ROOT, d, e)).isDirectory() ? lus(`${d}/${e}`) : /\.(html|js|css|tsx?|svg)$/.test(e) ? [`${d}/${e}`] : []));
+  const fichiers = [...lus('app/(agence)/portfolio'), ...lus('public/portfolio-voyage')];
+  assert.ok(fichiers.length > 10, 'portfolio : fichiers du voyage présents');
+  for (const f of fichiers) assert.ok(!vrais.test(readFileSync(join(ROOT, f), 'utf8')), `vrai client dans ${f}`);
+  const page = readFileSync(join(ROOT, 'app/(agence)/portfolio/page.html'), 'utf8');
+  assert.ok(page.includes('Créations de démonstration imaginées par Elevora.'), 'portfolio : la mention');
+  assert.ok(!existsSync(join(ROOT, 'app/(agence)/portfolio/page.tsx')), 'portfolio : l’ancienne page est retirée');
+}, 'portfolio : créations de démonstration seulement');
 
 // 24/12/2026 : finitions de la page Équipes et des textes visibles.
 ok(() => {

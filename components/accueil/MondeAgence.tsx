@@ -29,9 +29,9 @@ export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
             Parler de votre projet
             <Fleche />
           </Link>
-          <Link className="fantome" href="/portfolio" prefetch={false}>
+          <a className="fantome" href="/portfolio">
             Voir notre portfolio
-          </Link>
+          </a>
         </div>
         </div>
         </div>

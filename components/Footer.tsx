@@ -133,7 +133,8 @@ export default function Footer() {
               <p className="site-footer-col-title">Agence</p>
               <ul>
                 {agenceLinks.map(({ text, href }) => (
-                  <li key={text}><Link href={href}>{text}</Link></li>
+                  // /portfolio est une route servie telle quelle : lien ordinaire
+                  <li key={text}>{href === '/portfolio' ? <a href={href}>{text}</a> : <Link href={href}>{text}</Link>}</li>
                 ))}
               </ul>
             </div>

@@ -85,9 +85,9 @@ export function CinematicFooter() {
                 </svg>
               </span>
             </Link>
-            <Link href="/portfolio" className="elv-cta-btn-ghost">
+            <a href="/portfolio" className="elv-cta-btn-ghost">
               Voir notre portfolio
-            </Link>
+            </a>
           </div>
 
           <div className="elv-cta-pills">

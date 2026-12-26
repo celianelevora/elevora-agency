@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import Paroi from './Paroi';
 
 /** 02, la preuve : juste après la scène, un titre gravé que la lumière du visiteur éclaire. */
@@ -17,9 +16,9 @@ export default function Preuve() {
             qui glisse dessus, la colonne que vous verrez se bâtir plus bas : ce que vous regardez, nous savons le
             construire pour vous.
           </p>
-          <Link id="realisations" className="ga-lien" href="/portfolio">
+          <a id="realisations" className="ga-lien" href="/portfolio">
             Entrer dans le portfolio
-          </Link>
+          </a>
         </div>
       </div>
     </Paroi>

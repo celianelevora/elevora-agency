@@ -35,6 +35,7 @@ function lienDe(ev: Event): { lien: HTMLAnchorElement; url: URL } | null {
   const ici = window.location.pathname;
   if (url.origin !== window.location.origin || url.pathname === ici || /\.[a-z0-9]+$/i.test(url.pathname) || url.pathname.startsWith('/api/')) return null;
   if (estAccueil(url.pathname) && estAccueil(ici)) return null;
+  if (url.pathname === '/portfolio') return null; // servie telle quelle (route.ts) : le navigateur charge la page lui-même
   if (lien.hasAttribute('data-metier') && document.querySelector('.pmt')) return null;
   return { lien, url };
 }

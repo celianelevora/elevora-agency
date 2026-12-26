@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr" class="simple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nos créations | Elevora</title>
+<meta name="description" content="Un voyage dans les univers d’Elevora : sites internet, applications, outils et identités à explorer et à toucher.">
+<meta name="theme-color" content="#0D0D1A">
+<meta name="designer" content="Elevora Agency, https://elevora-agency.com">
+<!-- La version simple : les treize arrêts l'un sous l'autre. La page naît avec la classe « simple » : sans JavaScript elle reste lisible.
+     Le script la retire aussitôt, et la remet si le voyage ne peut pas partir (fichier absent, erreur, attente trop longue). « lance » = le voyage est parti. -->
+<style>
+html.simple:not(.lance),html.simple:not(.lance) body{height:auto;overflow:auto;touch-action:auto;overscroll-behavior:auto}
+html.simple:not(.lance) body{margin:0;padding:24px max(20px,6vw) 56px;background:#0D0D1A;color:#E9E6ED;font-family:Montserrat,system-ui,sans-serif;line-height:1.6;user-select:text}
+html.simple:not(.lance) body>:is(canvas,.fond,.fixes,.repere,.mondes,.son,.planche,#aide,#creation){display:none!important}
+html.simple:not(.lance) .entete{position:static;opacity:1!important;visibility:visible!important;pointer-events:auto;margin:0 0 32px}
+html.simple:not(.lance) .entete::before{display:none}
+html.simple:not(.lance) main,html.simple:not(.lance) .retour-simple{display:block;visibility:visible!important;max-width:40em}
+html.simple:not(.lance) .texte{display:block;position:static;transform:none;width:auto;margin:0 0 36px;visibility:visible!important;opacity:1!important;pointer-events:auto}
+html.simple:not(.lance) .texte *{visibility:visible!important;opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}
+html.simple:not(.lance) .texte .titre{margin:0;font:300 clamp(28px,6vw,44px)/1.15 'Noto Serif Display',Georgia,serif;color:#fff}
+html.simple:not(.lance) .texte .titre em{display:inline}
+html.simple:not(.lance) .texte p{margin:8px 0 0;font-size:17px;color:#E9E6ED}
+html.simple:not(.lance) .texte .genre{position:static;width:auto;height:auto;overflow:visible;margin:0;font-size:14px;color:#C9D8F6}
+html.simple:not(.lance) .texte .actions{display:block;margin:12px 0 0}
+html.simple:not(.lance) .texte .actions button{display:none!important}
+html.simple:not(.lance) .texte .choix-outils{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0 0}
+html.simple:not(.lance) .texte .choix-outils button{display:block;padding:0;min-height:0;border:0;background:none;color:#fff;text-align:left;font:600 16px/1.4 Montserrat,system-ui,sans-serif;cursor:default;pointer-events:none}
+html.simple:not(.lance) .texte .choix-outils small{display:block;color:#C9D8F6;font-weight:500}
+html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a{display:inline-block;padding:10px 0;margin-right:24px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.retour-simple{display:none}
+</style>
+<script>
+(function () {
+  var h = document.documentElement; h.classList.remove('simple');
+  function secours() { if (h.classList.contains('lance')) return; h.classList.add('simple'); [].forEach.call(document.querySelectorAll('main .texte'), function (t) { t.inert = false; }); }
+  window.__secours = secours;
+  addEventListener('error', function (e) { var t = e.target; if (!t || t === window || t.tagName === 'SCRIPT' || t.tagName === 'LINK') secours(); }, true);
+  addEventListener('unhandledrejection', secours);
+  // dans la version simple, le doigt, la molette et les flèches font défiler la page : le voyage resté à moitié monté ne les prend pas
+  ['wheel', 'touchstart', 'touchmove', 'keydown'].forEach(function (n) { addEventListener(n, function (e) { if (h.classList.contains('simple') && !h.classList.contains('lance')) e.stopImmediatePropagation(); }, { capture: true, passive: true }); });
+  setTimeout(secours, 30000);
+})();
+</script>
+<link rel="stylesheet" href="/portfolio-voyage/voyage-3P4TPTKW.css">
+</head>
+<body>
+<div class="fond" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/fond-haut-0d5825c6.webp"><img alt="" src="/portfolio-voyage/i/fond-large-14477c29.webp"></picture></div>
+<canvas id="scene-3d" aria-hidden="true"></canvas>
+<canvas id="raccord" aria-hidden="true"></canvas>
+<div class="fixes" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-0-15a507d4.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-0-683685f3.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-1-81efe9cb.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-1-95531b01.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-2-8d96e39f.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-2-dfb7ea4a.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-3-5f0a93ca.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-3-68f276ab.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-4-afbcc297.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-4-0508d924.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-5-48786683.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-5-0054a0af.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-6-76b41c86.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-6-8f904e1a.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-7-ad14c108.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-7-049ee6b3.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-8-ed6ebb20.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-8-e5fed5eb.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-9-18bb9d4a.webp" data-outils data-trameclair="/portfolio-voyage/i/haut-9-trameclair-8f6262f9.webp" data-rivecobalt="/portfolio-voyage/i/haut-9-rivecobalt-e7e7e4c2.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-9-69d8ff42.webp" data-outils data-trameclair="/portfolio-voyage/i/etape-9-trameclair-1f6ea7fa.webp" data-rivecobalt="/portfolio-voyage/i/etape-9-rivecobalt-f5c32b7f.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-10-7927a438.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-10-d9dc5fde.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-11-a8eee4a8.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-11-f43d6895.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-12-98e48190.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-12-2f06c740.webp"></picture></div>
+<header class="entete"><a class="logo" href="/" aria-label="Elevora, retour au site"><img src="/portfolio-voyage/i/logo-d3ca4977.png" alt="Elevora" width="150" height="30"></a></header>
+<main>
+  <section class="texte" data-etape="0" data-nom="Nos créations">
+    <h1 class="titre">Nos <em>créations</em></h1>
+    <p class="suite ligne">Sites, applications, outils et identités : entrez dans ce que nous savons créer.</p>
+    <div class="suite actions"><button class="bouton" data-vers="1" type="button">Commencer la visite</button></div>
+  </section>
+  <section class="texte" data-etape="1" data-nom="Sites internet">
+    <h2 class="titre">Sites <em>internet</em></h2>
+    <p class="suite ligne">Derrière chaque arche, un site complet, avec son univers et sa lumière.</p>
+    <div class="suite actions"><button class="bouton" data-vers="2" type="button">Passer la première arche</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="2" data-nom="Ondrelle">
+    <h2 class="titre"><em>Ondrelle</em></h2>
+    <p class="suite genre">Maison de parfum</p>
+    <p class="suite ligne">Un flacon plein de lumière, quatre essences, et tout le site change de monde.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="parfum" type="button">Entrer dans le site</button><button class="bouton bouton--nuit" data-vers="3" type="button">Arche suivante</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="3" data-nom="Haltenuit">
+    <h2 class="titre"><em>Haltenuit</em></h2>
+    <p class="suite genre">Refuge d’altitude</p>
+    <p class="suite ligne">Une montagne, une maison, et la journée entière dans la main.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="refuge" type="button">Entrer dans le site</button><button class="bouton bouton--nuit" data-vers="4" type="button">Arche suivante</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="4" data-nom="Ombrepan">
+    <h2 class="titre"><em>Ombrepan</em></h2>
+    <p class="suite genre">Cabinet d’architecture</p>
+    <p class="suite ligne">Un plan se lève et devient une maison. Le soleil fait le reste.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="ombrepan" type="button">Entrer dans le site</button><button class="bouton bouton--nuit" data-vers="5" type="button">Voir les applications</button></div>
+  </section>
+  <section class="texte" data-etape="5" data-nom="Applications mobiles">
+    <h2 class="titre">Applications <em>mobiles</em></h2>
+    <p class="suite ligne">Sur iPhone et Android, un outil qui tient dans la main et qu’on ouvre chaque jour.</p>
+    <div class="suite actions"><button class="bouton" data-vers="6" type="button">Ouvrir l’application</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="6" data-nom="Septlieues">
+    <h2 class="titre"><em>Septlieues</em></h2>
+    <p class="suite genre">Application de course et de santé</p>
+    <p class="suite ligne">Une carte qui déborde du téléphone et se lève en relief.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="septlieues" type="button">Entrer dans l’application</button><button class="bouton bouton--nuit" data-vers="7" type="button">Application suivante</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="7" data-nom="Belletrempe">
+    <h2 class="titre"><em>Belletrempe</em></h2>
+    <p class="suite genre">Application de banque et de patrimoine</p>
+    <p class="suite ligne">Tout un patrimoine gravé dans le titane, qui chauffe sous le doigt.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="belletrempe" type="button">Entrer dans l’application</button><button class="bouton bouton--nuit" data-vers="8" type="button">Suite : les outils</button></div>
+  </section>
+  <section class="texte" data-etape="8" data-nom="Outils de gestion">
+    <h2 class="titre">Outils <em>de gestion</em></h2>
+    <p class="suite ligne">Devis, factures, relances : sans outil pour les tenir, tout finit par s’envoler.</p>
+    <div class="suite actions"><button class="bouton" data-vers="9" type="button">Remettre de l’ordre</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="9" data-nom="Trois outils">
+    <h2 class="titre">Fait pour <em>votre métier</em></h2>
+    <p class="suite ligne">Elevora crée des outils de gestion sur mesure, autour de votre façon de travailler. En voici trois : choisissez, entrez, essayez.</p>
+    <div class="suite choix-outils" role="group" aria-label="Choisir un outil"><button type="button" data-choisir="outils" data-outil="nappelune" aria-pressed="true">Nappelune<small>Traiteur</small></button><button type="button" data-choisir="outils" data-outil="trameclair" aria-pressed="false">Trameclair<small>Communication</small></button><button type="button" data-choisir="outils" data-outil="rivecobalt" aria-pressed="false">Rivecobalt<small>Maintenance</small></button></div>
+    <div class="suite actions"><button class="bouton" data-entrer="outils" type="button">Essayer cet outil</button><button class="bouton bouton--nuit" data-vers="10" type="button">Suite : le branding</button></div>
+  </section>
+  <section class="texte" data-etape="10" data-nom="Branding">
+    <h2 class="titre"><em>Branding</em></h2>
+    <p class="suite ligne">Un signe, un nom, une écriture : on vous reconnaît avant même de vous avoir lu.</p>
+    <div class="suite actions"><button class="bouton" data-vers="11" type="button">Le voir partout</button></div>
+  </section>
+  <section class="texte texte--creation" data-etape="11" data-nom="Tintamer">
+    <h2 class="titre"><em>Tintamer</em></h2>
+    <p class="suite genre">Conserverie, identité de marque</p>
+    <p class="suite ligne">La mer, bien rangée.</p>
+    <div class="suite actions"><button class="bouton" data-entrer="tintamer" type="button">Entrer dans la marque</button><button class="bouton bouton--nuit" data-vers="12" type="button">Prendre de la hauteur</button></div>
+  </section>
+  <section class="texte texte--sortie" data-etape="12" data-nom="Et le vôtre ?">
+    <h2 class="titre">Et <em>le vôtre ?</em></h2>
+    <div class="sortie__suite">
+      <p class="suite ligne">Neuf créations, un seul ciel. Touchez un univers pour y retourner, ou parlons de celui que nous ferons pour vous.</p>
+      <div class="suite actions"><a class="bouton" href="/demarrer-un-projet">Démarrer un projet</a><button class="bouton bouton--nuit" data-vers="0" type="button">Reprendre la visite</button></div>
+      <p class="suite mention">Créations de démonstration imaginées par Elevora.</p>
+    </div>
+  </section>
+</main>
+<p class="retour-simple"><a href="/">Retour à l’accueil</a> <a href="/demarrer-un-projet">Démarrer un projet</a></p>
+<nav class="repere" aria-label="Étapes de la visite">
+  <ol>
+    <li><button type="button" data-vers="0" data-monde><span>Entrée</span></button></li>
+    <li><button type="button" data-vers="1" data-monde><span>Sites internet</span></button></li>
+    <li><button type="button" data-vers="2"><span>Ondrelle</span></button></li>
+    <li><button type="button" data-vers="3"><span>Haltenuit</span></button></li>
+    <li><button type="button" data-vers="4"><span>Ombrepan</span></button></li>
+    <li><button type="button" data-vers="5" data-monde><span>Applications mobiles</span></button></li>
+    <li><button type="button" data-vers="6"><span>Septlieues</span></button></li>
+    <li><button type="button" data-vers="7"><span>Belletrempe</span></button></li>
+    <li><button type="button" data-vers="8" data-monde><span>Outils de gestion</span></button></li>
+    <li><button type="button" data-vers="9"><span>Trois outils</span></button></li>
+    <li><button type="button" data-vers="10" data-monde><span>Branding</span></button></li>
+    <li><button type="button" data-vers="11"><span>Tintamer</span></button></li>
+    <li><button type="button" data-vers="12" data-monde><span>Et le vôtre ?</span></button></li>
+  </ol>
+</nav>
+<nav class="mondes" aria-label="Retourner dans un univers" inert><button type="button" data-vers="0">Entrée</button><button type="button" data-vers="1">Sites internet</button><button type="button" data-vers="5">Applications mobiles</button><button type="button" data-vers="8">Outils de gestion</button><button type="button" data-vers="10">Branding</button></nav>
+<p id="aide"><svg viewBox="0 0 14 46" aria-hidden="true" focusable="false"><path d="M7 2v42" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="1 4"/><path class="aide__astre" d="M7 1q.7 5.300 6 6-5.300.7-6 6-.7-5.300-6-6 5.300-.7 6-6z" fill="#fff"/></svg><span class="aide--souris">Molette ou flèches du clavier</span><span class="aide--doigt">Glissez vers le haut</span></p>
+<div id="creation"></div>
+<p id="annonce" class="invisible" aria-live="polite"></p>
+<script type="module" src="/portfolio-voyage/voyage-ZJEVUT4Y.js"></script>
+<script type="text/plain" id="musique" data-src="/portfolio-voyage/i/infinite-wonder-7920a347.m4a"></script>
+</body>
+</html>

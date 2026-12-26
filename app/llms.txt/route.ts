@@ -29,7 +29,7 @@ export function GET() {
     lien('Application web et mobile', '/services/application-web-mobile', 'application métier ou espace client'),
     lien('Tarifs', '/tarifs', 'prix des prestations'),
     lien('Méthode', '/methode', 'les quatre étapes d’un projet'),
-    lien('Portfolio', '/portfolio', 'projets réalisés'),
+    lien('Portfolio', '/portfolio', 'créations de démonstration imaginées par l’agence, à explorer'),
     lien('Agence', '/agence', 'l’équipe et ses engagements'),
     lien('Contact', '/contact', 'formulaire et coordonnées'),
     '',

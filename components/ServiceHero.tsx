@@ -13,10 +13,13 @@
  */
 
 import Link from 'next/link';
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { GlowField } from '@/components/ServiceFX';
 import LienCrmErp from '@/components/LienCrmErp';
+
+/** Le bouton secondaire : un lien ordinaire vers /portfolio, qui est une route et non une page React. */
+const SecondaireLien = (p: ComponentProps<'a'> & { href: string }) => (p.href === '/portfolio' ? <a {...p} /> : <Link {...p} />);
 
 type CTA = { label: string; href: string };
 
@@ -124,7 +127,7 @@ export default function ServiceHero({
         </motion.div>
         {secondary && (
           <motion.div whileHover={{ y: -3, scale: 1.03 }} whileTap={{ scale: 0.95 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }} style={{ display: 'inline-flex' }}>
-            <Link
+            <SecondaireLien
               href={secondary.href}
               style={{
                 color: ink,
@@ -139,7 +142,7 @@ export default function ServiceHero({
               }}
             >
               {secondary.label}
-            </Link>
+            </SecondaireLien>
           </motion.div>
         )}
       </motion.div>

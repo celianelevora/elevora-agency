@@ -117,7 +117,7 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
                 </Link>
               </div>
             </div>
-            <Link href="/portfolio" className={`hdr-link${pathname === '/portfolio' ? ' is-active' : ''}`} onClick={closeMenu}>Portfolio</Link>
+            <a href="/portfolio" className="hdr-link" onClick={closeMenu}>Portfolio</a>
             <Link href="/methode" className={`hdr-link${pathname === '/methode' ? ' is-active' : ''}`} onClick={closeMenu}>Méthode</Link>
             <Link href="/tarifs" className={`hdr-link${pathname === '/tarifs' ? ' is-active' : ''}`} onClick={closeMenu}>Tarifs</Link>
             {/* Lien du menu de bureau vers le produit, remplacé le 16/12/2026 par le commutateur
@@ -185,7 +185,7 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
         {/* Séparateur entre le groupe Services et la navigation principale. */}
         <span className="drawer-divider" aria-hidden="true" />
 
-        <Link href="/portfolio" className="drawer-link" onClick={closeMenu}>Portfolio</Link>
+        <a href="/portfolio" className="drawer-link" onClick={closeMenu}>Portfolio</a>
         <Link href="/methode" className="drawer-link" onClick={closeMenu}>Méthode</Link>
         <Link href="/tarifs" className="drawer-link" onClick={closeMenu}>Tarifs</Link>
         <Link href="/elevora-crm" className="drawer-link" onClick={closeMenu} prefetch={false}>{NOM_PRODUIT}</Link>
