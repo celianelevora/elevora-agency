@@ -1,0 +1,59 @@
+/*
+ * Calcule les lieux des quatre pages de services (scènes : lieux-services.js, tâches : lieux-services-taches.mjs, moteur :
+ * lieux.js, inchangé), dans un Chrome sans fenêtre, sur la puce graphique de ce PC.
+ *   node scripts/rendu/lieux-services.mjs <tache>[,<tache>] [--apercu] [--zone=x,y,l,h]
+ *   node scripts/rendu/lieux-services.mjs --liste      les tâches et leur taille, sans rien calculer
+ * --apercu : un tiers de la taille et peu de passages, pour juger un cadrage ; jamais une image finale.
+ * --zone : une partie de l'image (de 0 à 1) à la finesse finale, pour juger une matière ; demande RENDU_SORTIE.
+ * Avant tout calcul : le verrou « CALCUL-EN-COURS.txt » du dossier « Site web Elevora » (un seul calcul à la fois sur ce PC).
+ * Variables : PLAYWRIGHT_CORE, RENDU_MODULES (un package.json d'où prendre sharp), RENDU_SORTIE, RENDU_PASSAGES, RENDU_LARGEUR.
+ */
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+import { TACHES } from './lieux-services-taches.mjs';
+
+const ici = path.dirname(fileURLToPath(import.meta.url)), racine = path.join(ici, '..', '..');
+const noms = (process.argv[2] ?? '').split(',').filter((x) => TACHES[x]);
+if (!noms.length) {
+  for (const [k, t] of Object.entries(TACHES)) console.log(k.padEnd(26), `${t.largeur} x ${t.hauteur}`.padEnd(14), 'scène', t.lieu);
+  process.exit(process.argv[2] === '--liste' ? 0 : 1);
+}
+const apercu = process.argv.includes('--apercu'), sortie = process.env.RENDU_SORTIE, zone = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
+if (zone && !sortie) throw new Error('--zone demande RENDU_SORTIE : un morceau ne doit jamais remplacer une image du site');
+const ancre = 'const LIEUX = {};', moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8');
+if (moteur.split(ancre).length !== 2) throw new Error('lieux.js a changé : « ' + ancre + ' » est introuvable');
+
+const require = createRequire(process.env.RENDU_MODULES || import.meta.url), sharp = require('sharp');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+// le bas de l'image s'efface dans l'image même (comme dans lieux.mjs) : [hauteur en %, opacité]
+const fondre = async (image, l, h, arrets) => sharp(image).ensureAlpha().composite([{ blend: 'dest-in', input: await sharp(await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1000"><linearGradient id="f" x2="0" y2="1">${arrets.map(([p, a]) => `<stop offset="${p}%" stop-color="#fff" stop-opacity="${a}"/>`).join('')}</linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`)).png().toBuffer()).resize(l, h, { fit: 'fill', kernel: 'cubic' }).png().toBuffer() }]).png().toBuffer();
+
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] });
+try {
+  const page = await nav.newPage();
+  page.setDefaultTimeout(0);
+  page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
+  await page.goto('about:blank');
+  await page.addScriptTag({ path: path.join(ici, 'lieux-services.js') });
+  await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };') });
+  for (const nom of noms) {
+    const { vers, qualite = 93, largeurs, fondu, ...t } = structuredClone(TACHES[nom]);
+    if (zone) { const [x, y, l, h] = zone, c = t.camera, [dx, dy] = c.decalage; Object.assign(t, { largeur: Math.round(t.largeur * l), hauteur: Math.round(t.hauteur * h) }); t.camera = { ...c, demi: [c.demi[0] * l, c.demi[1] * h], decalage: [dx + (2 * x + l - 1) * c.demi[0], dy + (1 - 2 * y - h) * c.demi[1]] }; }
+    if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
+    if (process.env.RENDU_LARGEUR) { const k = +process.env.RENDU_LARGEUR / t.largeur; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
+    if (process.env.RENDU_PASSAGES) t.echantillons = +process.env.RENDU_PASSAGES;
+    try {
+      const { png, infos } = await page.evaluate((x) => window.rendreLieu(x), t), brute = Buffer.from(png.split(',')[1], 'base64');
+      const image = fondu && !zone ? await fondre(brute, t.largeur, t.hauteur, fondu) : brute, essai = apercu || sortie;
+      const fichier = essai ? path.join(sortie ?? ici, nom + '.png') : path.join(racine, vers);
+      fs.mkdirSync(path.dirname(fichier), { recursive: true });
+      await (essai ? sharp(image).png() : sharp(image).webp({ quality: qualite, alphaQuality: 92, effort: 5 })).toFile(fichier);
+      if (!essai) for (const l of largeurs) await sharp(image).resize(l).webp({ quality: qualite, alphaQuality: 92, effort: 5 }).toFile(fichier.replace(/\.webp$/, `-${l}.webp`));
+      console.log(nom, t.largeur + 'x' + t.hauteur, t.echantillons, 'passages', JSON.stringify(infos), Math.round(fs.statSync(fichier).size / 1024) + ' Ko', fichier);
+    } catch (e) { process.exitCode = 1; console.log(nom, 'ÉCHEC', String(e.message).slice(0, 900)); }
+  }
+} finally {
+  await nav.close();
+}
