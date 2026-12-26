@@ -7,8 +7,8 @@ const n = (x) => x.toFixed(4); // un nombre à virgule, tel que la puce graphiqu
    oeil : sa hauteur ; recul : sa distance au mur ; haut : ce qu'on voit du mur ; bord : où finit le sol.
    Le bas de l'image s'arrête juste sous la tranche du sol, sauf si `bas` (une tangente) est donné.
    filet : la profondeur du fil d'eau (landing page) ; il tombe à 76 % de la largeur dans toutes les images. */
-const piece = (nom, { lieu, oeil, recul = 5.9, haut, bord = 1.5, bas, mur = 0, filet, defines = {}, ...reste }) => {
-  const demi = (0.72 * 5.9) / recul, h = (haut - oeil) / (recul - mur), b = bas ?? (-0.34 - oeil) / (recul - bord);
+const piece = (nom, { lieu, oeil, recul = 5.9, large = 8.496, haut, bord = 1.5, bas, mur = 0, filet, defines = {}, ...reste }) => {
+  const demi = large / 2 / recul, h = (haut - oeil) / (recul - mur), b = bas ?? (-0.34 - oeil) / (recul - bord);
   if (filet !== undefined) Object.assign(defines, { FX: n(demi * 0.52 * (recul - filet)), FZ: n(filet) });
   TACHES[nom] = { lieu, exposition: 1.3, saturation: 1.08, debruit: 0.3, largeur: 2752, hauteur: Math.round((2752 * (h - b)) / (2 * demi)), echantillons: 100, pas: 260,
     camera: { pos: [0, oeil, recul], lentille: [0, 6], demi: [demi, (h - b) / 2], decalage: [0, (h + b) / 2] },
@@ -17,7 +17,13 @@ const piece = (nom, { lieu, oeil, recul = 5.9, haut, bord = 1.5, bas, mur = 0, f
 const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 
 /* Site vitrine : la salle du voile */
-piece('vitrine-voile', { lieu: 'voile', voile: 'ouverture', oeil: 1.25, haut: 3.9 });
+/* Une pièce tient dans un écran : l'image fait 1573 de haut pour 2752 de large, et tout ce qui compte est dans les 1032 du bas */
+const VITRINE = { image: 'scripts/rendu/sources/ecrans-vitrine.webp', ciel: true };
+const ecran = (nom, { oeil, recul = 5.9, bord = 1.5, large = 8.496, bas = (-0.34 - oeil) / (recul - bord), exposition = 1.3, defines = {}, ...reste }) =>
+  piece(nom, { oeil, recul, bord, large, bas, haut: oeil + recul * (bas + (0.5716 * large) / recul), exposition, defines: { EXPO: exposition.toFixed(3), ...defines }, ...reste });
+ecran('vitrine-voile', { lieu: 'voile', voile: 'ecran', oeil: 1.25, pas: 360, pose: VITRINE,
+  branches: [{ o: [3.70, 0.86, 0.62], d: [-0.35, 1, 0.1], l: 0.95, r: 0.013, e: 0.80, tombe: 0.04, n: 1 }, { o: [3.73, 0.86, 0.62], d: [0.30, 1, 0.05], l: 1.05, r: 0.013, e: 0.80, tombe: 0.05, n: 1 }],
+  ombres: [{ o: [-0.9, 3.75, 1.5], d: [1, -0.22, 0.05], l: 2.3, r: 0.02, e: 1.25, tombe: 0.03, n: 1 }] });
 piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
 piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
@@ -48,3 +54,10 @@ piece('application-meridienne', { lieu: 'meridienne', oeil: 2.7, recul: 9, haut:
 piece('application-socle', { lieu: 'socle', oeil: 4.5, recul: 14, haut: 9.4, bord: 2.2, pas: 420, exposition: 1.14 });
 // la même pièce qu'à l'ouverture, le soir, retournée : la sphère à gauche, son globe allumé
 piece('application-soir', { lieu: 'observatoire', oeil: 1.45, recul: 7.5, haut: 4.9, bord: 2.3, pas: 420, defines: { NUIT: '1', SENS: '-1.' }, ...NUIT, fondu: [[80, 1], [100, 0]] });
+
+/* Les « photos » des faux sites montrés à l'écran (ecrans-services.mjs) : des poteries, à la taille d'un produit */
+const photo = (nom, defines, l, h, reste) => { piece(nom, { lieu: 'photo', oeil: 0.62, recul: 4.2, large: (1.9 * l) / 1500, haut: 1.2, bas: -0.17, exposition: 0.86, saturation: 1.12, defines, ...reste }); const t = TACHES[nom], d = t.camera.demi[0]; Object.assign(t, { largeur: l, hauteur: h, largeurs: [], vers: `scripts/rendu/sources/${nom}.webp` }); t.camera.demi[1] = (d * h) / l; t.camera.decalage = [0, reste?.vise ?? -0.04]; };
+photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, branches: [{ o: [0.30, 0.92, 0.42], d: [0.45, 1, 0.1], l: 0.62, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.29, 0.92, 0.42], d: [-0.35, 1, 0.2], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });
+photo('photo-vase', { SUJET: '1' }, 800, 1000, { vise: -0.06 });
+photo('photo-bol', { SUJET: '2' }, 800, 1000, { vise: -0.07 });
+photo('photo-pichet', { SUJET: '3' }, 800, 1000, { vise: -0.06 });
