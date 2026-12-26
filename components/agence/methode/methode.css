@@ -13,8 +13,10 @@
 .me-pages[data-deroule] .me-page__feuille { will-change: transform; }
 
 /* ---------- l'ouverture : le chemin ---------- */
-.li section.me-chemin { overflow: clip; background: #e4e3ee; min-height: calc(var(--li-image) * 0.84); padding: 0 var(--li-marge) clamp(48px, 9svh, 110px); }
+.li section.me-chemin { overflow: clip; background: #e4e3ee; min-height: calc(var(--li-image) * 0.76); padding: 0 var(--li-marge) clamp(48px, 9svh, 110px); }
 .me-chemin__texte { display: grid; align-content: center; gap: clamp(16px, 3.2svh, 38px); width: min(100%, 41vw); min-height: min(100svh, 66vw); padding: calc(var(--li-entete) + 2svh) 0 6svh; }
+.li .me-chemin h1 { width: min(100%, 43.5vw); font-size: clamp(40px, min(4.45vw, 9.8svh), 116px); }
+.me-colle { white-space: nowrap; }
 .me-chemin .li-texte { max-width: 34em; color: var(--li-nuit); }
 .li .me-reperes { display: flex; flex-wrap: wrap; gap: 6px clamp(18px, 1.9vw, 52px); font-size: clamp(16px, 0.5vw + 9px, 23px); font-weight: 650; }
 .me-chemin__suite { display: grid; gap: clamp(14px, 2.6svh, 32px); width: min(100%, 41vw); }
@@ -40,21 +42,34 @@
 
 /* ce que le client emporte, gravé dans l'architecture : la position vient de la caméra de l'image (lieux-taches.mjs) */
 @media (min-width: 1180px) {
-  .me-emporte, .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { position: absolute; left: calc(50% + var(--x) * var(--li-image)); bottom: calc(var(--y) * var(--li-image)); }
+  .me-emporte, .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { position: absolute; left: calc(50% + var(--x) * var(--li-image)); bottom: calc((var(--y) - var(--creux, 0)) * var(--li-image)); }
   .li .me-etape--montee .me-emporte { position: static; }
   .me-etape--montee .me-emporte > h3, .me-etape--montee .me-emporte li { translate: 0 50%; white-space: nowrap; }
-  .me-etape--montee .me-emporte > h3 { --x: 0.058; --y: 0.212; }
-  .me-etape--montee .me-emporte li:nth-child(1) { --x: 0.026; --y: 0.1858; }
-  .me-etape--montee .me-emporte li:nth-child(2) { --x: -0.012; --y: 0.1564; }
-  .me-etape--montee .me-emporte li:nth-child(3) { --x: -0.052; --y: 0.1234; }
-  .me-etape--rive .me-emporte { --x: 0.1; --y: 0.03; }
-  .me-etape--chantier .me-emporte, .me-etape--amphore .me-emporte { text-align: center; translate: -50% 50%; white-space: nowrap; }
-  .me-etape--chantier .me-emporte { --x: 0.263; --y: 0.0833; }
-  .me-etape--amphore .me-emporte { --x: 0.21; --y: 0.108; }
+  .me-etape--montee .me-emporte > h3 { --x: 0.056; --y: 0.1667; }
+  .me-etape--montee .me-emporte li:nth-child(1) { --x: 0.026; --y: 0.1425; }
+  .me-etape--montee .me-emporte li:nth-child(2) { --x: -0.007; --y: 0.1155; }
+  .me-etape--montee .me-emporte li:nth-child(3) { --x: -0.044; --y: 0.0853; }
+  .me-etape--rive .me-emporte { --x: 0.0605; --y: 0.107; width: calc(var(--li-image) * 0.19); translate: -50% 50%; text-align: center; color: #0b0f2c; }
+  .me-etape--chantier .me-emporte, .me-etape--amphore .me-emporte { text-align: center; translate: -50% 50%; }
+  .li .me-emporte h3 { margin-bottom: 0.3em; }
+  :is(.me-etape--chantier, .me-etape--amphore) .me-emporte :is(h3, li) { white-space: nowrap; }
+  .me-etape--chantier .me-emporte { --x: 0.2321; --y: 0.0788; }
+  .me-etape--amphore .me-emporte { --x: 0.2097; --y: 0.0781; }
+}
+/* écran très large : l'image descend un peu, pour que le haut du décor reste sous l'en-tête ; les textes gravés la suivent */
+@media (min-aspect-ratio: 5/2) {
+  .me-etape--montee, .me-etape--rive, .me-porte { --creux: 0.032; }
+  .me-etape--amphore { --creux: 0.024; }
+  .me-etape--chantier { --creux: 0.014; }
+  .me-etape .li-fond--bas { bottom: calc(var(--creux) * var(--li-image) * -1); }
 }
 
 /* ---------- la porte ---------- */
-.li section.me-porte { overflow: clip; display: grid; align-items: center; min-height: 100svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 8svh; background: #0b0f2c; }
+.li section.me-porte { overflow: clip; display: grid; align-items: center; min-height: 130svh; padding: calc(var(--li-entete) + 3svh) var(--li-marge) 8svh; background: #0b0f2c; }
+/* la lumière de la porte gagne tout le sol, puis la brume claire du pied : on sort par là */
+.li section.me-porte { padding-bottom: 38svh; }
+.me-porte .li-fond--bas { bottom: calc(30svh - var(--creux, 0) * var(--li-image)); }
+.me-porte::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 46svh; background: linear-gradient(rgba(236, 190, 226, 0), #ecc6e2 52%, var(--li-perle)); }
 .me-porte__texte { width: min(100%, 41vw); }
 .me-porte__texte > .li-texte { margin: clamp(14px, 2.8svh, 34px) 0 clamp(20px, 4svh, 48px); max-width: 33em; }
 .me-porte li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); align-items: baseline; gap: 4px 24px; padding: clamp(11px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }

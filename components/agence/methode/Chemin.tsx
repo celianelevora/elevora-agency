@@ -26,8 +26,9 @@ export default function Chemin() {
       </Revele>
       <Revele className="me-chemin__suite">
         <h2 data-revele="lignes">
-          <Mots texte="Chaque étape a un" /> <span className="li-accent"><Mots texte="objectif" /></span>
-          <Mots texte=", une durée et un livrable." />
+          <Mots texte="Chaque étape a un" />{' '}
+          <span className="me-colle"><span className="li-accent"><Mots texte="objectif" /></span><Mots texte="," /></span>{' '}
+          <Mots texte="une durée et un livrable." />
         </h2>
         <p className="li-texte" data-revele="monte">
           Pas de jargon, pas de zone floue. À la fin de chaque étape, vous savez exactement ce que vous avez en main et ce qui
