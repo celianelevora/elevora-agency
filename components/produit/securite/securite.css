@@ -177,9 +177,10 @@
 .fc { margin-top: clamp(28px, 3.4vw, 52px); }
 .fc__barre { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; }
 .fc__barre span { display: flex; align-items: center; min-height: 84px; padding: 14px 26px; font-weight: 600; font-size: 17px; line-height: 1.35; }
-.fc__barre span:first-child { border-radius: 42px 14px 14px 42px; color: #fff; background: linear-gradient(135deg, #2f6bc4, #1b4f8a); }
-/* pleine jusqu'au bout : la fin se voit sur le fond clair ; blanc sur framboise, 5,5:1 au moins */
-.fc__barre span:last-child { border-radius: 14px 42px 42px 14px; color: #fff; background: linear-gradient(135deg, #a8447a, #86305d); }
+/* 26/12/2026, Célian : du foncé vers le clair, comme le temps qui passe. Le texte blanc reste sur la partie foncée (7:1 au moins),
+   et un liseré rose tient le bord : la barre se voit jusqu'au jour 90, même là où elle est claire. */
+.fc__barre span:first-child { border-radius: 42px 14px 14px 42px; color: #fff; background: linear-gradient(90deg, #12396b, #1b4f8a 45%, #2f6fd0); }
+.fc__barre span:last-child { --lu: 310px; border-radius: 14px 42px 42px 14px; color: #fff; border: 1.5px solid transparent; background: linear-gradient(90deg, #781543, #a3215d var(--lu), #d5649a max(var(--lu) + 40px, 60%), #f1abc9 max(var(--lu) + 80px, 82%), #fce0eb) padding-box, linear-gradient(90deg, #781543, #a3215d var(--lu), #bd5587 max(var(--lu) + 40px, 60%)) border-box; }
 .fc ol { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; }
 .fc li { font-size: 16px; line-height: 1.5; color: #414a62; }
 .fc li b { display: block; font: 500 clamp(26px, 2.4vw, 38px)/1.2 var(--serif); color: var(--cl-encre); }
@@ -236,6 +237,7 @@
   .sv__jours { gap: 4px; }
   .sv i { border-radius: 4px; }
   .fc__barre span { padding: 12px 14px; font-size: 13.5px; }
+  .fc__barre span:last-child { --lu: 128px; padding-right: 84px; }
   .fc li { font-size: 14.5px; padding-right: 10px; }
   .fc li:last-child { padding-right: 0; }
 }
