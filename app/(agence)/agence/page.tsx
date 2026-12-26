@@ -258,7 +258,7 @@ export default function AgencePage() {
 
       {/* 7. L'orangerie */}
       <section className="li-piece eq-piece eq-hebergement">
-        <Fond {...image('orangerie', 1668)} />
+        <Fond {...image('orangerie', 1689)} />
         <Revele>
           <h2 data-revele="lignes">
             <Mots texte="Vos sites tournent sur des datacenters " />

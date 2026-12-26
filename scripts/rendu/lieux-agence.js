@@ -130,7 +130,7 @@ vec2 scene(vec3 p){
   { vec3 q=p-vec3(-3.58,.43,Z); q.xz=tourne(.30)*q.xz; float b=boite(q,vec3(.50,.40,.42)); if(b<.2) b+=brut(q*1.4+3.,.085); r=mini(r,vec2(b*.62,1.)); }
   { vec3 q=p-vec3(-.82,0.,Z); q.xz=tourne(-.22)*q.xz; float b=boite(q-vec3(0.,.33,0.),vec3(.41,.33,.39)); if(b<.2) b+=brut(q*1.4+8.,.065); float f=fut(q,.315,1.18); float t=doux2(b,f,.09); // au sommet, il reste un peu de pierre brute
     float h=boite(q-vec3(.04,1.20,0.),vec3(.30,.10,.30)); if(h<.2) h+=brut(q*1.9+1.,.075); t=doux2(t,h,.05); r=mini(r,vec2(t*.62,1.)); }
-  { vec3 q=p-vec3(2.34,0.,Z); float l=length(q.xz); float d=boite(q-vec3(0.,.055,0.),vec3(.40,.055,.40))-.006; d=min(d,max(l-.26,max(.10-q.y,q.y-.30))); d=min(d,max(l-.21,abs(q.y-1.325)-.03)); // le noyau : aucun jour entre la base et le fût d=min(d,length(vec2(l-.315,q.y-.165))-.055); d=min(d,length(vec2(l-.285,q.y-.255))-.030); d=min(d,fut(q-vec3(0.,.27,0.),.272,1.05));
+  { vec3 q=p-vec3(2.34,0.,Z); float l=length(q.xz); float d=boite(q-vec3(0.,.055,0.),vec3(.40,.055,.40))-.006; d=min(d,max(l-.30,max(.16-q.y,q.y-.262))); d=min(d,max(l-.26,max(.10-q.y,q.y-.30))); d=min(d,max(l-.21,abs(q.y-1.325)-.03)); /* un noyau : aucun jour entre la base et le fût */ d=min(d,length(vec2(l-.315,q.y-.165))-.055); d=min(d,length(vec2(l-.285,q.y-.255))-.030); d=min(d,fut(q-vec3(0.,.27,0.),.272,1.05));
     d=min(d,length(vec2(l-.236,q.y-1.325))-.016); d=min(d,max(l-mix(.236,.350,smoothstep(1.33,1.44,q.y)),max(1.33-q.y,q.y-1.44))*.75); d=min(d,boite(q-vec3(0.,1.485,0.),vec3(.365,.038,.365))-.006); r=mini(r,vec2(d,1.)); }
   { float e=1e3; vec3 q=p-vec3(-1.54,.02,Z+.42); e=min(e,boite(q,vec3(.06,.03,.05))+brut(p*3.,.02)); q=p-vec3(-.10,.02,Z+.50); e=min(e,boite(q,vec3(.05,.03,.04))+brut(p*3.,.02)); q=p-vec3(-.24,.01,Z+.72); e=min(e,boite(q,vec3(.03,.02,.03))+brut(p*3.,.015)); r=mini(r,vec2(e*.7,1.)); } // les éclats
   return r; }
@@ -171,11 +171,14 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 /* ---------- Agence, « Trois valeurs non négociables » : le fil à plomb, sous l'oculus ----------
    Une rotonde de nuit. Un seul rai de lumière tombe par l'ouverture ronde du dôme sur un fil à plomb : la verticale ne se discute pas. */
 L.plomb = SALLE + `
-const vec3 SOLEIL=normalize(vec3(.04,.92,.35)); const float LARGEUR=.012; const vec3 ECLAT=vec3(5.8,4.2,3.6)*FORCE, ECLAT_AIR=vec3(3.1,2.3,2.5)*FORCE;
+const vec3 SOLEIL=normalize(vec3(.04,.92,.35)); const float LARGEUR=.012; const vec3 ECLAT=vec3(5.8,4.2,3.6)*FORCE, ECLAT_AIR=vec3(0.), RAI=vec3(2.6,1.95,2.15)*FORCE;
 float BRUME(vec3 p){ return .030; } float brumeur(vec3 q){ return .65+.7*bruit(q*vec3(.9,.5,.9)+3.); }
 const vec3 F=vec3(-.68,0.,2.2); const float PLAF=6.;
 vec3 ciel(vec3 o, vec3 d){ return mix(vec3(.052,.066,.175),vec3(.125,.070,.150),.5+.5*d.x)*(1.0+1.2*max(d.y,0.)); }
-vec3 air(vec3 o, vec3 d, float t){ return vec3(.016,.022,.062); }
+/* le rai : la poussière éclairée, additionnée le long du regard. Aucun tirage au sort, donc aucun grain */
+vec3 air(vec3 o, vec3 d, float t){ const int N=110; float pas=t/float(N), depart=fract(sin(dot(d.xy,vec2(1271.1,3117.7)))*43758.5453), somme=0.;
+  for(int i=0;i<N;i++){ float s=(float(i)+depart)*pas; vec3 q=o+d*s; vec2 h=q.xz-(F.xz+SOLEIL.xz/SOLEIL.y*q.y); float dans=(1.-smoothstep(.16,.44,length(h)))*step(q.y,PLAF); if(dans>0.) somme+=dans*brumeur(q)*exp(-s*.030); }
+  return vec3(.016,.022,.062)+RAI*somme*pas*.030/max(1.-exp(-t*.030),.01); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ return SOLEIL; }
 float colonnette(vec3 q, float R){ float l=length(q.xz); if(l>R+.45) return l-R-.3; float d=max(cannele(q.xz,mix(R,R*.86,clamp(q.y/4.,0.,1.)),20.,.022),abs(q.y-2.2)-2.05); d=min(d,boite(q-vec3(0.,.05,0.),vec3(R+.09,.05,R+.09))-.006); d=min(d,length(vec2(l-R-.02,q.y-.15))-.05); return d*.9; }
 float goutte(vec3 q){ float l=length(q.xz); float y=q.y; float R=y<0.?.118*pow(clamp(1.+y/.34,0.,1.),.72):.118*sqrt(max(1.-y*y/.0225,0.)); float d=(l-R)*.62; d=max(d,max(-y-.345,y-.15)); d=min(d,max(l-.034,abs(y-.155)-.030)-.004); d=min(d,max(l-.052,abs(y-.128)-.008)-.004); return min(d,max(l-.105,abs(y-.035)-.006)-.010); }
@@ -184,13 +187,13 @@ vec2 scene(vec3 p){
   { float c=length(p.xz-vec2(-.86,.2)); r=mini(r,vec2(p.z>3.4?max((6.4-c)*.9,.4):(6.4-c)*.9,3.)); if(p.z<3.4) r=mini(r,vec2(max(6.32-c,p.y-.30)-.012,3.)); }
   { vec3 o=q+SOLEIL*0.; vec2 h=p.xz-(F.xz+SOLEIL.xz/SOLEIL.y*PLAF); float t=max(abs(p.y-PLAF)-.12,.35-length(h)); r=mini(r,vec2(t,3.)); } // le dôme n'est jamais vu : il ne fait que percer la lumière
   { float m=max(abs(l-.98)-.13,abs(p.y-.045)-.045)-.014; m=min(m,length(vec2(l-.98,p.y-.10))-.035); r=mini(r,vec2(m,6.)); if(l<.86) r=mini(r,vec2(max(p.y-.055,l-.90),7.)); } // la margelle ronde et son eau
-  { vec3 k=q-vec3(0.,.70,0.); r=mini(r,vec2(goutte(k),10.)); r=mini(r,vec2(max(l-.0065,.86-p.y),11.)); }
+  { vec3 k=q-vec3(0.,.70,0.); r=mini(r,vec2(goutte(k),10.)); r=mini(r,vec2(max(l-.0095,.86-p.y),11.)); }
   r=mini(r,vec2(colonnette(vec3(abs(p.x)-2.99,p.y,p.z-2.0),.19),8.)); // deux colonnes aux bords
   r=mini(r,vec2(colonnette(vec3(abs(p.x+1.36)-.80,p.y,p.z+4.2),.20),8.)); // deux au fond, de part et d'autre du fil
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; const vec3 NUITE=vec3(.115,.135,.262);
   if(m>10.5) return vec3(.80,.66,.46);
-  if(m>7.5&&m<8.5){ brillant=.06; rug=.10; return marbre(p*1.3+vec3(3.,1.,2.),.7)*mix(NUITE*3.1,vec3(.34,.27,.42),.45); }
+  if(m>7.5&&m<8.5){ brillant=.06; rug=.10; return marbre(p*1.3+vec3(3.,1.,2.),.7)*vec3(.62,.54,.78); }
   if(m>9.5){ brillant=.46; rug=.07; return vec3(.80,.53,.20); }
   if(m>6.5){ brillant=.30; vec2 q=p.xz-F.xz; float l=length(q); float o=.05*sin(l*46.)*exp(-l*4.2); n=normalize(vec3(q.x/max(l,.01)*o,1.,q.y/max(l,.01)*o)); return vec3(.030,.042,.11); }
   if(m>5.5) return marbre(p*1.2,.9)*mix(NUITE*1.7,vec3(.42,.40,.48),step(length(p.xz-F.xz),1.3));

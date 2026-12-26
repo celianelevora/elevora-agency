@@ -14,15 +14,15 @@ const require = createRequire(process.env.RENDU_MODULES || import.meta.url), sha
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 /* une vue de face, l'objectif décentré : les verticales restent droites. haut et bas : le cadre, en tangentes depuis l'oeil */
-const face = (lieu, { oeil = [0, 1.5, 6], demi = 0.6, haut = 0.32, bas = -0.36, dx = 0, ...reste }) => ({ lieu, exposition: 1.25, saturation: 1.05, debruit: 0.35, largeur: 2752, hauteur: Math.round((2752 * (haut - bas)) / (2 * demi)), echantillons: 100,
+const face = (lieu, { oeil = [0, 1.5, 6], demi = 0.6, haut = 0.32, bas = -0.36, dx = 0, ...reste }) => ({ lieu, exposition: 1.25, saturation: 1.05, debruit: 0.35, largeur: 2752, hauteur: Math.round((2752 * (haut - bas)) / (2 * demi)), echantillons: 64,
   camera: { pos: oeil, lentille: [0, 6], demi: [demi, (haut - bas) / 2], decalage: [dx, (haut + bas) / 2] }, vers: `public/agence/lieux/${reste.nom}.webp`, largeurs: [1600], ...reste });
 const T = {};
 T['agence-atelier'] = face('atelier', { nom: 'agence-atelier', oeil: [0, 1.52, 6.0], demi: 0.60, haut: 0.32, bas: -0.36, exposition: 1.32, saturation: 1.12 });
 T['agence-carriere'] = face('carriere', { nom: 'agence-carriere', oeil: [0, 1.75, 14], demi: 0.60, haut: 0.42, bas: -0.24, exposition: 1.12, saturation: 1.12 });
 T['agence-machine'] = face('machine', { nom: 'agence-machine', oeil: [0, 0, 6], demi: 0.66, haut: 0.36, bas: -0.38, exposition: 1.7 });
-T['agence-temps'] = face('temps', { nom: 'agence-temps', oeil: [0, 1.62, 8.05], demi: 0.90, haut: 0.50, bas: -0.38, exposition: 1.16, saturation: 1.1, echantillons: 140, debruit: 0.28 });
+T['agence-temps'] = face('temps', { nom: 'agence-temps', oeil: [0, 1.62, 8.05], demi: 0.90, haut: 0.50, bas: -0.38, exposition: 1.16, saturation: 1.1, echantillons: 72, debruit: 0.28 });
 T['agence-cloitre'] = face('cloitre', { nom: 'agence-cloitre', oeil: [0, 1.65, 7.4], demi: 0.68, haut: 0.42, bas: -0.34, exposition: 1.45, saturation: 1.1 });
-T['agence-plomb'] = face('plomb', { nom: 'agence-plomb', oeil: [0, 1.25, 7.2], demi: 0.60, haut: 0.36, bas: -0.30, exposition: 1.7, debruit: 0.55, echantillons: 280 });
+T['agence-plomb'] = face('plomb', { nom: 'agence-plomb', oeil: [0, 1.25, 7.2], demi: 0.60, haut: 0.36, bas: -0.30, exposition: 1.7, debruit: 0.5, echantillons: 72 });
 const ARBRE = { x: 2.92, y: 0.42, z: 1.15 };
 const jeune = [[-0.10, 1, 0.05, 1.45], [-0.55, 0.95, 0.20, 1.15], [0.45, 1, 0.10, 1.15], [-0.25, 1, -0.30, 1.25], [0.20, 1, 0.35, 1.05], [-0.80, 0.75, 0.05, 0.85], [0.75, 0.80, -0.10, 0.85]];
 T['agence-orangerie'] = face('orangerie', { nom: 'agence-orangerie', oeil: [0, 1.55, 6.4], demi: 0.66, haut: 0.45, bas: -0.36, exposition: 1.45, saturation: 1.12, defines: { FEUILLE: '.95', VOILE: '1' },
