@@ -164,7 +164,11 @@ void main(){
     if(stop) break;
     rebonds++; if(rebonds>=REBONDS) break;
     reprise=p+n*(dot(dir,n)>0.?.004:-.004); suite=dir;
-    vec3 force=ECLAT; portee=1e9; vec3 l=soleil(p,n,force); l=disque(l,l==SOLEIL?LARGEUR:.006); float nl=dot(n,l);
+    vec3 force=ECLAT; portee=1e9; vec3 l=soleil(p,n,force);
+#ifdef OMBRE
+    if(rebonds==1) force=vec3(0.); // à l'ombre : le soleil manque au point vu, sa lumière renvoyée par le décor reste
+#endif
+    l=disque(l,l==SOLEIL?LARGEUR:.006); float nl=dot(n,l);
     // une chance sur deux, on regarde si le soleil traverse l'air devant nous ; sinon, s'il touche la pierre
     if(e==0&&rnd()<.5){ float s=rnd()*dist; vec3 q=uCam+d*s; l=disque(SOLEIL,LARGEUR); direct=2.*ECLAT_AIR*exp(-s*BRUME(q))*BRUME(q)*dist*brumeur(q); o=q; d=l; etat=1; if(!miroir&&nl>0.) col+=vec3(0); }
     else if(!miroir&&nl>0.){ direct=(e==0?2.:1.)*flux*nl*force; o=p+n*.004; d=l; etat=2; }

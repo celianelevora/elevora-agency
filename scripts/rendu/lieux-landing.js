@@ -174,7 +174,7 @@ vec2 scene(vec3 p){ ${NU}
 
 /* ---------- 7. Les visites entrent, des clients sortent ----------
    Le jour. L'ordinateur donne les chiffres en clair ; un entonnoir de laiton reçoit des billes blanches, des billes framboise en sortent. */
-L.entonnoir = TETE + JOUR({ s: '-.40,.54,.74' }) + COMMUN + PAGE + FENETRE('-2.45', '1.36', '1.80', '1.58').replace('return SOLEIL', '\n#ifdef BILLE\nforce=ECLAT;\n#endif\n#ifdef OMBRE\nforce=vec3(0.);\n#endif\nreturn SOLEIL') + `
+L.entonnoir = TETE + JOUR({ s: '-.40,.54,.74' }) + COMMUN + PAGE + FENETRE('-2.45', '1.36', '1.80', '1.58').replace('return SOLEIL', '\n#ifdef BILLE\nforce=ECLAT;\n#endif\nreturn SOLEIL') + `
 // SANSBILLES : le décor sans les billes framboise, qui tombent dans la page (billes.mjs) ; BILLE : l'une d'elles, seule en l'air
 void bille(inout vec2 r, vec3 q, float R, float k){ float d=length(q)-R; if(d<r.x){ if(k<0.) r=vec2(d,37.); else { r=vec2(d,30.); gT=k; } } }
 vec2 scene(vec3 p){ ${NU}
