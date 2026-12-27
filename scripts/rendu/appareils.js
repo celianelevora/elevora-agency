@@ -9,7 +9,7 @@
  * voulue en mètres ; coin et taille : la place du contenu dans la planche (ecrans-appareils.mjs).
  *   telephone 71,5 x 148 x 7,8 mm, contenu 390 x 844      hauteur = 2,080 l
  *   tablette  178 x 248 x 6,5 mm,  contenu 820 x 1180     hauteur = 1,392 l
- *   moniteur  612 x 390 mm,        contenu 1440 x 900     hauteur = 0,797 l, pied compris
+ *   moniteur  612 x 390 mm,        contenu 1440 x 900     hauteur = 0,797 l, pied compris ; moniteurH : réglable, bas = où commence la dalle
  *   terminal  80 x 176 x 22 mm,    contenu 480 x 780      hauteur = 2,200 l, sans le ticket
  * Matières : 26 métal satiné (gQ), 27 verre noir, 28 touches (gT), 29 plastique sombre, 40 l'écran allumé. S'ajoute après ATELIER.
  */
@@ -30,11 +30,12 @@ void tablette(inout vec2 r, vec3 q, float l, vec2 coin, vec2 taille){ q/=l; cons
   ardoise_(r,v,l,B,.0185,.070,.044,coin,taille,.007);
   vec3 w=vec3(abs(v.x-.36)-.030,v.y-B.y-.001,v.z); metal(r,(length(max(vec3(w.x,abs(w.y)-.002,abs(w.z)-.003),0.))-.003)*l,vec3(9.)); }
 // l'ordinateur : une dalle fine, une nuque et un pied d'aluminium
-void moniteur(inout vec2 r, vec3 q, float l, vec2 coin, vec2 taille){ q/=l; const vec2 B=vec2(.5,.3185); float g=boite(q-vec3(0.,.40,-.01),vec3(.5,.41,.14)); if(g>.10){ if((g-.03)*l<r.x) r=vec2((g-.03)*l,26.); return; }
-  vec3 v=q-vec3(0.,.160+B.y,0.);
+void moniteurH(inout vec2 r, vec3 q, float l, float bas, vec2 coin, vec2 taille){ q/=l; const vec2 B=vec2(.5,.3185); float g=boite(q-vec3(0.,.40,-.01),vec3(.5,.41,.14)); if(g>.10){ if((g-.03)*l<r.x) r=vec2((g-.03)*l,26.); return; }
+  vec3 v=q-vec3(0.,bas+B.y,0.);
   metal(r,corps(v,B,.0095,.0165,.0040)*l,v); verre(r,corps(v-vec3(0.,0.,.0080),B-.0022,.0030,.0145,.0015)*l,v.xy,vec2(.4840,.3025),.0040,coin,taille);
   metal(r,corps(q-vec3(0.,.180,-.0300),vec2(.105,.180),.0062,.012,.0022)*l,vec3(9.)); // la nuque
   metal(r,corps((q-vec3(0.,.0062,.0180)).xzy,vec2(.150,.112),.0062,.016,.0024)*l,vec3(9.)); }
+void moniteur(inout vec2 r, vec3 q, float l, vec2 coin, vec2 taille){ moniteurH(r,q,l,.160,coin,taille); }
 // le terminal de paiement : un écran, trois touches (annuler, corriger, valider), le ticket qui sort ; coin et taille : son écran, puis le ticket
 void terminalPaiement(inout vec2 r, vec3 q, float l, vec2 coin, vec2 taille, vec2 cT, vec2 tT){ q/=l; const vec2 B=vec2(.5,1.055); float g=boite(q-vec3(0.,1.25,0.),vec3(.58,1.30,.30)); if(g>.12){ if((g-.03)*l<r.x) r=vec2((g-.03)*l,29.); return; }
   vec3 v=q-vec3(0.,.09+B.y,0.); float c=corps(v,B,.115,.115,.045); c=max(c,-boite(v-vec3(0.,1.05,-.02),vec3(.36,.06,.020))); vec3 d=q-vec3(0.,.055,-.01); c=min(c,corps(d.xzy,vec2(.44,.235),.055,.09,.030)); if(c*l<r.x) r=vec2(c*l,29.);

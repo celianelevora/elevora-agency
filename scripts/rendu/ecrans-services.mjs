@@ -4,13 +4,14 @@
  * des modèles, ni client ni produit réel. Le site doit tourner : ses polices viennent de lui.
  *   PLAYWRIGHT_CORE=... node scripts/rendu/ecrans-services.mjs [http://localhost:3049/contact] [planche,planche]
  * Écrit scripts/rendu/sources/ecrans-vitrine.webp et ecrans-boutique.webp (des planches : la place de chaque écran est notée ici) ;
- * ce que montrent les appareils (retours du 27/12/2026) est dans ecrans-appareils.mjs.
+ * ce que montrent les appareils (retours du 27/12/2026) est dans ecrans-appareils.mjs et ecrans-suite.mjs.
  */
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { planches as appareils } from './ecrans-appareils.mjs';
+import { planches as suite } from './ecrans-suite.mjs';
 const ici = path.dirname(fileURLToPath(import.meta.url)), S = path.join(ici, 'sources'), require = createRequire(import.meta.url), sharp = require('sharp');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const img = (n) => `data:image/webp;base64,${fs.readFileSync(path.join(S, n + '.webp')).toString('base64')}`;
@@ -72,7 +73,7 @@ const planches = {
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const page = await nav.newPage({ viewport: { width: 4096, height: 2048 } }); await page.goto(process.argv[2] ?? 'http://localhost:3049/contact', { waitUntil: 'load', timeout: 120000 }); await page.waitForTimeout(5000);
-  for (const [nom, html] of Object.entries({ ...planches, ...appareils(P) }).filter(([n]) => !process.argv[3] || process.argv[3].split(',').includes(n))) {
+  for (const [nom, html] of Object.entries({ ...planches, 'ecrans-appareils': appareils(P)['ecrans-appareils'], ...suite(P) }).filter(([n]) => !process.argv[3] || process.argv[3].split(',').includes(n))) {
     await page.evaluate((h) => { document.querySelectorAll('nextjs-portal').forEach((x) => x.remove()); document.body.innerHTML = h; scrollTo(0, 0); }, style + `<div class="pl">${html}</div>`); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
     const f = path.join(S, nom + '.webp'); await sharp(await page.screenshot({ clip: { x: 0, y: 0, width: 4096, height: 2048 } })).webp({ quality: 92 }).toFile(f); console.log(nom, Math.round(fs.statSync(f).size / 1024) + ' Ko');
   }
