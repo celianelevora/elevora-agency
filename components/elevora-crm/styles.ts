@@ -138,7 +138,7 @@ export const ECRM_CSS = `
 .ecrm-card.is-muted .ecrm-price__ttc { color: var(--ink-soft); }
 .ecrm-card--quote { background: var(--night-tint); }
 .ecrm-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 34px; }
-.ecrm-card__title { font-family: var(--serif); font-weight: 500; font-size: clamp(26px,2.4vw,32px); letter-spacing: -0.01em; line-height: 1.1; color: var(--ink); margin: 0; }
+.ecrm-card__title { font-family: var(--sans); font-weight: 600; font-size: clamp(21px,1.9vw,26px); letter-spacing: -0.01em; line-height: 1.1; color: var(--ink); margin: 0; }
 /* Ancre du badge : à cheval sur le bord haut de la carte, pour ne jamais gêner le titre. */
 .ecrm-card__anchor { position: absolute; top: -15px; right: clamp(18px,2vw,26px); width: 118px; height: 30px; pointer-events: none; }
 .ecrm-badge { display: inline-flex; align-items: center; justify-content: center; width: 118px; height: 30px; border-radius: 999px;

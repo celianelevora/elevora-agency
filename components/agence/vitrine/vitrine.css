@@ -31,7 +31,7 @@
 .vi-mentions { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2vw, 56px); margin-top: clamp(20px, 4svh, 54px); }
 .vi-complement a { display: inline-block; }
 .li .vi-complement { margin-top: clamp(6px, 1.4svh, 18px); }
-.vi-mot { font-family: var(--li-serif); font-style: italic; font-weight: 300; font-size: clamp(22px, min(1.6vw, 3.6svh), 40px); line-height: 1.2; }
+.vi-mot { font-weight: 600; font-size: clamp(17px, min(1.22vw, 2.8svh), 30px); line-height: 1.3; }
 .vi-colonnes { display: grid; gap: clamp(26px, 4svh, 38px); margin-top: clamp(24px, 3svh, 40px); }
 .li .vi-colonnes h3 { margin-top: 0.2em; font-family: var(--li-sans); font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.35; }
 .vi-colonnes .li-texte { margin-top: 0.3em; line-height: 1.45; }
@@ -39,7 +39,7 @@
 /* les quatre exigences : deux par deux, dans l'ordre des cases du meuble */
 .vi-outils ul { display: grid; gap: clamp(12px, 2svh, 34px) clamp(24px, 2.2vw, 60px); margin-top: clamp(12px, 2.1svh, 36px); }
 .vi-outils li { display: flex; flex-direction: column; padding-top: clamp(7px, 1.1svh, 20px); border-top: 1px solid var(--li-trait); }
-.vi-outils .vi-mot { order: -1; font-size: clamp(17px, 1.25vw, 30px); }
+.vi-outils .vi-mot { order: -1; font-size: clamp(14px, 0.96vw, 23px); }
 .vi-outils li .li-texte { margin-top: 0.3em; line-height: 1.45; }
 
 /* les deux garanties : une ligne de devis, un calendrier. Papier blanc posé sur le mur, ni verre ni givre */
@@ -63,7 +63,7 @@
 .vi-details li { padding: clamp(5px, 0.8svh, 10px) 0; border-top: 1px solid var(--li-trait); line-height: 1.4; }
 /* les questions : la question est un titre, l'air passe entre les paires ; sa réponse est un texte courant, plus bas d'un ton */
 .vi-questions ul { display: grid; gap: clamp(26px, 4.2svh, 60px) clamp(28px, 2.6vw, 72px); margin-top: clamp(24px, 4.4svh, 64px); }
-.li .vi-questions h3 { font-weight: 500; font-size: clamp(23px, min(1.8vw, 4.1svh), 46px); line-height: 1.2; }
+.li .vi-questions h3 { font-size: clamp(18px, min(1.36vw, 3.1svh), 35px); line-height: 1.28; }
 .vi-questions li .li-texte { margin-top: clamp(8px, 1.3svh, 16px); line-height: 1.5; }
 .li .vi-grand { font-size: clamp(38px, min(4vw, 9svh), 104px); line-height: 1.08; }
 .vi-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(12px, 2svh, 26px); }

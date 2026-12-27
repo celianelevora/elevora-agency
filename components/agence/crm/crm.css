@@ -9,7 +9,7 @@
   --cr-corps: clamp(44px, min(4.2vw, 9.6svh), 120px); /* les grands titres : le même corps que la façade */
   --cr-haut: calc(var(--li-entete) + 4.6svh); /* où ils commencent : sous l'en-tête, avec de l'air */
 }
-.li .cr-sous { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+.li .cr-sous { font-size: clamp(18px, 1.25vw, 31px); line-height: 1.3; }
 .cr-sous + .li-texte { margin-top: clamp(4px, 0.8svh, 10px); }
 @media (min-width: 1180px) {
   .li .cr-titre { font-size: var(--cr-corps); line-height: 1.06; }
@@ -24,7 +24,7 @@
 .cr-facade h2 + .li-texte { margin-top: clamp(14px, 2.6svh, 32px); max-width: 34em; }
 .cr-facade ul { margin-top: clamp(22px, 4.4svh, 54px); }
 .cr-facade li { display: grid; grid-template-columns: clamp(196px, 14.4vw, 400px) minmax(0, 1fr); align-items: baseline; gap: 4px clamp(20px, 2vw, 56px); padding: clamp(13px, 2.1svh, 26px) 0; border-top: 1px solid var(--li-trait); }
-.cr-facade h3 { font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+.cr-facade h3 { font-size: clamp(18px, 1.25vw, 31px); line-height: 1.3; }
 
 @media (min-width: 1180px) {
   /* le sol commence aux trois quarts de l'écran ; la nuit gagne la gauche du mur : ni arc ni joint de pierre derrière un mot */
@@ -51,7 +51,7 @@
 /* le bas de la salle : un mur plus bleu, le sol, l'écran posé dessus et son texte à côté */
 .cr-etabli { position: relative; isolation: isolate; overflow: clip; margin-top: clamp(40px, 7svh, 70px); padding: clamp(40px, 7svh, 70px) var(--li-marge) 13vw; background: #c4c3d3; }
 .cr-etabli__texte { display: grid; gap: 30px; }
-.li .cr-etabli__mots h3 { font-size: clamp(34px, min(3.2vw, 7.1svh), 84px); line-height: 1.1; }
+.li .cr-etabli__mots h3 { font-family: var(--li-serif); font-weight: 300; font-size: clamp(34px, min(3.2vw, 7.1svh), 84px); line-height: 1.1; }
 .cr-etabli__mots .li-texte { margin-top: clamp(12px, 2.4svh, 28px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); color: var(--li-nuit); }
 .li .cr-etabli__legende { margin-top: clamp(14px, 2.8svh, 34px); padding-top: clamp(12px, 2.2svh, 26px); border-top: 1px solid rgba(26, 26, 46, 0.3); font-size: clamp(14px, 0.35vw + 9px, 19px); line-height: 1.55; font-weight: 500; color: var(--li-nuit); text-wrap: pretty; }
 /* l'écran touche le sol : une ombre serrée au pied, puis son reflet dans le marbre poli */
@@ -107,13 +107,13 @@
 /* ---------- les deux portes, à gauche ; la comparaison sur le mur nu, à droite ---------- */
 .li section.cr-portes { overflow: clip; padding: 0 var(--li-marge) var(--li-air); background: #cec8cc; }
 .cr-portes table { width: 100%; border-collapse: collapse; text-align: left; }
-.cr-portes thead th { font-family: var(--li-serif); font-weight: 400; font-size: clamp(21px, 1.6vw, 40px); line-height: 1.25; color: var(--li-nuit); }
+.cr-portes thead th { font-weight: 600; font-size: clamp(18px, 1.25vw, 31px); line-height: 1.3; color: var(--li-nuit); }
 .cr-portes tbody th { font-size: clamp(15px, 0.45vw + 8.6px, 22px); line-height: 1.45; font-weight: 500; color: var(--li-encre); }
 .cr-portes tbody td { font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.45; font-weight: 500; color: var(--li-nuit); text-wrap: pretty; }
 .cr-portes tbody td:last-child { font-weight: 600; }
 .cr-portes .crm-xlink { padding: 0; }
 .cr-portes .crm-xlink__inner { display: block; padding: 0; border: 0; }
-.cr-portes .crm-xlink__text { font-family: var(--li-serif); font-weight: 400; font-size: clamp(21px, 1.6vw, 40px); line-height: 1.25; text-wrap: balance; }
+.cr-portes .crm-xlink__text { font-family: var(--li-sans); font-weight: 600; font-size: clamp(18px, 1.25vw, 31px); line-height: 1.3; text-wrap: balance; }
 .cr-portes .crm-xlink__text + p { margin-top: clamp(6px, 1.2svh, 14px); }
 .cr-portes .sv-lien { font-weight: 600; font-size: clamp(16px, 0.5vw + 9px, 23px); color: #123a6b; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 @media (min-width: 1180px) {
@@ -135,7 +135,7 @@
   .cr-portes h2 { margin: clamp(30px, 4.4svh, 48px) 0 clamp(12px, 2.4svh, 24px); }
   .cr-portes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cr-portes tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; padding: 18px 0; border-top: 1px solid var(--li-trait); }
-  .cr-portes tbody th { grid-column: 1 / -1; font-family: var(--li-serif); font-weight: 400; font-size: 21px; line-height: 1.25; color: var(--li-nuit); }
+  .cr-portes tbody th { grid-column: 1 / -1; font-weight: 600; font-size: 18px; line-height: 1.3; color: var(--li-nuit); }
   .cr-portes tbody td::before { content: attr(data-colonne); display: block; margin-bottom: 2px; font-size: 14px; font-weight: 500; color: var(--li-encre); }
   .cr-portes .crm-xlink { margin-top: clamp(28px, 5svh, 48px); }
 }
@@ -220,7 +220,7 @@
 .li section.cr-prix { overflow: clip; padding: var(--li-air) var(--li-marge) 0; background: #e1d9d7; }
 /* le prix ne dépasse jamais un tiers de l'écran : 64 px au plus à 1508 x 685 */
 .li .cr-prix__ht { margin-top: clamp(22px, 4.2svh, 52px); font-family: var(--li-serif); font-weight: 300; font-size: clamp(40px, min(4.1vw, 9.2svh), 108px); line-height: 1.08; font-variant-numeric: lining-nums; }
-.cr-prix__ht span { font-size: 0.5em; font-weight: 400; }
+.cr-prix__ht span { font-family: var(--li-sans); font-size: 0.34em; font-weight: 600; }
 .cr-prix__ht small { display: block; margin-top: clamp(6px, 1svh, 12px); font-family: var(--li-sans); font-weight: 500; font-size: clamp(16px, 0.5vw + 9px, 23px); line-height: 1.4; color: var(--li-encre); }
 .cr-prix__precision { max-width: 32em; margin-top: clamp(14px, 2.6svh, 32px) !important; }
 .cr-prix__gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(22px, 2vw, 48px); margin-top: clamp(18px, 3.2svh, 40px); }

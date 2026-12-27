@@ -33,7 +33,7 @@
 .pc__raz { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; font: 600 14px var(--sans); color: var(--cl-italique); cursor: pointer; }
 .pc__raz:hover { background: rgba(255, 255, 255, 0.75); }
 .pr-suite { display: grid; justify-items: center; gap: 18px; max-width: 760px; margin: clamp(40px, 5vw, 68px) auto 0; text-align: center; }
-.pr-suite__texte { margin: 0; font: 400 clamp(20px, 1.9vw, 27px)/1.5 var(--serif); color: var(--cl-encre); text-wrap: balance; }
+.pr-suite__texte { margin: 0; font: 500 clamp(18px, 1.52vw, 21.6px)/1.5 var(--sans); color: var(--cl-encre); text-wrap: balance; }
 .pr-suite__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .pr-suite__sous strong { color: var(--cl-encre); font-variant-numeric: tabular-nums; }
 
@@ -172,7 +172,7 @@
 .pdt-ecrans__choix[aria-selected='true'] { color: #12264f; }
 .pdt-ecrans__choix[aria-selected='true'] .cl-ic { color: var(--cl-bleu); transform: scale(1.12); }
 .pdt-ecrans__choix:focus-visible { outline: 2px solid var(--cl-bleu); outline-offset: 2px; }
-.pdt-ecrans__legende { min-height: 1.5em; margin: 24px 0 26px; font: 400 clamp(18px, 1.5vw, 23px)/1.5 var(--serif); color: var(--cl-encre); text-align: center; text-wrap: balance; animation: cl-arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pdt-ecrans__legende { min-height: 1.5em; margin: 24px 0 26px; font: 500 clamp(16.2px, 1.2vw, 18.4px)/1.5 var(--sans); color: var(--cl-encre); text-align: center; text-wrap: balance; animation: cl-arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 /* le cadre : un morceau de ciel, l'écran posé dedans */
 .pdt-ecrans__ecran { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 34px; overflow: hidden; background: url('../../accueil/donnees/nuage-a.webp') -14% 112% / 62% auto no-repeat, url('../../accueil/donnees/nuage-b.webp') 116% -12% / 56% auto no-repeat, linear-gradient(165deg, #cfe0fb 0%, #9fc0f2 50%, #c3d7f8 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 40px 80px -46px rgba(32, 62, 135, 0.6); }
 .pdt-ecrans__ecran > img, .pdt-ecrans__ecran > noscript > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
@@ -316,7 +316,7 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 .mt__ligne input:focus-visible + label { outline: 2px solid var(--cl-bleu); outline-offset: 2px; }
 .mt__feuille { grid-column: 2; grid-row: 1 / -1; align-self: start; padding: clamp(24px, 2.4vw, 38px); border-radius: 26px; background: rgba(255, 255, 255, 0.94); border: 1px solid #fff; box-shadow: var(--cl-ombre); visibility: hidden; opacity: 0; }
 .mt__ligne input:checked ~ .mt__feuille { visibility: visible; opacity: 1; animation: cl-arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.mt__titre { margin: 0; font: 500 clamp(24px, 2vw, 32px)/1.2 var(--serif); text-wrap: balance; }
+.mt__titre { margin: 0; font: 600 clamp(19.2px, 1.6vw, 25.6px)/1.25 var(--sans); text-wrap: balance; }
 .mt__sous { margin: 6px 0 12px; font-size: 14.5px; font-weight: 600; color: var(--cl-italique); }
 .mt__feuille ul { list-style: none; margin: 0 0 12px; padding: 0; }
 .mt__feuille li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--cl-trait); font-size: 15px; }
@@ -330,7 +330,7 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 .co__garanties { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 5vw, 80px); margin: 0; padding: 0; }
 .co__garanties li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 20px 0; border-top: 1px solid rgba(27, 79, 138, 0.16); }
 .co__garanties span { font: italic 500 42px/1 var(--serif); color: var(--cl-italique); }
-.co__garanties p { margin: 0; font: 500 clamp(18px, 1.5vw, 22px)/1.45 var(--serif); }
+.co__garanties p { margin: 0; font: 600 clamp(16.2px, 1.2vw, 17.6px)/1.45 var(--sans); }
 .co__pied { margin-top: clamp(32px, 4vw, 52px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; }
 .co__pied ul { grid-column: 1 / -1; list-style: none; display: flex; flex-wrap: wrap; gap: 0 26px; margin: 6px 0 0; padding: 0; font-size: 14px; }
 .co__pied ul :is(a, span) { display: inline-flex; align-items: center; min-height: 44px; color: var(--cl-doux); }
@@ -351,7 +351,7 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 .es__recit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(22px, 3vw, 52px); align-items: center; padding: clamp(26px, 3.4vw, 56px); }
 .es__jour { display: grid; justify-items: center; min-width: 1.5em; margin: 0; font: 500 clamp(86px, 9vw, 148px)/0.86 var(--serif); letter-spacing: -0.05em; color: var(--cl-italique); font-variant-numeric: lining-nums; }
 .es__jour span { margin-bottom: 14px; font: 600 15px/1 var(--sans); letter-spacing: 0; color: var(--cl-doux); }
-.es__recit h3 { margin: 0; font: 500 clamp(26px, 2.2vw, 34px)/1.18 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.es__recit h3 { margin: 0; font: 600 clamp(20.8px, 1.76vw, 27.2px)/1.25 var(--sans); letter-spacing: -0.015em; text-wrap: balance; }
 .es__recit div p { margin: 14px 0 0; min-height: 4.95em; font-size: 16.5px; line-height: 1.65; color: var(--cl-doux); }
 .es__acquis { padding: clamp(26px, 3vw, 48px); background: linear-gradient(165deg, #14234d, #0c1431); color: #fff; }
 .es__acquis > p { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #b9caf0; }
@@ -388,7 +388,7 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
 .fq__groupe { margin-top: 34px; }
 .fq__groupe h3 { margin: 0 0 6px; font: 600 14px var(--sans); color: var(--cl-italique); }
 .fq details { border-bottom: 1px solid rgba(27, 79, 138, 0.16); }
-.fq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 62px; padding: 16px 0; font: 500 clamp(18px, 1.6vw, 22px)/1.35 var(--serif); cursor: pointer; transition: color 0.2s; }
+.fq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 62px; padding: 16px 0; font: 600 clamp(16.2px, 1.28vw, 17.6px)/1.35 var(--sans); cursor: pointer; transition: color 0.2s; }
 .fq summary::-webkit-details-marker { display: none; }
 .fq summary svg { flex-shrink: 0; color: var(--cl-italique); transition: transform 0.3s; }
 .fq summary:hover { color: var(--cl-italique); }

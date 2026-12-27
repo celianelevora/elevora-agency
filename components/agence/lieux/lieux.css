@@ -26,6 +26,9 @@
 .li--suite { margin-top: 0; }
 .li section.li-piece { position: relative; isolation: isolate; margin: 0; padding: 0; }
 .li :is(h1, h2, h3) { margin: 0; padding: 0; max-width: none; font-family: var(--li-serif); font-weight: 300; letter-spacing: 0; color: inherit; text-wrap: balance; }
+/* la police à empattements est réservée aux grands titres et aux grands chiffres ; en dessous de 44 px environ, elle ne se lit pas
+   (Célian, 27/12/2026) : les petits titres sont en Montserrat, un peu moins hauts et plus gras */
+.li h3 { font-family: var(--li-sans); font-weight: 600; }
 :where(.li) :is(p, ul, ol, figure) { margin: 0; padding: 0; }
 :where(.li) :is(ul, ol) { list-style: none; }
 .li h1 { font-size: clamp(42px, min(4.8vw, 10.6svh), 124px); line-height: 1.08; }

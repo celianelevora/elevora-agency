@@ -149,7 +149,7 @@ export default function AgencePage() {
             <Mots texte="D’où vient " />
             <em className="li-accent"><Mots texte="Elevora." /></em>
           </h2>
-          <p className="eq-promesse" data-revele="monte">On s&apos;engage sur trois choses : un devis clair, un planning tenu, un interlocuteur joignable.</p>
+          <p className="eq-promesse" data-revele="monte">On s&apos;engage sur trois choses&nbsp;: un devis clair, un planning tenu, un interlocuteur joignable.</p>
           <div className="eq-histoire">
             <div data-revele="monte">
               <p className="li-texte">En mai 2026, à Nantes, on a créé Elevora. Pas pour révolutionner le marché : pour faire simplement ce qu&apos;on s&apos;engage à faire, avec des vrais gens derrière chaque projet. Légère, directe, joignable.</p>

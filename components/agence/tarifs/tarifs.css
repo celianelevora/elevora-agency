@@ -29,24 +29,24 @@
   border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 .ta-prix__quoi { display: grid; gap: 4px; }
-.ta-prix__quoi strong { font-family: var(--li-serif); font-weight: 400; font-size: clamp(22px, 1.75vw, 42px); line-height: 1.2; }
+.ta-prix__quoi strong { font-weight: 600; font-size: clamp(18px, 1.36vw, 33px); line-height: 1.25; }
 .ta-prix__combien { display: grid; justify-items: end; gap: 2px; text-align: right; }
 .ta-prix__combien b { font-family: var(--li-serif); font-weight: 300; font-size: clamp(28px, 2.5vw, 60px); line-height: 1.12; font-variant-numeric: lining-nums; white-space: nowrap; }
 .ta-prix__combien small { font-size: clamp(13px, 0.3vw + 9px, 18px); font-weight: 500; color: var(--li-encre); }
 .li .ta-prix__combien .ta-prix__geste { font-style: italic; color: var(--li-framboise); }
-.ta-prix--grand .ta-prix__quoi strong { font-size: clamp(26px, 2.1vw, 50px); }
+.ta-prix--grand .ta-prix__quoi strong { font-size: clamp(21px, 1.65vw, 40px); }
 .ta-prix--grand .ta-prix__combien b { font-size: clamp(32px, min(4.25vw, 9.4svh), 108px); }
 .ta-prix--grand .ta-prix__quoi .li-texte { max-width: 21em; }
 /* « À partir de » se lit avec le montant, dans la même écriture */
-.ta-prix--grand .ta-prix__combien small:first-child { font-family: var(--li-serif); font-weight: 400; font-size: clamp(19px, 1.7vw, 42px); line-height: 1.1; }
+.ta-prix--grand .ta-prix__combien small:first-child { font-weight: 600; font-size: clamp(16px, 1.15vw, 28px); line-height: 1.2; }
 /* la précision, entre le sur-mesure et l'encart du logiciel : elle mène de l'un à l'autre */
 .ta-mur__avant { max-width: 45em; margin: 0 0 clamp(18px, 3.2svh, 34px); color: var(--li-nuit); }
 .ta-fleche { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 .ta-prix:hover .ta-fleche { transform: translateX(7px); }
 /* l'encart Elevora CRM reste tel quel : ses propres titres et ses propres marges */
 .ta-mur__encart { margin: clamp(6px, 1.4svh, 18px) 0 clamp(44px, 8svh, 92px); }
-.li .ta-mur__encart .crm-tcard__title { font-weight: 500; font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.01em; }
-.li h3.ta-mur__suite { margin-bottom: clamp(12px, 2.4svh, 26px); font-size: clamp(24px, 2vw, 48px); }
+.li .ta-mur__encart .crm-tcard__title { font-family: var(--li-sans); font-weight: 600; font-size: clamp(20px, 1.4vw, 26px); letter-spacing: -0.01em; }
+.li h3.ta-mur__suite { margin-bottom: clamp(12px, 2.4svh, 26px); font-size: clamp(20px, 1.5vw, 36px); }
 .ta-mur__note { max-width: 46em; padding-top: clamp(18px, 3.2svh, 34px); border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
 .ta-mur__note strong { font-weight: 650; color: var(--li-nuit); }
 
@@ -59,7 +59,7 @@
 .ta-draps::after { background: linear-gradient(rgba(58, 48, 96, 0.42), rgba(58, 48, 96, 0.17) 34%, rgba(58, 48, 96, 0)); }
 .ta-nuit ul { display: grid; gap: clamp(28px, 4.4svh, 44px); margin-top: clamp(30px, 6.4svh, 84px); }
 .ta-nuit li { display: grid; gap: clamp(8px, 1.4svh, 16px); align-content: start; max-width: 36em; }
-.ta-nuit h3 { max-width: 11em; font-size: clamp(24px, 1.9vw, 48px); font-weight: 400; line-height: 1.18; }
+.ta-nuit h3 { max-width: 13em; font-size: clamp(19px, 1.42vw, 36px); line-height: 1.28; }
 .li .ta-nuit .li-texte { font-weight: 400; }
 @media (min-width: 1180px) {
   /* le titre et les trois textes partent du pied-droit gauche de chaque arche : 13,2 / 39,8 / 67,7 % de l'image */
@@ -75,12 +75,12 @@
 .ta-draps h2 { text-align: center; margin-bottom: clamp(30px, 6svh, 70px); }
 .ta-draps ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4.6vw, 120px); }
 .ta-draps li { padding: clamp(15px, 2.5svh, 30px) 0; border-top: 1px solid var(--li-trait); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75); }
-.ta-draps h3, .ta-eau h3 { margin-bottom: 6px; font-size: clamp(21px, 1.6vw, 40px); font-weight: 400; line-height: 1.25; }
+.ta-draps h3, .ta-eau h3 { margin-bottom: 6px; font-size: clamp(18px, 1.25vw, 31px); line-height: 1.3; }
 .ta-draps .li-texte a { color: var(--li-nuit); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* ---------- le sol, presque de l'eau : les textes d'abord, sur un fond nu ; la salle s'ouvre dessous (26/12/2026) ----------
    L'image n'est pleine que là où il n'y a pas de mots : en bas, la porte et son reflet ; sur les bords, la colonne et l'olivier. */
-.li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.3); background: linear-gradient(#e2dfe8, var(--li-perle)); }
+.li section.ta-eau { overflow: clip; padding: calc(var(--li-air) * 1.2) var(--li-marge) calc(var(--li-image) * 0.3); background: #e2dfe8; }
 @media (min-width: 768px) {
   .ta-eau .li-fond { --ici: linear-gradient(rgba(0, 0, 0, 0.1) 47%, #000 66%), linear-gradient(90deg, #000 2%, transparent 7%, transparent 91.5%, #000 96%); -webkit-mask-image: var(--ici); mask-image: var(--ici); }
 }
