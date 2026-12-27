@@ -77,6 +77,17 @@ piece('application-socle', { lieu: 'socle', oeil: 4.5, recul: 14, haut: 9.4, bor
 // la même pièce qu'à l'ouverture, le soir, retournée : la sphère à gauche, son globe allumé
 piece('application-soir', { lieu: 'observatoire', oeil: 1.45, recul: 7.5, haut: 4.9, bord: 2.3, pas: 420, defines: { NUIT: '1', SENS: '-1.' }, ...NUIT, fondu: [[80, 1], [100, 0]] });
 
+/* Application, la page (27/12/2026) : le quartier miniature (scènes : lieux-application.js) ; les six images ci-dessus sont en archive */
+const APPLI = { image: 'scripts/rendu/sources/ecrans-application.webp', ciel: true }, APPLI_ETAPES = { ...APPLI, image: 'scripts/rendu/sources/ecrans-application-etapes.webp' }, APPLI_FIN = { ...APPLI, image: 'scripts/rendu/sources/ecrans-application-fin.webp' };
+ecran('application-quartier', { lieu: 'quartier', oeil: 1.15, bord: 1.8, large: 9.2, pas: 420, pose: APPLI, exposition: 1.32 });
+ecran('application-maisons', { lieu: 'maisons', oeil: 0.78, large: 9.4, pas: 420, pose: APPLI, ...NUIT });
+ecran('application-relie', { lieu: 'relie', oeil: 0.95, bord: 1.6, large: 9.2, pas: 420, pose: APPLI, exposition: 1.32 });
+ecran('application-chantiers', { lieu: 'chantiers', oeil: 0.85, pas: 420, pose: APPLI_ETAPES, ...NUIT });
+ecran('application-cadre', { lieu: 'cadre', oeil: 0.8, large: 9.2, pas: 420, pose: APPLI_ETAPES, exposition: 1.32 });
+ecran('application-tour', { lieu: 'tour', oeil: 0.9, bord: 1.3, large: 9.2, pas: 420, pose: APPLI, ...NUIT });
+ecran('application-bulles', { lieu: 'bulles', oeil: 0.8, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32 });
+ecran('application-icone', { lieu: 'icone', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32, branches: pousses(2.86, 1.40, 0.53, 0.5, 5, 0.7) });
+
 /* Les « photos » des faux sites montrés à l'écran (ecrans-services.mjs) : des poteries, à la taille d'un produit */
 const photo = (nom, defines, l, h, reste) => { piece(nom, { lieu: 'photo', oeil: 0.62, recul: 4.2, large: (1.9 * l) / 1500, haut: 1.2, bas: -0.17, exposition: 0.86, saturation: 1.12, defines, ...reste }); const t = TACHES[nom], d = t.camera.demi[0]; Object.assign(t, { largeur: l, hauteur: h, largeurs: [], vers: `scripts/rendu/sources/${nom}.webp` }); t.camera.demi[1] = (d * h) / l; t.camera.decalage = [0, reste?.vise ?? -0.04]; };
 photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, branches: [{ o: [0.30, 0.92, 0.42], d: [0.45, 1, 0.1], l: 0.62, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.29, 0.92, 0.42], d: [-0.35, 1, 0.2], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });

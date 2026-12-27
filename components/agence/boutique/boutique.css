@@ -37,7 +37,7 @@
   .bo-porte { --vi-mur: #ead6cd; }
   .bo .bo-telephone .vi-image { --vi-loupe: 220vw; --vi-x: 120vw; --vi-h: 0.45; }
   .bo .bo-etage .vi-image { --vi-loupe: 254vw; --vi-x: 6vw; --vi-h: 0.36; }
-  .bo .bo-rue .vi-image { --vi-loupe: 222vw; --vi-x: 3vw; --vi-h: 0.41; }
+  .bo .bo-rue .vi-image { --vi-loupe: 202vw; --vi-x: 0vw; --vi-h: 0.41; }
   .bo .bo-balance .vi-image { --vi-loupe: 216vw; --vi-x: 116vw; --vi-h: 0.44; }
   .bo .bo-barque .vi-image { --vi-loupe: 226vw; --vi-x: 126vw; --vi-h: 0.36; }
   .bo .bo-guichet .vi-image { --vi-loupe: 212vw; --vi-x: 1vw; --vi-h: 0.42; }

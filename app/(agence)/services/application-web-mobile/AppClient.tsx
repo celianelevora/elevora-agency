@@ -1,16 +1,18 @@
 /**
- * PAGE « APPLICATION WEB ET MOBILE » (26/12/2026) : l'observatoire. Une sphère armillaire de laiton suit le projet : tracée sur
- * l'ardoise, mise en pièces, réglée sur la ligne du soleil, posée sur son socle. Six images pour sept parties et l'appel final
- * (components/agence/observatoire/), clair et nuit alternent ; le décor est à côté du texte, jamais dessous. Le seul ciel est celui du
- * pied commun. Mots : textes.ts. Rendue par le serveur, sans état.
+ * PAGE « APPLICATION WEB ET MOBILE » (refaite le 27/12/2026) : le quartier miniature. Une application suit la tournée d'une équipe et,
+ * devant elle, le petit quartier de plâtre qu'elle pilote. Huit pièces, une par écran : l'application, trois maisons la nuit, tout ce
+ * qui est relié, l'immeuble qui monte en même temps que l'écran, le budget encadré, la tour à quatre étages, les questions, l'icône où
+ * l'idée prend racine. Le décor est à côté du texte ou sous lui, jamais derrière ; le seul ciel est celui du pied commun. Mise en page
+ * commune avec « Site vitrine » (vitrine.css) ; le reste : components/agence/application/. Mots : textes.ts. Rendue par le serveur, sans état.
  */
 import Link from 'next/link';
-import Sphere from '@/components/agence/observatoire/Sphere';
-import Trace from '@/components/agence/observatoire/Trace';
-import Anneaux from '@/components/agence/observatoire/Anneaux';
-import Meridienne from '@/components/agence/observatoire/Meridienne';
-import Assises from '@/components/agence/observatoire/Assises';
-import Soir from '@/components/agence/observatoire/Soir';
+import Site from '@/components/agence/vitrine/Site';
+import Questions from '@/components/agence/vitrine/Questions';
+import Appel from '@/components/agence/vitrine/Appel';
+import Colonnes from '@/components/agence/application/Colonnes';
+import Relie from '@/components/agence/application/Relie';
+import Cadre from '@/components/agence/application/Cadre';
+import Tour from '@/components/agence/application/Tour';
 import { APPEL, BUDGET, MODULES, OUVERTURE, PARCOURS, POUR_QUI, QUESTIONS, SOCLE } from './textes';
 
 /** Décision du 17/12/2026 : « Sur devis » est remplacé par « Démarrer un projet » ; écrit ici, là où elevora-crm.check.mjs le contrôle. */
@@ -18,13 +20,15 @@ const LIEN = <Link href="/demarrer-un-projet" className="cr-lien"><span>Démarre
 
 export default function AppClient() {
   return (
-    <div className="li ob">
-      <Sphere id="application-web-mobile" {...OUVERTURE} />
-      <Trace id="pour-qui" {...POUR_QUI} />
-      <Anneaux id="modules" {...MODULES} />
-      <Meridienne id="parcours" {...PARCOURS} />
-      <Assises budget={{ id: 'budget', ...BUDGET, lien: LIEN }} socle={{ id: 'socle', ...SOCLE }} />
-      <Soir questions={{ id: 'questions', ...QUESTIONS }} appel={{ id: 'commencer', ...APPEL }} />
+    <div className="li vi ap">
+      <Site id="application-web-mobile" {...OUVERTURE} image="application-quartier" classe="ap-quartier" />
+      <Colonnes id="pour-qui" titre={POUR_QUI.titre} colonnes={POUR_QUI.profils} image="application-maisons" classe="ap-maisons" />
+      <Relie id="modules" {...MODULES} />
+      <Colonnes id="parcours" titre={PARCOURS.titre} colonnes={PARCOURS.etapes} image="application-chantiers" classe="ap-chantiers" suite />
+      <Cadre id="budget" {...BUDGET} lien={LIEN} />
+      <Tour id="socle" {...SOCLE} />
+      <Questions id="questions" {...QUESTIONS} image="application-bulles" classe="ap-bulles" />
+      <Appel id="commencer" {...APPEL} image="application-icone" classe="ap-icone" />
     </div>
   );
 }

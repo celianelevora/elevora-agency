@@ -3,7 +3,8 @@ import StructuredData from '@/components/StructuredData';
 import { serviceSchema, breadcrumbSchema, faqSchema, metaPage } from '@/lib/seo';
 import '@/components/agence/lieux/lieux.css';
 import '@/components/agence/crm/crm.css';
-import '@/components/agence/observatoire/observatoire.css';
+import '@/components/agence/vitrine/vitrine.css';
+import '@/components/agence/application/application.css';
 import { QUESTIONS } from './textes';
 import AppClient from './AppClient';
 

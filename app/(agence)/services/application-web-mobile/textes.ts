@@ -2,6 +2,7 @@
  * Les mots de la page « Application web et mobile », dans l'ordre de lecture. Ce sont ceux de la page d'avant le 26/12/2026 ; seuls
  * changent, par décision du 26/12/2026 : le titre de la liste (« Ce que le prix comprend »), les tirets longs, et « pas au bout de
  * quatre mois », retiré parce qu'il contredisait « 8 à 16 semaines ». Rien d'inventé : ni client, ni chiffre, ni avis.
+ * Le 27/12/2026, un mot d'image ouvre chaque profil et chaque étape (« Le garage », « Au crayon »…) : il nomme l'objet du décor.
  */
 const DECRIRE = { href: '/contact', texte: 'Décrire mon projet' } as const;
 const METHODE = { href: '/methode', texte: 'Voir la méthode' } as const;
@@ -18,9 +19,9 @@ export const OUVERTURE = {
 export const POUR_QUI = {
   titre: ['Pour celles et ceux qui transforment une idée en', 'produit.'],
   profils: [
-    { titre: 'Startups', texte: 'Vous avez une idée à valider vite. On construit un MVP solide et évolutif, prêt à pivoter sans tout réécrire.' },
-    { titre: 'PME à digitaliser', texte: 'Un process métier sur Excel qui montre ses limites\u00a0? On le transforme en application qui tient la charge.' },
-    { titre: 'Porteurs de projet', texte: 'Vous savez ce que vous voulez, pas comment le coder. On traduit votre vision en produit qui tourne.' },
+    { mot: 'Le garage', titre: 'Startups', texte: 'Vous avez une idée à valider vite. On construit un MVP solide et évolutif, prêt à pivoter sans tout réécrire.' },
+    { mot: 'Le tableur', titre: 'PME à digitaliser', texte: 'Un process métier sur Excel qui montre ses limites\u00a0? On le transforme en application qui tient la charge.' },
+    { mot: 'Le carnet', titre: 'Porteurs de projet', texte: 'Vous savez ce que vous voulez, pas comment le coder. On traduit votre vision en produit qui tourne.' },
   ],
 } as const;
 
@@ -37,16 +38,15 @@ export const MODULES = {
 export const PARCOURS = {
   titre: ['Un parcours clair, sans effet', 'tunnel.'],
   etapes: [
-    { titre: 'Cadrage', texte: 'On comprend vos process et on cible là où le gain de temps est réel.' },
-    { titre: 'Maquettage', texte: 'Des maquettes cliquables que vous testez avant qu’une ligne ne soit codée.' },
-    { titre: 'Développement', texte: 'On livre par modules, vous testez en vrai, on ajuste. Aucun effet tunnel.' },
-    { titre: 'Production', texte: 'Migration, formation, support. L’outil tourne, on assure le suivi.' },
+    { mot: 'Au crayon', titre: 'Cadrage', texte: 'On comprend vos process et on cible là où le gain de temps est réel.' },
+    { mot: 'En maquette', titre: 'Maquettage', texte: 'Des maquettes cliquables que vous testez avant qu’une ligne ne soit codée.' },
+    { mot: 'En chantier', titre: 'Développement', texte: 'On livre par modules, vous testez en vrai, on ajuste. Aucun effet tunnel.' },
+    { mot: 'En service', titre: 'Production', texte: 'Migration, formation, support. L’outil tourne, on assure le suivi.' },
   ],
 } as const;
 
 export const BUDGET = {
   titre: ['Un produit sur mesure, un budget', 'cadré.'],
-  mot: 'Budget',
   delai: 'Livré en 8 à 16 semaines.',
   note: 'Le tarif dépend des fonctionnalités et des plateformes visées. On cadre le périmètre ensemble, puis devis ferme (30\u00a0% à la signature, le solde à la livraison, sauf autre échéancier prévu au devis).',
   action: DECRIRE,
