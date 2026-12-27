@@ -5,8 +5,8 @@
  * en colonnes : la console vide, et chaque bloc par-dessus, avec son ombre, dans une image calculée à la finesse de sa taille agrandie
  * (scripts/rendu/pieces-mobiles.mjs). Au repos, l'ensemble est l'image d'avant, au même endroit.
  * Souris sur une colonne ou sur son bloc, focus au clavier, ou un toucher : le bloc grandit, les autres diminuent et se décalent.
- * Une fois le bloc agrandi, son objet bouge (geste.ts, jeux.ts) : la grue tourne, la maquette pivote… Tout s'arrête hors de l'écran, onglet caché,
- * et quand le bloc n'est plus choisi.
+ * Dès que la rangée est à l'écran, ses objets bougent (geste.ts, jeux.ts), en petit comme en grand (Célian, 27/12/2026 au soir : « même en
+ * miniature, ça devrait bouger ») : la grue tourne, la maquette pivote… Tout s'arrête hors de l'écran et onglet caché.
  * Échap, un toucher ailleurs ou la souris qui sort : tout revient. Seulement transform et opacity ; la page ne bouge pas.
  * « Réduire les animations » : un court fondu, sans déplacement. Sous 700 px, chaque colonne a déjà son grand morceau d'image : rien ici.
  */
@@ -37,19 +37,19 @@ export default function Rangee({ nom, blocs }: Props) {
     let actif = -1, boites: Boite[] = [], bords: number[] = [], attente: gsap.core.Tween | null = null, fondu: gsap.core.Timeline | null = null, souris = false;
 
     // l'objet du bloc agrandi. Ses poses se chargent la première fois ; elles prennent alors la place de l'objet fixe, au même endroit
-    const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); let jeu: gsap.core.Timeline | null = null, vivant = true, visible = true;
-    const etats = places.map(() => ({ p: 0 })), souffler = () => jeu?.paused(!visible || document.hidden);
+    const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); const jeux = new Map<number, gsap.core.Timeline>(); let vivant = true, visible = false, lance = false;
+    const etats = places.map(() => ({ p: 0 })), souffler = () => jeux.forEach((j) => j.paused(!visible || document.hidden));
     const animer = contextSafe(async (i: number) => {
       const g = gestes?.[i], lancer = g && JEUX[g]; if (!g || !lancer || reduit() || scene.offsetWidth < 690) return;
       const bloc = images[i], cadre = bloc.querySelector<HTMLElement>('.ra-geste'), fond = bloc.querySelector<HTMLImageElement>('.ra-fond'); if (!cadre) return;
-      await new Promise((r) => setTimeout(r, 700)); if (!vivant || actif !== i) return; // le bloc finit de grandir d'abord ; un simple passage ne charge rien
       if (!pages.has(i)) pages.set(i, (async () => { try { if (fond?.dataset.src) { fond.srcset = fond.dataset.srcset!; fond.src = fond.dataset.src; delete fond.dataset.src; await fond.decode(); } return await charger(g, cadre, zoneDe(g)[2] * scene.offsetWidth * 2 * Math.min(2, window.devicePixelRatio)); } catch { return null; } })()); // une image manque : l'objet reste fixe
-      const planche = await pages.get(i)!; if (!planche || !vivant || actif !== i) return;
+      const planche = await pages.get(i)!; if (!planche || !vivant) return;
       planches.set(i, planche); bloc.classList.add('ra-anime'); gsap.killTweensOf(etats[i]);
-      jeu = lancer(etats[i], () => planche.avancer(etats[i].p)); souffler();
+      jeux.set(i, lancer(etats[i], () => planche.avancer(etats[i].p))); souffler();
     });
-    const calmer = contextSafe((i: number) => { jeu?.kill(); jeu = null; const planche = planches.get(i); if (!planche) return; gsap.to(etats[i], { p: 0, duration: 0.3 + 0.9 * etats[i].p, ease: 'sine.inOut', onUpdate: () => planche.avancer(etats[i].p), onComplete: () => images[i].classList.remove('ra-anime') }); });
-    const guet = new IntersectionObserver(([e]) => { visible = e.isIntersecting; souffler(); }); guet.observe(racine); document.addEventListener('visibilitychange', souffler);
+    // les objets se chargent l'un après l'autre, la première fois qu'on voit la rangée
+    const reveiller = async () => { if (lance || reduit() || scene.offsetWidth < 690) return; lance = true; for (let i = 0; i < places.length && vivant; i++) await animer(i); };
+    const guet = new IntersectionObserver(([e]) => { visible = e.isIntersecting; souffler(); if (visible) reveiller(); }, { threshold: 0.15 }); guet.observe(racine); document.addEventListener('visibilitychange', souffler);
 
     // au premier geste vers la rangée, les images passent à la finesse de leur taille agrandie
     const affiner = () => { racine.querySelectorAll<HTMLImageElement>('img[data-grand]').forEach((i) => { i.sizes = i.dataset.grand!; delete i.dataset.grand; }); };
@@ -62,8 +62,7 @@ export default function Rangee({ nom, blocs }: Props) {
       affiner();
       attente?.kill(); attente = null;
       if (i === actif) return;
-      if (actif >= 0) calmer(actif);
-      actif = i; setChoisi(i); if (i >= 0) animer(i);
+      actif = i; setChoisi(i);
       piece.classList.toggle('ra-ouverte', i >= 0); colonnes.forEach((c, k) => c.classList.toggle('ra-choisie', k % images.length === i));
       const { l, plafond } = mesurer(), poses = planifier(boites, i, l, plafond);
       bords = poses.slice(1).map((p, k) => { const a = boites[k], b = boites[k + 1], q = poses[k]; return ((a.x0 + a.x1) / 2 + q.x + ((a.x1 - a.x0) * q.echelle) / 2 + (b.x0 + b.x1) / 2 + p.x - ((b.x1 - b.x0) * p.echelle) / 2) / 2; });
@@ -100,7 +99,7 @@ export default function Rangee({ nom, blocs }: Props) {
     piece.addEventListener('pointerenter', affiner, { once: true }); piece.addEventListener('pointermove', bouger); piece.addEventListener('pointerleave', sortir); racine.addEventListener('focusin', focus); racine.addEventListener('focusout', perdre); racine.addEventListener('click', cliquer);
     document.addEventListener('pointerdown', ailleurs); document.addEventListener('keydown', echap); window.addEventListener('resize', redimensionner);
     return () => {
-      vivant = false; jeu?.kill(); guet.disconnect(); document.removeEventListener('visibilitychange', souffler); etats.forEach((e) => gsap.killTweensOf(e)); planches.forEach((p) => p.retirer()); images.forEach((b) => b.classList.remove('ra-anime'));
+      vivant = false; jeux.forEach((j) => j.kill()); guet.disconnect(); document.removeEventListener('visibilitychange', souffler); etats.forEach((e) => gsap.killTweensOf(e)); planches.forEach((p) => p.retirer()); images.forEach((b) => b.classList.remove('ra-anime'));
       piece.removeEventListener('pointerenter', affiner); piece.removeEventListener('pointermove', bouger); piece.removeEventListener('pointerleave', sortir); racine.removeEventListener('focusin', focus); racine.removeEventListener('focusout', perdre); racine.removeEventListener('click', cliquer);
       document.removeEventListener('pointerdown', ailleurs); document.removeEventListener('keydown', echap); window.removeEventListener('resize', redimensionner);
       piece.classList.remove('ra-ouverte'); colonnes.forEach((c) => c.classList.remove('ra-choisie'));
