@@ -47,8 +47,6 @@ export const PARCOURS = {
 export const BUDGET = {
   titre: ['Un produit sur mesure, un budget', 'cadré.'],
   mot: 'Budget',
-  /** Décision du 17/12/2026 : « Sur devis » est remplacé par « Démarrer un projet ». */
-  lien: { href: '/demarrer-un-projet', texte: 'Démarrer un projet' },
   delai: 'Livré en 8 à 16 semaines.',
   note: 'Le tarif dépend des fonctionnalités et des plateformes visées. On cadre le périmètre ensemble, puis devis ferme (30\u00a0% à la signature, le solde à la livraison, sauf autre échéancier prévu au devis).',
   action: DECRIRE,

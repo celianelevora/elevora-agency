@@ -11,7 +11,7 @@ import Titre from '@/components/agence/vitrine/Titre';
 
 const TVA = 1.2;
 const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n).replace(/\s/g, '\u00a0');
-// « est-il », « dites-nous » : jamais coupés au trait d'union
+// « dites-nous » : jamais coupé au trait d’union. Pas dans une question : le texte balisé pour les moteurs doit être celui de la page, à la lettre
 const lie = (t: string) => t.replace(/-(?=(il|elle|nous|vous|lui)\b)/gi, '-\u2060');
 
 interface Geste { href: string; texte: string }
@@ -50,7 +50,7 @@ export default function Bassin({ prix, questions, appel }: Props) {
             <Titre id={questions.id} mots={questions.titre} className="fo-moyen" />
             <div className="fo-paires">
               {questions.questions.map((q) => (
-                <div key={q.question} data-revele="monte"><h3 className="cr-sous">{lie(q.question)}</h3><p className="li-texte">{q.answer}</p></div>
+                <div key={q.question} data-revele="monte"><h3 className="cr-sous">{q.question}</h3><p className="li-texte">{q.answer}</p></div>
               ))}
             </div>
           </Revele>
