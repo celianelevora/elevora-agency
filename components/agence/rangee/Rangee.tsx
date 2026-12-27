@@ -34,7 +34,7 @@ export default function Rangee({ nom, blocs }: Props) {
     if (!racine || !piece || !scene || !contextSafe) return;
     preparerGsap();
     const images = Array.from(racine.querySelectorAll<HTMLElement>('.ra-bloc')), colonnes = Array.from(piece.querySelectorAll<HTMLElement>('.vi-texte li'));
-    let actif = -1, boites: Boite[] = [], bords: number[] = [], attente: gsap.core.Tween | null = null, souris = false;
+    let actif = -1, boites: Boite[] = [], bords: number[] = [], attente: gsap.core.Tween | null = null, fondu: gsap.core.Timeline | null = null, souris = false;
 
     // l'objet du bloc agrandi. Ses poses se chargent la première fois ; elles prennent alors la place de l'objet fixe, au même endroit
     const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); let jeu: gsap.core.Timeline | null = null, vivant = true, visible = true;
@@ -67,7 +67,8 @@ export default function Rangee({ nom, blocs }: Props) {
       const { l, plafond } = mesurer(), poses = planifier(boites, i, l, plafond);
       bords = poses.slice(1).map((p, k) => { const a = boites[k], b = boites[k + 1], q = poses[k]; return ((a.x0 + a.x1) / 2 + q.x + ((a.x1 - a.x0) * q.echelle) / 2 + (b.x0 + b.x1) / 2 + p.x - ((b.x1 - b.x0) * p.echelle) / 2) / 2; });
       if (reduit()) { // un fondu court : rien ne se déplace sous les yeux
-        gsap.timeline({ defaults: { duration: DUREE.reduit, ease: 'none', overwrite: true } }).to(images, { opacity: 0 }).set(images, { x: (k) => poses[k].x, scale: (k) => poses[k].echelle }).to(images, { opacity: 1 });
+        fondu?.kill(); // pas d'« overwrite » : il effacerait aussi le changement de taille, au milieu
+        fondu = gsap.timeline({ defaults: { duration: DUREE.reduit, ease: 'none' } }).to(images, { opacity: 0 }).set(images, { x: (k) => poses[k].x, scale: (k) => poses[k].echelle }).to(images, { opacity: 1 });
         return;
       }
       gsap.to(images, { x: (k) => poses[k].x, scale: (k) => poses[k].echelle, duration: i < 0 ? 0.6 : 0.65, ease: 'power3.out', overwrite: 'auto' });
@@ -93,7 +94,7 @@ export default function Rangee({ nom, blocs }: Props) {
     const ailleurs = (e: PointerEvent) => { souris = e.pointerType === 'mouse'; if (!souris && actif >= 0 && !(racine.contains(e.target as Node) && bouton(e))) poser(-1); };
     const echap = (e: KeyboardEvent) => { if (e.key === 'Escape' && actif >= 0) poser(-1); };
     // la fenêtre change de taille : retour au repos, sans animation
-    let large = window.innerWidth; const redimensionner = contextSafe(() => { boites = []; if (window.innerWidth === large) return; large = window.innerWidth; poser(-1); gsap.killTweensOf(images); gsap.set(images, { clearProps: 'transform,opacity' }); });
+    let large = window.innerWidth; const redimensionner = contextSafe(() => { boites = []; if (window.innerWidth === large) return; large = window.innerWidth; poser(-1); fondu?.kill(); gsap.killTweensOf(images); gsap.set(images, { clearProps: 'transform,opacity' }); });
 
     piece.addEventListener('pointerenter', affiner, { once: true }); piece.addEventListener('pointermove', bouger); piece.addEventListener('pointerleave', sortir); racine.addEventListener('focusin', focus); racine.addEventListener('focusout', perdre); racine.addEventListener('click', cliquer);
     document.addEventListener('pointerdown', ailleurs); document.addEventListener('keydown', echap); window.addEventListener('resize', redimensionner);
