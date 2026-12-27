@@ -42,10 +42,11 @@ export default function Rangee({ nom, blocs }: Props) {
     const animer = contextSafe(async (i: number) => {
       const g = gestes?.[i], lancer = g && JEUX[g]; if (!g || !lancer || reduit() || scene.offsetWidth < 690) return;
       const bloc = images[i], cadre = bloc.querySelector<HTMLElement>('.ra-geste'), fond = bloc.querySelector<HTMLImageElement>('.ra-fond'); if (!cadre) return;
+      await new Promise((r) => setTimeout(r, 700)); if (!vivant || actif !== i) return; // le bloc finit de grandir d'abord ; un simple passage ne charge rien
       if (!pages.has(i)) pages.set(i, (async () => { try { if (fond?.dataset.src) { fond.srcset = fond.dataset.srcset!; fond.src = fond.dataset.src; delete fond.dataset.src; await fond.decode(); } return await charger(g, cadre, zoneDe(g)[2] * scene.offsetWidth * 2 * Math.min(2, window.devicePixelRatio)); } catch { return null; } })()); // une image manque : l'objet reste fixe
       const planche = await pages.get(i)!; if (!planche || !vivant || actif !== i) return;
       planches.set(i, planche); bloc.classList.add('ra-anime'); gsap.killTweensOf(etats[i]);
-      jeu = lancer(etats[i], () => planche.avancer(etats[i].p)); jeu.delay(0.35); souffler();
+      jeu = lancer(etats[i], () => planche.avancer(etats[i].p)); souffler();
     });
     const calmer = contextSafe((i: number) => { jeu?.kill(); jeu = null; const planche = planches.get(i); if (!planche) return; gsap.to(etats[i], { p: 0, duration: 0.3 + 0.9 * etats[i].p, ease: 'sine.inOut', onUpdate: () => planche.avancer(etats[i].p), onComplete: () => images[i].classList.remove('ra-anime') }); });
     const guet = new IntersectionObserver(([e]) => { visible = e.isIntersecting; souffler(); }); guet.observe(racine); document.addEventListener('visibilitychange', souffler);

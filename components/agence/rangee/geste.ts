@@ -23,7 +23,7 @@ async function decouper(nom: NomGeste, large: number): Promise<HTMLCanvasElement
     const c = document.createElement('canvas'); c.width = l; c.height = h; c.style.opacity = '0';
     c.getContext('2d')?.drawImage(image, ((i % colonnes) * cl + bord) * k, (Math.floor(i / colonnes) * ch + bord) * k, l, h, 0, 0, l, h);
     feuilles.push(c);
-    if (i % 8 === 7) await new Promise((r) => setTimeout(r)); // par petits paquets : la page reste fluide pendant la découpe
+    if (i % 2) await new Promise((r) => setTimeout(r, 8)); // deux par image affichée : la page reste fluide pendant la découpe
   }
   image.close();
   return feuilles;
