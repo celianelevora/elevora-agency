@@ -12,25 +12,30 @@ const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDi
 
 interface Props {
   id: string;
-  titre: readonly [string, string, string];
+  titre: readonly [string, string, string?];
   ht: number;
   delai: string;
   action: { href: string; texte: string };
-  paiement: { titre: string; texte: string };
+  /** Le paiement, dans sa colonne (vitrine), ou une note sous le prix (e-commerce). */
+  paiement?: { titre: string; texte: string };
+  note?: string;
+  image?: string;
+  classe?: string;
   compris: { titre: string; points: readonly string[] };
 }
 
-export default function Prix({ id, titre, ht, delai, action, paiement, compris }: Props) {
+export default function Prix({ id, titre, ht, delai, action, paiement, note, compris, image = 'vitrine-devis', classe = '' }: Props) {
   return (
-    <section className="li-piece vi-piece vi-prix" aria-labelledby={id}>
-      <Fond src="/agence/lieux/vitrine-devis.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+    <section className={`li-piece vi-piece vi-prix ${classe}`} aria-labelledby={id}>
+      <Fond src={`/agence/lieux/${image}.webp`} largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
       <Revele className="vi-texte">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <p className="cr-prix__ht vi-ht" data-revele="monte"><span>À partir de</span> {nombre(ht)}&nbsp;€&nbsp;HT <small>{nombre(ht * TVA)}&nbsp;€&nbsp;TTC</small></p>
         <p className="vi-gestes" data-revele="monte"><BoutonRose href={action.href}>{action.texte}</BoutonRose><span className="li-texte">{delai}</span></p>
+        {note && <p className="li-texte vi-suite vi-note" data-revele="monte">{note}</p>}
         <div className="vi-details">
           <div data-revele="monte"><h3 className="cr-sous">{compris.titre}</h3><ul>{compris.points.map((p) => <li key={p} className="li-texte">{p}</li>)}</ul></div>
-          <div data-revele="monte"><h3 className="cr-sous">{paiement.titre}</h3><p className="li-texte">{paiement.texte}</p></div>
+          {paiement && <div data-revele="monte"><h3 className="cr-sous">{paiement.titre}</h3><p className="li-texte">{paiement.texte}</p></div>}
         </div>
       </Revele>
     </section>

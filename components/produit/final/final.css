@@ -4,6 +4,8 @@
 .cl.fin { --p: 1; --n: 0.25; --page: #e4e5f6; position: relative; padding: 0; color: #fff; background: #05070f; }
 /* la page au-dessus se perd dans la brume : aucune couture. Le voile reste dans la marge du bas de page : il ne couvre jamais un texte */
 .fin--vive::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 100%; height: 64px; pointer-events: none; background: linear-gradient(180deg, rgba(228, 229, 246, 0), #e4e5f6); }
+/* pages du logiciel : la marge basse de leur dernière section (.cl-sec, 8vw) s'ajoutait à la brume. Le ciel monte dessus et laisse 72 px, un peu plus que le voile */
+.cl.fin:not(.fin--agence) { margin-top: min(0px, calc(72px - clamp(64px, 8vw, 128px))); }
 .fin__cadre { position: relative; isolation: isolate; overflow: hidden; display: grid; height: 100vh; height: 100svh; min-height: 560px; background: #1d3f92; }
 /* l'image ne doit pas prendre une ligne de la grille : le texte descendrait d'autant */
 .fin__cadre picture { position: absolute; inset: 0; z-index: -1; }
@@ -18,10 +20,11 @@
 .fin__cadre::after { background: linear-gradient(180deg, #e4e5f6, rgba(228, 229, 246, 0) 15%); }
 .fin--vive .fin__cadre::before { background: #05070f; opacity: calc(var(--n) * 0.96); }
 /* le voile part du bord même de la page du dessus et sort de l'écran avec lui : aucune bande derrière le menu (même règle dans mer.js) */
-.fin--vive { --course: 1.45; }
+/* 0.34 et --course : l'avancée à l'entrée de la scène et sa pente, les mêmes que dans CielFinal.tsx */
+.fin--vive { --course: 2.8; }
 .fin--vive .fin__cadre::after {
-  --plein: clamp(0%, calc((0.36 - var(--p)) * 400%), 100%); background: linear-gradient(180deg, var(--page) var(--plein), transparent calc(var(--plein) + 42%));
-  translate: 0 min(0px, calc((0.6 - var(--p) * var(--course)) * 100svh));
+  background: linear-gradient(180deg, var(--page), transparent 24%);
+  translate: 0 min(0px, calc((1 - (var(--p) - 0.34) * var(--course)) * 100svh));
 }
 /* la scène apparaît par-dessus l'image déjà voilée : les voiles passent sous la toile et ne partent qu'après son fondu. Retirés d'un
    coup, ils rendaient l'image de jour pendant une demi-seconde, avec un second temple, après un saut direct (touche Fin, 27/12/2026) */
@@ -70,7 +73,7 @@ body:has(.fin) .site-footer::before {
 body:has(.fin) .site-footer-inner { position: relative; padding-top: clamp(56px, 8vw, 112px); }
 
 @media (max-width: 760px) {
-  .fin--vive { height: 290vh; --course: 1.25; }
+  .fin--vive { height: 290vh; --course: 2.5; }
   .cl .fin__titre { font-size: clamp(54px, 17.4vw, 104px); }
   .fin__dedans { padding-top: 15svh; }
   .fin__btn.cl-btn { width: 100%; max-width: 380px; padding: 18px 10px; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }

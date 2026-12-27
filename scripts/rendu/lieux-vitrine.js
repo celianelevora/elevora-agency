@@ -224,7 +224,7 @@ vec2 scene(vec3 p){ ${NU}
 L.chantier_vitrine = TETE + jour({ s: '-.70,.40,.59', e: '2.05,1.42,1.12', g: '1.12,.93,.92', d: '.78,.80,1.10', base: '.115', cote: '.95', large: '.016' }) + OBJETS + ECRANS + ATELIER + `
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.64*smoothstep(-.4,1.2,q.x); return SOLEIL; }
 const vec3 O=vec3(1.62,.10,.72); const float K=1.0;
-vec2 scene(vec3 p){ ${NU}
+vec2 scene(vec3 p){ p.x+=.72; ${NU}
   { float s=pav(p,vec3(2.02,.05,.78),vec3(1.95,.05,.66),.012); r=mini(r,vec2(s,6.)); } vec3 q=p-O; float g=boite(q-vec3(.35,.70,0.),vec3(1.60,.78,.66)); if(g>.25) return mini(r,vec2(g-.1,6.));
   { vec2 e=r; echoppe(e,q/K); e.x*=K; r=mini(r,e); }
   { vec3 v=q-vec3(.98,0.,-.06); float o=1e3; for(int i=0;i<2;i++) for(int j=0;j<2;j++){ vec2 c=vec2(float(i)*.62-.24,float(j)*.36-.18); o=min(o,max(length(v.xz-c)-.0125,abs(v.y-.68)-.68)); } vec3 k=vec3(v.x-.07,v.y,abs(v.z)-.18); for(int i=0;i<3;i++){ float y=.34+.42*float(i); o=min(o,tige(k,vec3(-.34,y,0.),vec3(.34,y,0.),.010)); vec3 w=vec3(abs(v.x-.07)-.31,v.yz); o=min(o,tige(w,vec3(0.,y,-.22),vec3(0.,y,.22),.010)); } o=min(o,tige(k,vec3(-.31,.02,0.),vec3(.31,.76,0.),.008)); r=mini(r,vec2(o,10.)); // l'échafaudage
@@ -267,4 +267,5 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 #endif
   if(m>5.5) return marbre(p*2.4,.6)*vec3(1.02,.96,.90); float e=fbm(p*3.)*.5+fbm(p*14.)*.2; n=normalize(n+.04*(vec3(fbm(p*30.),fbm(p*30.+7.),.5)-.5)); return F*(.80+.45*e); }
 `;
+Object.assign(window.COMMUNS_SERVICES, { ATELIER, PIERRES, MATIERE, NU, FOND }); // pour lieux-boutique.js
 })();

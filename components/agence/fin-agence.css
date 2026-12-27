@@ -17,4 +17,7 @@
   .cl.fin.fin--agence .fin__titre { font-size: clamp(44px, 13vw, 72px); }
   .fin--agence a.bouton-rose.fin__btn { max-width: 360px; }
   .fin-agence__faits { font-size: 14px; max-width: 30em; }
+  /* accueil : la marge sous la dernière question s'ajoutait à la brume, le ciel monte d'autant et le voile reste sous le texte */
+  .cl.fin#projet { margin-top: -36px; }
+  .fin--vive#projet::before { height: 56px; }
 }

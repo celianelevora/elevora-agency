@@ -268,7 +268,10 @@ void main(){
   float br=1.-smoothstep(0.,.34,arrive*2.35-.10-n1*.55-u.y*.12);
   // la page au-dessus se dissout dans la scène à partir de son bord même : la brume est accrochée à ce bord, elle sort de l'écran avec lui.
   // lisiere : la place de ce bord, en écrans depuis le haut de la toile (0 tant qu'il est visible, puis négatif)
-  float sous=(1.-u.y)-lisiere; br=max(br,1.-smoothstep(0.,.42+(n1-.5)*.30,sous));
+  // ce bord est court et déchiré en volutes : le ciel paraît tout de suite (au-delà, un demi-écran pâle suivait le contenu ; Célian, 27/12/2026)
+  float sous=(1.-u.y)-lisiere, ar=ouv.x/ouv.y;
+  float vol=textureLod(M,vec2(u.x*ar*.30+.2,sous*.38+.1),0.).b*.6+textureLod(M,vec2(u.x*ar*.85,sous*1.1+.4),0.).r*.4;
+  br=max(br,1.-smoothstep(0.,.05+.32*smoothstep(.28,.72,vol),sous));
   col=mix(col,page,br);
   // arrivée : la terre dans l'ombre, de la couleur du pied de page
   float so=smoothstep(.34,1.,nuit);

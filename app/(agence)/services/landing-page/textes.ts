@@ -1,7 +1,8 @@
 /**
  * Les mots de la page « Landing page », dans l'ordre de lecture. Ce sont ceux de la page d'avant le 26/12/2026 ; seuls changent, par
  * décision du 26/12/2026 : le prix (hors taxes en grand, toutes taxes comprises à côté), le titre de la liste (« Ce que le prix
- * comprend »), « la seule variable » et le tiret long de l'appel final. Rien d'inventé : ni client, ni chiffre, ni avis.
+ * comprend »), « la seule variable », le tiret long de l'appel final et, le
+ * 27/12/2026, la question sur le tarif (« tout compris » promettait trop : même tournure que sur la page Site vitrine). Rien d'inventé : ni client, ni chiffre, ni avis.
  */
 const CREER = { href: '/contact', texte: 'Créer ma landing page' } as const;
 
@@ -62,7 +63,7 @@ export const QUESTIONS = {
   titre: ['Les questions qu’on nous', 'pose', 'le plus.'],
   questions: [
     { question: 'Pourquoi une landing page plutôt qu’une page de mon site\u00a0?', answer: 'Parce qu’une landing page n’a qu’un seul objectif et zéro distraction\u00a0: pas de menu, pas de liens qui font fuir. Tout est calibré pour transformer le visiteur en contact ou en client.' },
-    { question: 'Le tarif de 500\u00a0€\u00a0HT est-il vraiment tout compris\u00a0?', answer: 'Oui\u00a0: design, copywriting, tracking, connexion à votre CRM et test A/B au lancement. La seule variable, c’est si vous voulez plusieurs versions de page ou une intégration spécifique.' },
+    { question: 'Que comprend exactement le tarif à partir de 500\u00a0€\u00a0HT\u00a0?', answer: 'Design, copywriting, tracking, connexion à votre CRM et test A/B au lancement. La seule variable, c’est si vous voulez plusieurs versions de page ou une intégration spécifique.' },
     { question: 'En combien de temps ma page est-elle en ligne\u00a0?', answer: 'De deux à quatre semaines selon l’ampleur du projet et votre réactivité sur les contenus. On s’aligne toujours sur l’échéance de votre campagne.' },
     { question: 'Comment je sais si elle convertit\u00a0?', answer: 'On pose le tracking et les analytics dès le départ, et on peut lancer un test A/B. Vous voyez vos chiffres en clair\u00a0: visites, conversions, coût par contact.' },
   ],
