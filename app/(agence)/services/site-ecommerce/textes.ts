@@ -26,10 +26,11 @@ export const POUR_QUI = {
 
 export const CONTROLE = {
   titre: ['Une boutique à votre nom, sous votre', 'contrôle.'],
+  /** Sous chaque chiffre, sa petite jauge : dix parts sur dix pour un pourcentage, sept jours pour « 24/7 ». */
   chiffres: [
-    { valeur: '0\u00a0%', legende: 'de commission Elevora sur vos ventes' },
-    { valeur: '100\u00a0%', legende: 'de vos données vous appartiennent' },
-    { valeur: '24/7', legende: 'votre boutique vend pour vous' },
+    { valeur: '0\u00a0%', legende: 'de commission Elevora sur vos ventes', cases: 10, pleines: 0 },
+    { valeur: '100\u00a0%', legende: 'de vos données vous appartiennent', cases: 10, pleines: 10 },
+    { valeur: '24/7', legende: 'votre boutique vend pour vous', cases: 7, pleines: 7 },
   ],
 } as const;
 

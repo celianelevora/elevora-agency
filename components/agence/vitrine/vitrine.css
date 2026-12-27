@@ -14,7 +14,8 @@
 .vi-etapes { --vi-mur: #2a2351; }
 .vi-socle { --vi-mur: #c8c2c2; }
 .vi-prix { --vi-mur: #d1c5bd; }
-.vi-fin { --vi-mur: #dec9c4; }
+.vi-chantier { --vi-mur: #dec9c4; }
+.vi-reponses { --vi-mur: #d8c7c2; }
 /* sur la pierre à l'ombre, le framboise descend d'un ton : 4,5 pour 1 partout */
 .vi .li-accent, .vi-outils .vi-mot { color: #7f0f39; }
 .vi .li-sombre :is(.li-accent, .vi-mot) { color: #f3a9c6; }
@@ -60,18 +61,23 @@
 .vi-details { display: grid; gap: 26px; margin-top: clamp(22px, 4svh, 50px); }
 .vi-details ul { margin-top: clamp(4px, 0.8svh, 10px); }
 .vi-details li { padding: clamp(5px, 0.8svh, 10px) 0; border-top: 1px solid var(--li-trait); line-height: 1.4; }
+/* les questions : la question est un titre, l'air passe entre les paires ; sa réponse est un texte courant, plus bas d'un ton */
+.vi-questions ul { display: grid; gap: clamp(26px, 4.2svh, 60px) clamp(28px, 2.6vw, 72px); margin-top: clamp(24px, 4.4svh, 64px); }
+.li .vi-questions h3 { font-weight: 500; font-size: clamp(23px, min(1.8vw, 4.1svh), 46px); line-height: 1.2; }
+.vi-questions li .li-texte { margin-top: clamp(8px, 1.3svh, 16px); line-height: 1.5; }
+.li .vi-grand { font-size: clamp(38px, min(4vw, 9svh), 104px); line-height: 1.08; }
 .vi-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(12px, 2svh, 26px); }
 
 @media (max-width: 1179px) {
-  .vi :is(.vi-texte, .vi-questions, .vi-appel) { order: -1; }
-  .li.vi .vi-piece .vi-appel { padding-top: 56px; }
+  .vi .vi-texte { order: -1; }
   /* l'image de la pièce, posée sous le texte : --vi-loupe sa largeur, --vi-x ce qu'on en cache à gauche, --vi-h la hauteur gardée, comptée du bas */
   .vi .vi-image { position: static; display: block; width: var(--vi-loupe); height: calc(var(--vi-loupe) * var(--vi-h)); margin: 26px 0 0 calc(var(--li-marge) * -1 - var(--vi-x)); translate: none; object-fit: cover; object-position: 50% 100%; -webkit-mask: linear-gradient(transparent, #000 14%); mask: linear-gradient(transparent, #000 14%); }
   .vi-site .vi-image { --vi-loupe: 212vw; --vi-x: 112vw; --vi-h: 0.44; }
   .vi-outils .vi-image { --vi-loupe: 212vw; --vi-x: 5vw; --vi-h: 0.46; }
   .vi-socle .vi-image { --vi-loupe: 226vw; --vi-x: 124vw; --vi-h: 0.45; }
   .vi-prix .vi-image { --vi-loupe: 250vw; --vi-x: 150vw; --vi-h: 0.41; }
-  .vi-fin .vi-image { --vi-loupe: 230vw; --vi-x: 130vw; --vi-h: 0.26; }
+  .vi-chantier .vi-image { --vi-loupe: 210vw; --vi-x: 110vw; --vi-h: 0.32; }
+  .vi-reponses .vi-image { --vi-loupe: 212vw; --vi-x: 1vw; --vi-h: 0.32; }
 }
 /* téléphone : les trois métiers et les quatre étapes ont chacun leur morceau d'image, juste sous leur texte */
 @media (max-width: 699px) {
@@ -91,10 +97,10 @@
 }
 @media (min-width: 700px) and (max-width: 1179px) {
   .vi-outils ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vi-site .vi-image, .vi-socle .vi-image, .vi-prix .vi-image, .vi-fin .vi-image { --vi-loupe: 150vw; --vi-x: 50vw; }
-  .vi-outils .vi-image { --vi-loupe: 150vw; --vi-x: 0vw; }
+  .vi :is(.vi-site, .vi-socle, .vi-prix, .vi-chantier) .vi-image { --vi-loupe: 150vw; --vi-x: 50vw; }
+  .vi :is(.vi-outils, .vi-questions) .vi-image { --vi-loupe: 150vw; --vi-x: 0vw; }
   .vi :is(.vi-metiers, .vi-etapes) .vi-image { --vi-loupe: 100vw; --vi-x: 0vw; --vi-h: 0.26; }
-  .vi-metiers .vi-colonnes, .vi-fin .vi-colonnes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vi-metiers .vi-colonnes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .vi-etapes .vi-colonnes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
   .vi-details, .vi-garanties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -103,15 +109,15 @@
   /* un écran, pas plus. --vi-objets : la place des objets posés SOUS un texte, comptée du bas : le texte ne l'atteint jamais ; s'il est
      plus long (petits écrans), c'est la pièce qui s'allonge */
   .li.vi .vi-piece { --li-image: 100vw; min-height: 100svh; padding: calc(var(--li-entete) + 2.6svh) var(--li-marge) calc(var(--vi-objets, 3.2vw) + 0.8vw); }
-  .li.vi :is(.vi-outils, .vi-socle, .vi-prix) { justify-content: center; }
+  .li.vi :is(.vi-outils, .vi-socle, .vi-prix, .vi-questions, .vi-appel) { justify-content: center; }
   /* un écran plus haut que l'image : le mur continue au-dessus, sans bord visible */
   .vi .vi-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
   .vi-site .vi-texte { width: 50vw; }
-  /* leur titre est en haut de la piÃ¨ce : le dÃ©cor descend un peu (une marche de moins), le titre respire sous le menu */
-  .li.vi :is(.vi-metiers, .vi-etapes, .vi-fin) { padding-top: calc(var(--li-entete) + 2.6svh + 1.5vw); }
+  /* leur titre est en haut de la pièce : le décor descend un peu (une marche de moins), le titre respire sous le menu */
+  .li.vi :is(.vi-metiers, .vi-etapes) { padding-top: calc(var(--li-entete) + 2.6svh + 1.5vw); }
   .vi :is(.vi-metiers, .vi-etapes) .vi-image { margin-bottom: -1.9vw; }
   .vi-metiers { --vi-objets: 17.8vw; }
-  .vi-metiers .vi-colonnes, .vi-fin .vi-colonnes { grid-template-columns: repeat(3, 25.2vw); gap: 3.98vw; }
+  .vi-metiers .vi-colonnes { grid-template-columns: repeat(3, 25.2vw); gap: 3.98vw; }
   .vi-metiers .vi-chapeau { max-width: none; margin-top: clamp(6px, 1.2svh, 16px); }
   .vi-etapes { --vi-objets: 19.7vw; }
   .vi-etapes .vi-colonnes { grid-template-columns: repeat(4, 19.2vw); gap: 2.7vw; }
@@ -123,9 +129,6 @@
   .vi-prix .vi-texte { width: 56vw; }
   .vi-details { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); gap: 2.2vw; }
   .vi-details ul { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1.8vw; }
-  .li.vi .vi-fin { --vi-objets: 5vw; padding-top: calc(var(--li-entete) + 2.6svh + 1.1vw); }
-  .vi-fin .vi-colonnes { margin-top: clamp(14px, 2svh, 28px); }
-  .vi-fin .vi-colonnes h3 { padding-top: clamp(10px, 1.5svh, 20px); border-top: 1px solid var(--li-trait); }
-  .vi-fin .vi-appel { width: 50vw; margin-top: clamp(12px, 3.8svh - 12px, 60px); }
-  .li .vi-appel .vi-moyen { font-size: clamp(32px, min(2.65vw, 6svh), 70px); }
+  .li.vi .vi-reponses { padding-left: 50vw; padding-right: 6vw; }
+  .vi-appel .vi-texte { width: 46vw; }
 }

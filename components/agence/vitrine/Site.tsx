@@ -9,18 +9,21 @@ import Fond from '@/components/agence/lieux/Fond';
 interface Geste { href: string; texte: string }
 interface Props {
   id: string;
-  titre: readonly [string, string, string];
+  titre: readonly [string, string, string?];
   chapeau: string;
   action: Geste;
   lien: Geste;
   mentions: readonly string[];
+  /** L'image et la classe de la pièce : celles de la page « Site vitrine » si rien n'est dit. */
+  image?: string;
+  classe?: string;
   complement: { avant: string; href: string; texte: string };
 }
 
-export default function Site({ id, titre, chapeau, action, lien, mentions, complement }: Props) {
+export default function Site({ id, titre, chapeau, action, lien, mentions, complement, image = 'vitrine-site', classe = '' }: Props) {
   return (
-    <section className="li-piece li-accueil vi-piece vi-site" aria-labelledby={id}>
-      <Fond src="/agence/lieux/vitrine-site.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} vite className="vi-image" />
+    <section className={`li-piece li-accueil vi-piece vi-site ${classe}`} aria-labelledby={id}>
+      <Fond src={`/agence/lieux/${image}.webp`} largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} vite className="vi-image" />
       <div className="vi-texte">
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span> {titre[2]}</h1>
         <p className="li-texte vi-chapeau">{chapeau}</p>
