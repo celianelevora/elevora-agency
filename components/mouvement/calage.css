@@ -1,0 +1,7 @@
+/* LA FIN D'UNE PAGE DE L'AGENCE (Célian, 27/12/2026 : « il faudrait que tout l'espace soit violet, et après, il y a le footer qui
+   apparaît »). La dernière partie arrive en bas de l'écran avec sa couleur entière, sans voile. La page est alors retenue le temps
+   que la brume du pied monte par-dessus : le fondu ne commence qu'une fois la partie lue. --li-h : hauteur de la page (Calage.tsx). */
+main:has(> .fin--vive) .page-enter:has(> .li) { --brume: 34svh; }
+main:has(> .fin--vive) .page-enter > .li:not(:has(~ .li)) { position: sticky; top: calc(100dvh - var(--li-h, 100dvh)); }
+main:has(> .fin--vive) .page-enter:has(> .li)::after { content: ''; display: block; height: var(--brume); }
+.page-enter:has(> .li) ~ .fin--agence.fin--vive::before { height: 34svh; background: linear-gradient(180deg, rgba(234, 233, 238, 0), rgba(234, 233, 238, 0.32) 34%, rgba(234, 233, 238, 0.8) 72%, var(--page)); }
