@@ -42,7 +42,7 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
   setTimeout(secours, 30000);
 })();
 </script>
-<link rel="stylesheet" href="/portfolio-voyage/voyage-FXVM3H7W.css">
+<link rel="stylesheet" href="/portfolio-voyage/voyage-MY4HGJ5T.css">
 </head>
 <body>
 <div class="fond" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/fond-haut-0d5825c6.webp"><img alt="" src="/portfolio-voyage/i/fond-large-14477c29.webp"></picture></div>
@@ -128,17 +128,38 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
   </section>
 </main>
 <p class="retour-simple"><a href="/">Retour à l’accueil</a> <a href="/demarrer-un-projet">Démarrer un projet</a></p>
-<nav class="repere" aria-label="Les catégories">
+<nav class="repere" aria-label="Les catégories et leurs créations" data-memoire="non">
   <button class="repere__ouvrir" type="button" aria-expanded="false" aria-controls="repere-liste">Aller à</button>
   <div class="repere__liste" id="repere-liste">
   <button class="repere__fermer" type="button">Fermer</button>
-  <div class="repere__menu"><i class="repere__fond" aria-hidden="true"></i>
+  <div class="repere__menu"><canvas class="repere__ciel" aria-hidden="true" width="1" height="1"></canvas>
   <ol>
-    <li><button type="button" data-vers="1"><span class="repere__mot" data-mot="Sites internet">Sites internet</span></button></li>
-    <li><button type="button" data-vers="5"><span class="repere__mot" data-mot="Applications">Applications</span></button></li>
-    <li><button type="button" data-vers="8"><span class="repere__mot" data-mot="Outils de gestion">Outils de gestion</span></button></li>
-    <li><button type="button" data-vers="10"><span class="repere__mot" data-mot="Branding">Branding</span></button></li>
-    <li><button type="button" data-vers="12"><span class="repere__mot" data-mot="Et le vôtre ?">Et le vôtre ?</span></button></li>
+    <li class="repere__astre"><button type="button" data-vers="1"><span class="repere__mot" data-mot="Sites internet">Sites internet</span></button>
+      <ul aria-label="Sites internet, les créations">
+        <li><button type="button" data-vers="2" data-creation="parfum"><span class="repere__nom">Ondrelle</span><span class="invisible">, Maison de parfum</span><span class="invisible repere__vu"></span></button></li>
+        <li><button type="button" data-vers="3" data-creation="refuge"><span class="repere__nom">Haltenuit</span><span class="invisible">, Refuge d’altitude</span><span class="invisible repere__vu"></span></button></li>
+        <li><button type="button" data-vers="4" data-creation="ombrepan"><span class="repere__nom">Ombrepan</span><span class="invisible">, Cabinet d’architecture</span><span class="invisible repere__vu"></span></button></li>
+      </ul>
+    </li>
+    <li class="repere__astre"><button type="button" data-vers="5"><span class="repere__mot" data-mot="Applications">Applications</span></button>
+      <ul aria-label="Applications, les créations">
+        <li><button type="button" data-vers="6" data-creation="septlieues"><span class="repere__nom">Septlieues</span><span class="invisible">, Application de course et de santé</span><span class="invisible repere__vu"></span></button></li>
+        <li><button type="button" data-vers="7" data-creation="belletrempe"><span class="repere__nom">Belletrempe</span><span class="invisible">, Application de banque et de patrimoine</span><span class="invisible repere__vu"></span></button></li>
+      </ul>
+    </li>
+    <li class="repere__astre"><button type="button" data-vers="8"><span class="repere__mot" data-mot="Outils de gestion">Outils de gestion</span></button>
+      <ul aria-label="Outils de gestion, les créations">
+        <li><button type="button" data-vers="9" data-creation="nappelune" data-ligne-outil="nappelune"><span class="repere__nom">Nappelune</span><span class="invisible">, Traiteur</span><span class="invisible repere__vu"></span></button></li>
+        <li><button type="button" data-vers="9" data-creation="trameclair" data-ligne-outil="trameclair"><span class="repere__nom">Trameclair</span><span class="invisible">, Communication</span><span class="invisible repere__vu"></span></button></li>
+        <li><button type="button" data-vers="9" data-creation="rivecobalt" data-ligne-outil="rivecobalt"><span class="repere__nom">Rivecobalt</span><span class="invisible">, Maintenance</span><span class="invisible repere__vu"></span></button></li>
+      </ul>
+    </li>
+    <li class="repere__astre"><button type="button" data-vers="10"><span class="repere__mot" data-mot="Branding">Branding</span></button>
+      <ul aria-label="Branding, les créations">
+        <li><button type="button" data-vers="11" data-creation="tintamer"><span class="repere__nom">Tintamer</span><span class="invisible">, Conserverie, identité de marque</span><span class="invisible repere__vu"></span></button></li>
+      </ul>
+    </li>
+    <li class="repere__astre"><button type="button" data-vers="12"><span class="repere__mot" data-mot="Et le vôtre ?">Et le vôtre ?</span></button></li>
   </ol></div>
   </div>
 </nav>
@@ -146,7 +167,7 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
 <p id="aide"><svg viewBox="0 0 14 46" aria-hidden="true" focusable="false"><path d="M7 2v42" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="1 4"/><path class="aide__astre" d="M7 1q.7 5.300 6 6-5.300.7-6 6-.7-5.300-6-6 5.300-.7 6-6z" fill="#fff"/></svg><span class="aide--souris">Molette ou flèches du clavier</span><span class="aide--doigt">Glissez vers le haut</span></p>
 <div id="creation"></div>
 <p id="annonce" class="invisible" aria-live="polite"></p>
-<script type="module" src="/portfolio-voyage/voyage-L7TSYZXW.js"></script>
+<script type="module" src="/portfolio-voyage/voyage-QTUNKMR7.js"></script>
 <script type="text/plain" id="musique" data-src="/portfolio-voyage/i/infinite-wonder-7920a347.m4a"></script>
 </body>
 </html>
