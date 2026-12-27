@@ -23,7 +23,12 @@
   --plein: clamp(0%, calc((0.36 - var(--p)) * 400%), 100%); background: linear-gradient(180deg, var(--page) var(--plein), transparent calc(var(--plein) + 42%));
   translate: 0 min(0px, calc((0.6 - var(--p) * var(--course)) * 100svh));
 }
-.fin--vive.fin--toile .fin__cadre::before, .fin--vive.fin--toile .fin__cadre::after { display: none; }
+/* la scène apparaît par-dessus l'image déjà voilée : les voiles passent sous la toile et ne partent qu'après son fondu. Retirés d'un
+   coup, ils rendaient l'image de jour pendant une demi-seconde, avec un second temple, après un saut direct (touche Fin, 27/12/2026) */
+.fin--vive .fin__toile { z-index: 1; }
+.fin--vive .fin__cadre::before, .fin--vive .fin__cadre::after { z-index: 0; }
+.fin--vive.fin--toile .fin__cadre::before, .fin--vive.fin--toile .fin__cadre::after { visibility: hidden; transition: visibility 0s 0.5s; }
+.fin--vive.fin--toile .fin__image { opacity: 0; transition: opacity 0.22s; }
 
 .fin__dedans {
   position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: clamp(14px, 2.2vh, 26px);
@@ -46,6 +51,7 @@
 .fin--vive .fin__titre span + span { opacity: clamp(0, calc((var(--p) - 0.5) * 4.4), 1); }
 /* le titre est dessiné dans la scène, exactement à la place de celui-ci, qui reste lisible par les outils d'assistance */
 .fin--titre .fin__titre { color: transparent; text-shadow: none; }
+.fin--vive.fin--titre .fin__titre { transition: color 0.5s; }
 .fin--titre .fin__titre span { opacity: 1; }
 .fin--titre .fin__titre ::selection { color: transparent; }
 .fin--vive :is(.fin__phrase, .fin__btn) { opacity: clamp(0, calc((var(--p) - 0.74) * 6), 1); }
