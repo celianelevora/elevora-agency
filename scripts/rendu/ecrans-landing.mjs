@@ -3,7 +3,7 @@
  * (« Votre lampe ») et mène à un seul bouton. Mêmes règles qu'ecrans-appareils.mjs : écrite à la vraie taille de l'appareil, grille et
  * marges égales. Tout est inventé ; aucun résultat, aucun avis, aucun client. Photographié par ecrans-services.mjs.
  * Planche ecrans-landing (4096 x 2048), coin puis taille :
- *   longue page 0,0 663 x 1700 (390 x 1000) ; téléphone 680,0 780 x 1688 ; merci 1480,0 780 x 1688 ; chiffres 2280,0 1600 x 1000 ;
+ *   longue page 0,0 663 x 1479 (390 x 870) ; téléphone 680,0 780 x 1688 ; merci 1480,0 780 x 1688 ; chiffres 2280,0 1600 x 1000 ;
  *   boutons 2280,1020 puis tous les 460 : 440 x 120 ; panneaux 2280,1160 : 440 x 96, sur quatre colonnes de 460 et deux lignes de 110 ;
  *   titre du calendrier 2280,1400 1100 x 150
  * Planche ecrans-landing-moments : six téléphones 585 x 1266, tous les 600 (lancement, campagne, événement, lettre, A, B) ;
@@ -31,9 +31,8 @@ const atout = (d, t, u) => `<div style="display:flex;align-items:center;gap:18px
 const SOLEIL = '<path d="M4 20h20M7.500 20a6.500 6.500 0 0113 0M14 6.500V9M5.500 11l1.800 1.600M22.500 11l-1.800 1.600"/>', LUNE = '<path d="M21 16.500A8.500 8.500 0 1112.500 6a6.700 6.700 0 008.500 10.500z"/>';
 const longue = (P) => `<div style="position:absolute;left:30px;right:30px;top:34px">${marque()}${titre(`Réveillez-vous<br>avec le ${it('soleil.')}`, 46, 'margin-top:24px;text-align:center')}
   <div style="margin-top:26px">${img(P.lampePres, 330, 268, 24, '50% 44%')}</div>
-  <p style="font-size:19px;line-height:1.42;color:${G};text-align:center;margin-top:22px">Elle s’éclaire tout doucement, avant l’heure du réveil.</p>
-  <div style="margin-top:24px;border-bottom:1.5px solid ${T}">${atout(SOLEIL, 'Un lever de soleil', 'Chez vous, chaque matin')}${atout(LUNE, 'Aucune sonnerie', 'Seulement la lumière')}</div>
-  <div style="display:grid;place-items:center;margin-top:20px">${svg(48, 100, '<path d="M24 4v88M8 76l16 16 16-16"/>', F, 3.8)}</div></div>`;
+  <div style="margin-top:22px;border-bottom:1.5px solid ${T}">${atout(SOLEIL, 'Un lever de soleil', 'Chez vous, chaque matin')}${atout(LUNE, 'Aucune sonnerie', 'Seulement la lumière')}</div>
+  <div style="display:grid;place-items:center;margin-top:16px">${svg(48, 100, '<path d="M24 4v88M8 76l16 16 16-16"/>', F, 3.8)}</div></div>`;
 
 /* ---------- c'est réservé ---------- */
 const merci = () => `${etat}<div style="position:absolute;left:28px;right:28px;top:68px;text-align:center">${marque()}<span style="width:124px;height:124px;border-radius:62px;background:${F};display:grid;place-items:center;margin:96px auto 0">${coche('#fff', 72)}</span>
@@ -77,8 +76,8 @@ const POSE = 'background:#fff;', laque = (t, s = 54) => `<span style="position:a
 const centre = (t, s, st) => `<span style="position:absolute;inset:0;display:grid;place-items:center;white-space:nowrap;font-size:${s}px;${st}">${t}</span>`;
 export const PANNEAUX = ['Accueil', 'Actualités', 'L’équipe', 'Le blog', 'Partenaires', 'Galerie', 'Nos offres', 'Contact'];
 export const planches = (P) => ({
-  'ecrans-landing': a(0, 0, 390, 1000, 1.7, longue(P), base) + a(680, 0, 390, 844, 2, telephone(P), base) + a(1480, 0, 390, 844, 2, merci().replace('%P%', img(P.lampePres, 78, 78, 16, '50% 42%')), base) + a(2280, 0, 960, 600, 1600 / 960, chiffres, base)
-    + ['Je la réserve', 'Je l’essaie', 'Je crée ma page'].map((t, i) => a(2280 + 460 * i, 1020, 440, 120, 1, laque(t, i === 2 ? 50 : 56), 'background:#a5174d;')).join('')
+  'ecrans-landing': a(0, 0, 390, 870, 1.7, longue(P), base) + a(680, 0, 390, 844, 2, telephone(P), base) + a(1480, 0, 390, 844, 2, merci().replace('%P%', img(P.lampePres, 78, 78, 16, '50% 42%')), base) + a(2280, 0, 960, 600, 1600 / 960, chiffres, base)
+    + ['Je la réserve', 'Je l’essaie', 'Je crée ma page'].map((t, i) => a(2280 + 460 * i, 1020, 440, 120, 1, i === 2 ? `<div style="position:absolute;left:0;top:0;width:404px;height:120px">${laque(t, 43)}</div>` : laque(t, 56), 'background:#a5174d;')).join('')
     + PANNEAUX.map((t, i) => a(2280 + 460 * (i % 4), 1160 + 110 * Math.floor(i / 4), 440, 96, 1, centre(t, 54, `font-weight:600;color:${N}`), 'background:#eef0f6;')).join('')
     + a(2280, 1400, 1100, 150, 1, centre('En ligne en 2 à 4 semaines', 74, S + `color:${N}`), POSE),
   'ecrans-landing-moments': [lancement(P), campagne, evenement, lettre, versionA(P), versionB(P)].map((t, i) => a(600 * i, 0, 390, 844, 1.5, t, base)).join('') + [accroche, promesse(P), preuve].map((t, i) => a(1320 * i, 1290, 650, 165, 2, t, base)).join('') + a(2280, 1640, 440, 120, 1, laque('Je la réserve', 56), 'background:#a5174d;'),

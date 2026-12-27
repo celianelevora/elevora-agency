@@ -1,0 +1,83 @@
+/* ============================================================
+   LANDING PAGE (refaite le 27/12/2026) : la page déroulée et son bouton. Préfixe la- : seulement ce qui est propre à la page.
+   La règle « une pièce = un écran », les titres, le prix, les questions et l'appel : vitrine/vitrine.css (préfixe vi-).
+   ============================================================ */
+.la-deroulee { --vi-mur: #bac5d6; }
+.la-carrefour { --vi-mur: #2a2756; }
+.la-etages { --vi-mur: #c0cad9; }
+.la-moments { --vi-mur: #282453; }
+.la-calendrier { --vi-mur: #bac5d6; }
+.la-versions { --vi-mur: #282453; }
+.la-entonnoir { --vi-mur: #c1cbd9; }
+.la-geste { --vi-mur: #bac5d6; }
+
+.li .la-moments h3 { font-size: clamp(18px, 0.6vw + 9.6px, 27px); }
+.la-etages ol { display: grid; gap: clamp(18px, 3svh, 34px); margin-top: clamp(20px, 3.8svh, 48px); }
+.la-etages li { padding-top: clamp(10px, 0.75vw, 20px); border-top: 1px solid var(--li-trait); }
+.li .la-etages h3 { font-family: var(--li-sans); font-weight: 600; font-size: clamp(17px, 0.6vw + 9.5px, 27px); line-height: 1.3; }
+.la-etages .li-texte { margin-top: 0.2em; line-height: 1.4; }
+
+@media (max-width: 1179px) {
+  .li .la-deroulee .vi-image { --vi-loupe: 212vw; --vi-x: 113vw; --vi-h: 0.37; }
+  .li .la-carrefour .vi-image { --vi-loupe: 212vw; --vi-x: 113vw; --vi-h: 0.37; }
+  .li .la-etages .vi-image { --vi-loupe: 212vw; --vi-x: 1vw; --vi-h: 0.36; }
+  .li .la-calendrier .vi-image { --vi-loupe: 212vw; --vi-x: 113vw; --vi-h: 0.35; }
+  .li .la-versions .vi-image { --vi-loupe: 240vw; --vi-x: 140vw; --vi-h: 0.33; }
+  .li .la-entonnoir .vi-image { --vi-loupe: 212vw; --vi-x: 1vw; --vi-h: 0.33; }
+  .li .la-geste .vi-image { --vi-loupe: 220vw; --vi-x: 120vw; --vi-h: 0.36; }
+}
+/* téléphone : chaque moment a sa page et son objet, juste sous son texte */
+@media (max-width: 699px) {
+  .li .la-moments .vi-image { display: none; }
+  .li.vi .la-moments { padding-bottom: 44px; }
+  .la-moments .vi-vignette { --vi-loupe: 410vw; --vi-h: 0.165; --vi-y: 0.075; --vi-x: 27vw; background-image: url('/agence/lieux/landing-moments-1600.webp'); }
+  .la-moments li:nth-child(2) .vi-vignette { --vi-x: 119vw; }
+  .la-moments li:nth-child(3) .vi-vignette { --vi-x: 208vw; }
+  .la-moments li:nth-child(4) .vi-vignette { --vi-x: 301vw; }
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .li :is(.la-deroulee, .la-carrefour, .la-calendrier, .la-versions, .la-geste) .vi-image { --vi-loupe: 150vw; --vi-x: 50vw; }
+  .li :is(.la-etages, .la-entonnoir) .vi-image { --vi-loupe: 150vw; --vi-x: 0vw; }
+  .li .la-moments .vi-image { --vi-loupe: 100vw; --vi-x: 0vw; --vi-h: 0.26; }
+  .la-moments .vi-colonnes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .la .vi-details { grid-template-columns: minmax(0, 1fr); }
+  .la .vi-details ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+}
+
+@media (min-width: 1180px) {
+  .la-deroulee .vi-texte { width: 46vw; }
+  .la-carrefour .vi-texte { width: 44vw; }
+  .la-calendrier .vi-texte { width: 46vw; }
+  .li.vi .la-moments { padding-top: calc(var(--li-entete) + 2.6svh + 1.5vw); }
+  .li .la-moments .vi-image { margin-bottom: -1.9vw; }
+  .la-moments { --vi-objets: 23vw; }
+  .la-moments .vi-colonnes { grid-template-columns: repeat(4, 19.4vw); gap: 3.1vw; }
+  /* les morceaux de la page : leurs milieux sont à 12,1 vw du bas de l'image, puis tous les 5,87 vw ; les lignes de texte les suivent */
+  .la-etages .vi-texte { position: absolute; right: 4.5vw; bottom: 9.17vw; left: 48vw; display: grid; grid-template-columns: 15.5vw minmax(0, 1fr); column-gap: 2.6vw; }
+  .la-etages ol { grid-template-rows: repeat(4, 5.87vw); gap: 0; margin: 0; }
+  .la-etages li { padding-top: 0.55vw; }
+  .la-versions .vi-texte { width: 52vw; }
+  .la-versions .vi-details { grid-template-columns: minmax(0, 1fr); }
+  .la-versions .vi-details ul { grid-template-rows: repeat(3, auto); }
+  .li.vi .la-entonnoir { padding-left: 49.5vw; padding-right: 3.8vw; }
+  .la-entonnoir ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3svh, 56px) 2.4vw; margin-top: clamp(14px, 3svh, 58px); }
+  .li .la-entonnoir .vi-moyen { font-size: clamp(38px, min(3.3vw, 6.6svh), 92px); }
+  .li .la-entonnoir h3 { font-size: clamp(20px, min(1.52vw, 3.6svh), 42px); }
+  .la-entonnoir li .li-texte { line-height: 1.44; }
+  .la-geste .vi-texte { width: 46vw; }
+}
+/* petit ordinateur : le titre passe au-dessus des lignes, elles gardent leurs étages */
+@media (min-width: 1180px) and (max-width: 1439px) {
+  .la-etages .vi-texte { grid-template-columns: minmax(0, 1fr); row-gap: 2.6vw; }
+}
+/* le même, sur un écran presque carré : le décor laisserait un grand vide au-dessus ; le texte se centre, ses lignes suivent le même ordre */
+@media (min-width: 1180px) and (max-width: 1439px) and (max-aspect-ratio: 8 / 5) {
+  .li.vi .la-etages { justify-content: center; }
+  .la-etages .vi-texte { position: static; margin-left: calc(48vw - var(--li-marge)); }
+  .la-etages ol { grid-template-rows: none; gap: clamp(14px, 2.4svh, 24px); }
+}
+/* un écran très large : le décor descend d'une marche, il reste dégagé du menu */
+@media (min-width: 1180px) and (min-aspect-ratio: 5 / 2) {
+  .li :is(.la-deroulee, .la-etages) .vi-image { margin-bottom: -2.2vw; }
+  .la-etages .vi-texte { bottom: 6.97vw; }
+}

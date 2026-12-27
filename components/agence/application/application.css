@@ -88,6 +88,12 @@
 @media (min-width: 1180px) and (max-width: 1439px) {
   .ap-tour .vi-texte { grid-template-columns: minmax(0, 1fr); row-gap: 2.6vw; left: 44.5vw; right: 4vw; }
 }
+/* le même, sur un écran presque carré : le décor laisserait un grand vide au-dessus ; le texte se centre, ses lignes suivent le même ordre */
+@media (min-width: 1180px) and (max-width: 1439px) and (max-aspect-ratio: 8 / 5) {
+  .li.vi .ap-tour { justify-content: center; }
+  .ap-tour .vi-texte { position: static; margin-left: calc(44.5vw - var(--li-marge)); }
+  .ap-tour ul { grid-template-rows: none; gap: clamp(14px, 2.4svh, 24px); }
+}
 /* un écran très large : le décor descend d'une marche, il reste dégagé du menu */
 @media (min-width: 1180px) and (min-aspect-ratio: 5 / 2) {
   .li :is(.ap-quartier, .ap-tour, .ap-icone) .vi-image { margin-bottom: -2.2vw; }
