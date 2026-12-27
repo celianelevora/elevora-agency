@@ -11,6 +11,9 @@
 .la-entonnoir { --vi-mur: #c1cbd9; }
 .la-geste { --vi-mur: #bac5d6; }
 
+/* le montant toutes taxes comprises, la nuit */
+.li .la-versions .vi-ht small { color: #e4e1f3; }
+
 .li .la-moments h3 { font-size: clamp(18px, 0.6vw + 9.6px, 27px); }
 .la-etages ol { display: grid; gap: clamp(18px, 3svh, 34px); margin-top: clamp(20px, 3.8svh, 48px); }
 .la-etages li { padding-top: clamp(10px, 0.75vw, 20px); border-top: 1px solid var(--li-trait); }
@@ -45,20 +48,21 @@
 }
 
 @media (min-width: 1180px) {
-  .la-deroulee .vi-texte { width: 46vw; }
+  .la-deroulee .vi-texte { width: 50vw; }
+  .la-deroulee h1 { white-space: nowrap; }
   .la-carrefour .vi-texte { width: 44vw; }
   .la-calendrier .vi-texte { width: 46vw; }
   .li.vi .la-moments { padding-top: calc(var(--li-entete) + 2.6svh + 1.5vw); }
   .li .la-moments .vi-image { margin-bottom: -1.9vw; }
-  .la-moments { --vi-objets: 23vw; }
+  .la-moments { --vi-objets: 22.2vw; }
   .la-moments .vi-colonnes { grid-template-columns: repeat(4, 19.4vw); gap: 3.1vw; }
   /* les morceaux de la page : leurs milieux sont à 12,1 vw du bas de l'image, puis tous les 5,87 vw ; les lignes de texte les suivent */
-  .la-etages .vi-texte { position: absolute; right: 4.5vw; bottom: 9.17vw; left: 48vw; display: grid; grid-template-columns: 15.5vw minmax(0, 1fr); column-gap: 2.6vw; }
+  .la-etages .vi-texte { position: absolute; right: 3.8vw; bottom: 9.17vw; left: 47.5vw; display: grid; grid-template-columns: 15vw minmax(0, 1fr); column-gap: 2.2vw; }
   .la-etages ol { grid-template-rows: repeat(4, 5.87vw); gap: 0; margin: 0; }
   .la-etages li { padding-top: 0.55vw; }
-  .la-versions .vi-texte { width: 52vw; }
+  .la-versions .vi-texte { width: 50.5vw; }
   .la-versions .vi-details { grid-template-columns: minmax(0, 1fr); }
-  .la-versions .vi-details ul { grid-template-rows: repeat(3, auto); }
+  .la-versions .vi-details ul { grid-template: repeat(3, auto) / minmax(0, 1.16fr) minmax(0, 0.98fr) minmax(0, 1fr); column-gap: 1.5vw; }
   .li.vi .la-entonnoir { padding-left: 49.5vw; padding-right: 3.8vw; }
   .la-entonnoir ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3svh, 56px) 2.4vw; margin-top: clamp(14px, 3svh, 58px); }
   .li .la-entonnoir .vi-moyen { font-size: clamp(38px, min(3.3vw, 6.6svh), 92px); }
@@ -80,4 +84,6 @@
 @media (min-width: 1180px) and (min-aspect-ratio: 5 / 2) {
   .li :is(.la-deroulee, .la-etages) .vi-image { margin-bottom: -2.2vw; }
   .la-etages .vi-texte { bottom: 6.97vw; }
+  .li .la-moments .vi-image { margin-bottom: -3.7vw; }
+  .la-moments { --vi-objets: 20.4vw; }
 }

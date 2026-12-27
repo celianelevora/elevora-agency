@@ -189,10 +189,10 @@ L.geste = TETE + JOUR() + COMMUN + PAGE + FENETRE('2.52', '1.34', '1.76', '1.62'
 float curseur(vec2 p){ vec2 v[7]; v[0]=vec2(0.,0.); v[1]=vec2(0.,-1.); v[2]=vec2(.235,-.785); v[3]=vec2(.385,-1.130); v[4]=vec2(.550,-1.060); v[5]=vec2(.400,-.720); v[6]=vec2(.710,-.705);
   float d=dot(p-v[0],p-v[0]), s=1.; for(int i=0,j=6;i<7;j=i,i++){ vec2 e=v[j]-v[i], w=p-v[i], b=w-e*clamp(dot(w,e)/dot(e,e),0.,1.); d=min(d,dot(b,b)); bvec3 c=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s*=-1.; } return s*sqrt(d); }
 vec2 scene(vec3 p){ ${NU}
-  { vec3 q=p-vec3(2.88,0.,.62); float s=pav(q,vec3(0.,.045,.02),vec3(1.24,.045,.66),.012); s=min(s,pav(q,vec3(0.,.135,-.04),vec3(1.12,.047,.50),.012)); s=min(s,pav(q,vec3(0.,.330,-.08),vec3(.86,.150,.30),.012)); s=min(s,pav(q,vec3(0.,.500,-.08),vec3(.96,.028,.36),.010)); s=min(s,pav(p,vec3(1.26,.090,.80),vec3(.46,.090,.38),.012)); r=mini(r,vec2(s,6.)); }
-  bouton(r,p-vec3(2.88,.528+.335,.56),1.900,vec2(3200.,1020.));
-  { vec3 q=p-vec3(3.50,.765,.80); float g=boite(q-vec3(.20,-.33,0.),vec3(.26,.38,.06)); if(g>.10){ if(g-.03<r.x) r=vec2(g-.03,30.); } else { float a=curseur(q.xy/.54)*.54-.018; float d=length(max(vec2(a,abs(q.z)-.040)+.012,0.))+min(max(a,abs(q.z)-.040)+.012,0.)-.012; platre(r,d*.9,11.); float b=max(abs(a+.030)-.0045,abs(q.z-.040)-.004); platre(r,b,7.); } }
-  telephone(r,p-vec3(1.26,.192,.82),.700,vec2(1480.,0.),vec2(780.,1688.)); support(r,p-vec3(1.26,.180,.82),.70);
+  { vec3 q=p-vec3(2.72,0.,.62); float s=pav(q,vec3(0.,.045,.02),vec3(1.24,.045,.66),.012); s=min(s,pav(q,vec3(0.,.135,-.04),vec3(1.12,.047,.50),.012)); s=min(s,pav(q,vec3(0.,.330,-.08),vec3(.86,.150,.30),.012)); s=min(s,pav(q,vec3(0.,.500,-.08),vec3(.96,.028,.36),.010)); s=min(s,pav(p,vec3(1.14,.090,.80),vec3(.44,.090,.38),.012)); r=mini(r,vec2(s,6.)); }
+  bouton(r,p-vec3(2.72,.528+.335,.56),1.900,vec2(3200.,1020.));
+  { vec3 q=p-vec3(3.27,.775,.955); float g=boite(q-vec3(.20,-.33,0.),vec3(.26,.38,.06)); if(g>.10){ if(g-.03<r.x) r=vec2(g-.03,30.); } else { float a=curseur(q.xy/.47)*.47-.018; float d=length(max(vec2(a,abs(q.z)-.026)+.012,0.))+min(max(a,abs(q.z)-.026)+.012,0.)-.012; platre(r,d*.9,11.); float b=max(abs(a+.030)-.0045,abs(q.z-.026)-.004); platre(r,b,7.); } }
+  telephone(r,p-vec3(1.14,.192,.82),.700,vec2(1480.,0.),vec2(780.,1688.)); support(r,p-vec3(1.14,.180,.82),.70);
   return r; }
 ` + MATIERES + SOLS('smoothstep(1.0,2.2,p.x)');
 })();
