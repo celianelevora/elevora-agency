@@ -5,6 +5,7 @@
  * derrière. Le seul ciel est celui du pied commun. Mise en page commune avec « Site vitrine » (vitrine.css, préfixe vi-) ; ce qui est
  * propre à la boutique : components/agence/boutique/. Mots : textes.ts. Rendue par le serveur, sans état.
  */
+import Pause from '@/components/agence/rangee/Pause';
 import Site from '@/components/agence/vitrine/Site';
 import Prix from '@/components/agence/vitrine/Prix';
 import Questions from '@/components/agence/vitrine/Questions';
@@ -24,6 +25,7 @@ export default function EcommerceClient() {
       <Prix id="prix" {...PRIX} image="boutique-barque" classe="bo-barque" />
       <Questions id="questions" {...QUESTIONS} image="boutique-guichet" classe="li-sombre bo-guichet" />
       <Appel id="commencer" {...APPEL} image="boutique-porte" classe="bo-porte" />
+      <Pause />
     </div>
   );
 }

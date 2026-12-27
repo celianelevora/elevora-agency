@@ -5,6 +5,7 @@
  * l'idée prend racine. Le décor est à côté du texte ou sous lui, jamais derrière ; le seul ciel est celui du pied commun. Mise en page
  * commune avec « Site vitrine » (vitrine.css) ; le reste : components/agence/application/. Mots : textes.ts. Rendue par le serveur, sans état.
  */
+import Pause from '@/components/agence/rangee/Pause';
 import Vivant from '@/components/agence/rangee/Vivant';
 import Link from 'next/link';
 import Site from '@/components/agence/vitrine/Site';
@@ -22,7 +23,7 @@ const LIEN = <Link href="/demarrer-un-projet" className="cr-lien"><span>Démarre
 export default function AppClient() {
   return (
     <div className="li vi ap">
-      <Site id="application-web-mobile" {...OUVERTURE} image="application-quartier" classe="ap-quartier" vivant={<Vivant scene="quartier" />} />
+      <Site id="application-web-mobile" {...OUVERTURE} image="application-quartier" classe="ap-quartier" vivant={<Vivant scene="application-quartier" />} />
       <Colonnes id="pour-qui" titre={POUR_QUI.titre} colonnes={POUR_QUI.profils} image="application-maisons" classe="ap-maisons" />
       <Relie id="modules" {...MODULES} />
       <Colonnes id="parcours" titre={PARCOURS.titre} colonnes={PARCOURS.etapes} image="application-chantiers" classe="ap-chantiers" suite />
@@ -30,6 +31,7 @@ export default function AppClient() {
       <Tour id="socle" {...SOCLE} />
       <Questions id="questions" {...QUESTIONS} image="application-bulles" classe="ap-bulles" />
       <Appel id="commencer" {...APPEL} image="application-icone" classe="ap-icone" />
+      <Pause />
     </div>
   );
 }

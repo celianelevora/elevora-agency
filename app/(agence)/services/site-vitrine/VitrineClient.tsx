@@ -3,6 +3,7 @@
  * exigences, en quatre étapes, sur quel socle, à quel prix. Huit pièces, une par écran (components/agence/vitrine/) ; le décor est à côté
  * du texte ou sous lui, jamais derrière. Le seul ciel est celui du pied commun. Mots : textes.ts. Rendue par le serveur, sans état.
  */
+import Pause from '@/components/agence/rangee/Pause';
 import Site from '@/components/agence/vitrine/Site';
 import Metiers from '@/components/agence/vitrine/Metiers';
 import Exigences from '@/components/agence/vitrine/Exigences';
@@ -24,6 +25,7 @@ export default function VitrineClient() {
       <Prix id="prix" {...PRIX} />
       <Questions id="questions" {...QUESTIONS} image="vitrine-reponses" classe="vi-reponses" />
       <Appel id="commencer" {...APPEL} image="vitrine-chantier" classe="vi-chantier" />
+      <Pause />
     </div>
   );
 }
