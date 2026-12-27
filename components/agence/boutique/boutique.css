@@ -2,14 +2,14 @@
    SITE E-COMMERCE (refaite le 27/12/2026, retours de Célian). Préfixe bo- : seulement ce qui est propre à la boutique.
    La règle « une pièce = un écran », les titres, le prix, les questions et l'appel : vitrine/vitrine.css (préfixe vi-).
    ============================================================ */
-.bo-telephone { --vi-mur: #cfbfb2; }
-.bo-etage { --vi-mur: #3a376f; }
-.bo-rue { --vi-mur: #3a376f; }
-.bo-balance { --vi-mur: #d2bfb0; }
+.bo-telephone { --vi-mur: #d1c1b4; }
+.bo-etage { --vi-mur: #3a3a75; }
+.bo-rue { --vi-mur: #393972; }
+.bo-balance { --vi-mur: #d5c0b0; }
 .bo-fonctions { --vi-mur: #2b2451; }
-.bo-barque { --vi-mur: #cfc0b6; }
-.bo-guichet { --vi-mur: #2b2451; }
-.bo-porte { --vi-mur: #d2bab4; }
+.bo-barque { --vi-mur: #d1c1b5; }
+.bo-guichet { --vi-mur: #2c2553; }
+.bo-porte { --vi-mur: #d4bcb6; }
 
 /* la grille de l'immeuble : trois colonnes égales, les mêmes à l'étage et dans la rue ; chaque ligne commence à la même hauteur */
 .bo-trois { display: grid; gap: clamp(26px, 4svh, 38px); margin: clamp(22px, 3.6svh, 52px) 0 0; }
@@ -34,8 +34,9 @@
 .bo-fonctions li .li-texte { line-height: 1.45; }
 
 @media (max-width: 1179px) {
+  .bo-porte { --vi-mur: #ead6cd; }
   .bo .bo-telephone .vi-image { --vi-loupe: 220vw; --vi-x: 120vw; --vi-h: 0.45; }
-  .bo .bo-etage .vi-image { --vi-loupe: 285vw; --vi-x: 21vw; --vi-h: 0.36; }
+  .bo .bo-etage .vi-image { --vi-loupe: 254vw; --vi-x: 6vw; --vi-h: 0.36; }
   .bo .bo-rue .vi-image { --vi-loupe: 222vw; --vi-x: 3vw; --vi-h: 0.41; }
   .bo .bo-balance .vi-image { --vi-loupe: 216vw; --vi-x: 116vw; --vi-h: 0.44; }
   .bo .bo-barque .vi-image { --vi-loupe: 226vw; --vi-x: 126vw; --vi-h: 0.36; }

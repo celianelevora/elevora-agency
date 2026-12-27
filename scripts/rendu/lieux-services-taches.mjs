@@ -30,7 +30,7 @@ ecran('vitrine-panneaux', { lieu: 'panneaux', oeil: 0.85, pas: 360, pose: VITRIN
 ecran('vitrine-socle', { lieu: 'socle_vitrine', oeil: 0.72, large: 9.7, pas: 360, pose: VITRINE, exposition: 1.24,
   branches: [[-0.75, 1, 0.1, 0.95], [-0.25, 1, 0.3, 1.0], [0.3, 1, -0.1, 1.05], [0.8, 1, 0.2, 0.9], [0.05, 1, -0.4, 0.95], [-1.1, 0.7, -0.1, 0.7], [1.1, 0.7, 0, 0.7]].map(([x, y, z, l]) => ({ o: [2.25 + x * 0.05, 1.66, 0.85], d: [x, y, z], l: l * 0.8, r: 0.018, e: 0.9, tombe: 0.06, n: 2 })) });
 ecran('vitrine-devis', { lieu: 'devis', oeil: 0.74, large: 9.4, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [3.22, 1.30, 0.68], d: [0.35, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }, { o: [3.21, 1.32, 0.68], d: [-0.4, 1, 0.1], l: 0.55, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
-ecran('vitrine-chantier', { lieu: 'chantier_vitrine', oeil: 0.62, large: 7.2, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [2.92, 0.86, 0.6], d: [0.2, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
+ecran('vitrine-chantier', { lieu: 'chantier_vitrine', oeil: 0.62, large: 7.3, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [2.70, 0.86, 0.6], d: [0.2, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
 piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
 piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
@@ -41,7 +41,7 @@ const BOUTIQUE = { image: 'scripts/rendu/sources/ecrans-boutique.webp', ciel: tr
 const pousses = (x, y, z, l, n = 5, e = 0.7) => Array.from({ length: n }, (_, i) => { const a = (i / (n - 1) - 0.5) * 1.7; return { o: [x + a * 0.04, y, z], d: [Math.sin(a), Math.cos(a) * 1.1, ((i * 7) % 3 - 1) * 0.25], l: l * (1 - 0.12 * ((i * 5) % 3)), r: 0.012 * e, e, tombe: 0.06, n: 1 }; });
 ecran('boutique-telephone', { lieu: 'telephone', oeil: 0.7, large: 9.2, pas: 380, pose: BOUTIQUE, exposition: 1.24, branches: [{ o: [4.02, 0.98, 0.52], d: [-0.35, 1, 0.1], l: 0.6, r: 0.012, e: 0.7, tombe: 0.05, n: 1 }, { o: [4.03, 0.98, 0.52], d: [0.25, 1, 0.1], l: 0.65, r: 0.012, e: 0.7, tombe: 0.05, n: 1 }] });
 ecran('boutique-etage', { lieu: 'etage_marchand', oeil: 1.15, bord: 0.7, large: 9.2, pas: 380, pose: BOUTIQUE, ...NUIT, branches: [...[-3.72, -2.59, -1.46].flatMap((x) => [-0.26, 0, 0.26].flatMap((d) => pousses(x + d, 0.17, 0.3, 0.30, 3, 0.55))), ...pousses(4.1, 0.26, 0.32, 0.5, 5, 0.6)] });
-ecran('boutique-rue', { lieu: 'rue', oeil: 0.95, bord: 1.4, large: 9.2, pas: 380, pose: BOUTIQUE, ...NUIT, branches: [...pousses(3.66, 0.36, 0.42, 0.72, 5, 0.75)] });
+ecran('boutique-rue', { lieu: 'rue', oeil: 0.95, bord: 1.4, large: 9.2, pas: 380, pose: BOUTIQUE, ...NUIT, branches: [...pousses(3.66, 0.36, 0.42, 0.5, 5, 0.62)] });
 ecran('boutique-balance', { lieu: 'balance', oeil: 0.72, large: 9.2, pas: 380, pose: BOUTIQUE, exposition: 1.24, branches: [{ o: [2.78, 0.58, 1.02], d: [-0.2, 1, 0.1], l: 0.3, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }] });
 ecran('boutique-fonctions', { lieu: 'fonctions', oeil: 0.78, large: 9.4, pas: 380, pose: BOUTIQUE, ...NUIT });
 ecran('boutique-barque', { lieu: 'barque', oeil: 1.3, large: 9.2, pas: 380, pose: BOUTIQUE, exposition: 1.24, branches: [{ o: [1.72, 1.2, 0.18], d: [-0.35, 1, 0.1], l: 0.55, r: 0.010, e: 0.65, tombe: 0.05, n: 1 }, { o: [1.73, 1.2, 0.18], d: [0.3, 1, 0.1], l: 0.5, r: 0.010, e: 0.65, tombe: 0.05, n: 1 }] });

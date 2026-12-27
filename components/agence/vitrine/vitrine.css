@@ -14,8 +14,8 @@
 .vi-etapes { --vi-mur: #2a2351; }
 .vi-socle { --vi-mur: #c8c2c2; }
 .vi-prix { --vi-mur: #d1c5bd; }
-.vi-chantier { --vi-mur: #dec9c4; }
-.vi-reponses { --vi-mur: #d8c7c2; }
+.vi-chantier { --vi-mur: #d2bcb8; }
+.vi-reponses { --vi-mur: #d8c4bf; }
 /* sur la pierre à l'ombre, le framboise descend d'un ton : 4,5 pour 1 partout */
 .vi .li-accent, .vi-outils .vi-mot { color: #7f0f39; }
 .vi .li-sombre :is(.li-accent, .vi-mot) { color: #f3a9c6; }
@@ -69,6 +69,7 @@
 .vi-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(12px, 2svh, 26px); }
 
 @media (max-width: 1179px) {
+  .vi-chantier { --vi-mur: #ead6d0; }
   .vi .vi-texte { order: -1; }
   /* l'image de la pièce, posée sous le texte : --vi-loupe sa largeur, --vi-x ce qu'on en cache à gauche, --vi-h la hauteur gardée, comptée du bas */
   .vi .vi-image { position: static; display: block; width: var(--vi-loupe); height: calc(var(--vi-loupe) * var(--vi-h)); margin: 26px 0 0 calc(var(--li-marge) * -1 - var(--vi-x)); translate: none; object-fit: cover; object-position: 50% 100%; -webkit-mask: linear-gradient(transparent, #000 14%); mask: linear-gradient(transparent, #000 14%); }
@@ -81,6 +82,7 @@
 }
 /* téléphone : les trois métiers et les quatre étapes ont chacun leur morceau d'image, juste sous leur texte */
 @media (max-width: 699px) {
+  .vi-ht small { display: block; margin-left: 0; }
   .vi :is(.vi-metiers, .vi-etapes) .vi-image { display: none; }
   .li.vi :is(.vi-metiers, .vi-etapes) { padding-bottom: 44px; }
   .vi-vignette { display: block; height: calc(var(--vi-loupe) * var(--vi-h)); margin: 14px calc(var(--li-marge) * -1) 0; background: url('/agence/lieux/vitrine-metiers-1600.webp') left calc(var(--vi-x) * -1) bottom calc(var(--vi-loupe) * var(--vi-y) * -1) / var(--vi-loupe) auto no-repeat; -webkit-mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); }
