@@ -31,7 +31,7 @@ const FOUNDERS = [
     linkedin: 'https://www.linkedin.com/in/c%C3%A9lian-soulet-lapetina/',
   },
   {
-    photo: '/raphael-chain.jpg',
+    photo: '/raphael-chain-2026.jpg',
     prenom: 'Raphaël',
     nom: 'Chain',
     role: 'Directeur Général',
