@@ -45,7 +45,7 @@ export default function Rangee({ nom, blocs }: Props) {
 
     // l'objet du bloc agrandi. Ses poses se chargent la première fois ; elles prennent alors la place de l'objet fixe, au même endroit
     const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); const jeux = new Map<number, gsap.core.Animation>(); let vivant = true, visible = false, lance = false;
-    const etats = places.map(() => ({ p: 0 })), souffler = () => { jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); annoncer(racine, visible && jeux.size > 0); }, sourd = ecouter(() => { if (visible) reveiller(); jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); });
+    const etats = places.map(() => ({ p: 0 })), souffler = () => { jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); annoncer(racine, visible && (jeux.size > 0 || (enPause() && !reduit() && !!gestes?.some(Boolean) && scene.offsetWidth >= 690))); }, sourd = ecouter(() => { if (visible) reveiller(); jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); });
     const animer = contextSafe(async (i: number) => {
       const g = gestes?.[i], lancer = g && JEUX[g]; if (!g || !lancer || reduit() || scene.offsetWidth < 690) return;
       const bloc = images[i], cadre = bloc.querySelector<HTMLElement>('.ra-geste'), fond = bloc.querySelector<HTMLImageElement>('.ra-fond'); if (!cadre) return;

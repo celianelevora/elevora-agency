@@ -37,7 +37,8 @@ function Calque({ scene, coupe }: { scene: Scene; coupe?: readonly number[] }) {
     const ratio = Number(image.getAttribute('height')) / Number(image.getAttribute('width')), boites = Array.from(toile.querySelectorAll<HTMLElement>('.ra-geste')), vus = new Set<Element>();
     let large = 0, vivant = true, proche = false, demande = false, dessiner = () => {}, sortir = () => {}, retirer = () => {}; const jeux: [Element, gsap.core.Animation][] = []; // la boîte de chaque geste, et le geste : chacun s'arrête dès que sa boîte sort de l'écran
     const souffler = () => { jeux.forEach(([b, j]) => j.paused(!vus.has(b) || document.hidden || enPause())); };
-    const dire = () => { souffler(); annoncer(cadre, jeux.some(([b]) => vus.has(b))); };
+    // en pause, une scène pas encore chargée garde le bouton : on peut toujours relancer
+    const dire = () => { souffler(); annoncer(cadre, jeux.length ? jeux.some(([b]) => vus.has(b)) : enPause() && boites.some((b) => vus.has(b))); };
     // le calque prend la place de l'image ; dedans, la toile celle de l'image entière, même là où l'écran la recadre
     const caler = () => {
       const p = (cadre.offsetParent ?? document.body).getBoundingClientRect(), r = image.getBoundingClientRect(); if (!r.width) { cadre.style.width = '0'; return; }
