@@ -4,6 +4,7 @@
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from '@/components/agence/vitrine/Titre';
 
 interface Props { id: string; titre: readonly [string, string]; couches: readonly { mot: string; titre: string; texte: string }[] }
@@ -12,6 +13,7 @@ export default function Tour({ id, titre, couches }: Props) {
   return (
     <section className="li-piece li-sombre vi-piece ap-tour" aria-labelledby={id}>
       <Fond src="/agence/lieux/application-tour.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+      <Vivant scene="tour" />
       <Revele className="vi-texte" debut="top 98%">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <ul>

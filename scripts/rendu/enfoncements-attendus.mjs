@@ -98,7 +98,7 @@ export const ATTENDUS = {
   "application-quartier": [
     ["-.006)-.012)*.9+step(.485,abs(q.z-1.27)),7.)", "if d", ASSEMBLAGE],
     ["platre(r,b*.9,0.)", "if d", ASSEMBLAGE],
-    ["-.006)-.012)*.9+step(.485,abs(q.z-1.27)),7.)", "platre(r,b*.9,0.)", ASSEMBLAGE],
+    ["-.006)-.012)*.9+step(.485,abs(q.z-1.27)),7.)", "platre(r,b*.85,0.)", ASSEMBLAGE],
   ],
   "application-maisons": [
     ["440.,616.),vec2(u.x/(2.*b.x)+.5,.5-u.y/(2.*b", "+.006,.002),vec3(.060,.020,.018),.005),10.))", ASSEMBLAGE],
@@ -116,13 +116,18 @@ export const ATTENDUS = {
     ["(mur, sol)", "040,.32),vec3(6.,.045,.46),.008)); => t,6.))", MUR],
     ["platre(r,a,7.)", "oat(k),0.),vec3(b.x+.008,.004,b.z+.008)),1.)", ASSEMBLAGE],
     ["platre(r,o,7.)", "length(e.yz)-.028,abs(e.x+.02)-.018),19.,0.)", ASSEMBLAGE],
-    ["c3(0.,.010,.0),vec3(.39,.010,.235),.004),1.)", "platre(r,a*.95,0.)", ASSEMBLAGE],
+    ["c3(.39,.010,i<.5?.317:.235),.004),1.)", "platre(r,a*.95,0.)", ASSEMBLAGE],
+    ["platre(r,max(length(e.yz)-.026,abs(e.x)-.20),7.)", "teinte(r,min(max(length(e.yz)-.028,abs(e.x+.02)-.018)", ASSEMBLAGE],
   ],
   "application-cadre": [
     ["platre(r,o,7.)", "z-vec2(.042,0.))-.043,abs(q.x+.03)-.026),9.)", ASSEMBLAGE],
     ["30,.66),vec3(.86,.050,.42),.012)); => s,6.))", "arbre(r,p-vec3(2.47,.08,.21),.46)", ASSEMBLAGE],
   ],
   "application-tour": [
+    ["tige(v,vec3(G.x,0.,-.03),vec3(G,-.03),.016),8.))", "max(length(v.xy-G)-.0500,abs(v.z-.010)-.046),8.))", ASSEMBLAGE],
+    ["tige(v,vec3(P.x,0.,-.03),vec3(P,-.03),.016),8.))", "max(length(v.xy-P)-.0350,abs(v.z-.010)-.046),8.))", ASSEMBLAGE],
+    [",q.z+DT.y-.02),vec3(DT.x,h,.02))); => s,6.))", "tige(v,vec3(G.x,0.,-.03),vec3(G,-.03),.016),8.))", ASSEMBLAGE],
+    [",q.z+DT.y-.02),vec3(DT.x,h,.02))); => s,6.))", "tige(v,vec3(P.x,0.,-.03),vec3(P,-.03),.016),8.))", ASSEMBLAGE],
     [",q.z+DT.y-.02),vec3(DT.x,h,.02))); => s,6.))", ".02,0.,-.02),vec3(-.02,.205,-.02),.016),8.))", ASSEMBLAGE],
     [",q.z+DT.y-.02),vec3(DT.x,h,.02))); => s,6.))", "290,0.,-.02),vec3(.290,.150,-.02),.016),8.))", ASSEMBLAGE],
     [",q.z+DT.y-.02),vec3(DT.x,h,.02))); => s,6.))", "arbre(r,u-vec3(1.08,0.,.34),.26)", ASSEMBLAGE],

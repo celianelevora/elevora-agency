@@ -21,7 +21,7 @@ const source = fs.readFileSync(path.join(ici, 'lieux-agence.mjs'), 'utf8'), AGEN
 const ARCHIVES = /^(vitrine-(reserve|glisse|lumieres|devoilee)|boutique-(etal|devanture|comptoir|depart|quai)|landing-(source|goutte|cascade|becs|clepsydre|bassin)|application-(sphere|trace|anneaux|meridienne|socle|soir)|agence-plomb|methode-.*\*|tarifs-(voute|drap))$/;
 const SERVICES = { x: [-4.7, 4.7], y: [-0.02, 2.7], z: [-0.5, 2.1] }, GRANDES = { x: [-5.6, 6.6], y: [-0.02, 4.2], z: [-1, 3.4] };
 const taches = {};
-for (const [n, t] of Object.entries(TACHES)) if (!ARCHIVES.test(n) && t.defines?.CALQUE === undefined) taches[n] = { ...t, jeu: 'services', zone: SERVICES };
+for (const [n, t] of Object.entries(TACHES)) if (!ARCHIVES.test(n) && t.defines?.CALQUE === undefined && !/^geste-|-(plein|seul|vide|fond|devant)$/.test(n)) taches[n] = { ...t, jeu: 'services', zone: SERVICES };
 for (const [n, t] of Object.entries(AGENCE)) if (!ARCHIVES.test(n)) taches[n] = { ...t, jeu: 'agence', zone: GRANDES };
 for (const [n, t] of Object.entries(SALLES)) if (/^(crm|tarifs)-/.test(n) && !ARCHIVES.test(n)) taches[n] = { ...t, jeu: 'salles', zone: GRANDES };
 const demande = process.argv[2]?.startsWith('--') ? null : process.argv[2], noms = demande ? demande.split(',').filter((n) => taches[n]) : Object.keys(taches);
@@ -54,7 +54,7 @@ try {
   const moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8'); await page.addScriptTag({ content: moteur.replace('window.rendreLieu =', 'window.MOTEUR = { COMMUN, PIECES, PIERRE, LIEUX };\nwindow.rendreLieu =') });
   for (const nom of noms) {
     const t = taches[nom], brut = await page.evaluate(({ jeu, lieu }) => { const M = window.MOTEUR; return { avant: M.COMMUN, pieces: M.PIECES, pierre: M.PIERRE, scene: (jeu === 'services' ? window.LIEUX_SERVICES : jeu === 'agence' ? window.LIEUX_SUITE : M.LIEUX)[lieu] }; }, { jeu: t.jeu, lieu: t.lieu });
-    const { glsl, objets } = numeroter(brut.scene), defs = Object.entries({ ...(t.voile ? { VA: 'vec3(50.)', VB: 'vec3(51.)', VT: 'vec3(2.)' } : {}), ...t.defines }).map(([n, v]) => `#define ${n} ${v}\n`).join('');
+    const { glsl, objets } = numeroter(brut.scene), defs = Object.entries({ uGeste: `vec4(${[...(t.geste ?? []), 0, 0, 0, 0].slice(0, 4).map((x) => (+x).toFixed(5)).join(',')})`, regard: 'false', ...(t.voile ? { VA: 'vec3(50.)', VB: 'vec3(51.)', VT: 'vec3(2.)' } : {}), ...t.defines }).map(([n, v]) => `#define ${n} ${v}\n`).join('');
     const note = `uvec4 dedans=uvec4(0u); int OBJ=0; bool vu=false; const float EPS=.0012;
 void noter(float d){ if(d<-EPS){ int o=min(OBJ,127); dedans[o>>5]|=1u<<uint(o&31); } } float di(float d){ noter(d); return d; }
 vec2 no(int n, vec2 r){ if(!vu){ vu=true; int k=OBJ; OBJ=0; noter(r.x); OBJ=k; } OBJ=n; return r; } float nf(int n){ OBJ=n; return 0.; } vec3 nv(int n){ OBJ=n; return vec3(0.); }

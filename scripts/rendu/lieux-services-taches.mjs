@@ -1,4 +1,6 @@
 /* Les images des quatre pages de services : où est l'oeil, le cadre, la taille. Lu par lieux-services.mjs. */
+import fs from 'node:fs';
+import { CAMION, GESTES } from './gestes-poses.mjs';
 export const TACHES = {};
 const n = (x) => x.toFixed(4); // un nombre à virgule, tel que la puce graphique le veut
 
@@ -88,11 +90,6 @@ ecran('application-tour', { lieu: 'tour', oeil: 0.9, bord: 1.3, large: 9.2, pas:
 ecran('application-bulles', { lieu: 'bulles', oeil: 0.8, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32 });
 ecran('application-icone', { lieu: 'icone', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32, branches: pousses(2.86, 1.40, 0.53, 0.5, 5, 0.7) });
 
-// les objets qui pourront bouger, à part : la scène sans eux, puis chacun sur fond transparent, au même cadrage (à calculer avec RENDU_SORTIE)
-for (const [nom, pieces] of [['application-quartier', ['camion']], ['application-chantiers', ['grue']], ['application-tour', ['roue', 'petite-roue', 'camion']]]) ['fond', ...pieces].forEach((p, i) => {
-  TACHES[`${nom}-${p}`] = { ...TACHES[nom], vers: `public/agence/lieux/${nom}-${p}.webp`, defines: { ...TACHES[nom].defines, CALQUE: String(i), ...(i ? { SEUL: `seule==${i}` } : {}) } };
-});
-
 /* Les « photos » des faux sites montrés à l'écran (ecrans-services.mjs) : des poteries, à la taille d'un produit */
 const photo = (nom, defines, l, h, reste) => { piece(nom, { lieu: 'photo', oeil: 0.62, recul: 4.2, large: (1.9 * l) / 1500, haut: 1.2, bas: -0.17, exposition: 0.86, saturation: 1.12, defines, ...reste }); const t = TACHES[nom], d = t.camera.demi[0]; Object.assign(t, { largeur: l, hauteur: h, largeurs: [], vers: `scripts/rendu/sources/${nom}.webp` }); t.camera.demi[1] = (d * h) / l; t.camera.decalage = [0, reste?.vise ?? -0.04]; };
 photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, branches: [{ o: [0.30, 0.92, 0.42], d: [0.45, 1, 0.1], l: 0.62, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.29, 0.92, 0.42], d: [-0.35, 1, 0.2], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });
@@ -112,3 +109,43 @@ ecran('landing-calendrier', { lieu: 'calendrier', oeil: 0.9, bord: 1.6, large: 9
 ecran('landing-versions', { lieu: 'versions', oeil: 0.85, large: 9.2, pas: 420, pose: PAGES_MOMENTS, ...NUIT });
 ecran('landing-entonnoir', { lieu: 'entonnoir', oeil: 0.9, bord: 1.6, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
 ecran('landing-geste', { lieu: 'geste', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
+
+/* Les rangées de blocs qui s'agrandissent au survol (27/12/2026) : la console vide (« -nu »), puis chaque bloc seul, dans sa zone, à la finesse
+   de sa taille agrandie : « -plein » (le bloc et ses ombres), « -vide » (la même zone sans lui), « -seul » (lui sur fond transparent).
+   pieces-mobiles.mjs en tire une image par bloc, l'objet et son ombre sur fond transparent, et leur place : components/agence/rangee/. */
+const ZONES = JSON.parse(fs.readFileSync(new URL('./zones-rangees.json', import.meta.url), 'utf8')), FIN = 5400; // la largeur qu'aurait l'image entière, en pixels
+export const RANGS = { 'application-maisons': 3, 'application-chantiers': 4, 'vitrine-metiers': 3, 'vitrine-panneaux': 4, 'landing-moments': 4, 'boutique-fonctions': 3 };
+for (const [nom, combien] of Object.entries(RANGS)) {
+  const t = TACHES[nom], avec = (d) => ({ ...t, vers: undefined, defines: { ...t.defines, ...d } });
+  TACHES[`${nom}-nu`] = { ...avec({ BLOC: '-1' }), vers: `public/agence/lieux/${nom}-nu.webp` };
+  for (let i = 0; i < combien; i++) { const z = ZONES[nom]?.[i], zone = z && { zone: z, pixels: Math.round(z[2] * FIN) };
+    TACHES[`${nom}-${i + 1}-plein`] = { ...avec({ BLOC: String(i) }), ...zone }; TACHES[`${nom}-${i + 1}-vide`] = { ...avec({ BLOC: '-1' }), ...zone }; TACHES[`${nom}-${i + 1}-seul`] = { ...avec({ BLOC: String(i), SEUL: 'seule>0' }), ...zone }; }
+}
+
+/* Les objets qui bougent (27/12/2026, gestes-poses.mjs) : « geste-<nom>-fond », la zone sans l'objet ; puis chaque pose, « -plein » (l'objet et ses
+   ombres) et « -seul » (lui sur fond transparent). « <rangée>-<n>-fond-plein|seul » : le bloc entier sans son objet. gestes.mjs les assemble. */
+for (const [nom, g] of Object.entries(GESTES)) {
+  const t = TACHES[g.tache], { demi, decalage: [dx, dy], pos: [, oeil, recul] } = t.camera, bloc = g.bloc === undefined ? {} : { BLOC: String(g.bloc) }, r5 = (x) => Math.round(x * 1e5) / 1e5;
+  // un point en mètres, vu par l'oeil : sa place dans l'image, de 0 à 1
+  g.voir = ([x, y, z]) => [((x / (recul - z) - dx) / demi[0] + 1) / 2, (1 - ((y - oeil) / (recul - z) - dy) / demi[1]) / 2];
+  // les boîtes en mètres : la plus petite zone de l'image qui les contient
+  const zone = (d) => { const p = [g.objet, g.ombre].flatMap(([a, b]) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => g.voir([d + (k & 1 ? b[0] : a[0]), k & 2 ? b[1] : a[1], k & 4 ? b[2] : a[2]]))), x = p.map((q) => q[0]), y = p.map((q) => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)].map(r5); };
+  if (g.pas) { // l'objet voyage : la case voyage avec lui, toujours de la même taille
+    const c = g.objet[1][2], large = zone(0), milieu = g.voir([0, 0, c])[0]; g.zones = g.poses.map((_, k) => [r5(large[0] + g.voir([g.pas(k), 0, c])[0] - milieu), ...large.slice(1)]); g.zone = g.zones[0];
+  } else g.zone = zone(0);
+  const avec = (d, geste, k = 0) => ({ ...t, vers: undefined, zone: g.zones?.[k] ?? g.zone, pixels: Math.round(g.zone[2] * g.large), defines: { ...t.defines, ...bloc, ...d }, geste: [...(geste ?? []), 0, 0, 0, 0].slice(0, 4) });
+  if (g.opaque) g.poses.forEach((q, k) => { TACHES[`geste-${nom}-${k}-plein`] = avec({}, q); });
+  else if (g.pas) g.poses.forEach((q, k) => { const S = { SANSDEVANT: '1' }; Object.assign(TACHES, { [`geste-${nom}-${k}-fond`]: avec({ ...S, CAMION: 'false' }, q, k), [`geste-${nom}-${k}-plein`]: avec(S, q, k), [`geste-${nom}-${k}-seul`]: avec({ ...S, SEUL: 'seule==1' }, q, k) }); });
+  else {
+    TACHES[`geste-${nom}-fond`] = avec(g.lumiere ? {} : { CALQUE: '0' });
+    g.poses.forEach((q, k) => { TACHES[`geste-${nom}-${k}-plein`] = avec({}, q); if (!g.lumiere) TACHES[`geste-${nom}-${k}-seul`] = avec({ CALQUE: '1', SEUL: 'seule==1' }, q); });
+  }
+  if (g.bloc !== undefined && !g.lumiere) for (const f of ['plein', 'seul']) { const b = TACHES[`${g.tache}-${g.bloc + 1}-${f}`]; TACHES[`${g.tache}-${g.bloc + 1}-fond-${f}`] = { ...b, defines: { ...b.defines, CALQUE: '0' } }; }
+}
+// le quartier sans sa camionnette, ce qui passe devant elle (sur fond transparent), et un moyeu de roue vu de face
+{ const g = GESTES['quartier-camion'], t = TACHES['application-quartier'], C = CAMION, [x, y] = g.voir([C.place + 0.56 * C.h, C.sol + 0.17 * C.h, C.z + 0.38 * C.h]), r = (g.voir([1 + 0.124 * C.h, 0, C.z + 0.38 * C.h])[0] - g.voir([1, 0, C.z + 0.38 * C.h])[0]), rh = (r * t.largeur) / t.hauteur;
+  TACHES['application-quartier-fond'] = { ...t, vers: undefined, defines: { ...t.defines, CAMION: 'false' } };
+  TACHES['application-quartier-devant'] = { ...t, vers: undefined, defines: { ...t.defines, CAMION: 'false', SEUL: 'seule==5' } };
+  TACHES['geste-quartier-camion-moyeu'] = { ...t, vers: undefined, zone: [x - r, y - rh, 2 * r, 2 * rh], pixels: 64, defines: { ...t.defines, SEUL: 'seule==1&&roue==1' } };
+  g.moyeu = r; }
+export { GESTES };
