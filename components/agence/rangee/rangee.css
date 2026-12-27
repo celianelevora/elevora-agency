@@ -31,6 +31,7 @@
 
 /* une scène vivante (Vivant.tsx) : un calque calé sur l'image de la pièce, montré quand tout est chargé */
 .ra-vivant { position: absolute; z-index: -1; overflow: clip; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
+.ra-vivant--coupe { z-index: 0; }
 .ra-toile { position: absolute; }
 .ra-vivant img { position: absolute; max-width: none; visibility: hidden; }
 .ra-vivant .ra-pile { position: absolute; inset: 0; isolation: isolate; }

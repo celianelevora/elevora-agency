@@ -19,19 +19,19 @@ import './rangee.css';
 const pc = (x: number) => `${+(x * 100).toFixed(3)}%`, boite = ([x, y, l, h]: number[]) => ({ left: pc(x), top: pc(y), width: pc(l), height: pc(h) });
 const C = PLANS['quartier-camion'], VITESSE = 3.6; // poses par seconde : 12 cm du décor, au pas
 
-/** `scene` : le nom de l'image ; une image où rien ne bouge ne pose rien. */
-export default function Vivant({ scene }: { scene: string }) {
+/** `scene` : le nom de l'image ; une image où rien ne bouge ne pose rien. `coupe` : l'image d'à côté n'en montre qu'un morceau (gauche, haut, largeur, hauteur, de 0 à 1). */
+export default function Vivant({ scene, coupe }: { scene: string; coupe?: readonly number[] }) {
   if (scene !== 'application-quartier' && scene !== 'landing-entonnoir' && !(scene in SCENES)) return null;
-  return <Calque key={scene} scene={scene as Scene} />;
+  return <Calque key={scene} scene={scene as Scene} coupe={coupe} />;
 }
 
 type Scene = NomScene | 'application-quartier' | 'landing-entonnoir';
 
-function Calque({ scene }: { scene: Scene }) {
+function Calque({ scene, coupe }: { scene: Scene; coupe?: readonly number[] }) {
   const ref = useRef<HTMLDivElement>(null), actes: Acte[] = scene in SCENES ? SCENES[scene as NomScene] : [];
 
   useGSAP((_, contextSafe) => {
-    const cadre = ref.current, toile = cadre?.firstElementChild as HTMLElement | null, image = cadre?.previousElementSibling?.querySelector('img');
+    const cadre = ref.current, toile = cadre?.firstElementChild as HTMLElement | null, voisine = cadre?.previousElementSibling, image = voisine instanceof HTMLImageElement ? voisine : voisine?.querySelector('img');
     if (!cadre || !toile || !image || !contextSafe || reduit()) return;
     preparerGsap();
     const ratio = Number(image.getAttribute('height')) / Number(image.getAttribute('width')), boites = Array.from(toile.querySelectorAll<HTMLElement>('.ra-geste')), vus = new Set<Element>();
@@ -42,6 +42,7 @@ function Calque({ scene }: { scene: Scene }) {
     const caler = () => {
       const p = (cadre.offsetParent ?? document.body).getBoundingClientRect(), r = image.getBoundingClientRect(); if (!r.width) { cadre.style.width = '0'; return; }
       Object.assign(cadre.style, { left: `${r.left - p.left}px`, top: `${r.top - p.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      if (coupe) { const [x, y, l, h] = coupe; large = r.width / l; Object.assign(toile.style, { left: `${-x * large}px`, top: `${(-y / h) * r.height}px`, width: `${large}px`, height: `${r.height / h}px` }); return; }
       const [px, py] = getComputedStyle(image).objectPosition.split(' ').map((v) => parseFloat(v) / 100); large = Math.max(r.width, r.height / ratio); const haut = large * ratio;
       Object.assign(toile.style, { left: `${(r.width - large) * (px || 0)}px`, top: `${(r.height - haut) * (Number.isFinite(py) ? py : 0.5)}px`, width: `${large}px`, height: `${haut}px` }); dessiner();
     };
@@ -90,7 +91,7 @@ function Calque({ scene }: { scene: Scene }) {
   }, { scope: ref });
 
   return (
-    <div ref={ref} className="ra-vivant" aria-hidden="true">
+    <div ref={ref} className={`ra-vivant${coupe ? ' ra-vivant--coupe' : ''}`} aria-hidden="true">
       <div className="ra-toile">
         {scene === 'application-quartier' ? (
           <>

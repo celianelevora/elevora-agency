@@ -18,6 +18,9 @@ interface Props {
   children: ReactNode;
 }
 
+/** la niche du sablier dans l'image entière (scripts/rendu/lieux-taches.mjs, crm-module-4) : en dessous de 1180 px, elle est montrée seule */
+const SABLIER = [0.5 + (1.51 - 0.588) / 8.496, (4.65 - 2.788) / 4.8, 1.176 / 8.496, 1.588 / 4.8] as const;
+
 export default function Niches({ id, titre, modules, gros, children }: Props) {
   return (
     <section className="li-piece cr-niches" aria-labelledby={id}>
@@ -30,6 +33,7 @@ export default function Niches({ id, titre, modules, gros, children }: Props) {
           {modules.map((m, i) => (
             <li key={m.titre} data-revele="monte">
               <img className="cr-niches__objet" src={`/agence/lieux/crm-module-${i + 1}.webp`} alt="" aria-hidden="true" width={428} height={578} loading="lazy" decoding="async" />
+              {i === 3 && <Vivant scene="crm-modules" coupe={SABLIER} />}
               <div>
                 <h3 className="cr-sous">{m.titre}</h3>
                 <p className="li-texte">{m.texte}</p>
