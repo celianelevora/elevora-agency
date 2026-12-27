@@ -25,9 +25,14 @@ if (!noms.length) {
 }
 const apercu = process.argv.includes('--apercu'), sortie = process.env.RENDU_SORTIE, zoneDemandee = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
 if ((zoneDemandee || noms.some((x) => TACHES[x].zone)) && !sortie) throw new Error('--zone demande RENDU_SORTIE : un morceau ne doit jamais remplacer une image du site');
+// des dizaines de poses d'une même scène : la puce garde le programme déjà préparé au lieu de le refaire à chaque image (3 s gagnées par pose)
+const ancresGarde = [["cv.getContext('webgl2', { powerPreference: 'high-performance' });", "window.GARDE?.gl ?? cv.getContext('webgl2', { powerPreference: 'high-performance' }); if (!window.GARDE && t.garder) { const g = window.GARDE = { gl, programmes: new Map(), textures: [] }, creer = gl.createTexture.bind(gl); gl.createTexture = () => { const x = creer(); g.textures.push(x); return x; }; }"],
+  ["  const programme = (src) => { const p", "  const programme = (src) => { const deja = window.GARDE?.programmes.get(src); if (deja) return deja; const p"],
+  ["throw new Error(gl.getProgramInfoLog(p)); return p; };", "throw new Error(gl.getProgramInfoLog(p)); window.GARDE?.programmes.set(src, p); return p; };"],
+  ["gl.getExtension('WEBGL_lose_context')?.loseContext();", "if (t.garder) window.GARDE.textures.splice(0).forEach((x) => gl.deleteTexture(x)); else { gl.getExtension('WEBGL_lose_context')?.loseContext(); window.GARDE = null; }"]];
 const ancreTemps = 'uint graine;', ancreRegard = 'float t=marche(o,d,fin,m);'; // uGeste : la pose d'un objet qui bouge (0 : au repos) ; regard : vrai pour le premier rayon, celui de l'oeil
 const ancre = 'const LIEUX = {};', ancreVoile = "gl.uniform1i(u('uPose'), 2);", ancreFiltre = 'max(dot(g.xyz,g.xyz),.01)', ancreFeu = 'if(vu) col+=flux*FLAMME; stop=true; alb=vec3(.9);', moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8');
-for (const a of [ancreTemps, ancreRegard, ancre, ancreVoile, ancreFiltre, ancreFeu]) if (moteur.split(a).length !== 2) throw new Error('lieux.js a changé : « ' + a + ' » est introuvable');
+for (const a of [...ancresGarde.map((x) => x[0]), ancreTemps, ancreRegard, ancre, ancreVoile, ancreFiltre, ancreFeu]) if (moteur.split(a).length !== 2) throw new Error('lieux.js a changé : « ' + a + ' » est introuvable');
 // le débruitage : un point à cheval sur deux plis (pente moyenne courte) prenait la clarté de n'importe quel voisin, d'où des points clairs au bord de l'étoffe
 const filtre = 'max(max(dot(g.xyz,g.xyz),dot(h.xyz,h.xyz)),.01)';
 // un écran allumé (FLAMME lu dans une image) : le débruitage connaît son dessin, sinon il brouille le texte ; ECLAIRE : il éclaire aussi la pièce
@@ -48,7 +53,7 @@ try {
   page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
   for (const f of ['lieux-services.js', 'appareils.js', 'lieux-vitrine.js', 'lieux-boutique.js', 'lieux-application.js', 'lieux-landing.js']) if (fs.existsSync(path.join(ici, f))) await page.addScriptTag({ path: path.join(ici, f) });
-  await page.addScriptTag({ content: poserVerre(moteur).replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreTemps, () => 'uniform vec4 uGeste; bool regard=false; ' + ancreTemps).replace(ancreRegard, () => 'regard=e==0; ' + ancreRegard).replace(ancreVoile, () => poserVoile + "gl.uniform4f(u('uGeste'), ...(t.geste ?? [0, 0, 0, 0])); " + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
+  await page.addScriptTag({ content: ancresGarde.reduce((m, [a, b]) => m.replace(a, () => b), poserVerre(moteur)).replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreTemps, () => 'uniform vec4 uGeste; bool regard=false; ' + ancreTemps).replace(ancreRegard, () => 'regard=e==0; ' + ancreRegard).replace(ancreVoile, () => poserVoile + "gl.uniform4f(u('uGeste'), ...(t.geste ?? [0, 0, 0, 0])); " + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
   for (const nom of noms) {
     const { vers, qualite = 93, largeurs, fondu, voile: v, zone: zoneTache, pixels, ...t } = structuredClone(TACHES[nom]), zone = zoneDemandee ?? zoneTache;
     if (v) { // rangé en entiers de 16 bits pour le voyage : de 0 à 2 m
@@ -57,6 +62,7 @@ try {
     } else await page.evaluate(() => { window.VOILE = null; });
     if (t.pose) t.pose.image = 'data:image/webp;base64,' + fs.readFileSync(path.join(racine, t.pose.image)).toString('base64');
     if (zone) { const [x, y, l, h] = zone, c = t.camera, [dx, dy] = c.decalage; Object.assign(t, { largeur: Math.round(t.largeur * l), hauteur: Math.round(t.hauteur * h) }); t.camera = { ...c, demi: [c.demi[0] * l, c.demi[1] * h], decalage: [dx + (2 * x + l - 1) * c.demi[0], dy + (1 - 2 * y - h) * c.demi[1]] }; }
+    if (nom.startsWith('geste-')) t.garder = true;
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
     if (process.env.RENDU_LARGEUR || pixels) { const k = +(process.env.RENDU_LARGEUR || pixels) / t.largeur; // pixels : la largeur d'un morceau (zone), à sa finesse finale
       t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }

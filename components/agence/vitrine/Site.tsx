@@ -2,6 +2,7 @@
  * SITE VITRINE, l'ouverture : le matin, un vrai site apparaît sur un grand écran, le voile rose vient d'en glisser. Le même site est
  * sur le téléphone à côté. « Votre marque » est un modèle, pas un client. Le texte est sur le mur nu, à gauche.
  */
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import BoutonRose from '@/components/agence/BoutonRose';
 import Fond from '@/components/agence/lieux/Fond';
@@ -17,13 +18,16 @@ interface Props {
   /** L'image et la classe de la pièce : celles de la page « Site vitrine » si rien n'est dit. */
   image?: string;
   classe?: string;
+  /** Ce qui bouge dans l'image, posé juste après elle (rangee/Vivant.tsx). */
+  vivant?: ReactNode;
   complement: { avant: string; href: string; texte: string };
 }
 
-export default function Site({ id, titre, chapeau, action, lien, mentions, complement, image = 'vitrine-site', classe = '' }: Props) {
+export default function Site({ id, titre, chapeau, action, lien, mentions, complement, image = 'vitrine-site', classe = '', vivant }: Props) {
   return (
     <section className={`li-piece li-accueil vi-piece vi-site ${classe}`} aria-labelledby={id}>
       <Fond src={`/agence/lieux/${image}.webp`} largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} vite className="vi-image" />
+      {vivant}
       <div className="vi-texte">
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span> {titre[2]}</h1>
         <p className="li-texte vi-chapeau">{chapeau}</p>
