@@ -43,11 +43,11 @@ float pav(vec3 q, vec3 c, vec3 b, float a){ return boite(q-c,b-a)-a; }
 void livre(inout vec2 r, vec3 q, vec3 b, float t){ float o=boite(q,b)-.003; if(o>r.x) return; teinte(r,max(o,min(b.y-.012-abs(q.y),q.z+b.z-.0)*1.),17.,t); teinte(r,max(o,min(b.y-.012-abs(q.y),b.x*2.-.014-(q.x+b.x))*-1.),17.,t); r=mini(r,vec2(boite(q+vec3(.004,0.,.006),b-vec3(.012,.010,.012)),13.)); }
 // une petite boutique, q depuis le milieu de son seuil : 1,30 de large, 1,14 de haut
 void echoppe(inout vec2 r, vec3 q){ float g=pav(q,vec3(0.,.57,-.06),vec3(.72,.60,.36),.0); if(g>.12){ if(g-.05<r.x) r=vec2(g-.05,6.); return; } gQ=q;
-  float s=pav(q,vec3(0.,.55,-.17),vec3(.62,.55,.17),.006); s=max(s,-boite(q-vec3(-.17,.40,.02),vec3(.34,.265,.17))); s=max(s,-boite(q-vec3(.395,.35,.02),vec3(.125,.35,.10)));
+  float s=pav(q,vec3(0.,.55,-.17),vec3(.62,.55,.17),.006); s=max(s,-boite(q-vec3(-.17,.40,-.055),vec3(.34,.265,.245))); s=max(s,-boite(q-vec3(.395,.35,.02),vec3(.125,.35,.10)));
   s=min(s,pav(q,vec3(0.,1.118,-.13),vec3(.675,.024,.225),.006)); s=min(s,pav(q,vec3(0.,1.072,-.15),vec3(.645,.022,.20),.006)); s=min(s,pav(q,vec3(0.,.034,-.08),vec3(.690,.034,.30),.006)); s=min(s,pav(vec3(abs(q.x),q.yz),vec3(.580,.53,.012),vec3(.040,.50,.020),.005)); r=mini(r,vec2(s,6.));
   { vec3 v=q-vec3(-.17,.40,-.004); float c=max(boite(v,vec3(.348,.273,.014)),-boite(v,vec3(.326,.251,.05))); c=min(c,boite(v,vec3(.006,.26,.008))); vec3 w=q-vec3(.395,.35,-.050); c=min(c,max(boite(w,vec3(.127,.352,.014)),-boite(w,vec3(.108,.335,.05)))); c=min(c,length(q-vec3(.318,.33,-.028))-.013); r=mini(r,vec2(c,10.)); }
-  r=mini(r,vec2(boite(q-vec3(.395,.35,-.058),vec3(.112,.34,.008)),19.)); lampe(r,boite(q-vec3(.395,.455,-.050),vec3(.078,.165,.006)),vec3(1.7,1.02,.50)); lampe(r,boite(q-vec3(-.17,.40,-.140),vec3(.338,.262,.004)),vec3(1.9,1.16,.58)*(.55+.75*smoothstep(.1,.62,q.y)));
-  { vec3 v=q-vec3(-.17,.150,-.06); r=mini(r,vec2(pav(v,vec3(0.,.012,0.),vec3(.33,.018,.075),.003),16.)); r=mini(r,vec2(bouteille(v-vec3(-.20,.030,0.),.300),13.)); r=mini(r,vec2(boule(v-vec3(.0,.030,.0),.165),14.)); r=mini(r,vec2(pichet(v-vec3(.20,.030,0.),.225),13.)); }
+  r=mini(r,vec2(boite(q-vec3(.395,.35,-.058),vec3(.112,.34,.008)),19.)); lampe(r,boite(q-vec3(.395,.455,-.050),vec3(.078,.165,.006)),vec3(1.7,1.02,.50)); lampe(r,boite(q-vec3(-.17,.40,-.292),vec3(.338,.262,.004)),vec3(1.9,1.16,.58)*(.55+.75*smoothstep(.1,.62,q.y)));
+  { vec3 v=q-vec3(-.17,.150,-.155); r=mini(r,vec2(pav(v,vec3(0.,.012,0.),vec3(.33,.018,.112),.003),16.)); r=mini(r,vec2(bouteille(v-vec3(-.20,.030,0.),.300),13.)); r=mini(r,vec2(boule(v-vec3(.0,.030,.0),.165),14.)); r=mini(r,vec2(pichet(v-vec3(.20,.030,0.),.225),13.)); }
   feuille(r,pav(q,vec3(0.,.955,.010),vec3(.47,.066,.012),.003),vec2(20.,22.),vec2(352.,50.),vec2(q.x/.94+.5,.5-(q.y-.955)/.132));
   { float d=abs(dot(vec2(q.z,q.y-.845),vec2(.419,.908)))-.005, x=abs(q.x+.17)-.40; d=max(d,max(max(q.z-.27,-q.z),x)); d=min(d,max(max(abs(q.z-.27)-.004,x),max(q.y-.722,.668-.020*abs(sin((q.x+.17)*39.27))-q.y))*.8); r=mini(r,vec2(d*.9,15.)); } }
 bool objet(vec3 p, inout vec3 n, float m, inout float brillant, inout float rug, inout vec3 c){
@@ -68,7 +68,7 @@ bool objet(vec3 p, inout vec3 n, float m, inout float brillant, inout float rug,
    coule sur les marches. À côté, le même site sur un téléphone. Une branche d'olivier dans un vase, son ombre sur le mur. */
 L.site = TETE + jour({ s: '-.66,.50,.56', e: '1.85,1.52,1.24', g: '1.10,.95,.93', d: '.74,.84,1.14', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + ATELIER + APPAREILS + TOILE + `
 const vec3 TISSU=vec3(.77,.345,.435), IVOIRE=vec3(1.045,1.,.945);
-const vec3 PIED=vec3(1.86,.138,1.); const float XN=2.12; const vec3 TEL=vec3(.42,.66,1.80); // tout est de face : les lignes des pages sont parallèles à l'image
+const vec3 PIED=vec3(1.86,.138,1.); const float XN=2.12; const vec3 TEL=vec3(.61,.72,1.10); // tout est de face : les lignes des pages sont parallèles à l'image
 vec3 dansEcran(vec3 p){ return p-PIED; }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.66*fenetre(q-vec2(2.45,1.75),1.95,3.2,0.); return SOLEIL; }
 vec2 scene(vec3 p){
@@ -78,10 +78,10 @@ vec2 scene(vec3 p){
   r=rebord(p,r); vec3 q=p-vec3(PIED.x,0.,PIED.z);
   { float s=cyl(q-vec3(0.,.034,0.),1.58,.034,.010); s=min(s,cyl(q-vec3(0.,.104,0.),1.42,.034,.010)); r=mini(r,vec2(s,6.)); }
   moniteur(r,dansEcran(p),2.15,vec2(0.),vec2(1600.,1000.));
-  { float s=cyl(p-vec3(TEL.x,.60,TEL.z-.02),.175,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.05,TEL.z-.02),.205,.05,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.150,16.,.012)); s=max(s,abs(p.y-.33)-.33); r=mini(r,vec2(s,6.)); // une petite colonne porte le téléphone
-    vec3 v=p-TEL; telephone(r,v-vec3(0.,.012,0.),.315,vec2(1640.,0.),vec2(780.,1688.)); // son support : un petit socle d'aluminium, un rebord plus bas que l'écran
-    metal(r,pav(v,vec3(0.,.007,-.012),vec3(.105,.007,.075),.003),vec3(9.)); metal(r,pav(v,vec3(0.,.013,.024),vec3(.075,.008,.0035),.0025),vec3(9.)); metal(r,pav(v,vec3(0.,.15,-.026),vec3(.055,.15,.004),.003),vec3(9.)); }
-  r=mini(r,vec2(bouteille(p-vec3(3.93,0.,.40),1.30),13.)); r=mini(r,vec2(boule(p-vec3(2.42,.138,1.80),.36),14.)); // les poteries du site, en vrai
+  { float s=cyl(p-vec3(TEL.x,.67,TEL.z-.02),.150,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.178,TEL.z-.02),.163,.040,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.126,16.,.011)); s=max(s,abs(p.y-.429)-.291); r=mini(r,vec2(s,6.)); // une petite colonne, sur la marche ronde, porte le téléphone
+    vec3 v=p-TEL; telephone(r,v-vec3(0.,.012,0.),.252,vec2(1640.,0.),vec2(780.,1688.)); // son support : un petit socle d'aluminium, un rebord plus bas que l'écran
+    metal(r,pav(v,vec3(0.,.007,-.012),vec3(.084,.007,.062),.003),vec3(9.)); metal(r,pav(v,vec3(0.,.013,.020),vec3(.060,.007,.0035),.0025),vec3(9.)); metal(r,pav(v,vec3(0.,.12,-.022),vec3(.044,.12,.004),.003),vec3(9.)); }
+  r=mini(r,vec2(bouteille(p-vec3(3.93,0.,.45),1.30),13.)); r=mini(r,vec2(boule(p-vec3(2.42,.138,1.80),.36),14.)); // les poteries du site, en vrai
   r=mini(r,vec2(toile(dansEcran(p)),12.));
   return r; }
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; vec3 c; if(appareil(p,n,m,brillant,rug,c)) return c;
@@ -147,8 +147,8 @@ vec2 scene(vec3 p){ ${NU}
   v=q-vec3(.695,y1,.05); if(haut&&droite){ // la loupe grossit le titre du site, sur un vrai ordinateur
     moniteur(r,v-vec3(.03,0.,-.13),.90,vec2(0.),vec2(1600.,1000.)); vec3 w=v-vec3(-.245,.510,.09); float l=length(w.xy); float o=length(vec2(l-.232,w.z))-.022; o=min(o,tige(w,vec3(.170,-.170,0.),vec3(.225,-.225,0.),.017)); r=mini(r,vec2(o,10.)); r=mini(r,vec2(tige(w,vec3(.230,-.230,0.),vec3(.375,-.375,.03),.027),16.)); dalleLumiere(r,max(l-.222,abs(w.z)-.006),vec2(2.,48.),vec2(632.,632.),vec2(w.x/.46+.5,.5-w.y/.46)); }
   v=q-vec3(-.695,y0,.05); if(!haut&&!droite){ // la clé
-    vec3 k=v-vec3(-.06,0.,-.02); k.xy=tourne(-.42)*(k.xy-vec2(.03,.40)); k.z+=.02; float o=tige(k,vec3(0.,-.36,0.),vec3(0.,.12,0.),.026); o=min(o,length(vec2(length(k.xy-vec2(0.,.235))-.105,k.z))-.026); o=min(o,length(vec2(length(k.xy-vec2(-.135,.175))-.050,k.z))-.018); o=min(o,length(vec2(length(k.xy-vec2(.135,.175))-.050,k.z))-.018); o=min(o,tore(k.xyz-vec3(0.,.085,0.),.026,.016)); o=min(o,tore(k.xyz-vec3(0.,-.10,0.),.026,.013)); float d=boite(k-vec3(.085,-.265,0.),vec3(.070,.075,.012)); d=max(d,-boite(k-vec3(.115,-.265,0.),vec3(.045,.014,.05))); d=max(d,-boite(k-vec3(.075,-.205,0.),vec3(.012,.030,.05))); o=min(o,d-.003); r=mini(r,vec2(o,10.));
-    float s=pav(v,vec3(.27,.105,-.04),vec3(.21,.105,.17),.010); s=min(s,pav(v,vec3(-.30,.030,-.02),vec3(.17,.030,.17),.008)); r=mini(r,vec2(s,6.)); r=mini(r,vec2(boule(v-vec3(.33,.21,-.04),.24),14.)); }
+    vec3 k=v-vec3(-.17,0.,-.02); k.xy=tourne(-.30)*(k.xy-vec2(0.,.437)); k.z+=.02; float o=tige(k,vec3(0.,-.36,0.),vec3(0.,.12,0.),.026); o=min(o,length(vec2(length(k.xy-vec2(0.,.235))-.105,k.z))-.026); o=min(o,length(vec2(length(k.xy-vec2(-.135,.175))-.050,k.z))-.018); o=min(o,length(vec2(length(k.xy-vec2(.135,.175))-.050,k.z))-.018); o=min(o,tore(k.xyz-vec3(0.,.085,0.),.026,.016)); o=min(o,tore(k.xyz-vec3(0.,-.10,0.),.026,.013)); float d=boite(k-vec3(.085,-.265,0.),vec3(.070,.075,.012)); d=max(d,-boite(k-vec3(.115,-.265,0.),vec3(.045,.014,.05))); d=max(d,-boite(k-vec3(.075,-.205,0.),vec3(.012,.030,.05))); o=min(o,d-.003); r=mini(r,vec2(o,10.));
+    float s=pav(v,vec3(.27,.105,-.04),vec3(.21,.105,.17),.010); s=min(s,pav(v,vec3(-.19,.030,-.03),vec3(.17,.030,.17),.008)); r=mini(r,vec2(s,6.)); r=mini(r,vec2(boule(v-vec3(.33,.21,-.04),.24),14.)); }
   v=q-vec3(.695,y0,.05); if(!haut&&droite){ // le chronomètre
     vec3 k=v-vec3(-.06,.355,.0); float l=length(k.xy); float o=max(l-.285,abs(k.z)-.060)-.012; r=mini(r,vec2(o,10.)); if(max(l-.255,abs(k.z-.066)-.012)<r.x){ r=vec2(max(l-.255,abs(k.z-.066)-.012),13.5-1.); gQ=k; } // le cadran : 12,5
     o=length(vec2(l-.268,k.z-.074))-.018; o=min(o,cyl(k-vec3(0.,.335,0.),.030,.045,.006)); o=min(o,cyl(k-vec3(0.,.392,0.),.052,.022,.006)); vec2 e=tourne(.72)*k.xy; o=min(o,cyl(vec3(e.x,e.y-.325,k.z),.024,.030,.005)); o=min(o,length(k-vec3(0.,0.,.086))-.020); r=mini(r,vec2(o,10.)); vec2 a=tourne(-.95)*k.xy; r=mini(r,vec2(boite(vec3(a.x,a.y-.085,k.z-.088),vec3(.007,.115,.004)),19.));
@@ -174,7 +174,7 @@ vec2 scene(vec3 p){ ${FOND}
   else { moniteurH(r,q-vec3(0.,0.,-.02),1.44,.062,i<1.5?vec2(1640.,0.):i<2.5?vec2(1640.,1024.):vec2(0.),vec2(1600.,1000.)); // trois fois le même ordinateur, de face
     if(i>2.5){ r=mini(r,vec2(boule(q-vec3(-.50,0.,.27),.125),14.)); r=mini(r,vec2(coupelle(q-vec3(-.34,0.,.33),.045),13.)); }
     else { vec3 w=q-vec3(-.04,.010,.29); metal(r,pav(w,vec3(0.),vec3(.255,.007,.075),.005),vec3(9.)); vec2 c=w.xz/.0405; c-=clamp(floor(c+.5),vec2(-6.,-1.),vec2(6.,1.)); float k=boite(vec3(c.x*.0405,w.y-.009,c.y*.0405),vec3(.0150,.003,.0150))-.0025; r=mini(r,vec2(max(k,boite(w,vec3(.250,.05,.070))),13.)); // son clavier, sa souris
-      r=mini(r,vec2(galet(q-vec3(.34,.006,.30),vec3(.036,.024,.055)),13.)); } }
+      r=mini(r,vec2(galet(q-vec3(.34,.022,.30),vec3(.036,.024,.055)),13.)); } }
   if(i>2.5) r=mini(r,vec2(bouteille(q-vec3(.875,0.,.10),.50),13.));
   return r; }
 ` + avecAppareils(MATIERE) + PIERRES();
@@ -209,9 +209,9 @@ vec2 scene(vec3 p){ ${NU}
   vec3 t=q-vec3(0.,.555,0.);
   { vec3 v=t-vec3(-.22,.915,-.06); vec2 T=vec2(.640,.8533); // droite et de face : ses lignes sont celles de l'image
      r=mini(r,vec2(pav(v,vec3(0.,0.,-.018),vec3(T+vec2(.045,.035),.014),.006),16.)); float o=v.z-.0016; feuille(r,max(abs(o)-.0022,max(abs(v.x)-T.x,abs(v.y)-T.y))*.9,vec2(3280.,0.),vec2(810.,1080.),vec2(v.x/(2.*T.x)+.5,.5-v.y/(2.*T.y)));
-    float c=pav(v,vec3(0.,T.y+.010,.006),vec3(.155,.034,.018),.008); c=min(c,pav(v,vec3(0.,T.y-.036,.022),vec3(.125,.018,.008),.005)); c=min(c,max(length(vec2(length(v.xy-vec2(0.,T.y+.062))-.040,v.z-.006))-.010,-1.)); r=mini(r,vec2(c,10.)); float s=pav(t,vec3(-.22,.018,-.05),vec3(.700,.026,.095),.008); r=mini(r,vec2(s,6.)); }
+    float c=pav(v,vec3(0.,T.y+.010,.006),vec3(.155,.034,.018),.008); c=min(c,pav(v,vec3(0.,T.y-.036,.022),vec3(.125,.018,.008),.005)); c=min(c,max(length(vec2(length(v.xy-vec2(0.,T.y+.062))-.040,v.z-.006))-.010,-1.)); r=mini(r,vec2(c,10.)); float s=pav(t,vec3(-.22,.026,-.05),vec3(.700,.026,.095),.008); r=mini(r,vec2(s,6.)); }
   { vec3 a=vec3(.40,.030,.40), d=normalize(vec3(1.,.0,-.42)); teinte(r,tige(t,a,a+d*.50,.027),17.,1.); float c=tige(t,a+d*.20,a+d*.215,.0295); c=min(c,tige(t,a+d*.49,a+d*.505,.0290)); c=min(c,tige(t,a+d*.24+vec3(0.,.034,0.),a+d*.42+vec3(0.,.034,0.),.006)); float k=dot(t-a,-d); vec3 w=t-a+d*k; c=min(c,max(length(w)-mix(.022,.002,clamp(k/.105,0.,1.)),max(-k,k-.105))*.85); r=mini(r,vec2(c,10.)); } // le stylo
-  { float h=boite(t-vec3(.80,.40,-.12),vec3(.24,.42,.19)); if(h>.10) r=mini(r,vec2(h-.03,13.)); else { livre(r,t-vec3(.80,.045,-.12),vec3(.225,.043,.160),0.); vec3 v=t-vec3(.79,.124,-.12); v.xz=tourne(.16)*v.xz; livre(r,v,vec3(.200,.034,.145),2.); r=mini(r,vec2(bouteille(t-vec3(.80,.160,-.12),.62),13.)); } h=boite(t-vec3(-.98,.13,.07),vec3(.17,.14,.34)); if(h>.10) r=mini(r,vec2(h-.03,14.)); else { r=mini(r,vec2(coupelle(t-vec3(-.97,0.,.28),.085),14.)); r=mini(r,vec2(boule(t-vec3(-1.00,0.,-.02),.23),14.)); } } }
+  { float h=boite(t-vec3(.80,.40,-.12),vec3(.24,.42,.19)); if(h>.10) r=mini(r,vec2(h-.03,13.)); else { livre(r,t-vec3(.80,.045,-.12),vec3(.225,.043,.160),0.); vec3 v=t-vec3(.79,.124,-.12); v.xz=tourne(.16)*v.xz; livre(r,v,vec3(.200,.034,.145),2.); r=mini(r,vec2(bouteille(t-vec3(.80,.160,-.12),.62),13.)); } h=boite(t-vec3(-.98,.13,.07),vec3(.17,.14,.34)); if(h>.10) r=mini(r,vec2(h-.03,14.)); else { r=mini(r,vec2(coupelle(t-vec3(-.97,0.,.28),.085),14.)); r=mini(r,vec2(boule(t-vec3(-1.045,0.,-.02),.18),14.)); } } }
   return r; }
 ` + avecAppareils(MATIERE) + PIERRES('1.045,1.,.945', 'smoothstep(.8,2.2,p.x)');
 

@@ -206,7 +206,7 @@
 .pm__reperes > li { align-items: start; }
 .pm__n { margin-top: 18px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--cl-italique); font: 600 17px/1 var(--sans); box-shadow: var(--cl-ombre); transition: background-color 0.35s, color 0.35s; }
 .est-lu > .pm__n { background: #1f5698; color: #fff; }
-.pm__reperes h2 { margin: 0; font: 500 clamp(26px, 2.4vw, 38px)/1.18 var(--serif); letter-spacing: -0.012em; }
+.pm__reperes h2 { margin: 0; font: 600 clamp(20.8px, 1.92vw, 30.4px)/1.25 var(--sans); letter-spacing: -0.012em; }
 .pm__reperes p { margin: 12px 0 14px; max-width: 46ch; font-size: 17px; line-height: 1.65; color: #414a62; }
 .pm__reperes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .pm__reperes ul li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
@@ -241,7 +241,7 @@
 .lm__detail li { padding: 3px 0; line-height: 1.6; font-size: 16px; }
 .lm__detail li::marker { color: var(--cl-bleu); }
 .pm-avec { margin-top: 22px; padding-top: 26px; border-top: 1px solid #b9c5de; }
-.pm-avec h2 { margin: 0; font: 500 28px/1.2 var(--serif); }
+.pm-avec h2 { margin: 0; font: 600 22.4px/1.25 var(--sans); }
 .pm-avec > p { margin: 6px 0 8px; font-size: 16px; color: var(--cl-doux); }
 
 /* les autres métiers : une mosaïque de carrés, le titre en prend deux */
@@ -260,7 +260,7 @@
 .au__case--sombre { color: #fff; }
 .au__case--sombre::before { background: linear-gradient(transparent, rgba(8, 13, 32, 0.8) 56%, rgba(8, 13, 32, 0.92)); }
 .au__case--sombre:is(:hover, :focus-visible)::after { box-shadow: inset 0 0 0 5px #a9c9ff; }
-.au__nom { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 clamp(23px, 1.95vw, 38px)/1.1 var(--serif); letter-spacing: -0.012em; }
+.au__nom { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 600 clamp(18.4px, 1.56vw, 30.4px)/1.25 var(--sans); letter-spacing: -0.012em; }
 .au__nom .cl-ic { flex-shrink: 0; width: 24px; height: 24px; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .au__case:is(:hover, :focus-visible) .cl-ic { transform: translateX(5px); }
 .au__texte { position: relative; margin-top: 8px; font-size: clamp(14.5px, 1.05vw, 18px); line-height: 1.42; color: #2c3654; }
@@ -315,7 +315,7 @@
   .ml__choix label { padding: 9px 15px; min-height: 44px; font-size: 14px; }
   .au__grille { --cote: 8px; }
   .au__case { aspect-ratio: auto; min-height: 236px; padding: 14px; }
-  .au__nom { font-size: 21px; align-items: flex-end; }
+  .au__nom { font-size: 17px; align-items: flex-end; }
   .au__nom .cl-ic { width: 19px; height: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -340,6 +340,6 @@
 /* au téléphone, « hébergement » et sa flèche tiennent dans la case */
 @media (max-width: 620px) {
   .au__case { padding: 12px; }
-  .au__nom { font-size: 19px; gap: 6px; }
+  .au__nom { font-size: 15.5px; gap: 6px; }
   .au__nom .cl-ic { width: 17px; height: 17px; }
 }

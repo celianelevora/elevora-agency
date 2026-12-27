@@ -15,12 +15,12 @@
 
 .ap-relie ul { display: grid; gap: clamp(18px, 3.4svh, 52px) clamp(24px, 2.6vw, 72px); margin-top: clamp(20px, 3.8svh, 58px); }
 .ap-relie li { display: flex; flex-direction: column; padding-top: clamp(9px, 1.5svh, 24px); border-top: 1px solid var(--li-trait); }
-.li .ap-relie h3 { font-size: clamp(22px, min(1.75vw, 4svh), 44px); }
+.li .ap-relie h3 { font-size: clamp(18px, min(1.36vw, 3.2svh), 34px); }
 .ap-mot { order: -1; font-size: clamp(14px, 0.35vw + 9px, 19px); font-weight: 700; letter-spacing: 0.06em; line-height: 1.5; color: #7f0f39; }
 .ap-relie .li-texte { line-height: 1.5; }
 
 /* le délai, à la place et à la taille d'un prix */
-.ap-delai { margin-top: clamp(12px, 2svh, 30px); font-family: var(--li-serif); font-weight: 300; font-size: clamp(27px, min(2.3vw, 5.2svh), 60px); line-height: 1.15; color: var(--li-nuit); font-variant-numeric: lining-nums; }
+.ap-delai { margin-top: clamp(12px, 2svh, 30px); font-weight: 600; font-size: clamp(20px, min(1.62vw, 3.7svh), 42px); line-height: 1.25; color: var(--li-nuit); font-variant-numeric: lining-nums; }
 
 .ap-tour ul { display: grid; gap: clamp(18px, 3svh, 34px); margin-top: clamp(20px, 3.8svh, 48px); }
 .ap-tour li { display: grid; gap: 2px 1.4vw; padding-top: clamp(10px, 0.75vw, 20px); border-top: 1px solid var(--li-trait); }
@@ -74,22 +74,23 @@
   .ap-cadre .vi-details { grid-template-columns: minmax(0, 1fr); margin-top: clamp(12px, calc(6svh - 28px), 36px); }
   .ap-cadre .vi-details ul { grid-template: repeat(5, auto) / minmax(0, 0.7fr) minmax(0, 1fr); column-gap: 1.8vw; }
   .ap-cadre .vi-details li { padding: clamp(3px, 0.62svh, 9px) 0; line-height: 1.32; }
-  /* la tour : ses planchers sont à 7,4 vw puis tous les 6,5 vw du bas de l'image ; les lignes de texte les suivent */
-  .ap-tour .vi-texte { position: absolute; right: 5vw; bottom: 7.4vw; left: 45.5vw; display: grid; grid-template-columns: 17vw minmax(0, 1fr); column-gap: 3vw; }
+  /* la tour : ses planchers sont à 7,4 vw puis tous les 6,5 vw du bas de l'image ; les lignes de texte les suivent, sous leur titre
+     (Célian, 27/12/2026 : le titre était à côté de son contenu) */
+  .ap-tour .vi-texte { position: absolute; right: 5vw; bottom: 7.4vw; left: 45.5vw; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2.6vw; }
   .ap-tour ul { grid-template-rows: repeat(4, 6.52vw); gap: 0; margin: 0; }
   .ap-tour li { grid-template-columns: 5vw minmax(0, 1fr); align-content: start; align-items: baseline; }
   .li.vi .ap-bulles { padding-left: 49.5vw; padding-right: 3.8vw; }
   .ap-bulles ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3svh, 56px) 2.4vw; margin-top: clamp(14px, 3svh, 58px); }
-  .li .ap-bulles h3 { font-size: clamp(20px, min(1.52vw, 3.6svh), 42px); }
+  .li .ap-bulles h3 { font-size: clamp(17px, min(1.18vw, 2.8svh), 32px); }
   .ap-bulles li .li-texte { line-height: 1.44; }
   .ap-icone .vi-texte { width: 46vw; }
 }
-/* petit ordinateur : le titre passe au-dessus des lignes, elles gardent leurs étages */
 @media (min-width: 1180px) and (max-width: 1439px) {
-  .ap-tour .vi-texte { grid-template-columns: minmax(0, 1fr); row-gap: 2.6vw; left: 44.5vw; right: 4vw; }
+  .ap-tour .vi-texte { left: 44.5vw; right: 4vw; }
 }
-/* le même, sur un écran presque carré : le décor laisserait un grand vide au-dessus ; le texte se centre, ses lignes suivent le même ordre */
-@media (min-width: 1180px) and (max-width: 1439px) and (max-aspect-ratio: 8 / 5) {
+/* un écran presque carré : le décor laisserait un grand vide au-dessus ; un écran très large : le titre toucherait le menu.
+   Le texte se centre, ses lignes suivent le même ordre */
+@media (min-width: 1180px) and (max-width: 1439px) and (max-aspect-ratio: 8 / 5), (min-width: 1180px) and (min-aspect-ratio: 11 / 5) {
   .li.vi .ap-tour { justify-content: center; }
   .ap-tour .vi-texte { position: static; margin-left: calc(44.5vw - var(--li-marge)); }
   .ap-tour ul { grid-template-rows: none; gap: clamp(14px, 2.4svh, 24px); }
@@ -97,5 +98,4 @@
 /* un écran très large : le décor descend d'une marche, il reste dégagé du menu */
 @media (min-width: 1180px) and (min-aspect-ratio: 5 / 2) {
   .li :is(.ap-quartier, .ap-tour, .ap-icone) .vi-image { margin-bottom: -2.2vw; }
-  .ap-tour .vi-texte { bottom: 5.2vw; }
 }

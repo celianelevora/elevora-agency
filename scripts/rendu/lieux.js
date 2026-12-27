@@ -420,6 +420,8 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
 LIEUX.modules = `
 const float FIN=40., FIN_OMBRE=16.;
 #define REBONDS 6
+#define VERRE 31.
+bool sansVerre=false; // l'ampoule du sablier est de verre : voir verre.mjs
 const float PAS=1.51, RN=.50, TAB=1.36, NAIS=2.20; // écart des niches, leur rayon, la tablette, la naissance du cintre
 const vec3 SOLEIL=normalize(vec3(-.68,.50,.54)); const float LARGEUR=.028; const vec3 ECLAT=vec3(1.62,1.42,1.24)*FORCE, ECLAT_AIR=vec3(0.);
 float BRUME(vec3 p){ return .004; } float brumeur(vec3 q){ return 1.; }
@@ -452,11 +454,12 @@ vec2 laurier(vec3 q){ float s=boite(q-vec3(0.,.040,0.),vec3(.215,.030,.110))-.01
     for(int k=-1;k<2;k++){ float w=float(k)*.62, ca=cos(w), sa=sin(w); d=min(d,feuille(vec3(u*ca+v*sa-.078,(v*ca-u*sa),q.z-(k==0?.034:.004)-.25*(u*ca+v*sa-.078)*(k==0?.5:1.)),vec3(.082,.031,.013))); }
     if(mod(i,3.)==1.) o=min(o,length(vec3(u-.02,v-.040,q.z-.040))-.013); }
   o=min(o,length(vec2(length(vec2(q.y+R,q.z))-.024,q.x))-.015); vec2 r=dore(d*.7,o*.8); return s<r.x?vec2(s,9.):r; }
-// le planning : un sablier
+// le planning : un sablier, deux ampoules de verre et leur sable d'or
 vec2 sablier(vec3 q){ q.xz=tour(.30)*q.xz; q.y-=.560; float y=abs(q.y), l=length(q.xz);
   float d=cyl(vec3(q.x,y-.470,q.z),.255,.026,.010); d=min(d,cyl(vec3(q.x,y-.528,q.z),.285,.032,.012)); d=min(d,tore(vec3(q.x,y-.440,q.z),.150,.016));
-  float v=oeuf(vec2(l,y-.232),vec2(.178,.222)); v=doux2(v,max(l-.032,y-.12),.07); d=min(d,v*.9);
-  vec2 c=abs(q.xz)-.158; float k=max(length(c)-.017-.012*smoothstep(.10,0.,y)-.006*smoothstep(.36,.42,y),y-.46); d=min(d,k*.9); return dore(d*.85,tore(q,.046,.011)); }
+  float v=oeuf(vec2(l,y-.232),vec2(.178,.222)); v=doux2(v,max(l-.032,y-.12),.07); float s=max(v+.016,y-.430);
+  s=max(s,q.y>0.?q.y-.170-.20*l:q.y+.235+.55*l); s=min(s,max(l-.0065,abs(q.y+.13)-.17)); // un creux en haut, un tas en bas, le filet
+  vec2 c=abs(q.xz)-.158; float k=max(length(c)-.017-.012*smoothstep(.10,0.,y)-.006*smoothstep(.36,.42,y),y-.46); d=min(d,k*.9); vec2 r=mini(dore(d*.85,tore(q,.046,.011)),vec2(s*.8,32.)); return sansVerre?r:mini(r,vec2(v*.8,31.)); }
 // l'extranet : une grande clé
 vec2 clef(vec3 q){ float s=boite(q-vec3(0.,.040,0.),vec3(.185,.030,.120))-.010; s=min(s,boite(q-vec3(0.,.092,0.),vec3(.130,.014,.080))-.008); q.xz=tour(-.38)*q.xz;
   vec3 a=q-vec3(0.,.985,0.); float d=length(vec2(length(a.xy)-.130,a.z))-.031;
@@ -469,10 +472,12 @@ vec2 scene(vec3 p){
   float creux=length(vec3(q.x,max(p.y-NAIS,0.),p.z))-RN; vec2 r=vec2(max(p.z,-max(creux,TAB-p.y)),3.); // le mur et ses niches en demi-coupole
   { float a=p.y<NAIS?abs(q.x)-RN:length(vec2(q.x,p.y-NAIS))-RN; float c=max(abs(a-.062)-.026,abs(p.z)-.030)-.008; c=min(c,max(abs(a-.018)-.012,abs(p.z)-.014)-.006); r=mini(r,vec2(max(c,TAB-p.y),6.));
     float x=abs(q.x); vec3 k=vec3(q.x,p.y-TAB+.034,p.z); float t=boite(k,vec3(.580,.026,.150))-.008; t=min(t,boite(k+vec3(0.,.055,0.),vec3(.556,.020,.115))-.010); t=min(t,boite(k+vec3(0.,.095,0.),vec3(.532,.012,.088))-.008); r=mini(r,vec2(t,6.)); } // la tablette
-  { vec3 o=q-vec3(0.,TAB,-.10); float b=boite(o-vec3(0.,.60,.03),vec3(.42,.60,.36)); if(b>.08) r=mini(r,vec2(b,9.)); else r=mini(r,i<-1.5?amphore(o):i<-.5?pieces(o):i<.5?laurier(o):i<1.5?sablier(o):clef(o)); }
+  { vec3 o=q-vec3(0.,TAB,-.10); float b=boite(o-vec3(0.,.60,.03),vec3(.42,.60,.36)); if(b>.08) r=mini(r,vec2(b,9.)); else r=mini(r,i<-1.5?amphore(o):i<-.5?pieces(o):i<.5?laurier(o):i<1.5?sablier(o+vec3(0.,0.,.030)):clef(o)); }
   return r; }
 const vec3 IVOIRE=vec3(1.035,1.,.925);
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
+  if(m>31.5) return vec3(.80,.60,.31)*(.88+.24*bruit(p*240.));
+  if(m>30.5){ brillant=1.; rug=.004; return vec3(1.); }
   if(m>9.5){ brillant=.30; rug=.22; return vec3(.78,.50,.17); }
   if(m>8.5){ brillant=.035; rug=.10; return marbre(p*2.2+vec3(4.,1.,7.),.9)*IVOIRE*1.04; }
   if(m>5.5) return marbre(p*.9+vec3(0.,3.,0.),.7)*IVOIRE*1.01;

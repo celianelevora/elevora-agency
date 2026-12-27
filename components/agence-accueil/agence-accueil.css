@@ -136,7 +136,7 @@
 .ga-metier::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% - var(--brume)); bottom: -14svh; background: linear-gradient(rgba(var(--voile), 0), rgba(var(--voile), 0.86) 160px, rgba(var(--voile), 0.86) 78%, rgba(var(--voile), 0)); pointer-events: none; }
 .ga-metier__corps { position: relative; isolation: isolate; width: var(--w); color: #fff; text-shadow: 0 1px 2px rgba(8, 8, 30, 0.7), 0 0 18px rgba(8, 8, 30, 0.45); }
 .ga .ga-metier h3 { font-size: clamp(52px, 14vw, 72px); line-height: 1; letter-spacing: -0.012em; text-wrap: balance; }
-.ga-metier__prix { margin-top: 18px !important; font-family: var(--ga-serif); font-weight: 400; font-size: clamp(27px, 2vw, 34px); line-height: 1.2; font-variant-numeric: lining-nums; }
+.ga-metier__prix { margin-top: 18px !important; font-weight: 600; font-size: clamp(21px, 1.6vw, 27px); line-height: 1.25; font-variant-numeric: lining-nums; }
 .ga-metier__prix small { display: block; margin-top: 4px; font-family: var(--ga-sans); font-size: 14px; font-weight: 500; color: #dcd9ec; }
 .ga-metier__texte { margin-top: 16px !important; max-width: 31em; font-size: clamp(17px, 0.4vw + 12px, 21px); line-height: 1.55; font-weight: 500; }
 .ga-metier__liens { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
@@ -187,7 +187,7 @@
   .ga .ga-metier h3 { padding-bottom: 0.1em; font-size: clamp(64px, min(9.6vw, 20vh), 240px); line-height: 0.96; letter-spacing: -0.02em; }
   .ga .ga-metier--applications h3 { font-size: clamp(64px, min(7vw, 18vh), 200px); }
   .ga-metier--applications, .ga-metier--identite { --w: min(43vw, 76rem); }
-  .ga-metier__prix { margin-top: clamp(14px, 3vh, 40px) !important; font-size: clamp(30px, min(2.7vw, 6vh), 68px); }
+  .ga-metier__prix { margin-top: clamp(14px, 3vh, 40px) !important; font-size: clamp(23px, min(2.05vw, 4.6vh), 52px); }
   .ga-metier__prix small { font-size: clamp(14px, 0.75vw, 19px); }
   .ga-metier__texte { margin-top: clamp(14px, 2.6vh, 34px) !important; font-size: clamp(18px, 1.3vw, 30px); line-height: 1.5; }
   .ga-metier__liens { margin-top: clamp(10px, 1.6vh, 24px); }
@@ -249,7 +249,7 @@
 .ga-qui__corps { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 160px); margin-top: clamp(44px, 9vh, 120px); padding-top: clamp(28px, 4.6vh, 60px); border-top: 1px solid rgba(26, 26, 46, 0.22); }
 .ga-qui__texte { display: grid; align-content: start; gap: 1em; max-width: 36em; font-size: clamp(16px, 0.45vw + 9px, 26px); line-height: 1.55; font-weight: 500; }
 .ga-qui__signature { scroll-margin-top: 112px; font-size: clamp(15px, 0.45vw + 9px, 21px); line-height: 1.55; font-weight: 500; }
-.ga .ga-qui__nom { font-family: var(--ga-serif); font-style: italic; font-weight: 500; font-size: clamp(27px, 2vw, 52px); line-height: 1.2; margin-bottom: 12px; }
+.ga .ga-qui__nom { font-weight: 600; font-size: clamp(21px, 1.5vw, 38px); line-height: 1.25; margin-bottom: 12px; }
 .ga-qui__signature .ga-lien { margin-top: 14px; }
 @media (max-width: 767px) { .ga-qui__corps { grid-template-columns: 1fr; } }
 
@@ -331,7 +331,7 @@
 .ga-inscriptions li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(48px, 6vw, 170px); padding: clamp(8px, 1.35vh, 24px) 0; border-top: 2px solid rgba(2, 4, 18, 0.72); box-shadow: inset 0 1px 0 rgba(255, 226, 184, 0.17); }
 .ga-inscriptions li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, #f0cf94, #c79a56 55%, rgba(199, 154, 86, 0)); opacity: 0; }
 /* taillés dans la pierre : l'arête du haut est dans l'ombre, celle du bas prend la lumière */
-.ga .ga-inscriptions h3 { margin: 0; font-size: clamp(22px, min(2vw, 4.4vh), 46px); line-height: 1.18; font-weight: 500; color: #ece7dd; text-shadow: 0 -1px 0 rgba(0, 0, 6, 0.95), 0 1px 0 rgba(255, 232, 196, 0.34); }
+.ga .ga-inscriptions h3 { margin: 0; font-family: var(--ga-sans); font-size: clamp(18px, min(1.5vw, 3.4vh), 35px); line-height: 1.28; font-weight: 600; color: #ece7dd; text-shadow: 0 -1px 0 rgba(0, 0, 6, 0.95), 0 1px 0 rgba(255, 232, 196, 0.34); }
 .ga .ga-inscriptions p { margin: 0; max-width: 46em; font-size: clamp(16px, min(1.1vw, 2.4vh), 24px); line-height: 1.45; font-weight: 500; color: #cfccd2; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -368,7 +368,7 @@
 .ga-questions details:last-child { border-bottom: 1px solid rgba(26, 26, 46, 0.18); }
 .ga-questions summary { display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: clamp(66px, 9.5vh, 120px); padding: 14px 0; cursor: pointer; list-style: none; }
 .ga-questions summary::-webkit-details-marker { display: none; }
-.ga .ga-questions h3 { font-size: clamp(19px, 1.35vw, 36px); line-height: 1.25; font-weight: 400; color: var(--ga-nuit); }
+.ga .ga-questions h3 { font-family: var(--ga-sans); font-size: clamp(17px, 1.08vw, 28px); line-height: 1.35; font-weight: 600; color: var(--ga-nuit); }
 .ga-questions h3 span { white-space: nowrap; }
 .ga-questions summary:focus-visible { outline: 3px solid var(--ga-nuit); outline-offset: 4px; }
 .ga-questions summary i { position: relative; flex: none; width: 18px; height: 18px; color: var(--ga-nuit); }

@@ -15,6 +15,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { TACHES } from './lieux-services-taches.mjs';
 import { voile } from './voiles.mjs';
+import { poserVerre } from './verre.mjs';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), racine = path.join(ici, '..', '..');
 const noms = (process.argv[2] ?? '').split(',').filter((x) => TACHES[x]);
@@ -46,7 +47,7 @@ try {
   page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
   for (const f of ['lieux-services.js', 'appareils.js', 'lieux-vitrine.js', 'lieux-boutique.js', 'lieux-application.js', 'lieux-landing.js']) if (fs.existsSync(path.join(ici, f))) await page.addScriptTag({ path: path.join(ici, f) });
-  await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreVoile, () => poserVoile + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
+  await page.addScriptTag({ content: poserVerre(moteur).replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreVoile, () => poserVoile + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
   for (const nom of noms) {
     const { vers, qualite = 93, largeurs, fondu, voile: v, ...t } = structuredClone(TACHES[nom]);
     if (v) { // rangé en entiers de 16 bits pour le voyage : de 0 à 2 m

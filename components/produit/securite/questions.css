@@ -14,7 +14,7 @@
 .qf a::after { content: ''; position: absolute; inset: 0; } /* tout le rang se touche, fiche comprise */
 .cl .qf li a:focus-visible { outline: none; }
 .qf a:focus-visible .qf__q { outline: 2px solid var(--cl-bleu); outline-offset: 6px; border-radius: 4px; }
-.qf__q { font: 500 clamp(20px, calc(var(--r) * 0.268), 31px)/1.16 var(--serif); letter-spacing: -0.008em; color: var(--cl-encre); text-wrap: balance; transition: color 0.3s; }
+.qf__q { font: 600 clamp(18px, calc(var(--r) * 0.215), 24.8px)/1.25 var(--sans); letter-spacing: -0.008em; color: var(--cl-encre); text-wrap: balance; transition: color 0.3s; }
 .qf__r { font-size: clamp(15px, calc(var(--r) * 0.196), 19px); line-height: 1.45; color: #3a4560; text-wrap: pretty; }
 .qf__r strong { font-weight: 600; color: #14213f; }
 
@@ -23,7 +23,7 @@
 .qf__feuille { display: flex; align-items: center; align-content: start; flex-wrap: wrap; gap: 14px; height: auto; padding: calc((var(--t) - 46px) / 2) 28px; }
 .qf__feuille .cl-av { width: 46px; height: 46px; border-radius: 14px; font-size: 16px; }
 .qf__feuille p { margin: 0; }
-.qf__feuille b { display: block; font: 500 23px/1.15 var(--serif); color: var(--cl-encre); }
+.qf__feuille b { display: block; font: 600 18.4px/1.25 var(--sans); color: var(--cl-encre); }
 .qf__feuille small { font-size: 13px; color: #59607a; }
 .qf__etage { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 28px; border-top: 1px solid var(--cl-trait); font-family: var(--cl-ecran); font-size: clamp(14px, calc(var(--r) * 0.178), 17px); color: var(--cl-encre); transition: opacity 0.3s, border-color 0.25s; }
 .qf__etage small { font-size: 0.93em; line-height: 1.35; color: #4d5876; }
