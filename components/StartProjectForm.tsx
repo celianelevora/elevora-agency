@@ -236,7 +236,7 @@ export default function StartProjectForm() {
               Date de lancement souhaitée
               <span className="form-optional"> (optionnel)</span>
             </label>
-            <input className="form-input" id="sp-deadline" type="text" name="deadline" maxLength={1000} placeholder="Ex. : Q1 2026, dès que possible…" />
+            <input className="form-input" id="sp-deadline" type="text" name="deadline" maxLength={1000} placeholder="Ex. : mars 2027, dès que possible…" />
           </div>
         </div>
 

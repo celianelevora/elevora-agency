@@ -13,6 +13,8 @@ type Mer = NonNullable<ReturnType<typeof import('./mer').creerMer>>;
 
 /** Couleur du bas des pages du logiciel, et haut du pied de page (final.css). */
 const TEINTES = { page: [228 / 255, 229 / 255, 246 / 255], bas: [5 / 255, 7 / 255, 15 / 255] };
+/** Avancée quand la scène entre à l'écran : déjà sortie de la brume pleine, sinon le bas de la page était suivi d'un demi-écran pâle et vide. */
+const ENTREE = 0.34;
 const borne = (v: number) => Math.min(1, Math.max(0, v));
 
 /** Copie le titre, lettre par lettre, là où le navigateur l'a posé. */
@@ -64,7 +66,7 @@ export default function CielFinal({ temple, page }: Props) {
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const eco = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let mer: Mer | null = null, prete = false, vivant = true, vue = false, demande = 0, suite = 0;
-    let p = calme ? 1 : 0, n = calme ? 0.24 : 0, brume = calme ? 1 : 0, x = 0, y = 0, sx = 0, sy = 0, t = 24;
+    let p = calme ? 1 : ENTREE, n = calme ? 0.24 : 0, brume = 1, x = 0, y = 0, sx = 0, sy = 0, t = 24;
     let avant = 0, somme = 0, nb = 0, qualite = 1, lentes = 0, fluides = 0, patience = 4, texte = [0.5, 0.5, 0.3, 0.12];
     if (window.matchMedia('(pointer: coarse)').matches) qualite = 0.45;
     else if ((navigator.hardwareConcurrency || 8) <= 4) qualite = 0.5;
@@ -77,7 +79,7 @@ export default function CielFinal({ temple, page }: Props) {
     const cibles = () => {
       if (calme) return [1, 0.24, 1];
       const q = parcouru(), c = course();
-      return [borne(q / (c * 0.5)), borne((q - c * 0.62) / (c * 0.36)), borne(q / 1.1)];
+      return [ENTREE + (1 - ENTREE) * borne((q + 0.4) / (c * 0.5 + 0.4)), borne((q - c * 0.62) / (c * 0.36)), 1];
     };
     const peindre = () => {
       section.style.setProperty('--p', p.toFixed(4));
