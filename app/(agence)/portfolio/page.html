@@ -12,6 +12,7 @@
 <style>
 html.simple:not(.lance),html.simple:not(.lance) body{height:auto;overflow:auto;touch-action:auto;overscroll-behavior:auto}
 html.simple:not(.lance) body{margin:0;padding:24px max(20px,6vw) 56px;background:#0D0D1A;color:#E9E6ED;font-family:Montserrat,system-ui,sans-serif;line-height:1.6;user-select:text}
+html.simple:not(.lance) #porte{display:none!important}
 html.simple:not(.lance) body>:is(canvas,.fond,.fixes,.repere,.mondes,.son,.planche,#aide,#creation){display:none!important}
 html.simple:not(.lance) .entete{position:static;opacity:1!important;visibility:visible!important;pointer-events:auto;margin:0 0 32px}
 html.simple:not(.lance) .entete::before{display:none}
@@ -42,7 +43,7 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
   setTimeout(secours, 30000);
 })();
 </script>
-<link rel="stylesheet" href="/portfolio-voyage/voyage-ALFDTJQ7.css">
+<link rel="stylesheet" href="/portfolio-voyage/voyage-6YMXD7MX.css">
 </head>
 <body>
 <div class="fond" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/fond-haut-0d5825c6.webp"><img alt="" src="/portfolio-voyage/i/fond-large-14477c29.webp"></picture></div>
@@ -51,6 +52,7 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
 <div class="fixes" aria-hidden="true"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-0-15a507d4.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-0-683685f3.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-1-81efe9cb.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-1-95531b01.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-2-e81f3b34.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-2-0eb2f44b.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-3-8660089a.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-3-631c2f32.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-4-06953fe6.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-4-d3fe2fa3.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-5-5c1d6d3a.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-5-8e05380f.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-6-76b41c86.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-6-8f904e1a.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-7-3949bbf3.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-7-3da0957a.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-8-8df50ab9.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-8-681e9214.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-9-18bb9d4a.webp" data-outils data-trameclair="/portfolio-voyage/i/haut-9-trameclair-8f6262f9.webp" data-rivecobalt="/portfolio-voyage/i/haut-9-rivecobalt-e7e7e4c2.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-9-69d8ff42.webp" data-outils data-trameclair="/portfolio-voyage/i/etape-9-trameclair-1f6ea7fa.webp" data-rivecobalt="/portfolio-voyage/i/etape-9-rivecobalt-f5c32b7f.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-10-19a8299f.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-10-f0f56d1c.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-11-1f7a0a8e.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-11-6fb395c3.webp"></picture><picture><source media="(max-aspect-ratio: 1/1)" srcset="/portfolio-voyage/i/haut-12-b1c9cbac.webp"><img alt="" decoding="async" loading="lazy" src="/portfolio-voyage/i/etape-12-63706b8b.webp"></picture></div>
 <header class="entete"><a class="logo" href="/" aria-label="Elevora, retour au site"><img src="/portfolio-voyage/i/logo-d3ca4977.png" alt="Elevora" width="150" height="30"></a></header>
 <main>
+  <div id="porte" hidden><button class="bouton" type="button">Entrer</button><p>avec la musique</p></div>
   <section class="texte" data-etape="0" data-nom="Nos créations">
     <h1 class="titre">Nos <em>créations</em></h1>
     <p class="suite ligne">Sites, applications, outils et identités : entrez dans ce que nous savons créer.</p>
@@ -155,7 +157,7 @@ html.simple:not(.lance) .texte a.bouton,html.simple:not(.lance) .retour-simple a
 <p id="aide"><svg viewBox="0 0 14 46" aria-hidden="true" focusable="false"><path d="M7 2v42" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="1 4"/><path class="aide__astre" d="M7 1q.7 5.300 6 6-5.300.7-6 6-.7-5.300-6-6 5.300-.7 6-6z" fill="#fff"/></svg><span class="aide--souris">Molette ou flèches du clavier</span><span class="aide--doigt">Glissez vers le haut</span></p>
 <div id="creation"></div>
 <p id="annonce" class="invisible" aria-live="polite"></p>
-<script type="module" src="/portfolio-voyage/voyage-PVY45SK5.js"></script>
+<script type="module" src="/portfolio-voyage/voyage-LHIDQT4H.js"></script>
 <script type="text/plain" id="musique" data-src="/portfolio-voyage/i/infinite-wonder-7920a347.m4a"></script>
 </body>
 </html>
