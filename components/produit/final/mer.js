@@ -238,7 +238,9 @@ void main(){
       vec3 tc=ta.rgb/max(ta.a,.001);
       tc=mix(tc,air,.10+.32*(1.-smoothstep(0.,.55,q.y)));
       float n2=textureLod(M,vec2(q.x*.42+t*.0007,q.y*.16+.3),0.).b, n3=textureLod(M,vec2(q.x*1.35-t*.0011,q.y*.5),0.).b;
-      col=mix(col,mix(tc,nue,cf),ta.a*smoothstep(.0,.20,q.y+(n2-.5)*.24+(n3-.5)*.10)); // la pierre reste pleine jusqu'au banc, qui la couvre
+      // un nuage dense devant la pierre a la couleur de l'image déjà peinte : avec sa seule couleur d'ombre, il dessinait des colonnes
+      // bleues par-dessus les nuages quand le regard passe au ras de la mer (téléphone, début de la scène)
+      col=mix(col,mix(tc,mix(nue,col,smoothstep(.12,.55,cf)),cf),ta.a*smoothstep(.0,.20,q.y+(n2-.5)*.24+(n3-.5)*.10)); // la pierre reste pleine jusqu'au banc, qui la couvre
     }
     // une nappe de brume passe devant son pied
     vec2 o2=(u-vec2(cadre.x+cadre.z*.5,cadre.y+cadre.w*.13))/vec2(cadre.z*.60,cadre.w*.17);

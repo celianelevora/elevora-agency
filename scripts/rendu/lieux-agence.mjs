@@ -17,16 +17,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const face = (lieu, { oeil = [0, 1.5, 6], demi = 0.6, haut = 0.32, bas = -0.36, dx = 0, ...reste }) => ({ lieu, exposition: 1.25, saturation: 1.05, debruit: 0.35, largeur: 2752, hauteur: Math.round((2752 * (haut - bas)) / (2 * demi)), echantillons: 64,
   camera: { pos: oeil, lentille: [0, 6], demi: [demi, (haut - bas) / 2], decalage: [dx, (haut + bas) / 2] }, vers: `public/agence/lieux/${reste.nom}.webp`, largeurs: [1600], ...reste });
 const T = {};
-T['agence-atelier'] = face('atelier', { nom: 'agence-atelier', oeil: [0, 1.52, 6.0], demi: 0.60, haut: 0.32, bas: -0.36, exposition: 1.32, saturation: 1.12 });
+T['agence-atelier'] = face('atelier', { nom: 'agence-atelier', oeil: [0, 1.52, 6.0], demi: 0.60, haut: 0.34, bas: -0.30, exposition: 1.22, saturation: 1.10 });
 T['agence-carriere'] = face('carriere', { nom: 'agence-carriere', oeil: [0, 1.75, 14], demi: 0.60, haut: 0.42, bas: -0.24, exposition: 1.0, saturation: 1.12, debruit: 0.18, echantillons: 80, pas: 600 }); // 600 pas : le flanc du bloc de devant est vu de chant, à 150 le regard s'y perdait et peignait un liseré bleuté
-T['agence-machine'] = face('machine', { nom: 'agence-machine', oeil: [0, 0, 6], demi: 0.66, haut: 0.36, bas: -0.38, exposition: 1.7 });
-T['agence-temps'] = face('temps', { nom: 'agence-temps', oeil: [0, 1.62, 8.05], demi: 0.90, haut: 0.50, bas: -0.38, exposition: 1.16, saturation: 1.1, echantillons: 72, debruit: 0.28 });
-T['agence-cloitre'] = face('cloitre', { nom: 'agence-cloitre', oeil: [0, 1.65, 7.4], demi: 0.68, haut: 0.42, bas: -0.34, exposition: 1.45, saturation: 1.1 });
+T['agence-machine'] = face('machine', { nom: 'agence-machine', oeil: [0, 0, 6], demi: 0.825, dx: 0.165, haut: 0.545, bas: -0.38, exposition: 1.8 });
+T['agence-temps'] = face('temps', { nom: 'agence-temps', oeil: [0, 1.62, 8.05], demi: 0.90, haut: 0.68, bas: -0.34, exposition: 1.22, saturation: 1.1, echantillons: 72, debruit: 0.28, defines: { FEUILLE: '.95' },
+  branches: [[-0.15, 1, 0.1, 0.62], [0.35, 0.95, 0.1, 0.55], [-0.6, 0.8, 0.15, 0.45], [0.75, 0.6, 0.05, 0.42], [0.05, 1, -0.2, 0.7]].map(([a, b, c, l]) => ({ o: [4.42, 0.62, 0.26], d: [a, b, c], l, e: 0.62, r: 0.012, tombe: 0.03 })).concat([[-0.3, 1, 0.1, 0.36], [0.4, 0.9, 0.1, 0.32], [0, 1, -0.1, 0.40]].map(([a, b, c, l]) => ({ o: [-2.05, 0.58, 0.24], d: [a, b, c], l, e: 0.5, r: 0.009, tombe: 0.04 }))) });
+T['agence-cloitre'] = face('cloitre', { nom: 'agence-cloitre', oeil: [0, 1.65, 7.4], demi: 0.68, haut: 0.50, bas: -0.25, exposition: 1.52, saturation: 1.12, defines: { FEUILLE: '.95' },
+  branches: [0, 1, 2].flatMap((i) => [[-0.2, 1, 0.1, 0.95], [-0.7, 0.8, 0.1, 0.8], [0.3, 1, -0.2, 0.85], [-0.4, 0.9, -0.5, 0.75]].map(([a, b, c, l]) => ({ o: [5.13, 0.34, -1.62 - 2.9 * i], d: [a, b, c], l, e: 0.8, r: 0.014, tombe: 0.03 }))) });
+// l'ancienne rotonde au fil à plomb (scène « plomb ») reste calculable ; la page montre maintenant le portique
 T['agence-plomb'] = face('plomb', { nom: 'agence-plomb', oeil: [0, 1.25, 7.2], demi: 0.60, haut: 0.36, bas: -0.30, exposition: 1.7, debruit: 0.5, echantillons: 72 });
-const ARBRE = { x: 2.92, y: 0.42, z: 1.15 };
+T['agence-portique'] = face('portique', { nom: 'agence-portique', oeil: [0, 1.15, 8], demi: 0.60, haut: 0.64, bas: -0.17, exposition: 1.32, saturation: 1.0, debruit: 0.4, echantillons: 96 });
+const ARBRE = { x: 2.98, y: 0.76, z: 0.42 };
 const jeune = [[-0.10, 1, 0.05, 1.45], [-0.55, 0.95, 0.20, 1.15], [0.45, 1, 0.10, 1.15], [-0.25, 1, -0.30, 1.25], [0.20, 1, 0.35, 1.05], [-0.80, 0.75, 0.05, 0.85], [0.75, 0.80, -0.10, 0.85]];
-T['agence-orangerie'] = face('orangerie', { nom: 'agence-orangerie', oeil: [0, 1.55, 6.4], demi: 0.66, haut: 0.45, bas: -0.36, exposition: 1.45, saturation: 1.12, defines: { FEUILLE: '.95', VOILE: '1' },
-  branches: jeune.map(([a, b, c, l]) => ({ o: [ARBRE.x, ARBRE.y, ARBRE.z], d: [a, b, c], l, e: 0.72, r: 0.016, tombe: 0.022 })) });
+T['agence-orangerie'] = face('orangerie', { nom: 'agence-orangerie', oeil: [0, 1.55, 6.4], demi: 0.66, haut: 0.54, bas: -0.265, exposition: 1.48, saturation: 1.12, defines: { FEUILLE: '.95', VOILE: '1' },
+  branches: jeune.map(([a, b, c, l]) => ({ o: [ARBRE.x, ARBRE.y, ARBRE.z], d: [a, b, c], l: l * 0.94, e: 0.70, r: 0.016, tombe: 0.022 })) });
 const AMPHORE = [[-0.35, 1, 0.15, 1.05], [0.30, 1, 0.05, 0.95], [-0.75, 0.75, 0.10, 0.85], [0.05, 1, -0.15, 1.15], [0.70, 0.70, 0.12, 0.75]];
 /* l'ombre d'un olivier qu'on ne voit pas, dans la tache de soleil */
 const ombre = (x) => [{ o: [x, 5.0, 3.6], d: [0.95, -0.28, 0.05], l: 2.3, e: 1.1, r: 0.018, tombe: 0.03 }, { o: [x + 0.1, 4.1, 3.5], d: [0.95, -0.10, 0.05], l: 1.6, e: 1.0, r: 0.016, tombe: 0.03 }];
