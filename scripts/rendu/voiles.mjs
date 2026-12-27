@@ -39,6 +39,9 @@ const [HM, ZM] = [4.15, 1.1];
 const VOILES = {
   // l'ouverture : la lyre sur son socle, tout entière sous la toile
   ouverture: { objet: union(place(lyrePleine, [0, 0.72, 0], 1.16), cylindre(0, 0, 0.72, 0, 0.36), cylindre(0, -0.3, 0, 0, 1.26), cylindre(0, -0.3, -0.095, 0, 1.42)), sol: -0.19, r: 2.86, pas: 0.025, centre: [0, 2.6, 0], boite: [[-1.75, -0.2, -1.75], [1.75, 2.5, 1.75]], cellule: 0.0125, duree: 3 },
+  // le site dévoilé : la toile a glissé vers la droite de l'écran, elle pend encore de son coin et coule jusqu'au sol. x, z depuis le milieu de l'écran, y depuis la marche
+  ecran: { objet: union(pave([0, 1.025, 0], [1.08, 0.70, 0.032], 0.02), pave([0, 0.165, 0], [0.46, 0.165, 0.19]), cylindre(0, -0.3, 0, 0, 1.42), cylindre(0, -0.3, -0.07, 0, 1.58)), sol: -0.14, demi: [0.62, 1.62], pas: 0.0205, centre: [0, 0, 0], boite: [[0.25, -0.16, -0.95], [2.2, 1.95, 1.45]], cellule: 0.0115, duree: 2.6,
+    pose: (x, z) => { const s = z + 0.62, pli = 0.045 * Math.sin(x * 31 + 1.2 * Math.sin(x * 6)), X = 1.13 + x * 0.52 + (s > 0 ? 0.10 * s : -0.12 * s); return Math.abs(s) < 0.05 ? [X, 1.75 + 0.02, s] : s > 0 ? [X, 1.77 - (s - 0.05), 0.075 + pli] : [X, 1.77 + (s + 0.05), -0.075 - pli]; }, tenir: (x, z) => Math.abs(z + 0.62) < 0.03 },
   // la réserve : trois formes sur un banc
   reserve: { boite: [[-3.45, -0.35, -0.55], [2.75, 1.55, 0.75]], cellule: 0.0108, toiles: [
     { objet: union(place(amphore(0.88), [-2.62, 0, 0]), banc, mur), r: 0.98, centre: [-2.62, 0.96, 0] }, { objet: union(place(buste(1.12), [-0.4, 0, 0]), banc, mur), r: 1.17, centre: [-0.4, 1.2, 0] },

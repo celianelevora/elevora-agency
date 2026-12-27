@@ -19,7 +19,7 @@ interface Props {
 
 export default function Etal({ id, titre, chapeau, action, lien, mentions, complement }: Props) {
   return (
-    <section className="li-piece bo-piece bo-etal" aria-labelledby={id}>
+    <section className="li-piece li-accueil bo-piece bo-etal" aria-labelledby={id}>
       <Fond src="/agence/lieux/boutique-etal.webp" largeur={2752} hauteur={1624} bord="bas" tailles={[1600]} vite className="bo-image" />
       <div className="bo-texte">
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span></h1>

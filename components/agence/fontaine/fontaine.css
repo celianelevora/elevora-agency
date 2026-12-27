@@ -1,0 +1,153 @@
+/* ============================================================
+   LANDING PAGE : la fontaine (26/12/2026). Préfixe fo-.
+   Un seul filet d'eau descend toute la page, aux trois quarts de l'écran. Le texte est à sa gauche, sur la pierre nue. Base commune :
+   lieux/lieux.css ; liens, prix et petits titres : crm/crm.css. Sous 1180 px : le texte d'abord, l'image de la pièce dessous.
+   ============================================================ */
+.li.fo .fo-piece { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: clip; padding: var(--li-air) var(--li-marge) 0; background: var(--fo-mur); }
+.li.fo .fo-piece section { padding: 0; }
+.fo-source { --fo-mur: #172647; }
+.fo-goutte { --fo-mur: #d3dfe5; }
+.fo-cascade { --fo-mur: #1e2c50; }
+.fo-becs { --fo-mur: #9db0be; }
+.fo-clepsydre { --fo-mur: #212a52; }
+.fo-bassin { --fo-mur: #a6b9c6; }
+/* sur la pierre bleue, le framboise descend de deux tons : 4,5 pour 1 partout */
+.fo .li-accent { color: #6d0a30; }
+.fo .li-sombre .li-accent { color: #f6b3cd; }
+.fo :is(.fo-becs, .fo-bassin) { --li-trait: rgba(26, 26, 46, 0.3); }
+.fo :is(.fo-goutte, .fo-becs, .fo-bassin) :is(.li-texte, small) { color: #232236; }
+/* l'ombre du rebord que l'on vient de quitter */
+.fo-piece + .fo-piece::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 5vw; pointer-events: none; background: linear-gradient(rgba(12, 20, 48, 0.42), rgba(12, 20, 48, 0.12) 36%, rgba(12, 20, 48, 0)); }
+
+.li .fo-grand { font-size: clamp(36px, min(4vw, 9.2svh), 116px); line-height: 1.06; }
+.li .fo-moyen { line-height: 1.1; }
+.li .fo-manifeste { font-size: clamp(38px, min(4.4vw, 10svh), 126px); line-height: 1.08; }
+.li .fo-chapeau { max-width: 32em; margin-top: clamp(14px, 3svh, 36px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); }
+.li .fo-suite { max-width: 34em; margin-top: clamp(10px, 1.8svh, 24px); }
+.li :is(.fo-suite, .fo-chapeau) { text-wrap: balance; }
+.fo-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(22px, 2vw, 48px); margin-top: clamp(20px, 3.6svh, 48px); }
+.fo-petit { font-size: clamp(14px, 0.35vw + 9px, 19px); font-weight: 500; line-height: 1.5; color: inherit; }
+.fo-petit a { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.fo-mentions { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2vw, 56px); margin-top: clamp(20px, 4svh, 54px); }
+.li .fo-complement { margin-top: clamp(6px, 1.4svh, 18px); }
+.fo-complement a { display: inline-block; }
+
+.fo-cascade ol { margin-top: clamp(24px, 4svh, 44px); }
+.fo-cascade li { padding: clamp(12px, 1.8svh, 22px) 0; border-top: 1px solid var(--li-trait); }
+.fo-cascade li .li-texte { max-width: 37em; margin-top: 0.25em; line-height: 1.5; }
+.fo-becs ul { display: grid; gap: 24px; margin-top: 28px; }
+.fo-becs li .li-texte { margin-top: 0.3em; line-height: 1.5; }
+
+/* le délai, le plus grand mot de la page */
+.fo-duree { font-family: var(--li-serif); font-style: italic; font-weight: 300; font-size: clamp(54px, min(9.4vw, 21svh), 250px); line-height: 1.05; letter-spacing: -0.012em; font-variant-numeric: lining-nums; color: #f6b3cd; }
+.fo-duree + .fo-moyen { margin-top: clamp(14px, 3.4svh, 44px); }
+
+/* hors taxes en grand, toutes taxes comprises à côté, plus petit */
+.fo-ht { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.26em; }
+.fo-ht small { margin: 0; white-space: nowrap; }
+.li .fo-delai { font-weight: 600; }
+.fo-delai + .li-texte { margin-top: 0.4em; }
+.fo-prix { display: grid; gap: 20px; }
+.fo-compris { margin-top: clamp(26px, 5svh, 60px); }
+.fo-compris ul { display: grid; column-gap: 2vw; margin-top: clamp(6px, 1svh, 12px); }
+.fo-compris li { padding: clamp(6px, 1svh, 13px) 0; border-top: 1px solid var(--li-trait); line-height: 1.45; }
+.fo-paires { display: grid; gap: clamp(16px, 2.8svh, 34px) 2.7vw; margin-top: clamp(14px, 2.8svh, 34px); }
+.fo-paires > div { padding-top: clamp(10px, 1.5svh, 18px); border-top: 1px solid var(--li-trait); }
+.fo-paires .li-texte { margin-top: 0.3em; line-height: 1.5; }
+.fo-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(16px, 2.6svh, 32px); }
+/* le sol s'efface dans la clarté du pied, après la dernière ligne */
+.fo-sol::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(150px, 15vw, 420px); pointer-events: none; background: linear-gradient(to top, var(--li-perle), transparent); }
+
+@media (max-width: 1179px) {
+  .li.fo .fo-source { padding-top: calc(var(--li-entete) + 50px); }
+  .fo .fo-texte { order: -1; }
+  /* l'image de la pièce, posée sous le texte : --fo-loupe sa largeur, --fo-x ce qu'on en cache à gauche, --fo-h la hauteur gardée, --fo-y d'où elle est comptée (100 % : du bas) */
+  .fo .fo-image { position: static; display: block; width: var(--fo-loupe); height: calc(var(--fo-loupe) * var(--fo-h)); margin: 30px 0 0 calc(var(--li-marge) * -1 - var(--fo-x)); translate: none; object-fit: cover; object-position: 50% var(--fo-y, 100%); -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+  .fo-source .fo-image { --fo-loupe: 230vw; --fo-x: 124vw; --fo-h: 0.63; }
+  .fo-goutte .fo-image { --fo-loupe: 210vw; --fo-x: 110vw; --fo-h: 0.44; --fo-y: 50%; }
+  .fo-cascade .fo-image { --fo-loupe: 220vw; --fo-x: 116vw; --fo-h: 0.70; }
+  .fo-becs .fo-image { --fo-loupe: 196vw; --fo-x: 86vw; --fo-h: 0.44; }
+  .fo-clepsydre .fo-image { --fo-loupe: 220vw; --fo-x: 118vw; --fo-h: 0.62; }
+  .fo-bassin .fo-mur { display: flex; flex-direction: column; }
+  .fo.li .fo-bassin .fo-image { --fo-loupe: 220vw; --fo-x: 116vw; --fo-h: 0.60; --fo-y: 0%; -webkit-mask: linear-gradient(transparent, #000 14%, #000 84%, transparent); mask: linear-gradient(transparent, #000 14%, #000 84%, transparent); }
+  .fo-prix { margin-top: 0; }
+  .fo-questions { margin-top: 24px; }
+  .li.fo .fo-piece .fo-appel { padding: 60px 0 110px; }
+}
+/* colonne étroite : « à partir de » passe au-dessus, le TTC reste à côté du HT */
+@media (max-width: 699px) {
+  .fo-ht span { flex-basis: 100%; }
+  .li .fo-duree { font-size: 12.4vw; white-space: nowrap; }
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .fo-source .fo-image { --fo-loupe: 150vw; --fo-x: 50vw; }
+  .fo-goutte .fo-image { --fo-loupe: 140vw; --fo-x: 40vw; }
+  .fo-cascade .fo-image { --fo-loupe: 150vw; --fo-x: 50vw; }
+  .fo-becs .fo-image { --fo-loupe: 100vw; --fo-x: 0vw; --fo-h: 0.52; }
+  .fo-clepsydre .fo-image { --fo-loupe: 150vw; --fo-x: 50vw; }
+  .fo.li .fo-bassin .fo-image { --fo-loupe: 150vw; --fo-x: 50vw; }
+  .fo-becs ul, .fo-paires { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; }
+  .fo-compris ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; }
+}
+
+@media (min-width: 1180px) {
+  /* la hauteur de chaque pièce est celle de son image, calée en bas. --fo-objets : la place du décor, comptée du bas, que le texte
+     n'atteint jamais ; si le texte est plus long que le mur, c'est le mur qui s'allonge au-dessus de l'image */
+  .li.fo .fo-piece { --li-image: 100vw; padding: var(--cr-haut) var(--li-marge) calc(var(--fo-objets) + 1.2vw); min-height: calc(100vw * var(--fo-ratio)); }
+  .li.fo .fo-source { --fo-ratio: 0.70276; --fo-objets: 17vw; padding-top: calc(var(--li-entete) + clamp(40px, 8svh, 90px)); }
+  .fo-source .fo-texte { width: 49vw; }
+
+  .li.fo .fo-goutte { --fo-ratio: 0.54506; --fo-objets: 3vw; justify-content: center; }
+  .fo-goutte .fo-texte { width: 43vw; }
+
+  /* chaque étage à la hauteur du bord de sa vasque ; son filet s'arrête juste avant elle */
+  .li.fo .fo-cascade { --fo-ratio: 0.84121; --fo-objets: 17vw; }
+  .fo-cascade .fo-grand { white-space: nowrap; }
+  .fo-cascade ol { position: absolute; bottom: 19.2vw; left: var(--li-marge); margin: 0; }
+  .fo-cascade li { display: grid; grid-template-columns: 19.5vw minmax(0, 35em); align-content: start; align-items: baseline; width: var(--fo-filet); height: 11.47vw; padding: clamp(10px, 1vw, 26px) 0 0; }
+  .fo-cascade li .li-texte { margin-top: 0; }
+  .fo-cascade li:nth-child(1) { --fo-filet: 63vw; }
+  .fo-cascade li:nth-child(2) { --fo-filet: 59.6vw; }
+  .fo-cascade li:nth-child(3) { --fo-filet: 56.2vw; }
+  .fo-cascade li:nth-child(4) { --fo-filet: 52.8vw; }
+
+  /* les textes descendent les marches : un cran de plus vers le bas à chaque colonne */
+  .li.fo .fo-becs { --fo-ratio: 0.71875; --fo-objets: 33.6vw; }
+  .fo-becs .fo-grand { white-space: nowrap; }
+  .fo-becs .fo-texte { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .fo-becs ul { grid-template-columns: repeat(4, 19vw); gap: 2.1vw; align-items: end; }
+  .fo-becs li:nth-child(1) { margin-bottom: 12.72vw; }
+  .fo-becs li:nth-child(2) { margin-bottom: 8.48vw; }
+  .fo-becs li:nth-child(3) { margin-bottom: 4.24vw; }
+
+  .li.fo .fo-clepsydre { --fo-ratio: 0.6835; --fo-objets: 18vw; }
+  /* la durée en haut du mur, la phrase en bas, au pied de l'horloge */
+  .fo-clepsydre .fo-texte { flex: 1; display: flex; flex-direction: column; }
+  .fo-clepsydre .fo-duree { white-space: nowrap; margin-bottom: auto; }
+  .fo-clepsydre .fo-moyen { max-width: 46vw; }
+
+  /* le bassin : le mur s'arrête à la plinthe, le sol commence sous elle */
+  .li.fo .fo-bassin { padding: 0; min-height: 0; }
+  .li.fo .fo-piece .fo-mur { position: relative; display: flex; flex-direction: column; min-height: 52.9vw; padding: var(--cr-haut) var(--li-marge) 3vw; }
+  .fo-bassin .fo-image { bottom: -71.1vw; }
+  .fo-mur .fo-texte { width: 63vw; }
+  .fo-prix { grid-template-columns: 38.5vw 22.5vw; gap: 2vw; align-items: end; }
+  .fo-compris ul { grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: 19.6vw; }
+  .fo-sol { display: flex; flex-direction: column; gap: clamp(56px, 10svh, 120px); width: 63vw; margin: 8.6vw 0 0 var(--li-marge); padding-bottom: clamp(110px, 12vw, 330px); }
+  .fo-paires { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1180px) and (max-width: 1499px) {
+  /* le mur allongé et le haut de l'image se fondent */
+  .fo .fo-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
+  /* le sol est plus long que l'image : elle s'y perd aussi en bas */
+  .fo.li .fo-bassin .fo-image { -webkit-mask: linear-gradient(transparent, #000 5vw, #000 74%, transparent 98%); mask: linear-gradient(transparent, #000 5vw, #000 74%, transparent 98%); }
+  /* la clé de l'arche reste sous l'en-tête, le dernier étage au-dessus de la plinthe */
+  .li.fo .fo-source { min-height: calc(100vw * var(--fo-ratio) + 40px); }
+  .fo-cascade ol { bottom: calc(19.2vw + 24px); }
+}
+/* écran très large et bas : le mur est plus court, pour que le texte et le décor restent ensemble */
+@media (min-width: 1180px) and (min-aspect-ratio: 5/2) {
+  .li.fo .fo-becs { min-height: 65vw; }
+  .li.fo .fo-clepsydre { min-height: 62vw; }
+  .li.fo .fo-piece .fo-mur { min-height: 45vw; }
+}

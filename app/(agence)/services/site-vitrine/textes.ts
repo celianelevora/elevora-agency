@@ -50,10 +50,9 @@ export const ETAPES = {
 export const TECHNOS = {
   titre: ['Les', 'bonnes', 'technos. Pas les plus à la mode.'],
   texte: 'Next.js, hébergement suisse Infomaniak, base de données fiable. Un socle solide, durable, prêt à grandir avec vous.',
-  chiffres: [
-    { valeur: '0\u00a0€', legende: 'Frais cachés' },
-    { valeur: '30\u00a0j', legende: 'Suivi inclus' },
-  ],
+  /** Les deux garanties, chacune dans son petit tableau. Les lignes du devis reprennent des mots déjà sur la page. */
+  frais: { valeur: '0\u00a0€', legende: 'de frais cachés', lignes: [['Devis', 'Ferme'], ['Engagement', 'Aucun'], ['Frais cachés', '0\u00a0€']] },
+  suivi: { valeur: '30\u00a0jours', legende: 'de suivi inclus', jours: 30 },
 } as const;
 
 export const PRIX = {

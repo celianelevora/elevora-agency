@@ -1,6 +1,6 @@
 /**
- * SITE VITRINE, l'ouverture : le matin, une forme sous une toile rose, dans une tache de soleil. Le visiteur ne sait pas encore ce
- * que c'est : une lyre, que la page dévoile de partie en partie. Le texte est sur le mur nu, à gauche.
+ * SITE VITRINE, l'ouverture : le matin, un vrai site apparaît sur un grand écran, le voile rose vient d'en glisser. Le même site est
+ * sur le téléphone à côté. « Votre marque » est un modèle, pas un client. Le texte est sur le mur nu, à gauche.
  */
 import Link from 'next/link';
 import BoutonRose from '@/components/agence/BoutonRose';
@@ -17,10 +17,10 @@ interface Props {
   complement: { avant: string; href: string; texte: string };
 }
 
-export default function Voile({ id, titre, chapeau, action, lien, mentions, complement }: Props) {
+export default function Site({ id, titre, chapeau, action, lien, mentions, complement }: Props) {
   return (
-    <section className="li-piece vi-piece vi-voile" aria-labelledby={id}>
-      <Fond src="/agence/lieux/vitrine-voile.webp" largeur={2752} hauteur={1549} bord="bas" tailles={[1600]} vite className="vi-image" />
+    <section className="li-piece li-accueil vi-piece vi-site" aria-labelledby={id}>
+      <Fond src="/agence/lieux/vitrine-site.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} vite className="vi-image" />
       <div className="vi-texte">
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span> {titre[2]}</h1>
         <p className="li-texte vi-chapeau">{chapeau}</p>

@@ -681,7 +681,7 @@ export function PriceBlock({
   priceFontSize = 'clamp(44px,6vw,66px)',
   delayLabel = 'Délai moyen',
   delay,
-  includedTitle = 'Tout est compris',
+  includedTitle = 'Ce que le prix comprend',
   included,
   note,
   ctaLabel,

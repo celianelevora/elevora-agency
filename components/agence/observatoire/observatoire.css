@@ -1,0 +1,119 @@
+/* ============================================================
+   APPLICATION WEB ET MOBILE : l'observatoire (26/12/2026). Préfixe ob-.
+   Une sphère de laiton : tracée, mise en pièces, réglée, posée. Pierre de perle, lapis, laiton. Base commune : lieux/lieux.css ; liens
+   et petits titres : crm/crm.css. Sous 1180 px : le texte d'abord, l'image de la pièce dessous.
+   ============================================================ */
+.li.ob .ob-piece { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: clip; padding: var(--li-air) var(--li-marge) 0; background: var(--ob-mur); }
+.li.ob .ob-piece section { padding: 0; }
+.ob-sphere { --ob-mur: #c3c3dc; }
+.ob-trace { --ob-mur: #1b2350; }
+.ob-anneaux { --ob-mur: #c9c8de; }
+.ob-meridienne { --ob-mur: #1b2350; }
+.ob-assises { --ob-mur: #c5c5dd; }
+.ob-soir { --ob-mur: #1a2250; }
+/* sur la perle bleutée, le framboise descend de deux tons ; la nuit, il devient or pâle, comme le laiton */
+.ob .li-accent { color: #7c0c3a; }
+.ob .li-sombre .li-accent { color: #f3cf94; }
+.ob :is(.ob-sphere, .ob-anneaux, .ob-assises) { --li-trait: rgba(26, 26, 46, 0.3); }
+.ob :is(.ob-sphere, .ob-anneaux, .ob-assises) .li-texte { color: #232236; }
+/* l'ombre du rebord que l'on vient de quitter */
+.ob-piece + .ob-piece::after { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 5vw; pointer-events: none; background: linear-gradient(rgba(14, 16, 52, 0.42), rgba(14, 16, 52, 0.12) 36%, rgba(14, 16, 52, 0)); }
+
+.li .ob-grand { font-size: clamp(36px, min(4vw, 9.2svh), 116px); line-height: 1.06; }
+.li .ob-moyen { font-size: clamp(32px, min(3.1vw, 8svh), 92px); line-height: 1.1; }
+.li .ob-chapeau { max-width: 33em; margin-top: clamp(14px, 3svh, 36px); font-size: clamp(17px, 0.55vw + 9.4px, 25px); text-wrap: pretty; }
+.li .ob-suite { max-width: 36em; margin-top: clamp(10px, 1.8svh, 24px); text-wrap: pretty; }
+.ob-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(22px, 2vw, 48px); margin-top: clamp(18px, 3.2svh, 44px); }
+.ob-petit { font-size: clamp(14px, 0.35vw + 9px, 19px); font-weight: 500; line-height: 1.5; color: inherit; }
+.ob-petit a { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ob-mentions { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2vw, 56px); margin-top: clamp(20px, 4svh, 54px); }
+.li .ob-complement { margin-top: clamp(6px, 1.4svh, 18px); }
+.ob-complement a { display: inline-block; }
+.ob-mot { font-family: var(--li-serif); font-style: italic; font-weight: 400; font-size: clamp(20px, 1.5vw, 40px); line-height: 1.2; color: #7c0c3a; }
+
+.ob-trace ul { margin-top: clamp(18px, 3.4svh, 44px); }
+.ob-trace li { padding: clamp(12px, 2svh, 26px) 0; border-top: 1px solid var(--li-trait); }
+.ob-trace li .li-texte { max-width: 38em; margin-top: 0.3em; }
+.ob-anneaux ul { display: grid; gap: 26px; margin-top: 28px; }
+.ob-meridienne ol { display: grid; gap: 24px; margin-top: 28px; }
+.ob :is(.ob-anneaux, .ob-meridienne) li .li-texte { margin-top: 0.3em; line-height: 1.5; }
+
+/* pas de chiffre ici : le budget se fixe au devis */
+.ob-montant { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7em; margin-top: clamp(14px, 2.6svh, 34px); }
+.ob-montant span { font-family: var(--li-serif); font-weight: 300; font-size: clamp(38px, 3.7vw, 104px); line-height: 1.1; }
+.li .ob-delai { margin-top: clamp(8px, 1.6svh, 20px); font-weight: 600; }
+.li .ob-note { max-width: 40em; margin-top: 0.35em; }
+.ob-compris { margin-top: clamp(24px, 4.4svh, 56px); }
+.ob-compris ul { display: grid; column-gap: 2vw; margin-top: clamp(6px, 1svh, 12px); }
+.ob-compris li { padding: clamp(6px, 1svh, 13px) 0; border-top: 1px solid var(--li-trait); line-height: 1.45; }
+.ob-couches ol { margin-top: clamp(16px, 3svh, 36px); }
+.ob-couches li { padding: clamp(12px, 1.8svh, 24px) 0; border-top: 1px solid var(--li-trait); }
+.ob-couches li .li-texte { margin-top: 0.25em; }
+.ob-paires { display: grid; gap: clamp(16px, 2.8svh, 34px) 2.4vw; margin-top: clamp(14px, 2.8svh, 34px); }
+.ob-paires > div { padding-top: clamp(10px, 1.5svh, 18px); border-top: 1px solid var(--li-trait); }
+.ob-paires .li-texte { margin-top: 0.3em; line-height: 1.5; }
+.ob-contact { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: clamp(14px, 2.4svh, 30px); }
+/* le sol du soir s'efface dans la clarté du pied */
+.ob-soir::before { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(150px, 14vw, 400px); pointer-events: none; background: linear-gradient(to top, var(--li-perle), rgba(186, 186, 222, 0.86) 24%, rgba(98, 104, 172, 0.5) 58%, rgba(27, 35, 80, 0)); }
+
+@media (max-width: 1179px) {
+  .li.ob .ob-sphere { padding-top: calc(var(--li-entete) + 50px); }
+  .ob :is(.ob-texte, .ob-questions) { order: -1; }
+  /* l'image de la pièce, posée sous le texte : --ob-loupe sa largeur, --ob-x ce qu'on en cache à gauche, --ob-h la hauteur gardée, --ob-y d'où elle est comptée (100 % : du bas) */
+  .ob .ob-image { position: static; display: block; width: var(--ob-loupe); height: calc(var(--ob-loupe) * var(--ob-h)); margin: 30px 0 0 calc(var(--li-marge) * -1 - var(--ob-x)); translate: none; object-fit: cover; object-position: 50% var(--ob-y, 100%); -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+  .ob-sphere .ob-image { --ob-loupe: 200vw; --ob-x: 100vw; --ob-h: 0.62; }
+  .ob-trace .ob-image { --ob-loupe: 214vw; --ob-x: 0vw; --ob-h: 0.58; }
+  .ob-anneaux .ob-image { --ob-loupe: 200vw; --ob-x: 0vw; --ob-h: 0.5; }
+  .ob-meridienne .ob-image { --ob-loupe: 196vw; --ob-x: 86vw; --ob-h: 0.42; }
+  .ob-assises .ob-image { --ob-loupe: 230vw; --ob-x: 126vw; --ob-h: 1.12; }
+  .ob-soir .ob-image { --ob-loupe: 200vw; --ob-x: 0vw; --ob-h: 0.62; }
+  .ob-assises .ob-couches { order: 1; padding: 44px 0 90px; }
+  .ob-soir .ob-appel { order: -1; padding-top: 60px; }
+}
+@media (min-width: 700px) and (max-width: 1179px) {
+  .ob-sphere .ob-image { --ob-loupe: 140vw; --ob-x: 40vw; }
+  .ob-trace .ob-image { --ob-loupe: 140vw; }
+  .ob-anneaux .ob-image { --ob-loupe: 100vw; }
+  .ob-meridienne .ob-image { --ob-loupe: 100vw; --ob-x: 0vw; --ob-h: 0.46; }
+  .ob-assises .ob-image { --ob-loupe: 140vw; --ob-x: 40vw; --ob-h: 1.05; }
+  .ob-soir .ob-image { --ob-loupe: 140vw; }
+  .ob :is(.ob-anneaux ul, .ob-meridienne ol, .ob-paires, .ob-compris ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5vw; }
+}
+
+@media (min-width: 1180px) {
+  /* la hauteur de chaque pièce est celle de son image, calée en bas. --ob-objets : la place du décor, comptée du bas, que le texte
+     n'atteint jamais ; si le texte est plus long que le mur, c'est le mur qui s'allonge au-dessus de l'image */
+  .li.ob .ob-piece { --li-image: 100vw; padding: var(--cr-haut) var(--li-marge) calc(var(--ob-objets) + 1.2vw); min-height: calc(100vw * var(--ob-ratio)); }
+  .li.ob .ob-sphere { --ob-ratio: 0.67478; --ob-objets: 15vw; padding-top: calc(var(--li-entete) + clamp(40px, 8svh, 90px)); }
+  .ob-sphere .ob-texte { width: 50vw; }
+
+  .li.ob .ob-trace { --ob-ratio: 0.67006; --ob-objets: 17vw; }
+  .ob-trace .ob-texte { width: 47.4vw; margin-left: auto; }
+
+  /* un module sous chaque médaillon */
+  .li.ob .ob-anneaux { --ob-ratio: 0.66715; --ob-objets: 16vw; }
+  .ob-anneaux .ob-grand { white-space: nowrap; }
+  .ob-anneaux ul { position: absolute; top: calc(100% - 30.4vw); left: var(--li-marge); margin: 0; }
+  .ob :is(.ob-anneaux ul, .ob-meridienne ol) { grid-template-columns: repeat(4, 19.2vw); gap: 2.66vw; }
+
+  .li.ob .ob-meridienne { --ob-ratio: 0.79869; --ob-objets: 36vw; }
+  .ob-meridienne .ob-texte { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .ob-meridienne .ob-grand { white-space: nowrap; }
+
+  /* deux parties, une image : le budget à côté de la sphère, les couches en face des assises */
+  .li.ob .ob-assises { --ob-ratio: 1.25254; --ob-objets: 0vw; display: block; }
+  .ob-assises .ob-texte { width: 56vw; }
+  .ob-budget { padding-bottom: 5vw; }
+  .ob-compris ul { grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-auto-columns: 27vw; }
+  .ob-couches { position: absolute; bottom: 14vw; left: var(--li-marge); }
+  .ob-couches li { display: grid; grid-template-columns: 11vw 1fr; align-items: baseline; height: 13.2vw; }
+
+  .li.ob .ob-soir { --ob-ratio: 0.71003; --ob-objets: 17vw; }
+  .ob-soir > section { width: 48.8vw; margin-left: auto; }
+  .ob-paires { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ob-appel { margin-top: clamp(30px, 6svh, 90px); }
+}
+@media (min-width: 1180px) and (max-width: 1499px) {
+  /* le mur allongé et le haut de l'image se fondent */
+  .ob .ob-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
+}

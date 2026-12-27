@@ -7,8 +7,8 @@ const n = (x) => x.toFixed(4); // un nombre à virgule, tel que la puce graphiqu
    oeil : sa hauteur ; recul : sa distance au mur ; haut : ce qu'on voit du mur ; bord : où finit le sol.
    Le bas de l'image s'arrête juste sous la tranche du sol, sauf si `bas` (une tangente) est donné.
    filet : la profondeur du fil d'eau (landing page) ; il tombe à 76 % de la largeur dans toutes les images. */
-const piece = (nom, { lieu, oeil, recul = 5.9, haut, bord = 1.5, bas, mur = 0, filet, defines = {}, ...reste }) => {
-  const demi = (0.72 * 5.9) / recul, h = (haut - oeil) / (recul - mur), b = bas ?? (-0.34 - oeil) / (recul - bord);
+const piece = (nom, { lieu, oeil, recul = 5.9, large = 8.496, haut, bord = 1.5, bas, mur = 0, filet, defines = {}, ...reste }) => {
+  const demi = large / 2 / recul, h = (haut - oeil) / (recul - mur), b = bas ?? (-0.34 - oeil) / (recul - bord);
   if (filet !== undefined) Object.assign(defines, { FX: n(demi * 0.52 * (recul - filet)), FZ: n(filet) });
   TACHES[nom] = { lieu, exposition: 1.3, saturation: 1.08, debruit: 0.3, largeur: 2752, hauteur: Math.round((2752 * (h - b)) / (2 * demi)), echantillons: 100, pas: 260,
     camera: { pos: [0, oeil, recul], lentille: [0, 6], demi: [demi, (h - b) / 2], decalage: [0, (h + b) / 2] },
@@ -17,7 +17,20 @@ const piece = (nom, { lieu, oeil, recul = 5.9, haut, bord = 1.5, bas, mur = 0, f
 const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 
 /* Site vitrine : la salle du voile */
-piece('vitrine-voile', { lieu: 'voile', voile: 'ouverture', oeil: 1.25, haut: 3.9 });
+/* Une pièce tient dans un écran : l'image fait 1573 de haut pour 2752 de large, et tout ce qui compte est dans les 1032 du bas */
+const VITRINE = { image: 'scripts/rendu/sources/ecrans-vitrine.webp', ciel: true };
+const ecran = (nom, { oeil, recul = 5.9, bord = 1.5, large = 8.496, bas = (-0.34 - oeil) / (recul - bord), exposition = 1.3, defines = {}, ...reste }) =>
+  piece(nom, { oeil, recul, bord, large, bas, haut: oeil + recul * (bas + (0.5716 * large) / recul), exposition, defines: { EXPO: exposition.toFixed(3), ...defines }, ...reste });
+ecran('vitrine-site', { lieu: 'site', voile: 'ecran', oeil: 0.7, large: 9.2, exposition: 1.24, pas: 360, pose: VITRINE,
+  branches: [{ o: [3.92, 1.2, 0.40], d: [-0.35, 1, 0.1], l: 0.95, r: 0.013, e: 0.80, tombe: 0.04, n: 1 }, { o: [3.94, 1.2, 0.40], d: [0.30, 1, 0.05], l: 1.05, r: 0.013, e: 0.80, tombe: 0.05, n: 1 }],
+  ombres: [{ o: [-0.9, 3.75, 1.5], d: [1, -0.22, 0.05], l: 2.3, r: 0.02, e: 1.25, tombe: 0.03, n: 1 }] });
+ecran('vitrine-metiers', { lieu: 'metiers', oeil: 0.78, large: 9.4, pas: 360, pose: VITRINE, ...NUIT });
+ecran('vitrine-outils', { lieu: 'outils', oeil: 0.6, large: 9.2, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [-1.02, 2.5, 0.37], d: [-0.3, 1, 0.1], l: 0.5, r: 0.008, e: 0.5, tombe: 0.05, n: 1 }] });
+ecran('vitrine-panneaux', { lieu: 'panneaux', oeil: 0.85, pas: 360, pose: VITRINE, ...NUIT });
+ecran('vitrine-socle', { lieu: 'socle_vitrine', oeil: 0.72, large: 9.7, pas: 360, pose: VITRINE, exposition: 1.24,
+  branches: [[-0.75, 1, 0.1, 0.95], [-0.25, 1, 0.3, 1.0], [0.3, 1, -0.1, 1.05], [0.8, 1, 0.2, 0.9], [0.05, 1, -0.4, 0.95], [-1.1, 0.7, -0.1, 0.7], [1.1, 0.7, 0, 0.7]].map(([x, y, z, l]) => ({ o: [2.25 + x * 0.05, 1.66, 0.85], d: [x, y, z], l: l * 0.8, r: 0.018, e: 0.9, tombe: 0.06, n: 2 })) });
+ecran('vitrine-devis', { lieu: 'devis', oeil: 0.74, large: 9.4, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [3.22, 1.30, 0.68], d: [0.35, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }, { o: [3.21, 1.32, 0.68], d: [-0.4, 1, 0.1], l: 0.55, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
+ecran('vitrine-chantier', { lieu: 'chantier_vitrine', oeil: 0.6, large: 9.9, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [3.42, 0.86, 0.6], d: [0.2, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
 piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
 piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
@@ -31,20 +44,27 @@ piece('boutique-depart', { lieu: 'depart', oeil: 1.5, haut: 4.2, ...NUIT });
 piece('boutique-quai', { lieu: 'quai', oeil: 1.9, haut: 6.6, mur: -2.4, bas: -1.15, pas: 320, fondu: [[89, 1], [100, 0]] });
 
 /* Landing page : la fontaine */
-piece('landing-source', { lieu: 'source', oeil: 1.5, haut: 4.6, filet: 0.8, ...NUIT });
+piece('landing-source', { lieu: 'source', oeil: 1.8, haut: 4.9, filet: 0.2, pas: 380, ...NUIT });
 piece('landing-goutte', { lieu: 'goutte', oeil: 0, haut: 1, filet: 0 });
 // vue d'aplomb : l'oeil à 5,90 m au-dessus de l'eau, même échelle que les autres
 Object.assign(TACHES['landing-goutte'], { hauteur: 1500, camera: { pos: [0, 5.9, 0], lentille: [0, 6], demi: [0.72, (0.72 * 1500) / 2752], decalage: [0, 0], droite: [1, 0, 0], haut: [0, 0, -1], avant: [0, -1, 0] } });
 piece('landing-cascade', { lieu: 'cascade', oeil: 2.2, recul: 8, haut: 5.4, bord: 2.85, filet: 1.45, pas: 420, ...NUIT });
-piece('landing-becs', { lieu: 'becs', oeil: 1.5, haut: 4.7, filet: 0.46 });
-piece('landing-clepsydre', { lieu: 'clepsydre', oeil: 1.5, haut: 4.6, bord: 1.7, filet: 0.8, ...NUIT });
-piece('landing-bassin', { lieu: 'bassin_clair', oeil: 2.1, recul: 8, haut: 6.2, bas: -0.7, filet: 0.5, defines: { OEIL_Z: '8.' }, fondu: [[88, 1], [100, 0]] });
+piece('landing-becs', { lieu: 'becs', oeil: 2.2, haut: 4.9, filet: 0.46, pas: 380, exposition: 1.12 });
+piece('landing-clepsydre', { lieu: 'clepsydre', oeil: 1.8, haut: 4.6, bord: 1.7, pas: 380, filet: 0.8, ...NUIT });
+piece('landing-bassin', { lieu: 'bassin_clair', oeil: 2.1, recul: 8, haut: 4.8, bas: -0.98, pas: 320, exposition: 1.12, filet: 0.5, defines: { OEIL_Z: '8.' } });
 
 /* Application : l'observatoire */
-piece('application-sphere', { lieu: 'observatoire', oeil: 1.45, recul: 7.5, haut: 4.3, bord: 2.3, pas: 420 });
+piece('application-sphere', { lieu: 'observatoire', oeil: 1.45, recul: 7.5, haut: 4.6, bord: 2.3, pas: 420, exposition: 1.14 });
 piece('application-trace', { lieu: 'traceur', oeil: 1.6, haut: 4.5, bord: 1.8, ...NUIT });
-piece('application-anneaux', { lieu: 'anneaux', oeil: 1.5, haut: 4.7, pas: 320 });
+piece('application-anneaux', { lieu: 'anneaux', oeil: 1.5, haut: 4.7, pas: 320, exposition: 1.14 });
 piece('application-meridienne', { lieu: 'meridienne', oeil: 2.7, recul: 9, haut: 5, bord: 2.9, defines: { ZL: '1.7', GX: n((9 - 1.7) / 9) }, ...NUIT });
-piece('application-socle', { lieu: 'socle', oeil: 4.5, recul: 14, haut: 9.4, bord: 2.2, pas: 420 });
+piece('application-socle', { lieu: 'socle', oeil: 4.5, recul: 14, haut: 9.4, bord: 2.2, pas: 420, exposition: 1.14 });
 // la même pièce qu'à l'ouverture, le soir, retournée : la sphère à gauche, son globe allumé
 piece('application-soir', { lieu: 'observatoire', oeil: 1.45, recul: 7.5, haut: 4.9, bord: 2.3, pas: 420, defines: { NUIT: '1', SENS: '-1.' }, ...NUIT, fondu: [[80, 1], [100, 0]] });
+
+/* Les « photos » des faux sites montrés à l'écran (ecrans-services.mjs) : des poteries, à la taille d'un produit */
+const photo = (nom, defines, l, h, reste) => { piece(nom, { lieu: 'photo', oeil: 0.62, recul: 4.2, large: (1.9 * l) / 1500, haut: 1.2, bas: -0.17, exposition: 0.86, saturation: 1.12, defines, ...reste }); const t = TACHES[nom], d = t.camera.demi[0]; Object.assign(t, { largeur: l, hauteur: h, largeurs: [], vers: `scripts/rendu/sources/${nom}.webp` }); t.camera.demi[1] = (d * h) / l; t.camera.decalage = [0, reste?.vise ?? -0.04]; };
+photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, branches: [{ o: [0.30, 0.92, 0.42], d: [0.45, 1, 0.1], l: 0.62, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.29, 0.92, 0.42], d: [-0.35, 1, 0.2], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });
+photo('photo-vase', { SUJET: '1' }, 800, 1000, { vise: -0.06 });
+photo('photo-bol', { SUJET: '2' }, 800, 1000, { vise: -0.07 });
+photo('photo-pichet', { SUJET: '3' }, 800, 1000, { vise: -0.06 });

@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
-import { serviceSchema, breadcrumbSchema, metaPage } from '@/lib/seo';
+import { serviceSchema, breadcrumbSchema, faqSchema, metaPage } from '@/lib/seo';
+import '@/components/agence/lieux/lieux.css';
+import '@/components/agence/crm/crm.css';
+import '@/components/agence/observatoire/observatoire.css';
+import { QUESTIONS } from './textes';
 import AppClient from './AppClient';
 
 const description =
@@ -27,6 +31,7 @@ export default function Page() {
             { name: 'Accueil', path: '/' },
             { name: "Développement d'application web & mobile", path: '/services/application-web-mobile' },
           ]),
+          faqSchema([...QUESTIONS.questions]),
         ]}
       />
       <AppClient />

@@ -165,7 +165,7 @@ void main(){
 }`;
 
 const TABLEAU = TETE + CAMERA + CIEL + `
-uniform sampler2D N0,N1,TI,M,TS,TN; uniform vec2 R,r; uniform float p,arrive,titre,haut,voie,tmpl; uniform vec4 texte,cadre; uniform vec3 page,bas;
+uniform sampler2D N0,N1,TI,M,TS,TN; uniform vec2 R,r; uniform float p,arrive,titre,lisiere,voie,tmpl; uniform vec4 texte,cadre; uniform vec3 page,bas;
 out vec4 o;
 vec4 doux(sampler2D s,vec2 u){ // agrandissement sans marches
   vec2 q=u*r-.5,f=fract(q); q-=f; vec2 f2=f*f,f3=f2*f;
@@ -218,12 +218,12 @@ void main(){
     float cf=1.-f.a; vec3 nue=pow(film(f.rgb/max(cf,.02)),vec3(1./2.2));
     vec3 air=pow(film(ciel(normalize(vec3(d.x,.02,d.z)))),vec3(1./2.2));
     vec2 q=(u-cadre.xy)/cadre.zw;
-    // dès que le jour baisse, la brume prend la lumière des nuages voisins, relevée dans l'image : jamais plus claire qu'eux
-    float soir=smoothstep(.02,.26,nuit);
-    if(soir>0.&&q.y<1.){
+    // la brume du pied a toujours la lumière des nuages voisins, relevée dans l'image. Tant qu'elle prenait le bleu du ciel (de
+    // jour), elle peignait un voile bleu sur le bas des colonnes et le temple semblait voler (Célian, 26/12/2026)
+    if(q.y<1.){
       vec3 la=vec3(0.);
       for(int i=0;i<6;i++){ vec4 s=textureLod(N0,vec2(u.x+(float(i%3)-1.)*.03,cadre.y*(.70-.18*float(i/3))),0.); la+=s.rgb/max(1.-s.a,.25); }
-      air=mix(air,pow(film(la/6.),vec3(1./2.2)),soir*.86);
+      air=mix(air,pow(film(la/6.),vec3(1./2.2)),.86);
     }
     // son ombre sur la brume, à l'opposé du soleil, puis sa lueur la nuit
     vec2 o=(u-vec2(cadre.x+cadre.z*.40,cadre.y+cadre.w*.03))/vec2(cadre.z*.62,cadre.w*.28);
@@ -238,14 +238,14 @@ void main(){
       vec3 tc=ta.rgb/max(ta.a,.001);
       tc=mix(tc,air,.10+.32*(1.-smoothstep(0.,.55,q.y)));
       float n2=textureLod(M,vec2(q.x*.42+t*.0007,q.y*.16+.3),0.).b, n3=textureLod(M,vec2(q.x*1.35-t*.0011,q.y*.5),0.).b;
-      col=mix(col,mix(tc,nue,cf),ta.a*smoothstep(.03,.34,q.y+(n2-.5)*.44+(n3-.5)*.16));
+      col=mix(col,mix(tc,nue,cf),ta.a*smoothstep(.0,.20,q.y+(n2-.5)*.24+(n3-.5)*.10)); // la pierre reste pleine jusqu'au banc, qui la couvre
     }
     // une nappe de brume passe devant son pied
     vec2 o2=(u-vec2(cadre.x+cadre.z*.5,cadre.y+cadre.w*.13))/vec2(cadre.z*.60,cadre.w*.17);
     float nappe=exp(-dot(o2,o2)*1.3)*smoothstep(.28,.70,textureLod(M,vec2(u.x*1.1+t*.0016,u.y*1.7),0.).b+.10);
     col=mix(col,mix(air,nue,.35*cf)*1.04,sat(nappe*.88));
-    // le soir, un banc de nuages passe devant sa base : la mer juste en dessous, remontée d'un cran, donc à la même lumière
-    if(soir>0.&&q.y<.6&&u.y>cadre.y*.42){
+    // de jour comme de nuit, un banc de nuages passe devant sa base : la mer juste en dessous, remontée d'un cran, donc à la même lumière
+    if(q.y<.6&&u.y>cadre.y*.42){
       vec2 z=vec2(u.x*ouv.x/ouv.y,u.y);
       float gros=textureLod(M,z*vec2(.50,.85)+vec2(t*.0012,.10),0.).r, fin=textureLod(M,z*vec2(1.5,2.2)+vec2(t*.0021,.40),0.).r, grain=textureLod(M,z*vec2(3.7,4.6)+vec2(t*.003,.77),0.).r;
       float large=smoothstep(-.45,0.,q.x)*(1.-smoothstep(.95,1.7,q.x));
@@ -253,7 +253,7 @@ void main(){
       // toujours dans l'image (le banc s'arrête à .42) ; retournée sur téléphone, où l'on reconnaîtrait le même nuage deux fois
       vec4 s=doux(N0,vec2(R.x<R.y?1.-u.x:u.x,u.y-cadre.y*.40));
       vec3 banc=mix(pow(film(s.rgb/max(1.-s.a,.3)),vec3(1./2.2)),air,.18*smoothstep(crete-.22,crete,q.y));
-      col=mix(col,banc,soir*smoothstep(crete+.045,crete-.045,q.y)*smoothstep(cadre.y*.44,cadre.y*.78,u.y)*smoothstep(.2,.7,1.-s.a));
+      col=mix(col,banc,smoothstep(crete+.045,crete-.045,q.y)*smoothstep(cadre.y*.44,cadre.y*.78,u.y)*smoothstep(.2,.7,1.-s.a));
     }
   }
   // les lettres se mélangent après la mise en lumière : leur bord reste net ; brume et halo passent dessus
@@ -264,7 +264,9 @@ void main(){
   // départ : la couleur de la page au-dessus, qui se déchire
   float n1=textureLod(M,(u-.5)*vec2(ouv.x/ouv.y,1.)*.11+vec2(.2,p*.5),0.).b;
   float br=1.-smoothstep(0.,.34,arrive*2.35-.10-n1*.55-u.y*.12);
-  br=max(br,haut*smoothstep(.36,.96,u.y+(n1-.5)*.16*(1.-u.y)*2.));
+  // la page au-dessus se dissout dans la scène à partir de son bord même : la brume est accrochée à ce bord, elle sort de l'écran avec lui.
+  // lisiere : la place de ce bord, en écrans depuis le haut de la toile (0 tant qu'il est visible, puis négatif)
+  float sous=(1.-u.y)-lisiere; br=max(br,1.-smoothstep(0.,.42+(n1-.5)*.30,sous));
   col=mix(col,page,br);
   // arrivée : la terre dans l'ombre, de la couleur du pied de page
   float so=smoothstep(.34,1.,nuit);
@@ -480,7 +482,7 @@ export function creerMer(toile, teintes) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       if (rang) aTemple = true;
     },
-    /** e : { t, p, n, x, y, arrive, titre, haut } ; haut : la page est encore visible au-dessus de la scène. */
+    /** e : { t, p, n, x, y, arrive, titre, lisiere } ; lisiere : le bas de la page du dessus, en écrans (0 s'il est encore visible, négatif une fois sorti). */
     image(e) {
       // avec le temple, la nuit bascule moins : il reste sur l'horizon, au-dessus du pied de page
       const c = pose(aTemple ? { ...e, bascule: 0.45 } : e, toile.width, toile.height);
@@ -532,7 +534,7 @@ export function creerMer(toile, teintes) {
       gl.uniform1f(g.u('p'), e.p);
       gl.uniform1f(g.u('arrive'), e.arrive);
       gl.uniform1f(g.u('titre'), e.titre);
-      gl.uniform1f(g.u('haut'), e.haut || 0);
+      gl.uniform1f(g.u('lisiere'), e.lisiere ?? -9);
       gl.uniform1f(g.u('voie'), e.voie || 0);
       gl.uniform4fv(g.u('texte'), e.texte || [0.5, 0.5, 0.3, 0.12]);
       gl.uniform3fv(g.u('page'), teintes.page);
