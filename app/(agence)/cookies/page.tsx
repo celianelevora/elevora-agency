@@ -19,6 +19,8 @@
    Mise à jour du 22/12/2026 (version 2.6) : troisième clé de stockage, « elevora-ouverture » (écran d'ouverture montré une seule fois).
    Mise à jour du 24/12/2026 (version 2.7) : « elevora-seuil-vu » n'est plus écrite par l'accueil, seulement par la page d'aperçu /seuil.
    Mise à jour du 24/12/2026 (version 2.8) : clé de session « elevora-questionnaire » (questionnaire détaillé des Tarifs).
+   Mise à jour du 27/12/2026 (version 2.9) : les deux clés de la musique du portfolio (« elevora-musique » et
+   « elevora-musique-volume »), oubliées jusque-là ; le même nombre, six, aux points 2.1, 3 et 5.
    ============================================================================ */
 import type { Metadata } from 'next';
 import { metaPage } from '@/lib/seo';
@@ -51,8 +53,8 @@ export default function CookiesPage() {
       fil={{ name: 'Cookies', path: '/cookies' }}
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="24 décembre 2026"
-      version="2.8"
+      lastUpdate="27 décembre 2026"
+      version="2.9"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -69,7 +71,7 @@ export default function CookiesPage() {
         <p>À la date de la dernière mise à jour de la présente politique, <strong>le site elevora-agency.com ne dépose aucun cookie sur votre appareil</strong>. <strong>Aucun cookie publicitaire, de mesure d'audience, de réseau social ou de tracking comportemental n'est déposé.</strong></p>
 
         <h3>2.1 Information enregistrée sur votre appareil</h3>
-        <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur quatre informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), un repère qui évite de vous montrer à nouveau l'écran d'ouverture (clé « elevora-ouverture », stockage local, même durée), et un repère de session, écrit seulement si vous ouvrez la page d'aperçu elevora-agency.com/seuil, qui sert à y rejouer en plus court l'animation d'entrée (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet). La quatrième n'est écrite que si vous ouvrez le questionnaire détaillé de la page Tarifs : vos choix cochés, pour le reprendre après un rechargement de la page (clé « elevora-questionnaire », stockage de session, jusqu'à la fermeture de l'onglet).</p>
+        <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur six informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), un repère qui évite de vous montrer à nouveau l'écran d'ouverture (clé « elevora-ouverture », stockage local, même durée), et un repère de session, écrit seulement si vous ouvrez la page d'aperçu elevora-agency.com/seuil, qui sert à y rejouer en plus court l'animation d'entrée (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet). La quatrième n'est écrite que si vous ouvrez le questionnaire détaillé de la page Tarifs : vos choix cochés, pour le reprendre après un rechargement de la page (clé « elevora-questionnaire », stockage de session, jusqu'à la fermeture de l'onglet). Les deux dernières ne sont écrites que si vous réglez la musique du portfolio : votre choix de la couper ou de la remettre (clé « elevora-musique ») et le volume choisi (clé « elevora-musique-volume »), en stockage local, jusqu'à ce que vous effaciez les données du site.</p>
         <p>Avant le 21 décembre 2026, le site affichait un bandeau et enregistrait votre choix (clé « elevora-cookie-consent »). Le bandeau est retiré : le site n'écrit plus cette clé et ne la lit plus. Si elle subsiste sur votre appareil, vous pouvez l'effacer avec les données du site.</p>
         <p>Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur). Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
         <table>
@@ -81,6 +83,8 @@ export default function CookiesPage() {
             <tr><td>Clé « elevora-ouverture » (stockage local)</td><td>Ne montrer l'écran d'ouverture qu'à la première visite</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-seuil-vu » (stockage de session)</td><td>Rejouer en plus court l'animation d'entrée déjà vue, sur la page d'aperçu /seuil seulement</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
             <tr><td>Clé « elevora-questionnaire » (stockage de session)</td><td>Reprendre le questionnaire détaillé de la page Tarifs après un rechargement</td><td>Jusqu'à la fermeture de l'onglet</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-musique » (stockage local)</td><td>Garder la musique du portfolio coupée ou remise, selon votre choix</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
+            <tr><td>Clé « elevora-musique-volume » (stockage local)</td><td>Retrouver le volume choisi pour la musique du portfolio</td><td>Jusqu'à effacement par vous</td><td>elevora-agency.com</td></tr>
           </tbody>
         </table>
 
@@ -98,7 +102,7 @@ export default function CookiesPage() {
       <section id="consentement" className="legal-section">
         <span className="legal-section-num">03</span>
         <h2>Consentement</h2>
-        <p>Aucun bandeau n'est affiché : le site ne dépose aucun cookie, il n'y a donc rien à accepter ni à refuser. Les trois informations de stockage décrites au point 2.1 sont des préférences techniques, jamais envoyées à nos serveurs.</p>
+        <p>Aucun bandeau n'est affiché : le site ne dépose aucun cookie, il n'y a donc rien à accepter ni à refuser. Les six informations de stockage décrites au point 2.1 sont des préférences techniques, jamais envoyées à nos serveurs.</p>
         <p>Si nous venions à déposer des cookies non exemptés (mesure d'audience non-exemptée, publicité, réseaux sociaux), nous mettrions en place un mécanisme de consentement conforme aux lignes directrices de la CNIL : information préalable claire, choix granulaire, refus aussi simple que l'acceptation, conservation de la preuve du consentement.</p>
       </section>
 
@@ -129,7 +133,7 @@ export default function CookiesPage() {
       <section id="duree" className="legal-section">
         <span className="legal-section-num">05</span>
         <h2>Durée de conservation des cookies</h2>
-        <p>Le site elevora-agency.com ne dépose aucun cookie. Les trois informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (la clé de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs. Les durées des traceurs de l'application figurent dans sa politique de cookies (point 4.1).</p>
+        <p>Le site elevora-agency.com ne dépose aucun cookie. Les six informations de stockage décrites au point 2.1 restent dans votre navigateur jusqu'à ce que vous les effaciez (les deux clés de session, jusqu'à la fermeture de l'onglet) ; elles ne sont jamais envoyées à nos serveurs. Les durées des traceurs de l'application figurent dans sa politique de cookies (point 4.1).</p>
         <p>Pour les cookies des espaces client et partenaire (point 4.2), la durée de vie est <strong>limitée à 13 mois maximum</strong>, conformément aux recommandations de la CNIL : les durées réelles sont indiquées dans le tableau du point 4.2, et au-delà de la durée prévue le cookie expire automatiquement.</p>
       </section>
 

@@ -444,52 +444,48 @@ ok(() => {
   assert.deepEqual(jours, [effacementServeur[0]], 'la FAQ dit « ' + effacementServeur[0] + ' jours après la fin de l’essai » (= trial_end_delete_after_days)');
   assert.ok(/e-mail de rappel/.test(faqEssai[1]) && /lecture seule/.test(faqEssai[1]), 'FAQ : lecture seule et e-mail de rappel');
   assert.ok(!/ni suppression automatique/.test(copie), 'FAQ : plus de « ni suppression automatique »');
-  // b. Offres, document supplémentaire, curseur, TVA : migration des prix par volume (seule valeur écrite en dur dans le SaaS).
+  // b. Offres, document supplémentaire, curseur, TVA : l'ÉTAT FINAL écrit par les migrations (27/12/2026). La grille en dur de
+  //    202611251802 a ensuite été corrigée par deux migrations, relues à la lettre : volumes de départ et position 25 du curseur
+  //    (202612211651), puis 11 mois payés en annuel (202612220802).
   const migrations = readdirSync(join(crm, 'migrations')).filter((f) => f.endsWith('.sql')).sort();
   const sql = (f) => lire(join('migrations', f));
   const vol = sql('202611251802_fill_volume_pricing.sql');
   const row = vol.match(/values \((\d+), true, (\d+), (\d+), (\d+), (\d+), (\d+), '\{([\d,]+)\}'::integer\[\], (\d+)\)/);
   assert.ok(row, 'configuration du curseur lisible');
-  const [, , extraM, extraY, mois, min, max, positions, tva] = row;
+  const [, , extraM, , , min, max, positions, tva] = row;
+  const volumes = sql('202612211651_ai_quote_volumes.sql');
+  const cas = volumes.match(/case offer_code when 'croissance' then (\d+) when 'pilotage' then (\d+) else base_ai_volume end,\s+base_monthly_price_cents, base_yearly_price_cents\s+from app\.plan_prices/);
+  assert.ok(cas, 'migration des volumes : nouveaux volumes, prix repris tels quels');
+  const ajout = volumes.match(/current_grid\.slider_positions \|\| array\[(\d+)\]/);
+  assert.ok(ajout, 'migration des volumes : position ajoutée au curseur');
+  assert.ok(volumes.includes('current_grid.yearly_paid_months, current_grid.min_ai_volume, current_grid.max_ai_volume'), 'migration des volumes : mois et bornes repris');
+  const annuel = sql('202612220802_one_month_free.sql');
+  const mois = annuel.match(/(\d+), current_grid\.min_ai_volume, current_grid\.max_ai_volume,\s+current_grid\.slider_positions,/);
+  const offreAnnuelle = annuel.match(/select new_version, offer_code, base_ai_volume,\s+base_monthly_price_cents, base_monthly_price_cents \* (\d+)\s+from app\.plan_prices/);
+  const documentAnnuel = annuel.match(/current_grid\.extra_document_monthly_price_cents, current_grid\.extra_document_monthly_price_cents \* (\d+),/);
+  assert.ok(mois && offreAnnuelle && documentAnnuel, 'migration du mois offert : mois payés, offres et document annuels, volumes et curseur repris');
+  const NOUVEAUX = { croissance: +cas[1], pilotage: +cas[2] };
+  const offresSaaS = [...vol.matchAll(/set base_ai_volume = (\d+), base_monthly_price_cents = (\d+), base_yearly_price_cents = (\d+),[^;]*where code = '(\w+)'/g)]
+    .map(([, v, m, , code]) => ({ code, volumeDepart: NOUVEAUX[code] ?? +v, mensuelHtCents: +m, annuelHtCents: +m * +offreAnnuelle[1] }));
+  assert.deepEqual([+mois[1], +offreAnnuelle[1], +documentAnnuel[1]], [11, 11, 11], 'SaaS : 11 mois payés en annuel partout');
+  assert.equal(GRILLE_V3.moisPayesEnAnnuel, +mois[1], '11 mois payés en annuel, décidés le 21/12');
   assert.deepEqual(
-    [GRILLE_V3.documentSupplementaire.mensuelHtCents, GRILLE_V3.curseur.min, GRILLE_V3.curseur.max, GRILLE_V3.tvaPointsDeBase],
-    [extraM, min, max, tva].map(Number),
+    [GRILLE_V3.documentSupplementaire.mensuelHtCents, GRILLE_V3.documentSupplementaire.annuelHtCents, GRILLE_V3.curseur.min, GRILLE_V3.curseur.max, GRILLE_V3.tvaPointsDeBase],
+    [+extraM, +extraM * +documentAnnuel[1], +min, +max, +tva],
     'document supplémentaire, bornes, TVA',
   );
-  // 21/12/2026 (décision de Célian) : 11 mois payés en annuel (1 mois offert) pour toutes les offres. Le site doit porter la décision ;
-  //   le SaaS est accepté soit à 11, soit exactement à l'ancienne valeur (10), alors affichée en « écart connu ». Toute autre valeur échoue.
-  assert.equal(GRILLE_V3.moisPayesEnAnnuel, 11, '11 mois payés en annuel, décidés le 21/12');
-  assert.equal(GRILLE_V3.documentSupplementaire.annuelHtCents, GRILLE_V3.documentSupplementaire.mensuelHtCents * 11, 'document en plus : 11 mois');
-  assert.ok([10, 11].includes(+mois), 'mois payés du SaaS : ni la décision (11) ni l’ancienne valeur (10)');
-  assert.equal(+extraY, +extraM * +mois, 'SaaS : document en plus annuel = mensuel x mois payés');
-  if (+mois !== 11) console.log('  ! écart connu avec le SaaS, à reporter côté serveur : 10 mois payés en annuel (décidé : 11, soit 1 mois offert)');
-  // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois, position 25 ajoutée au curseur.
-  //   Le site doit porter la décision. La migration du SaaS (écrite côté serveur) ne l'a pas encore : tant qu'elle dit exactement
-  //   les anciennes valeurs (10, 50, 100 ; sans la position 25), le contrôle l'affiche en « écart connu » ; toute autre différence échoue.
-  const VOLUMES_DECIDES = { essentiel: 10, croissance: 25, pilotage: 50 };
-  const VOLUMES_ANCIENS = { essentiel: 10, croissance: 50, pilotage: 100 };
-  const POSITIONS_DECIDEES = [10, 20, 25, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200];
-  assert.deepEqual(Object.fromEntries(GRILLE_V3.offres.map((o) => [o.code, o.volumeDepart])), VOLUMES_DECIDES, 'volumes de départ décidés le 21/12');
-  assert.deepEqual([...GRILLE_V3.curseur.positions], POSITIONS_DECIDEES, 'positions du curseur décidées le 21/12');
-  const positionsSaaS = positions.split(',').map(Number);
-  const volumesSaaS = Object.fromEntries([...vol.matchAll(/set base_ai_volume = (\d+),[^;]*where code = '(\w+)'/g)].map(([, v, code]) => [code, +v]));
-  const ecartsVolumes = [];
-  if (JSON.stringify(volumesSaaS) !== JSON.stringify(VOLUMES_DECIDES)) {
-    assert.deepEqual(volumesSaaS, VOLUMES_ANCIENS, 'volumes de départ du SaaS : ni les décidés ni les anciens');
-    ecartsVolumes.push('volumes de départ 10/50/100 dans la migration du SaaS (décidé : 10/25/50)');
-  }
-  if (JSON.stringify(positionsSaaS) !== JSON.stringify(POSITIONS_DECIDEES)) {
-    assert.deepEqual(positionsSaaS, POSITIONS_DECIDEES.filter((p) => p !== 25), 'positions du curseur du SaaS : ni les décidées ni les anciennes');
-    ecartsVolumes.push('position 25 absente du curseur du SaaS');
-  }
-  if (ecartsVolumes.length) console.log('  ! écart connu avec le SaaS, à reporter côté serveur :', ecartsVolumes.join(' ; '));
-  const offresSaaS = [...vol.matchAll(/set base_ai_volume = (\d+), base_monthly_price_cents = (\d+), base_yearly_price_cents = (\d+),[^;]*where code = '(\w+)'/g)]
-    .map(([, v, m, y, code]) => ({ code, volumeDepart: +v, mensuelHtCents: +m, annuelHtCents: +y }));
-  // Codes et prix : strictement ceux du SaaS (les volumes de départ sont contrôlés ci-dessus).
-  assert.deepEqual(GRILLE_V3.offres.map(({ code, mensuelHtCents }) => ({ code, mensuelHtCents })), offresSaaS.map(({ code, mensuelHtCents }) => ({ code, mensuelHtCents })), 'offres du curseur : codes et prix mensuels');
-  for (const o of offresSaaS) assert.equal(o.annuelHtCents, o.mensuelHtCents * +mois, `SaaS : annuel = mensuel x mois payés (${o.code})`);
-  for (const o of GRILLE_V3.offres) assert.equal(o.annuelHtCents, o.mensuelHtCents * GRILLE_V3.moisPayesEnAnnuel, `annuel = 11 mois (${o.code})`);
-  // Aucune autre migration n'écrit des prix en dur (une nouvelle version passe par la publication du back-office).
+  assert.deepEqual(GRILLE_V3.offres.map(({ code, volumeDepart, mensuelHtCents, annuelHtCents }) => ({ code, volumeDepart, mensuelHtCents, annuelHtCents })), offresSaaS, 'offres du curseur : codes, volumes de départ et prix');
+  assert.deepEqual(offresSaaS.map((o) => o.volumeDepart), [10, 25, 50], 'volumes de départ décidés le 21/12');
+  const positionsSaaS = [...new Set([...positions.split(',').map(Number), +ajout[1]])].sort((a, b) => a - b);
+  assert.deepEqual([...GRILLE_V3.curseur.positions], positionsSaaS, 'positions du curseur');
+  assert.ok(positionsSaaS.includes(25), 'position 25 au curseur');
+  // Aucune autre migration n'écrit des prix en dur (une nouvelle version passe par la publication du back-office). Une migration
+  // nouvelle qui écrit la grille fait échouer le contrôle tant qu'elle n'a pas été relue ici.
+  assert.deepEqual(migrations.filter((f) => /insert into app\.(pricing_config|plan_prices)\b/i.test(sql(f))), [
+    '202611251802_fill_volume_pricing.sql', '202611251900_create_plan_prices.sql', '202611252302_pricing_publication.sql',
+    '202612081001_version_module_pricing_grid.sql', '202612211651_ai_quote_volumes.sql', '202612220802_one_month_free.sql',
+    '202612236002_initial_enterprise_bundle.sql',
+  ], 'migrations qui écrivent la grille : toutes connues');
   const autres = migrations.filter((f) => f !== '202611251802_fill_volume_pricing.sql' && /insert into app\.pricing_config[^;]*values\s*\(\s*\d|update app\.plan_prices\s+set\s+base_|update app\.plans\s+set\s+base_/i.test(sql(f)));
   assert.deepEqual(autres, [], 'aucun autre prix d’offre écrit par une migration');
   // c. Libellés des offres.
@@ -635,10 +631,24 @@ ok(() => {
   }
   const keys = new Set();
   for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_]+|'[^']+')/g)) keys.add(m[1]);
-  assert.deepEqual([...keys].sort(), ['CLE_QUESTIONNAIRE', 'CLE_UNIVERS', 'OUVERTURE', 'VU', "'elevora-ouverture'", "'elevora-univers'"].sort(), 'clés de stockage utilisées (quatre clés : plus de clé du bandeau)');
+  assert.deepEqual([...keys].sort(), ['CLE_QUESTIONNAIRE', 'CLE_UNIVERS', 'OUVERTURE', 'VU', "'elevora-ouverture'", "'elevora-univers'"].sort(), 'clés de stockage du code du site (quatre clés : plus de clé du bandeau)');
+  // 27/12/2026 : le portfolio, servi tel quel, écrit aussi les deux clés de sa musique. Rien d'autre : ni session, ni cookie, ni base.
+  const voyage = readdirSync(join(ROOT, 'public/portfolio-voyage')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(ROOT, 'public/portfolio-voyage', f), 'utf8')).join('\n');
+  const clesVoyage = [...new Set([...voyage.matchAll(/["'`](elevora-[a-z-]+)["'`]/g)].map((m) => m[1]))].sort();
+  assert.deepEqual(clesVoyage, ['elevora-musique', 'elevora-musique-volume'], 'clés de stockage du portfolio');
+  assert.ok(!/sessionStorage|document\.cookie|indexedDB/.test(voyage), 'portfolio : ni session, ni cookie, ni base du navigateur');
   assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmQuestionnaireLong.tsx'), 'utf8').includes("const CLE_QUESTIONNAIRE = 'elevora-questionnaire';"));
   const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
-  for (const k of ['elevora-cookie-consent', 'elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu', 'elevora-questionnaire']) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  const clesDuSite = ['elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu', 'elevora-questionnaire', ...clesVoyage];
+  for (const k of ['elevora-cookie-consent', ...clesDuSite]) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  for (const k of clesDuSite) assert.ok(page.includes(`<td>Clé « ${k} » (stockage`), `clé ${k} dans le tableau de la page Cookies`);
+  // Le même nombre, et le bon, dans les trois pages juridiques.
+  assert.equal(clesDuSite.length, 6);
+  for (const nom of ['cookies', 'confidentialite', 'mentions-legales']) {
+    const texte = readFileSync(join(ROOT, 'app/(agence)', nom, 'page.tsx'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.ok(/\bsix informations\b/i.test(texte), `${nom} : « six informations »`);
+    assert.ok(!/\b(deux|trois|quatre|cinq|sept) informations\b/i.test(texte), `${nom} : aucun autre nombre d’informations`);
+  }
   assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
   assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
   assert.ok(readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('const OUVERTURE = "elevora-ouverture"'));
@@ -658,7 +668,7 @@ ok(() => {
   assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
   assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
-  assert.ok(page.includes('version="2.8"') && page.includes('lastUpdate="24 décembre 2026"'), 'page Cookies : version et date de mise à jour');
+  assert.ok(page.includes('version="2.9"') && page.includes('lastUpdate="27 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
