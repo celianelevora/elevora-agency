@@ -72,7 +72,7 @@ const CALQUES = `
 #endif
 `;
 const COMMUN = OBJETS + ECRANS + ATELIER + APPAREILS + VILLE + CALQUES;
-Object.assign(window.COMMUNS_SERVICES, { VILLE, PLATRES }); // pour lieux-landing.js
+Object.assign(window.COMMUNS_SERVICES, { VILLE, PLATRES, CALQUES }); // pour lieux-landing.js
 
 /* ---------- 1. L'application et son quartier ----------
    Le matin. Sur une terrasse, le téléphone et la tablette, de face. À leurs pieds, le quartier de plâtre : la route rose de la tournée,
@@ -258,8 +258,8 @@ vec2 scene(vec3 p){ seule=0; ${NU}
   { float s=pav(p,vec3(-2.44,.040,.74),vec3(1.98,.040,.64),.012); s=min(s,pav(p,vec3(-2.40,.130,.62),vec3(.80,.050,.40),.012)); r=mini(r,vec2(s,6.)); }
   tablette(r,p-vec3(-2.40,.192,.62),1.160,vec2(0.),vec2(1148.,1652.)); support(r,p-vec3(-2.40,.180,.62),1.16);
   for(int k=0;k<2;k++){ vec3 q=p-(k==0?vec3(-3.48,.08,.60):vec3(-1.14,.08,.72)); float H=k==0?.62:.36; float g=cyl(q-vec3(0.,H*.5,0.),.27,H*.5,.01); if(g>.15) r=mini(r,vec2(g-.05,6.)); else { float s=cyl(q-vec3(0.,.040,0.),.262,.040,.010); s=min(s,cyl(q-vec3(0.,H-.035,0.),.250,.035,.010)); s=min(s,max(cannele(q.xz,.205,18.,.013),abs(q.y-H*.5)-H*.5+.03)); r=mini(r,vec2(s,6.)); } }
-  { vec3 q=p-vec3(-3.48,.722,.60); float g=boite(q-vec3(0.,.38,0.),vec3(.37,.40,.14)); if(g>.12){ if(g-.05<r.x) r=vec2(g-.05,30.); } else { float d=parole(q,vec2(.335,.290),.095,1.); platre(r,d*.9,9.); vec3 v=q-vec3(0.,.445,.100); float a=length(v.xy); vec2 h=v.xy; float o=length(vec2(a-.082,v.z)); o=h.x<0.&&h.y<.0?min(length(v-vec3(-.082,0.,0.)),length(v-vec3(0.,-.082,0.))):o; o=min(o,tige(v,vec3(0.,-.082,0.),vec3(0.,-.128,0.),.0)); o-=.021; o=min(o,length(v-vec3(0.,-.196,0.))-.027); r=mini(r,vec2(o,10.)); } } // la question
-  { vec3 q=p-vec3(-1.14,.468,.72); float g=boite(q-vec3(0.,.32,0.),vec3(.37,.34,.14)); if(g>.12){ if(g-.05<r.x) r=vec2(g-.05,30.); } else { platre(r,parole(q,vec2(.335,.215),.095,-1.)*.9,7.); for(int k=-1;k<2;k++) r=mini(r,vec2(length((q-vec3(.145*float(k),.330,.100))*vec3(1.,1.,1.4))/1.2-.040/1.2,10.)); } } // la réponse arrive
+  { vec3 q=p-vec3(-3.48,.722,.60); float g=boite(q-vec3(0.,.38,0.),vec3(.37,.40,.14)+JEU(vec3(.06,.08,.14))); if(g>.12){ if(g-.05<r.x) r=vec2(g-.05,30.); } else { q.y-=JEU(uGeste.z); q.xy=tourne(JEU(uGeste.x))*q.xy; q.xz=tourne(JEU(uGeste.y))*q.xz; float d=parole(q,vec2(.335,.290),.095,1.); platre(r,d*.9,9.); vec3 v=q-vec3(0.,.445,.100); float a=length(v.xy); vec2 h=v.xy; float o=length(vec2(a-.082,v.z)); o=h.x<0.&&h.y<.0?min(length(v-vec3(-.082,0.,0.)),length(v-vec3(0.,-.082,0.))):o; o=min(o,tige(v,vec3(0.,-.082,0.),vec3(0.,-.128,0.),.0)); o-=.021; o=min(o,length(v-vec3(0.,-.196,0.))-.027); r=mini(r,vec2(o,10.)); } } // la question
+  { vec3 q=p-vec3(-1.14,.468,.72); float g=boite(q-vec3(0.,.32,0.),vec3(.37,.34,.14)); if(g>.12){ if(g-.05<r.x) r=vec2(g-.05,30.); } else { platre(r,parole(q,vec2(.335,.215),.095,-1.)*.9,7.); for(int k=-1;k<2;k++) r=mini(r,vec2(length((q-vec3(.145*float(k),.330+JEU(k<0?uGeste2.x:k<1?uGeste2.y:uGeste2.z),.100))*vec3(1.,1.,1.4))/1.2-.040/1.2,10.)); } } // la réponse arrive
   arbre(r,p-vec3(-3.06,.08,1.12),.42); arbre(r,p-vec3(-3.30,.08,1.20),.24); maison(r,p-vec3(-1.45,.08,1.12),vec3(.140,.135,.090),.100,vec2(7.,4.),0.); arbre(r,p-vec3(-1.20,.08,1.14),.20);
   return r; }
 ` + PLATRES + DALLES('smoothstep(-1.0,-2.2,p.x)');
