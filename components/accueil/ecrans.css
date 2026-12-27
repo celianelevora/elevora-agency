@@ -2962,3 +2962,9 @@
 .acc .vitrine .barre-logo {
   filter: brightness(0) invert(1);
 }
+
+/* au téléphone : la croix d'un module se touche sans viser */
+@media (max-width: 760px) {
+  .acc .ote { position: relative; }
+  .acc .ote::after { content: ''; position: absolute; inset: -12px; }
+}

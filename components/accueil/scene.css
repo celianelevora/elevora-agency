@@ -626,7 +626,7 @@
 .acc.anime .cta {
   pointer-events: auto;
 }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
   .acc.anime .etape {
     width: min(33vw, 640px);
     top: 50%;
@@ -652,7 +652,8 @@
     transform: none;
   }
 }
-@media (max-width: 760px) {
+/* tablette tenue debout comprise : le moteur y compose en hauteur, le texte doit suivre */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .acc.anime .etape {
     left: 22px;
     right: 22px;
@@ -1173,3 +1174,40 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
 
 /* scène hors de l'écran : ses animations attendent, elles reprennent où elles en étaient (moteur/vue.js) */
 .acc .scene[data-hors-vue] * { animation-play-state: paused !important; }
+
+/* tablette tenue debout : la porte de l'agence passe au-dessus de la lame, celle du logiciel reste dans l'écran */
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .acc.lame .agence .monde__interieur {
+    transform: translateY(calc(var(--n) * (84px - 52.5dvh)));
+  }
+  .acc.lame .saas .monde__interieur {
+    transform: translateY(calc(var(--n) * 40px));
+  }
+}
+
+/* écran très bas (zoom à 150 % sur un portable) : le texte d'une étape tient entre l'en-tête et le bas */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 600px) {
+  .acc.anime .etape:not(.droite-haut) {
+    width: min(36vw, 640px);
+    top: calc(50% + 34px);
+  }
+  .acc.anime .etape .etape__titre {
+    font-size: clamp(28px, 7vh, 40px);
+  }
+  .acc.anime .etape p {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .acc.anime .etape .action {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .acc.anime .a-droite.jour {
+    left: 61vw;
+    width: 33vw;
+  }
+  .acc.anime .etape .frag {
+    zoom: 0.8;
+  }
+}
