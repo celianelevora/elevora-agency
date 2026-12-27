@@ -4,7 +4,7 @@
  * compte est dans les 37,5 % du bas de la largeur, le mur est nu là où la page écrit. Écrans et étiquettes : ecrans-boutique.webp.
  */
 (() => {
-const L = window.LIEUX_SERVICES, { TETE, jour, nuit, COLIS, OBJETS, ECRANS, ATELIER, PIERRES, MATIERE, NU, FOND } = window.COMMUNS_SERVICES;
+const L = window.LIEUX_SERVICES, { TETE, jour, nuit, COLIS, OBJETS, ECRANS, ATELIER, PIERRES, MATIERE, NU, FOND, APPAREILS, avecAppareils } = window.COMMUNS_SERVICES;
 
 /* ---------- ce que l'on trouve dans une boutique ----------
    Matières en plus : 21 papier d'un colis (gT), 22 ruban, 23 toile rayée (gQ.x, pas gT), 24 osier, 25 l'eau. */
@@ -41,22 +41,22 @@ const MIELS = '1.05,.985,.905';
 /* ---------- 1. Le téléphone est la boutique ----------
    Le matin. Un téléphone géant posé sur son seuil, sous un auvent rayé : une fiche produit, un prix, « Ajouter au panier ». Autour, le
    terminal qui accepte le paiement, le panier, les colis prêts à partir, l'étagère des produits. */
-L.telephone = TETE + jour({ s: '-.62,.52,.59', e: '2.02,1.58,1.18', g: '1.12,.96,.88', d: '.74,.80,1.04', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + ATELIER + MARCHE + `
+L.telephone = TETE + jour({ s: '-.62,.52,.59', e: '2.02,1.58,1.18', g: '1.12,.96,.88', d: '.74,.80,1.04', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + ATELIER + MARCHE + APPAREILS + `
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.66*fenetre(q-vec2(2.55,1.45),1.95,3.2,0.); return SOLEIL; }
-const vec3 PH=vec3(2.18,.14,.78);
+const vec3 PH=vec3(2.18,.138,.80);
 vec2 scene(vec3 p){ ${NU}
   { float s=pav(p,vec3(2.42,.034,.80),vec3(1.80,.034,.66),.010); s=min(s,pav(p,vec3(2.42,.104,.72),vec3(1.56,.034,.54),.010)); r=mini(r,vec2(s,6.)); }
-  { vec3 v=p-PH; v.xz=tourne(.12)*v.xz; float g=boite(v-vec3(0.,1.06,.10),vec3(.74,1.16,.50)); if(g>.2) r=mini(r,vec2(g-.08,8.)); else {
-      r=mini(r,vec2(dalle(v-vec3(0.,1.02,0.),vec2(.520,1.020),.036,.085)-.004,8.)); r=mini(r,vec2(dalle(v-vec3(0.,1.02,-.004),vec2(.533,1.033),.026,.095),10.)); { vec3 w=v-vec3(0.,1.02,.040); vec2 u=vec2(w.x/.985+.5,.5-w.y/1.985); dalleLumiere(r,dalle(w,vec2(.4925,.9925),.004,.068),vec2(0.),vec2(900.,1880.),u); }
-      auvent(r,v-vec3(0.,2.085,.045),.66,.40,.235,.11); vec3 w=vec3(abs(v.x)-.625,v.yz); r=mini(r,vec2(tige(w,vec3(-.095,1.52,.02),vec3(0.,1.845,.44),.009),10.)); } }
-  { vec3 q=p-vec3(.80,0.,1.02); float s=cyl(q-vec3(0.,.58,0.),.235,.045,.010); s=min(s,cyl(q-vec3(0.,.045,0.),.255,.045,.010)); s=min(s,max(cannele(q.xz,.185,16.,.013),abs(q.y-.32)-.30)); r=mini(r,vec2(s,6.)); vec3 v=q-vec3(-.01,.625,.0); v.xz=tourne(-.10)*v.xz; terminal(r,v,.52); }
-  { vec3 q=p-vec3(1.30,0.,1.18); float g=length(q-vec3(0.,.25,0.))-.42; if(g>.12) r=mini(r,vec2(g-.04,24.)); else { panier(r,q,.24); r=mini(r,vec2(bouteille(q-vec3(-.05,.03,-.02),.44),13.)); r=mini(r,vec2(boule(q-vec3(.065,.12,.03),.14),14.)); } }
-  { float g=boite(p-vec3(3.26,.62,.86),vec3(.50,.62,.42)); if(g>.25) r=mini(r,vec2(g-.1,21.)); else { NOEUD=0.; vec3 o=vec3(3.24,.138,.80), b=vec3(.37,.215,.27); paquet(r,p,o,b,.10,.1); etiquette(r,p,o,b,.10,vec2(940.,600.),vec2(.135,.090)); paquet(r,p,vec3(3.27,.578,.78),vec3(.28,.150,.22),-.16,.5); NOEUD=1.; paquet(r,p,vec3(3.23,.888,.79),vec3(.18,.115,.15),.24,.9); } }
+  telephone(r,p-PH,.885,vec2(2460.,0.),vec2(780.,1688.)); // de face : ses lignes et celles de la page sont parallèles à l'image
+  { vec3 v=p-vec3(PH.x,.138,.64); float g=boite(v-vec3(0.,1.12,.20),vec3(.70,1.18,.32)); if(g>.2) r=mini(r,vec2(g-.08,10.)); else { // l'auvent, sur ses deux montants de laiton : il s'arrête au-dessus de l'écran
+      auvent(r,v-vec3(0.,2.120,.012),.630,.24,.166,.105); vec3 w=vec3(abs(v.x)-.555,v.yz); float t=max(length(w.xz)-.0125,abs(w.y-1.055)-1.055); t=min(t,cyl(w-vec3(0.,.010,0.),.042,.010,.004)); t=min(t,tige(w,vec3(0.,1.70,.0),vec3(0.,1.950,.24),.0075)); t=min(t,tige(v,vec3(-.620,2.113,0.),vec3(.620,2.113,0.),.0125)); r=mini(r,vec2(t,10.)); } }
+  { vec3 q=p-vec3(.80,0.,1.02); float s=cyl(q-vec3(0.,.58,0.),.235,.045,.010); s=min(s,cyl(q-vec3(0.,.045,0.),.255,.045,.010)); s=min(s,max(cannele(q.xz,.185,16.,.013),abs(q.y-.32)-.30)); r=mini(r,vec2(s,6.)); terminalPaiement(r,q-vec3(0.,.625,.03),.265,vec2(3280.,0.),vec2(480.,780.),vec2(3280.,1240.),vec2(520.,400.)); }
+  { vec3 q=p-vec3(1.27,0.,1.18); float g=length(q-vec3(0.,.25,0.))-.42; if(g>.12) r=mini(r,vec2(g-.04,24.)); else { panier(r,q,.24); r=mini(r,vec2(bouteille(q-vec3(-.05,.03,-.02),.44),13.)); r=mini(r,vec2(boule(q-vec3(.065,.12,.03),.14),14.)); } }
+  { float g=boite(p-vec3(3.26,.62,.86),vec3(.50,.62,.42)); if(g>.25) r=mini(r,vec2(g-.1,21.)); else { NOEUD=0.; vec3 o=vec3(3.24,.138,.80), b=vec3(.37,.215,.27); paquet(r,p,o,b,.10,.1); etiquette(r,p,o,b,.10,vec2(3280.,800.),vec2(.135,.090)); paquet(r,p,vec3(3.27,.578,.78),vec3(.28,.150,.22),-.16,.5); NOEUD=1.; paquet(r,p,vec3(3.23,.888,.79),vec3(.18,.115,.15),.24,.9); } }
   paquet(r,p,vec3(2.92,0.,1.30),vec3(.15,.095,.12),.35,.5);
   { vec3 q=p-vec3(3.86,1.52,.16); float g=boite(q-vec3(0.,.20,0.),vec3(.62,.34,.18)); if(g>.2) r=mini(r,vec2(g-.08,16.)); else { r=mini(r,vec2(pav(q,vec3(0.,-.022,0.),vec3(.60,.020,.155),.005),16.)); vec3 w=vec3(abs(q.x)-.42,q.yz); r=mini(r,vec2(tige(w,vec3(0.,-.04,.10),vec3(0.,-.20,-.15),.009),10.)); r=mini(r,vec2(boule(q-vec3(-.36,0.,0.),.23),14.)); r=mini(r,vec2(bouteille(q-vec3(-.02,0.,0.),.42),13.)); r=mini(r,vec2(pichet(q-vec3(.32,0.,0.),.30),14.)); } }
   r=mini(r,vec2(bouteille(p-vec3(4.02,0.,.52),1.05),13.));
   return r; }
-` + COULEURS + PIERRES(MIELS, 'smoothstep(1.0,2.2,p.x)');
+` + avecAppareils(COULEURS) + PIERRES(MIELS, 'smoothstep(1.0,2.2,p.x)');
 
 /* ---------- 2 et 3. L'immeuble du marchand, la nuit : l'étage, puis la rue ----------
    Deux images pour une seule façade, à la même échelle : la corniche de l'étage est le haut de la rue. À l'étage, trois fenêtres

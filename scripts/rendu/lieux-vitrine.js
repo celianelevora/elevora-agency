@@ -4,7 +4,7 @@
  * dans les 37,5 % du bas de la largeur (la hauteur d'un écran 2752 x 1032).
  */
 (() => {
-const L = window.LIEUX_SERVICES, { TETE, jour, nuit, HUILE, TOILE } = window.COMMUNS_SERVICES;
+const L = window.LIEUX_SERVICES, { TETE, jour, nuit, HUILE, TOILE, APPAREILS } = window.COMMUNS_SERVICES;
 
 /* ---------- des objets de tous les jours, à la taille voulue ---------- */
 const OBJETS = `
@@ -21,51 +21,12 @@ const ECRANS = `
 #define EXPO 1.3
 #endif
 vec3 page(vec2 coin, vec2 taille, vec2 u){ return pow(textureLod(uPose,(coin+clamp(u,.002,.998)*taille)/vec2(4096.,2048.),0.).rgb,vec3(2.2)); }
-vec3 allume(vec3 c, vec2 u){ return -log(1.-c*.90)/EXPO+.022*smoothstep(.35,.0,abs(u.x*.8+u.y*.5-.72)-.16); } // un léger reflet en biais, comme sur un verre
+vec3 allume(vec3 c, vec2 u){ return -log(1.-c*.90)/EXPO+.026*smoothstep(.80,1.50,u.x+.55*(1.-u.y)); } // la fenêtre se reflète un peu en haut à droite du verre
 float dalle(vec3 q, vec2 b, float e, float a){ vec2 w=abs(q.xy)-b+a; float d=length(max(w,0.))+min(max(w.x,w.y),0.)-a; return plus(d,abs(q.z)-e,.006); } // une plaque aux coins ronds : l'arrondi ne touche pas à l'épaisseur
 `;
 Object.assign(window.COMMUNS_SERVICES, { OBJETS, ECRANS });
 
-/* ---------- 1. Le site dévoilé ----------
-   Le matin. Devant une niche, un grand écran sur son socle : un vrai site. Le voile rose vient de glisser ; il pend encore d'un coin et
-   coule sur les marches. À côté, le même site sur un téléphone. Une branche d'olivier dans un vase, son ombre sur le mur. */
-L.site = TETE + jour({ s: '-.66,.50,.56', e: '1.85,1.52,1.24', g: '1.10,.95,.93', d: '.74,.84,1.14', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + TOILE + `
-const vec3 TISSU=vec3(.77,.345,.435), IVOIRE=vec3(1.045,1.,.945);
-const vec3 PIED=vec3(1.80,.14,1.); const float TOURNE=.16, XN=2.12; const vec3 TEL=vec3(.45,.66,1.80);
-vec3 dansEcran(vec3 p){ vec3 v=p-PIED; v.xz=tourne(TOURNE)*v.xz; return v; }
-vec3 dansTel(vec3 p){ vec3 v=p-TEL; v.xz=tourne(.30)*v.xz; v.yz=tourne(-.10)*v.yz; return v; }
-vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.66*fenetre(q-vec2(2.45,1.75),1.95,3.2,0.); return SOLEIL; }
-#define ECLAIRE true
-#define FLAMME ecran(p)
-vec3 ecran(vec3 p){ if(p.z>1.5&&p.x<1.0){ vec3 v=dansTel(p); vec2 u=vec2(v.x/.302+.5,.5-(v.y-.325)/.630); return allume(page(vec2(3280.,0.),vec2(480.,1000.),u),u); }
-  vec3 v=dansEcran(p); vec2 u=vec2(v.x/2.08+.5,.5-(v.y-1.03)/1.30); return allume(page(vec2(0.),vec2(1600.,1000.),u),u); }
-vec2 scene(vec3 p){
-  vec2 r; { vec2 w=vec2(p.x-XN,p.y-1.12); float a=w.y<0.?abs(w.x)-1.62:length(w)-1.62; float creux=max(a,-p.z-.42); r=vec2(max(max(p.z,-p.y-.4),-creux),3.); // la niche et son encadrement
-    float s=max(abs(a-.10)-.085,abs(p.z)-.040)-.010; s=min(s,max(abs(a-.185)-.020,abs(p.z)-.070)-.010); s=min(s,max(abs(a-.018)-.016,abs(p.z)-.055)-.008); r=mini(r,vec2(s,6.));
-    }
-  r=rebord(p,r); vec3 q=p-vec3(PIED.x,0.,PIED.z);
-  { float s=cyl(q-vec3(0.,.034,0.),1.58,.034,.010); s=min(s,cyl(q-vec3(0.,.104,0.),1.42,.034,.010)); r=mini(r,vec2(s,6.)); }
-  { vec3 v=dansEcran(p); float g=boite(v-vec3(0.,.87,0.),vec3(1.1,.90,.22)); if(g>.20) r=mini(r,vec2(g-.06,8.)); else {
-      float s=boite(v-vec3(0.,.165,0.),vec3(.42,.145,.15))-.012; s=min(s,boite(v-vec3(0.,.030,0.),vec3(.47,.028,.20))-.010); s=min(s,boite(v-vec3(0.,.305,0.),vec3(.46,.018,.18))-.010); r=mini(r,vec2(s,6.));
-      r=mini(r,vec2(dalle(v-vec3(0.,1.03,-.006),vec2(1.075,.685),.022,.030),8.)); r=mini(r,vec2(boite(v-vec3(0.,1.03,.019),vec3(1.04,.65,.0085)),40.)); } }
-  { float s=cyl(p-vec3(TEL.x,.60,TEL.z-.02),.175,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.05,TEL.z-.02),.205,.05,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.150,16.,.012)); s=max(s,abs(p.y-.33)-.33); r=mini(r,vec2(s,6.)); // une petite colonne porte le téléphone
-    vec3 v=dansTel(p); float g=boite(v-vec3(0.,.33,0.),vec3(.18,.36,.10)); if(g>.12) r=mini(r,vec2(g-.03,8.)); else { r=mini(r,vec2(dalle(v-vec3(0.,.325,-.004),vec2(.164,.330),.014,.028)-.004,8.)); r=mini(r,vec2(max(boite(v-vec3(0.,.325,.014),vec3(.151,.315,.0055)),dalle(v-vec3(0.,.325,.014),vec2(.151,.315),.02,.022)),40.)); r=mini(r,vec2(boite(v-vec3(0.,.010,.03),vec3(.10,.012,.07))-.004,10.)); } }
-  r=mini(r,vec2(bouteille(p-vec3(3.93,0.,.40),1.30),13.)); r=mini(r,vec2(boule(p-vec3(2.42,.138,1.80),.36),14.)); // les poteries du site, en vrai
-  r=mini(r,vec2(toile(dansEcran(p)),12.));
-  return r; }
-vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;
-  if(m>13.5){ float g=bruit(p*vec3(26.,90.,26.)); n=normalize(n+.05*(vec3(g,bruit(p*vec3(26.,90.,26.)+9.),g)-.5)); brillant=.03; rug=.20; return vec3(.66,.30,.17)*(.88+.2*g); }
-  if(m>12.5){ float t=bruit(p*150.); return mix(vec3(.80,.74,.66),vec3(.46,.34,.26),smoothstep(.74,.88,t)*.5); }
-  if(m>11.5){ vec3 k=pliDe(dansEcran(p)); k.xz=k.xz*tourne(TOURNE); n=dot(k,n)<0.?-k:k; return TISSU; }
-  if(m>9.5){ brillant=.30; rug=.20; return LAITON; }
-  if(m>7.5){ brillant=.06; rug=.12; return vec3(.045,.045,.060); } // le cadre des écrans
-  if(m>5.5){ float g=bruit(p*46.); n=normalize(n+.035*(vec3(g,bruit(p*46.+9.),bruit(p*46.+21.))-.5)); brillant=.035; rug=.16; return marbre(p*1.7+vec3(0.,3.,0.),1.9)*IVOIRE*(.95+.07*g); }
-  if(m>4.5) return marbre(p*.9,.5)*IVOIRE;
-  if(m>2.5) return marbre(p*.8+vec3(3.,7.,2.),.06+.8*smoothstep(1.0,2.2,p.x))*IVOIRE*(p.z<-.03?.95:.98);
-  if(n.y>.6){ float j; vec3 c=dalles(p,vec2(1.45,1.10),2.,j); brillant=.24*j; rug=.012; return c*IVOIRE; } return marbre(p*.9,.5)*IVOIRE; }
-`;
-
-/* ---------- ce que partagent les six pièces suivantes ----------
+/* ---------- ce que partagent toutes les pièces ----------
    Matières : 2 sol, 3 mur, 5 plinthe, 6 marbre, 8 métal sombre, 10 laiton, 13 terre claire, 14 terre cuite, 15 toile rayée, 16 bois,
    17 cuir (gT), 18 une feuille de papier, 19 laque framboise, 40 ce qui éclaire (un écran, ou une lampe : gF). */
 const ATELIER = `
@@ -101,6 +62,40 @@ bool objet(vec3 p, inout vec3 n, float m, inout float brillant, inout float rug,
   if(m>7.5){ brillant=.06; rug=.12; c=vec3(.045,.045,.060); return true; }
   return false; }
 `;
+
+/* ---------- 1. Le site dévoilé ----------
+   Le matin. Devant une niche, un grand écran sur son socle : un vrai site. Le voile rose vient de glisser ; il pend encore d'un coin et
+   coule sur les marches. À côté, le même site sur un téléphone. Une branche d'olivier dans un vase, son ombre sur le mur. */
+L.site = TETE + jour({ s: '-.66,.50,.56', e: '1.85,1.52,1.24', g: '1.10,.95,.93', d: '.74,.84,1.14', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + ATELIER + APPAREILS + TOILE + `
+const vec3 TISSU=vec3(.77,.345,.435), IVOIRE=vec3(1.045,1.,.945);
+const vec3 PIED=vec3(1.86,.138,1.); const float XN=2.12; const vec3 TEL=vec3(.42,.66,1.80); // tout est de face : les lignes des pages sont parallèles à l'image
+vec3 dansEcran(vec3 p){ return p-PIED; }
+vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.66*fenetre(q-vec2(2.45,1.75),1.95,3.2,0.); return SOLEIL; }
+vec2 scene(vec3 p){
+  vec2 r; { vec2 w=vec2(p.x-XN,p.y-1.12); float a=w.y<0.?abs(w.x)-1.62:length(w)-1.62; float creux=max(a,-p.z-.42); r=vec2(max(max(p.z,-p.y-.4),-creux),3.); // la niche et son encadrement
+    float s=max(abs(a-.10)-.085,abs(p.z)-.040)-.010; s=min(s,max(abs(a-.185)-.020,abs(p.z)-.070)-.010); s=min(s,max(abs(a-.018)-.016,abs(p.z)-.055)-.008); r=mini(r,vec2(s,6.));
+    }
+  r=rebord(p,r); vec3 q=p-vec3(PIED.x,0.,PIED.z);
+  { float s=cyl(q-vec3(0.,.034,0.),1.58,.034,.010); s=min(s,cyl(q-vec3(0.,.104,0.),1.42,.034,.010)); r=mini(r,vec2(s,6.)); }
+  moniteur(r,dansEcran(p),2.15,vec2(0.),vec2(1600.,1000.));
+  { float s=cyl(p-vec3(TEL.x,.60,TEL.z-.02),.175,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.05,TEL.z-.02),.205,.05,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.150,16.,.012)); s=max(s,abs(p.y-.33)-.33); r=mini(r,vec2(s,6.)); // une petite colonne porte le téléphone
+    vec3 v=p-TEL; telephone(r,v-vec3(0.,.012,0.),.315,vec2(1640.,0.),vec2(780.,1688.)); // son support : un petit socle d'aluminium, un rebord plus bas que l'écran
+    metal(r,pav(v,vec3(0.,.007,-.012),vec3(.105,.007,.075),.003),vec3(9.)); metal(r,pav(v,vec3(0.,.013,.024),vec3(.075,.008,.0035),.0025),vec3(9.)); metal(r,pav(v,vec3(0.,.15,-.026),vec3(.055,.15,.004),.003),vec3(9.)); }
+  r=mini(r,vec2(bouteille(p-vec3(3.93,0.,.40),1.30),13.)); r=mini(r,vec2(boule(p-vec3(2.42,.138,1.80),.36),14.)); // les poteries du site, en vrai
+  r=mini(r,vec2(toile(dansEcran(p)),12.));
+  return r; }
+vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.; vec3 c; if(appareil(p,n,m,brillant,rug,c)) return c;
+  if(m>13.5){ float g=bruit(p*vec3(26.,90.,26.)); n=normalize(n+.05*(vec3(g,bruit(p*vec3(26.,90.,26.)+9.),g)-.5)); brillant=.03; rug=.20; return vec3(.66,.30,.17)*(.88+.2*g); }
+  if(m>12.5){ float t=bruit(p*150.); return mix(vec3(.80,.74,.66),vec3(.46,.34,.26),smoothstep(.74,.88,t)*.5); }
+  if(m>11.5){ vec3 k=pliDe(dansEcran(p)); n=dot(k,n)<0.?-k:k; return TISSU; }
+  if(m>9.5){ brillant=.30; rug=.20; return LAITON; }
+  if(m>7.5){ brillant=.06; rug=.12; return vec3(.045,.045,.060); } // le cadre des écrans
+  if(m>5.5){ float g=bruit(p*46.); n=normalize(n+.035*(vec3(g,bruit(p*46.+9.),bruit(p*46.+21.))-.5)); brillant=.035; rug=.16; return marbre(p*1.7+vec3(0.,3.,0.),1.9)*IVOIRE*(.95+.07*g); }
+  if(m>4.5) return marbre(p*.9,.5)*IVOIRE;
+  if(m>2.5) return marbre(p*.8+vec3(3.,7.,2.),.06+.8*smoothstep(1.0,2.2,p.x))*IVOIRE*(p.z<-.03?.95:.98);
+  if(n.y>.6){ float j; c=dalles(p,vec2(1.45,1.10),2.,j); brillant=.24*j; rug=.012; return c*IVOIRE; } return marbre(p*.9,.5)*IVOIRE; }
+`;
+
 /* les murs et les sols : une couleur de pierre le jour, une la nuit */
 const PIERRES = (jour, nu) => jour ? `
   const vec3 IVOIRE=vec3(${jour}); if(m>5.5){ float g=bruit(p*46.); n=normalize(n+.035*(vec3(g,bruit(p*46.+9.),bruit(p*46.+21.))-.5)); brillant=.035; rug=.16; return marbre(p*1.7+vec3(0.,3.,0.),1.9)*IVOIRE*(.95+.07*g); } if(m>4.5) return marbre(p*.9,.5)*IVOIRE; if(m>2.5) return marbre(p*.8+vec3(3.,7.,2.),.06+.8*(${nu}))*IVOIRE*.97;
