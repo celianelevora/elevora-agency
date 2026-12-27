@@ -3,7 +3,7 @@
    titre ; --f : largeur de la fiche ; --e : écart entre le texte et la fiche. Tout le reste se déduit de ces mesures. */
 .qf { position: relative; padding: 18px 0 clamp(44px, 5vw, 96px); }
 .qf__page { --t: 92px; --r: clamp(76px, calc((100svh - 69px - 92px - 50px) / 6), 122px); --f: clamp(380px, 29vw, 520px); --e: clamp(36px, 4vw, 72px); --m: 32px; --n: 0; position: relative; isolation: isolate; padding-inline: var(--m); }
-.qf .cl-titre { height: var(--t); margin: 0; padding-right: calc(var(--f) + var(--e)); font-size: clamp(38px, 3.3vw, 62px); line-height: var(--t); white-space: nowrap; }
+.qf .cl-titre { height: var(--t); margin: 0; padding-right: calc(var(--f) + var(--e)); font-size: min(62px, calc((min(100vw - 17px, var(--l, 1280px)) - 2 * var(--m) - var(--f) - var(--e)) / 12.6)); line-height: var(--t); white-space: nowrap; } /* sur une ligne, sans passer sous la fiche */
 .qf ol { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; }
 .qf li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--f); column-gap: var(--e); height: var(--r); }
 /* un seul filet par rang, du texte jusqu'au bord de la fiche ; dans la fiche, il reprend la couleur de ses séparations */
@@ -88,7 +88,7 @@
 .qf li:is(:hover, :has(a:focus-visible)) .qf-copies i { transform: none; }
 .qf li:is(:hover, :has(a:focus-visible)) .qf-export .cl-ic path:nth-child(-n + 2) { transform: translateY(3px); }
 
-@media (min-width: 1900px) { .qf > .container { max-width: 1560px; } }
+@media (min-width: 1900px) { .qf > .container { --l: 1560px; max-width: 1560px; } }
 /* écran moyen : la réponse passe sous la question, la fiche reste à côté */
 @media (max-width: 1180px) {
   .qf__page { --r: 128px; --f: min(380px, 44vw); --e: 34px; }
