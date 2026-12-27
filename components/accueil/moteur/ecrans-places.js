@@ -5,7 +5,7 @@
  * NETTETÉ (retour de Célian du 24/12/2026 : « tous les CRM sont un peu flous »). Le navigateur dessine chaque écran une
  * fois, puis déplace et redimensionne ce dessin. Posé entre deux points de l'écran, ou dessiné en grand puis réduit
  * (écran scindé), le petit texte bavait. Un écran qui ne bouge plus est donc calé sur les points réels de l'écran et
- * redessiné à sa taille exacte (classe « pose », ecrans.css) ; ses cartes flottantes aussi, dès que la souris se calme.
+ * redessiné à sa taille exacte (classe « calee », ecrans.css) ; ses cartes flottantes aussi, dès que la souris se calme.
  */
 import * as THREE from 'three';
 import { REPOS, SCENES } from './partitions';
@@ -85,7 +85,8 @@ export function creerPlacement({ ecrans, cam, calme }) {
             if (pose !== o.pose) {
               o.pose = pose;
               o.mx = 9;
-              o.el.classList.toggle('pose', pose);
+              // pas la classe « pose » : ce nom est celui des colonnes et des jours dans les écrans, qui les met dans le flux
+              o.el.classList.toggle('calee', pose);
             }
             if (pose) {
               // le coin haut gauche tombe sur un point entier

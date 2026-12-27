@@ -114,7 +114,7 @@ const VALUES = [
 const ECO_STATS = [
   { nombre: '100', suite: '%', label: 'Énergie renouvelable', sub: '60% hydraulique + 40% certifié' },
   { nombre: '200', suite: '%', label: 'Compensation CO₂', sub: 'Certifié myclimate depuis 10+ ans' },
-  { nombre: '1.06', suite: '', label: 'PUE datacenter', sub: 'Moyenne européenne : 1.8' },
+  { nombre: '1,06', suite: '', label: 'PUE datacenter', sub: 'Moyenne européenne : 1,8' },
   { nombre: '15', suite: ' ans', label: 'Durée de vie serveurs', sub: 'Refroidissement par air extérieur' },
 ];
 

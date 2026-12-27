@@ -614,6 +614,14 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     },
     ecoute,
   );
+  // le focus passe après la scène : un voyage encore en cours tirerait la page loin de l'élément visé
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      if (!piste.contains(e.target) && piste.compareDocumentPosition(e.target) & Node.DOCUMENT_POSITION_FOLLOWING) nav?.stop();
+    },
+    ecoute,
+  );
 
   const moteur = {
     p: () => p,

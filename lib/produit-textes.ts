@@ -314,9 +314,9 @@ export const SECURITE = {
   fin: {
     titre: 'À la fin du contrat',
     points: [
-      // Source : DPA, 10.1 ; CGV, 9.3 ; config/subscriptions.php (résiliation).
+      // Source : DPA, 10.1 ; CGV, 9.3 ; config/subscriptions.php (résiliation) ; config/routes.php (account.export.*, compte fermé compris).
       'Après la fin de la période payée, le compte reste en lecture seule pendant 30 jours, avec export complet.',
-      'Les données sont supprimées au 90e jour suivant la fin de la période payée.',
+      'Les données sont supprimées au 90e jour suivant la fin de la période payée ; jusque-là, l’export reste possible depuis votre espace compte.',
       // Source : DPA, 10.2.
       'Les sauvegardes expirent ensuite : 30 jours pour les copies quotidiennes, 3 mois pour les copies mensuelles.',
     ],

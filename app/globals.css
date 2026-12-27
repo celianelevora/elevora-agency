@@ -2608,7 +2608,8 @@ body:has(.home-with-cinematic-footer) {
   --legal-red-deep: #0D2B50;
   --legal-red-soft: rgba(27, 79, 138, 0.08);
 }
-.legal-page { background: var(--cream); padding-top: 100px; }
+/* Le gris commun (#7A7A7A) reste sous 4,5 de contraste sur ces fonds : il est foncé pour les seules pages légales. */
+.legal-page { --ink-muted: #5E5E5E; background: var(--cream); padding-top: 100px; }
 .legal-hero {
   padding: 80px 0 60px;
   position: relative;

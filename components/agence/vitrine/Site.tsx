@@ -13,7 +13,7 @@ interface Props {
   chapeau: string;
   action: Geste;
   lien: Geste;
-  mentions: readonly string[];
+  mentions: readonly (string | { texte: string; href: string })[];
   /** L'image et la classe de la pièce : celles de la page « Site vitrine » si rien n'est dit. */
   image?: string;
   classe?: string;
@@ -28,7 +28,7 @@ export default function Site({ id, titre, chapeau, action, lien, mentions, compl
         <h1 id={id}>{titre[0]}<br /><span className="li-accent">{titre[1]}</span> {titre[2]}</h1>
         <p className="li-texte vi-chapeau">{chapeau}</p>
         <p className="vi-gestes"><BoutonRose href={action.href}>{action.texte}</BoutonRose><Link href={lien.href} className="cr-lien">{lien.texte}</Link></p>
-        <ul className="vi-mentions vi-petit">{mentions.map((m) => <li key={m}>{m}</li>)}</ul>
+        <ul className="vi-mentions vi-petit">{mentions.map((m) => (typeof m === 'string' ? <li key={m}>{m}</li> : <li key={m.texte}><Link href={m.href}>{m.texte}</Link></li>))}</ul>
         <p className="vi-petit vi-complement">{complement.avant} <Link href={complement.href}>{complement.texte}</Link></p>
       </div>
     </section>

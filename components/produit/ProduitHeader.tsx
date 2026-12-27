@@ -6,7 +6,8 @@
  *   dans le menu), bouton d'essai (bleu : le
  *   seul point framboise de chaque vue reste le bouton d'essai de la page, charte).
  * - Téléphone (moins de 768 px) : nom, pastille vers l'agence, menu burger (règles des sites, § 7) :
- *   bouton de 44 px, aria-expanded, Échap ferme, clic sur un lien ou à côté ferme, défilement bloqué.
+ *   bouton de 44 px, aria-expanded, Échap ferme, clic sur un lien ou à côté ferme, défilement bloqué,
+ *   Tab reste dans l'en-tête et le menu tant qu'il est ouvert.
  * Aucune animation (décision de Célian du 16/12/2026) : le menu apparaît sans transition.
  */
 import Link from 'next/link';
@@ -17,6 +18,7 @@ import { NOM_PRODUIT, PAGES_PRODUIT, SIGNATURE_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import { ENTETE_PRODUIT } from '@/lib/produit-textes';
+import { retenirTab } from '@/lib/retenir-tab';
 import './entete-produit.css';
 
 const LIENS = [
@@ -33,6 +35,7 @@ export default function ProduitHeader() {
   const pathname = usePathname();
   const tiroir = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
+  const entete = useRef<HTMLElement>(null);
 
   useEffect(() => setOuvert(false), [pathname]);
 
@@ -44,7 +47,7 @@ export default function ProduitHeader() {
       if (e.key === 'Escape') {
         setOuvert(false);
         bouton.current?.focus();
-      }
+      } else if (bouton.current?.getClientRects().length) retenirTab(e, entete.current);
     };
     const clic = (e: MouseEvent) => {
       const t = e.target as Node;
@@ -69,7 +72,7 @@ export default function ProduitHeader() {
   const essai = signupFallback(CRM_API_BASE);
 
   return (
-    <header className="pdt-hdr">
+    <header ref={entete} className="pdt-hdr">
       <div className="pdt-hdr__barre">
         <Link href={PAGES_PRODUIT.accueil} className="pdt-marque" onClick={fermer} aria-label={`${NOM_PRODUIT}, ${SIGNATURE_PRODUIT} : présentation`}>
           <span className="pdt-marque__nom">{NOM_PRODUIT}</span>

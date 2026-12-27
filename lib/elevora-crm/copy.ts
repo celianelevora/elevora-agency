@@ -126,7 +126,7 @@ export const OFFERS = {
   belowCards: 'Devis et factures faits à la main : illimités dans les trois offres. Pas de frais de mise en service.',
   promotionsLabel: 'Promotions',
   promotions:
-    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise (code ou parrainage) est déjà en cours. Parrainez un confrère et gagnez des mois offerts : conditions dans le règlement du parrainage.',
+    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours. Parrainez un confrère et gagnez des mois offerts, au prix hors taxes de votre offre : conditions dans le règlement du parrainage.',
   // 24/12/2026 : vérifié dans le logiciel (inscription, « Composer mon CRM »).
   aLaCarte: 'Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte.',
   moreBefore: 'Besoin de quelque chose en plus ? ',
@@ -408,7 +408,7 @@ export const FAQ: FaqGroup[] = [
       { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 11 mois au lieu de 12, quel que soit le volume choisi. Il en va de même pour l\'offre Entreprise, quel que soit le nombre de licences.' },
       {
         q: 'Quelles promotions existent ?',
-        a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise (code ou parrainage) est déjà en cours à ce moment-là. Vous pouvez aussi parrainer un confrère : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',
+        a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours à ce moment-là. Vous pouvez aussi parrainer un confrère et gagner des mois offerts, au prix hors taxes de votre offre : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',
       },
       // À RELIRE (D8) : réponse sans les quotas d'avant le tarif par volume.
       {

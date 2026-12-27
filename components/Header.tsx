@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import CommutateurUnivers from '@/components/CommutateurUnivers';
 import { NOM_PRODUIT } from '@/lib/produit';
+import { retenirTab } from '@/lib/retenir-tab';
 
 /** `surScene` : l'accueil montre encore sa scène d'ouverture, l'en-tête reste ample et transparent (components/accueil/entetes.css). */
 export default function Header({ surScene = false }: { surScene?: boolean }) {
@@ -13,6 +14,9 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const pathname = usePathname();
+  const entete = useRef<HTMLElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
+  const services = useRef<HTMLAnchorElement>(null);
 
   // Ferme le menu mobile à chaque changement de page
   useEffect(() => {
@@ -28,14 +32,30 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Liste « Services » ouverte : Échap la ferme ; si le focus était dedans, il revient à « Services ».
+  useEffect(() => {
+    if (!servicesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setServicesOpen(false);
+      if (services.current?.parentElement?.contains(document.activeElement)) services.current.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [servicesOpen]);
+
   // Menu mobile ouvert : bloque le scroll du body (évite le défilement de la page
-  // sous l'overlay) et ferme le menu à la touche Échap (accessibilité clavier).
+  // sous l'overlay), retient le focus dans l'en-tête et son menu, et ferme à la touche
+  // Échap en rendant le focus au bouton (accessibilité clavier).
   useEffect(() => {
     if (!menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        bouton.current?.focus();
+      } else if (bouton.current?.getClientRects().length) retenirTab(e, entete.current);
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -56,7 +76,7 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
   };
 
   return (
-    <header className={`hdr ${scrolled && !surScene ? 'scrolled' : ''}`}>
+    <header ref={entete} className={`hdr ${scrolled && !surScene ? 'scrolled' : ''}`}>
       <div className="bar-wrap">
         <div className={`bar ${menuOpen ? 'menu-open' : ''}`}>
           {/* Logo */}
@@ -77,8 +97,13 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
               className="hdr-dropdown"
               onMouseEnter={() => setServicesOpen(true)}
               onMouseLeave={() => setServicesOpen(false)}
+              onBlur={(e) => {
+                // le focus part ailleurs au clavier : la liste se ferme (sans cible connue, un clic la garde)
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setServicesOpen(false);
+              }}
             >
               <a
+                ref={services}
                 href="#"
                 className={`hdr-link has-dropdown${pathname.startsWith('/services') ? ' is-active' : ''}`}
                 onClick={(e) => {
@@ -142,6 +167,7 @@ export default function Header({ surScene = false }: { surScene?: boolean }) {
 
           {/* Toggle mobile */}
           <button
+            ref={bouton}
             className="hdr-menu-toggle"
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={menuOpen}

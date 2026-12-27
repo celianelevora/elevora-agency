@@ -12,7 +12,8 @@ export const OUVERTURE = {
   chapeau: 'Web, mobile, outil métier\u00a0: on conçoit et on code l’application sur mesure qui fait gagner du temps à votre équipe (son code source vous est cédé après paiement intégral).',
   action: DECRIRE,
   lien: METHODE,
-  mentions: ['iOS & Android', 'Web app / PWA', 'Démarrer un projet'],
+  // 27/12/2026 : « Démarrer un projet » était écrit comme une simple étiquette : on le prenait pour un lien, il en devient un.
+  mentions: ['iOS & Android', 'Web app / PWA', { texte: 'Démarrer un projet', href: '/demarrer-un-projet' }],
   complement: { avant: 'Un complément de notre métier principal\u00a0:', href: '/services/crm-outil-de-gestion', texte: 'le CRM/ERP sur mesure' },
 } as const;
 
