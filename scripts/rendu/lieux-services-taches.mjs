@@ -94,3 +94,16 @@ photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, br
 photo('photo-vase', { SUJET: '1' }, 800, 1000, { vise: -0.06 });
 photo('photo-bol', { SUJET: '2' }, 800, 1000, { vise: -0.07 });
 photo('photo-pichet', { SUJET: '3' }, 800, 1000, { vise: -0.06 });
+
+/* Landing page, la page (27/12/2026) : la page déroulée et son bouton (scènes : lieux-landing.js). La lampe qu'elle vend, en photo */
+photo('photo-lampe', { SUJET: '0' }, 1600, 1100, { lieu: 'photo_lampe', large: 2.3, vise: 0.012, exposition: 1.5, pose: APPAREILS, branches: [{ o: [0.62, 0.72, 0.34], d: [0.25, 1, 0.1], l: 0.6, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.61, 0.72, 0.34], d: [-0.4, 1, 0.1], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });
+photo('photo-lampe-pres', { SUJET: '1' }, 800, 1000, { lieu: 'photo_lampe', vise: -0.05, exposition: 1.5, pose: APPAREILS });
+const PAGES = { image: 'scripts/rendu/sources/ecrans-landing.webp', ciel: true }, PAGES_MOMENTS = { ...PAGES, image: 'scripts/rendu/sources/ecrans-landing-moments.webp' };
+ecran('landing-deroulee', { lieu: 'deroulee', oeil: 1.05, bord: 1.6, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
+ecran('landing-carrefour', { lieu: 'carrefour', oeil: 0.9, large: 9.2, pas: 420, pose: PAGES, ...NUIT });
+ecran('landing-etages', { lieu: 'etages', oeil: 0.9, bord: 1.6, large: 9.2, pas: 420, pose: PAGES_MOMENTS, exposition: 1.32 });
+ecran('landing-moments', { lieu: 'moments', oeil: 0.85, pas: 420, pose: PAGES_MOMENTS, ...NUIT });
+ecran('landing-calendrier', { lieu: 'calendrier', oeil: 0.9, bord: 1.6, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
+ecran('landing-versions', { lieu: 'versions', oeil: 0.85, large: 9.2, pas: 420, pose: PAGES_MOMENTS, ...NUIT });
+ecran('landing-entonnoir', { lieu: 'entonnoir', oeil: 0.9, bord: 1.6, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
+ecran('landing-geste', { lieu: 'geste', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
