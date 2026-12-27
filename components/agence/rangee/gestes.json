@@ -195,18 +195,18 @@
   "depart": 0.8043478260869565
  },
  "etage-lanterne": {
-  "zone": [0.81522, 0.71655, 0.21509, 0.21009],
+  "zone": [0.77484, 0.64616, 0.25546, 0.28049],
   "poses": 14,
-  "colonnes": 3,
-  "case": [596, 334],
+  "colonnes": 4,
+  "case": [708, 446],
   "bord": 2,
   "boucle": true
  },
  "rue-lanterne": {
-  "zone": [0.75431, 0.64179, 0.31729, 0.26829],
+  "zone": [0.73432, 0.57096, 0.33727, 0.33913],
   "poses": 14,
   "colonnes": 3,
-  "case": [878, 426],
+  "case": [932, 538],
   "bord": 2,
   "boucle": true
  },
@@ -227,34 +227,34 @@
   "boucle": true
  },
  "escalier-1": {
-  "zone": [0.05146, 0.65961, 0.15794, 0.14648],
+  "zone": [0.01047, 0.57029, 0.23098, 0.23937],
   "poses": 14,
-  "colonnes": 3,
-  "case": [440, 262],
+  "colonnes": 4,
+  "case": [640, 424],
   "bord": 2,
   "boucle": true
  },
  "escalier-2": {
-  "zone": [0.26947, 0.58458, 0.14453, 0.14648],
+  "zone": [0.22848, 0.49526, 0.22313, 0.23937],
   "poses": 14,
   "colonnes": 4,
-  "case": [402, 262],
+  "case": [618, 424],
   "bord": 2,
   "boucle": true
  },
  "escalier-3": {
-  "zone": [0.48748, 0.50955, 0.14117, 0.14648],
+  "zone": [0.44649, 0.42024, 0.22313, 0.23937],
   "poses": 14,
   "colonnes": 4,
-  "case": [392, 262],
+  "case": [618, 424],
   "bord": 2,
   "boucle": true
  },
  "escalier-4": {
-  "zone": [0.69498, 0.43453, 0.15167, 0.14648],
+  "zone": [0.66293, 0.34521, 0.22471, 0.23937],
   "poses": 14,
   "colonnes": 4,
-  "case": [422, 262],
+  "case": [622, 424],
   "bord": 2,
   "boucle": true
  },
@@ -356,6 +356,22 @@
   "poses": 24,
   "colonnes": 4,
   "case": [208, 96],
+  "bord": 2,
+  "boucle": true
+ },
+ "porte-rameaux": {
+  "zone": [0.55675, 0.54612, 0.17645, 0.25991],
+  "poses": 20,
+  "colonnes": 5,
+  "case": [490, 414],
+  "bord": 2,
+  "boucle": true
+ },
+ "outils-aiguille": {
+  "zone": [0.29507, 0.71392, 0.07429, 0.12021],
+  "poses": 60,
+  "colonnes": 8,
+  "case": [208, 194],
   "bord": 2,
   "boucle": true
  }

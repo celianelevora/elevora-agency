@@ -33,7 +33,8 @@ for (const nom of noms.split(',')) {
   const cases = []; let ecart = 0, pire = 0, auBord = 0;
   for (let k = 0; k < n; k++) {
     if (g.opaque) { // un morceau de l'image, dont les bords se fondent dans l'image fixe
-      const p = await lire(dossier, `geste-${nom}-${k}-plein`, 4), b = (g.bords ?? 0.04) * L; for (let i = 0; i < L * H; i++) { const x = i % L, y = (i / L) | 0, u = Math.min(1, Math.min(x, L - 1 - x, y, H - 1 - y) / b); p.d[i * 4 + 3] = Math.round(255 * u * u * (3 - 2 * u)); }
+      const p = await lire(dossier, `geste-${nom}-${k}-plein`, 4), b = g.bords ?? 0.04, [bx, haut, bas] = Array.isArray(b) ? [b[0] * L, b[1] * H, b[2] * H] : [b * L, b * L, b * L], doux = (u) => (u >= 1 ? 1 : u * u * (3 - 2 * u)); // un halo : trois bords à part, coins arrondis
+      for (let i = 0; i < L * H; i++) { const x = i % L, y = (i / L) | 0; p.d[i * 4 + 3] = Math.round(255 * doux(Math.min(x, L - 1 - x) / bx) * doux(y / haut) * doux((H - 1 - y) / bas)); }
       cases.push({ input: await ajuste(p.d), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord }); continue;
     }
     const r = await detache({ plein: await lire(dossier, `geste-${nom}-${k}-plein`, 3), vide: vide ?? (await lire(dossier, `geste-${nom}-${k}-fond`, 3)), seul: g.lumiere ? null : await lire(dossier, `geste-${nom}-${k}-seul`), ...(g.lumiere ? { grains: [0.4, 0.4], seuil: 0.02 } : { grains: [3, 7], seuil: 0.01, bas: g.bas ?? 0, traine: g.traine ? 0.012 * (H / g.zone[3]) : 0 }), bordure: 0.02 });

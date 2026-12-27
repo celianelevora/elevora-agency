@@ -4,12 +4,12 @@
  * UNE SCÈNE VIVANTE (B6, puis K2 à K6, 27/12/2026) : dans le quartier, la camionnette fait sa tournée ; ailleurs, les objets de scenes.ts vivent
  * (sabliers, flammes, balance, roues dentées…). À poser juste après l'image de la pièce : ce calque se cale sur elle, quelle que soit sa
  * taille ou son recadrage, et ne change rien à la mise en page.
- * Rien n'est chargé avant que la pièce approche ; tout s'arrête hors de l'écran, onglet caché et en pause (etat-pause.ts). « Réduire les
+ * Rien n'est chargé avant que la pièce soit à l'écran ; tout s'arrête hors de l'écran, onglet caché et en pause (etat-pause.ts). « Réduire les
  * animations » : rien n'est chargé, l'image reste fixe. Poses et ombres : geste.ts.
  */
 import { useRef } from 'react';
 import { gsap, preparerGsap, reduit, useGSAP } from '@/lib/mouvement';
-import { charger, zoneDe } from './geste';
+import { charger, zoneDe, type Planche } from './geste';
 import { annoncer, ecouter, enPause } from './etat-pause';
 import { SCENES, type Acte, type NomScene } from './scenes';
 import PLANS from './gestes.json';
@@ -48,7 +48,7 @@ function Calque({ scene }: { scene: Scene }) {
 
     const jouer = async (points: number) => {
       let i = 0; const prets: (() => void)[] = [];
-      for (const a of actes) { const b = boites[i], p = []; for (const g of a.gestes) p.push(await charger(g, boites[i++], zoneDe(g)[2] * points)); if (!vivant) return () => {}; prets.push(() => jeux.push([b, a.jeu(p)])); }
+      for (const a of actes) { const b = boites[i], p: Planche[] = []; for (const g of a.gestes) p.push(await charger(g, boites[i++], zoneDe(g)[2] * points)); if (!vivant) return () => {}; prets.push(() => jeux.push([b, a.jeu(p)])); }
       return () => prets.forEach((f) => f());
     };
     const rouler = async (points: number) => {
@@ -83,7 +83,7 @@ function Calque({ scene }: { scene: Scene }) {
       } catch { /* une image manque : la scène reste fixe */ }
     });
 
-    const guet = new IntersectionObserver((e) => { e.forEach((v) => (v.isIntersecting ? vus.add(v.target) : vus.delete(v.target))); dire(); sortir(); }), approche = new IntersectionObserver(([v]) => { if (!v.isIntersecting) return; approche.disconnect(); proche = true; if (document.readyState === 'complete') preparer(); else window.addEventListener('load', preparer, { once: true }); }, { rootMargin: '300px' });
+    const guet = new IntersectionObserver((e) => { e.forEach((v) => (v.isIntersecting ? vus.add(v.target) : vus.delete(v.target))); dire(); sortir(); }), approche = new IntersectionObserver(([v]) => { if (!v.isIntersecting) return; approche.disconnect(); proche = true; if (document.readyState === 'complete') preparer(); else window.addEventListener('load', preparer, { once: true }); });
     const taille = new ResizeObserver(() => { caler(); preparer(); }), piece = cadre.closest<HTMLElement>('.li-piece') ?? cadre.parentElement!, sourd = ecouter(() => { preparer(); souffler(); });
     taille.observe(image); taille.observe(piece); guet.observe(cadre); boites.forEach((b) => guet.observe(b)); approche.observe(piece); document.addEventListener('visibilitychange', souffler); caler();
     return () => { vivant = false; retirer(); sourd(); annoncer(cadre, false); jeux.forEach(([, j]) => j.kill()); taille.disconnect(); guet.disconnect(); approche.disconnect(); window.removeEventListener('load', preparer); document.removeEventListener('visibilitychange', souffler); cadre.classList.remove('ra-anime'); };
