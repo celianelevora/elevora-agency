@@ -62,11 +62,11 @@ const NUITS = (x = {}) => nuit({ s: '-.58,.62,.53', e: '.28,.30,.56', g: '.040,.
 const CALQUES = `
 int seule=0;
 #ifndef CALQUE
-#define PIECE(n,x) x
+#define PIECE(n,POSE) POSE
 #elif CALQUE==0
-#define PIECE(n,x)
+#define PIECE(n,POSE)
 #else
-#define PIECE(n,x) { float avant=r.x; x; if(r.x<avant) seule=n; }
+#define PIECE(n,POSE) { float avant=r.x; POSE; if(r.x<avant) seule=n; }
 #endif
 `;
 const COMMUN = OBJETS + ECRANS + ATELIER + APPAREILS + VILLE + CALQUES;
