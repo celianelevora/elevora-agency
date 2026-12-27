@@ -326,7 +326,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font: italic 500 clamp(18px, 1.45vw, 26px)/1 var(--titre);
+  font: italic 500 clamp(18px, 1.45vw, 26px)/1 var(--texte);
   white-space: nowrap;
   cursor: pointer;
   opacity: clamp(0, calc(1 - var(--b) * 3), 1);
@@ -588,7 +588,7 @@
 }
 .acc .etape .numero {
   margin: 0 0 clamp(10px, 1.6vh, 18px);
-  font: italic 500 clamp(20px, 1.7vw, 30px)/1 var(--titre);
+  font: italic 500 clamp(20px, 1.7vw, 30px)/1 var(--texte);
   color: #e9be79;
 }
 .acc .etape .action {

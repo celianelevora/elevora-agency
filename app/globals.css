@@ -2717,8 +2717,6 @@ body:has(.home-with-cinematic-footer) {
 .legal-toc-num {
   font-weight: 600;
   font-size: 11px;
-  color: var(--legal-red);
-  opacity: 0.7;
   flex-shrink: 0;
 }
 

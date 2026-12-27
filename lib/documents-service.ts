@@ -11,4 +11,5 @@ export const DOCUMENTS_SERVICE = [
   ['dpa', 'Accord de sous-traitance des données', 'Accord de sous-traitance'],
   ['subprocessors', 'Liste des sous-traitants ultérieurs', 'Sous-traitants'],
   ['ai-notice', 'Usage de l’intelligence artificielle', 'Usage de l’IA'],
+  ['referral-rules', 'Règlement du parrainage', 'Parrainage'],
 ] as const;

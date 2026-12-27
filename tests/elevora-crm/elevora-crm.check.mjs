@@ -674,7 +674,7 @@ ok(() => {
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
   const documents = readFileSync(join(ROOT, 'lib/documents-service.ts'), 'utf8');
-  assert.deepEqual([...documents.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1]), ['cgv', 'cgu', 'privacy', 'cookies', 'legal-notice', 'dpa', 'subprocessors', 'ai-notice'], 'les huit documents de l’application');
+  assert.deepEqual([...documents.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1]), ['cgv', 'cgu', 'privacy', 'cookies', 'legal-notice', 'dpa', 'subprocessors', 'ai-notice', 'referral-rules'], 'les neuf documents de l’application');
   assert.ok(/PIED_PAGE\.documentsService[\s\S]*DOCUMENTS_SERVICE\.map[\s\S]*\$\{CRM_API_BASE\}\/legal\/\$\{chemin\}/.test(pied), 'pied de page : documents de l’application, sous leur propre titre');
   assert.ok(/documentsAgence = \[[\s\S]*'\/mentions-legales'[\s\S]*'\/confidentialite'[\s\S]*'\/cgv'[\s\S]*'\/cookies'/.test(pied), 'pied de page : documents de l’agence et du site');
   assert.ok(!/univers/.test(pied.replace(/\/\*[\s\S]*?\*\//g, '')) && !existsSync(join(ROOT, 'components/produit/ProduitFooter.tsx')), 'un seul pied de page, sans variante');
