@@ -33,5 +33,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+# vidéos des modules : trop lourdes pour git, posées par « films/11-modules-du-saas/outils/poser-sur-le-site.py », à envoyer avec le site
+/public/videos/modules/
+
 # rendus sans perte du chantier de la colonne : recalculables (scripts/rendu/rendre.mjs)
 /scripts/rendu/sources/chantier/
