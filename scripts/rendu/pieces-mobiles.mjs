@@ -35,7 +35,7 @@ if (action === 'cadrer') {
     for (const f of ['', '-fond']) {
       if (f && !fs.existsSync(path.join(dossier, `${nom}-${i}${f}-plein.png`))) continue;
       const r = await detache({ plein: await lire(`${nom}-${i}${f}-plein`, 3), vide, seul: await lire(`${nom}-${i}${f}-seul`), traine: 0.012 * (vide.H / zh) }), { L, H, objet: o } = r, poidsKo = []; // agrandi, un long reflet quitterait sa marche
-      for (const [s, k] of [['', 1], ['-moyen', 0.5]]) { const x = await sharp(r.image, { raw: { width: L, height: H, channels: 4 } }).resize(Math.round(L * k)).webp({ quality: k === 1 ? 84 : 86, alphaQuality: 70, effort: 6, smartSubsample: true }).toFile(path.join(vers, `${nom}-${i}${f}${s}.webp`)); poidsKo.push(Math.round(x.size / 1024)); }
+      for (const [s, k] of [['', 1], ['-moyen', 0.5]]) { const x = await sharp(r.image, { raw: { width: L, height: H, channels: 4 } }).resize(Math.round(L * k)).webp({ quality: k === 1 ? 84 : 86, alphaQuality: 92, effort: 6, smartSubsample: true }).toFile(path.join(vers, `${nom}-${i}${f}${s}.webp`)); poidsKo.push(Math.round(x.size / 1024)); }
       if (!f) places.push({ zone: [zx, zy, zl, zh], objet: [zx + o[0] * zl, zy + o[1] * zh, zx + o[2] * zl, zy + o[3] * zh].map(r5), taille: [L, H] });
       console.log(nom, i + f, `${L}x${H}`, 'écart moyen', r.ecart.toFixed(2), 'pire', Math.round(r.pire), 'poids', poidsKo.join(' et ') + ' Ko');
     }

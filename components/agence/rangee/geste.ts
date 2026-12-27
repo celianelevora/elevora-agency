@@ -16,7 +16,8 @@ export const zoneDe = (nom: NomGeste) => (PLANS[nom] as Plan).zone;
 /** Découpe la planche en poses, une feuille chacune. `large` : la largeur que la case aura à l'écran, en points. */
 async function decouper(nom: NomGeste, large: number): Promise<HTMLCanvasElement[]> {
   const { poses, colonnes, case: [cl, ch], bord } = PLANS[nom] as Plan, moyen = large <= (cl / 2) * 1.15, k = moyen ? 0.5 : 1;
-  const image = new Image(); image.src = `/agence/gestes/${nom}${moyen ? '-moyen' : ''}.avif`; await image.decode();
+  const reponse = await fetch(`/agence/gestes/${nom}${moyen ? '-moyen' : ''}.avif`); if (!reponse.ok) throw new Error(nom);
+  const image = await createImageBitmap(await reponse.blob()); // décodée à côté du fil principal : l'agrandissement ne saccade pas
   const l = (cl - 2 * bord) * k, h = (ch - 2 * bord) * k, feuilles: HTMLCanvasElement[] = [];
   for (let i = 0; i < poses; i++) {
     const c = document.createElement('canvas'); c.width = l; c.height = h; c.style.opacity = '0';
@@ -24,6 +25,7 @@ async function decouper(nom: NomGeste, large: number): Promise<HTMLCanvasElement
     feuilles.push(c);
     if (i % 8 === 7) await new Promise((r) => setTimeout(r)); // par petits paquets : la page reste fluide pendant la découpe
   }
+  image.close();
   return feuilles;
 }
 

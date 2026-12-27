@@ -8,7 +8,12 @@ import path from 'node:path';
 export const sharp = createRequire(process.env.RENDU_MODULES || import.meta.url)('sharp');
 
 export const lire = async (dossier, f, k = 4) => { let i = sharp(path.join(dossier, f + '.png')); i = k === 4 ? i.ensureAlpha() : i.removeAlpha(); const { data, info } = await i.raw().toBuffer({ resolveWithObject: true }); return { d: data, L: info.width, H: info.height }; };
-export const flou = async ({ d, L, H }, s) => (await sharp(d, { raw: { width: L, height: H, channels: 3 } }).blur(s).raw().toBuffer());
+/** Lissage en nombres à virgule : arrondi à l'unité, il découperait les ombres en paliers sur un mur sombre. */
+export function flou({ d, L, H }, s) {
+  const r = Math.ceil(3 * s), g = Float32Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * s * s))), t = g.reduce((a, b) => a + b); for (let i = 0; i < g.length; i++) g[i] /= t;
+  const passe = (a, l, h, pas, saut) => { const o = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < l; x++) { let u = 0, v = 0, w = 0; for (let i = -r; i <= r; i++) { const X = x + i < 0 ? 0 : x + i >= l ? l - 1 : x + i, q = y * saut + X * pas, p = g[i + r]; u += a[q] * p; v += a[q + 1] * p; w += a[q + 2] * p; } const q = y * saut + x * pas; o[q] = u; o[q + 1] = v; o[q + 2] = w; } return o; };
+  return passe(passe(d, L, H, 3, L * 3), H, L, L * 3, 3);
+}
 export const cherche = (L, H, dedans) => { let x0 = L, x1 = 0, y0 = H, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) if (dedans(y * L + x)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); } return [x0 / L, y0 / H, x1 / L, y1 / H]; };
 
 /** plein : avec l'objet ; vide : sans lui ; seul : lui sur fond transparent (absent : seule la lumière change). grain : le lissage du voile, en
