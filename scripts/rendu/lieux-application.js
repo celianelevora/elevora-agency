@@ -186,7 +186,7 @@ vec2 scene(vec3 p){ seule=0; ${FOND}
   if(r.x<sol) seule=max(seule,2); return r;
 #endif
 #endif
-  vec3 v=q-vec3(.32,0.,.10); if(i>.5&&i<1.5) v.xz=tourne(uGeste.x)*v.xz; const vec3 b=vec3(.225,.66,.17); platre(r,pav(v,vec3(0.,.010,.0),vec3(.39,.010,i<.5?.330:.235),.004),1.);
+  vec3 v=q-vec3(.32,0.,.10); if(i>.5&&i<1.5) v.xz=tourne(uGeste.x)*v.xz; const vec3 b=vec3(.225,.66,.17); platre(r,pav(v,vec3(0.,.010,i<.5?.012:0.),vec3(.39,.010,i<.5?.317:.235),.004),1.);
   vec3 w=v-vec3(0.,.020,0.);
   if(i<.5){ float a=max(abs(max(abs(w.x)-b.x,abs(w.z)-b.z))-.010,abs(w.y-.012)-.014); a=min(a,max(max(abs(w.x+.05)-.007,abs(w.z)-b.z),abs(w.y-.012)-.012)); a=min(a,max(max(abs(w.z)-.007,abs(w.x-.085)-.140),abs(w.y-.012)-.012)); platre(r,a,7.); for(int k=0;k<4;k++){ vec2 e=vec2(k<2?-1.:1.,k%2==0?-1.:1.)*(b.xz+.055); r=mini(r,vec2(tige(w,vec3(e.x,0.,e.y),vec3(e.x,.120,e.y),.0065),16.)); } vec3 s=vec3(abs(w.x),w.y-.095,abs(w.z)); float f=min(tige(s,vec3(0.,0.,b.z+.055),vec3(b.x+.055,0.,b.z+.055),.0028),tige(s,vec3(b.x+.055,0.,0.),vec3(b.x+.055,0.,b.z+.055),.0028)); if(f<r.x) r=vec2(f,19.); // le tracé au cordeau
     { vec3 e=w-vec3(.02,.028,.258+uGeste.x); float o=.7+uGeste.x/.027; PIECE(1,platre(r,max(length(e.yz)-.026,abs(e.x)-.20),7.); teinte(r,min(max(length(e.yz)-.028,abs(e.x+.02)-.018),length(e-vec3(-.02,cos(o)*.029,sin(o)*.029))-.011),19.,0.);) } }
