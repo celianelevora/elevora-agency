@@ -5,7 +5,7 @@
  * Aucun prix, aucun pourcentage de remise, aucun plafond ici : ils viennent du serveur.
  * Les nombres de modules sont COMPTÉS dans l'instantané du catalogue (lib/modules-produit.ts).
  */
-import { DUREE_ESSAI_JOURS, NOM_PRODUIT, DE_NOM_PRODUIT } from './produit';
+import { NOM_PRODUIT, DE_NOM_PRODUIT } from './produit';
 
 /** Remplit `{clé}` dans un texte. */
 export function remplir(texte: string, valeurs: Record<string, string | number>): string {
@@ -29,7 +29,7 @@ export const ACCUEIL = {
 
 export const TARIFS = {
   seoTitre: `Tarifs ${NOM_PRODUIT} pour les indépendants`,
-  seoDescription: `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes, et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  seoDescription: `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes, et le premier mois offert, sans carte bancaire.`,
   intitule: 'Tarifs',
   titreDebut: 'Tarifs pour les ',
   titreFin: 'indépendants',
@@ -41,7 +41,7 @@ export const TARIFS = {
 /** La page sœur des tarifs : l'offre Entreprise et ses métiers (retour du 24/12/2026). */
 export const TARIFS_EQUIPES = {
   seoTitre: `Tarifs ${NOM_PRODUIT} pour les équipes et les métiers`,
-  seoDescription: `L’offre Entreprise ${DE_NOM_PRODUIT} : un abonnement par licence, prix hors taxes, les métiers couverts et l’essai gratuit de ${DUREE_ESSAI_JOURS} jours.`,
+  seoDescription: `L’offre Entreprise ${DE_NOM_PRODUIT} : un abonnement par licence, prix hors taxes, les métiers couverts et le premier mois offert.`,
   intitule: 'Équipes',
   titreDebut: 'Tarifs pour les ',
   titreFin: 'équipes',
@@ -102,7 +102,7 @@ export const PIED_PAGE = {
   tarifs: 'Tarifs du logiciel',
   securite: 'Sécurité et données',
   questions: 'Questions fréquentes',
-  essai: 'Essai gratuit',
+  essai: 'Essayer gratuitement',
   documentsAgence: 'L’agence et ce site',
   documentsService: `Le logiciel ${NOM_PRODUIT}`,
 };
@@ -111,7 +111,7 @@ export const PIED_PAGE = {
 export const SCENE_FINALE = {
   titreDebut: 'Prenez de la ',
   titreFin: 'hauteur',
-  phrase: `Vos clients, vos devis et vos factures au même endroit. ${NOM_PRODUIT} s’essaie ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  phrase: `Vos clients, vos devis et vos factures au même endroit. Le premier mois ${DE_NOM_PRODUIT} est offert, sans carte bancaire.`,
 };
 
 /* ---------------------------------------------------------------------------------------------
@@ -351,8 +351,8 @@ export const UNIVERS_SAAS = {
   // « \u00A0 » : espace insécable avant les deux-points (jamais de « : » en début de ligne).
   titreDebut: 'Devis, factures, planning\u00A0: tout au même ',
   titreFin: 'endroit',
-  /** {prix} : montant mensuel HT de l'offre la moins chère ; {jours} : durée de l'essai. */
-  accroche: 'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Essai gratuit de {jours} jours, sans carte bancaire.',
+  /** {prix} : montant mensuel HT de l'offre la moins chère ; {jours} : durée du premier mois offert. */
+  accroche: 'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Premier mois offert ({jours} jours), sans carte bancaire.',
   modules: ['Clients', 'Devis', 'Factures', 'Relances', 'Pipeline', 'Planning'],
   lien: 'Voir les modules',
   prixDes: 'Dès',
@@ -370,8 +370,8 @@ export const SCENE_LOGICIEL = {
   /** Trois lignes ; {prix} et {jours} comme dans UNIVERS_SAAS.accroche (même phrase, coupée comme sur le modèle). */
   accroche: [
     'Le CRM des artisans et des petites entreprises,',
-    'dès {prix} HT par mois. Essai gratuit',
-    'de {jours}\u00A0jours, sans carte bancaire.',
+    'dès {prix} HT par mois. Premier mois',
+    'offert, sans carte bancaire.',
   ],
   modules: 'Voir les modules',
   etapes: [
@@ -385,6 +385,6 @@ export const SCENE_LOGICIEL = {
       texte: 'Ajoutez seulement ce dont votre activité a besoin, module par module.',
     },
   ],
-  essai: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  essai: 'Essayer gratuitement',
   sousEssai: 'Sans carte bancaire à l’inscription.',
 };

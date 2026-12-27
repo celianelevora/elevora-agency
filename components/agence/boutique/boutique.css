@@ -32,6 +32,8 @@
 
 .bo-fonctions ul { display: grid; gap: clamp(22px, 3svh, 30px); margin-top: clamp(20px, 3svh, 44px); }
 .bo-fonctions li .li-texte { line-height: 1.45; }
+/* sur ordinateur, le titre passait à un pixel sous le menu : la pièce a de la place, le texte descend */
+@media (min-width: 1180px) { .li.vi .bo-fonctions .vi-texte { margin-top: 9svh; } }
 
 @media (max-width: 1179px) {
   .bo-porte { --vi-mur: #ead6cd; }

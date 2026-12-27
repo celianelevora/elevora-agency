@@ -17,7 +17,7 @@ import {
 } from '../../lib/elevora-crm/state.ts';
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from '../../lib/elevora-crm/demo-data.ts';
 import { parseCatalog, parseQuote } from '../../lib/elevora-crm/parse.ts';
-import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseAnnuelHtCents, entrepriseHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
+import { GRILLE_V3, TAILLES_V3, catalogueGrilleV3, entrepriseAnnuelHtCents, entrepriseHtCents, minimumALaCarteHtCents, modeModuleIa, ttcCents } from '../../lib/elevora-crm/grille-v3.ts';
 import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI } from '../../lib/produit.ts';
 import { BESOINS, ETAPES, QUESTIONS, besoinsDe, choixVisibles, conseiller, estRepondue, etapeComplete, liste, precisionDe, premiereIncomplete, reponsesUtiles } from '../../lib/elevora-crm/questionnaire-long.ts';
 
@@ -429,10 +429,11 @@ ok(() => {
   assert.ok(/sans carte/i.test(abo), 'le serveur dit : essai sans carte');
   const sansCarte = lire(join('migrations', '202612091402_open_cardless_trials.sql'));
   assert.ok(/drop function app\.trial_account_bind_card/.test(sansCarte), 'migration : plus de carte liée à l’essai');
-  // « 1 mois offert » n'est permis que pour le paiement annuel (décision du 21/12/2026), jamais pour l'essai.
+  // « mois offert » au singulier : le paiement annuel (21/12/2026) et le « premier mois offert » (l'essai, 27/12/2026), rien d'autre.
   const sansAnnuelOffert = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8')
-    .replace('annuel avec 1 mois offert.', '').replace('Annuel (1 mois offert)', '').replace('à l\'année, avec 1 mois offert, comme', '');
-  assert.ok(!/\bmois offert\b/i.test(sansAnnuelOffert), 'aucun autre « mois offert » : l’essai dure ' + DUREE_ESSAI_JOURS + ' jours');
+    .replace('annuel avec 1 mois offert.', '').replace('Annuel (1 mois offert)', '').replace('à l\'année, avec 1 mois offert, comme', '')
+    .replace(/premier mois (est )?offert/gi, '').replace(/le mois offert d[’']un/gi, '');
+  assert.ok(!/\bmois offert\b/i.test(sansAnnuelOffert), 'aucun autre « mois offert » que le premier et l’annuel');
   // a ter. Lot 25 (21/12/2026, décision de Célian) : après la fin de l'essai, le compte passe en lecture seule puis est effacé
   //        `trial_end_delete_after_days` jours après la fin de l'essai (e-mail de rappel avant). La FAQ le dit, avec ce nombre-là.
   const effacementServeur = [...abo.matchAll(/'trial_end_delete_after_days'\s*=>\s*(\d+)/g)].map((m) => +m[1]);
@@ -673,7 +674,7 @@ ok(() => {
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');
   const documents = readFileSync(join(ROOT, 'lib/documents-service.ts'), 'utf8');
-  assert.deepEqual([...documents.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1]), ['cgv', 'cgu', 'privacy', 'cookies', 'legal-notice', 'dpa', 'subprocessors', 'ai-notice'], 'les huit documents de l’application');
+  assert.deepEqual([...documents.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1]), ['cgv', 'cgu', 'privacy', 'cookies', 'legal-notice', 'dpa', 'subprocessors', 'ai-notice', 'referral-rules'], 'les neuf documents de l’application');
   assert.ok(/PIED_PAGE\.documentsService[\s\S]*DOCUMENTS_SERVICE\.map[\s\S]*\$\{CRM_API_BASE\}\/legal\/\$\{chemin\}/.test(pied), 'pied de page : documents de l’application, sous leur propre titre');
   assert.ok(/documentsAgence = \[[\s\S]*'\/mentions-legales'[\s\S]*'\/confidentialite'[\s\S]*'\/cgv'[\s\S]*'\/cookies'/.test(pied), 'pied de page : documents de l’agence et du site');
   assert.ok(!/univers/.test(pied.replace(/\/\*[\s\S]*?\*\//g, '')) && !existsSync(join(ROOT, 'components/produit/ProduitFooter.tsx')), 'un seul pied de page, sans variante');
@@ -1120,6 +1121,45 @@ ok(() => {
   const css = readFileSync(join(ROOT, 'app/elevora-crm/produit.css'), 'utf8');
   assert.ok(!/#famille-/.test(css), 'produit.css ne vise aucune famille du catalogue');
 }, 'catalogue : texte sombre sur fond clair');
+
+// 27/12/2026 : règles de prix de Célian (premier mois offert, code, socle jamais seul, factures électroniques d'Essentiel, visio).
+ok(() => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  const lire = (d) => readdirSync(join(ROOT, d)).flatMap((e) => (statSync(join(ROOT, d, e)).isDirectory() ? lire(`${d}/${e}`) : /\.(tsx?|js|html)$/.test(e) ? [`${d}/${e}`] : []));
+  // Aucune formule d'avant dans les textes du site (commentaires retirés).
+  const avant = /essai gratuit|essais? de (\d+|trente) jours|(\d+|trente) jours d[’'](essai)|gratuitement pendant (\$\{DUREE|\d|\{jours)|s[’']essaie \$\{|deuxième mois offert/i;
+  for (const f of ['app', 'components', 'lib'].flatMap(lire)) {
+    const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.equal(code.match(avant)?.[0], undefined, `${f} : ancienne formule`);
+  }
+  const produit = read('lib/produit.ts');
+  assert.ok(produit.includes('Premier mois offert (${DUREE_ESSAI_JOURS} jours), sans carte bancaire'), 'premier mois offert');
+  assert.ok(produit.includes('deux mois offerts au maximum, en paiement mensuel'), 'code : deux au maximum, en mensuel');
+  const copie = read('lib/elevora-crm/copy.ts');
+  assert.equal((copie.match(/button: 'Essayer gratuitement',/g) || []).length, 5, 'bouton « Essayer gratuitement »');
+  assert.ok((copie.match(/CODE_UN_MOIS_DE_PLUS/g) || []).length >= 4, 'le code est dit avec les promotions et l’essai');
+  // Serveur qui porte ces règles (lecture seule).
+  const crm = process.env.ELEVORA_CRM_DIR || join(ROOT, '..', '..', 'CRM Elevora', 'CRM SAAS', 'elevora-crm-prix');
+  const lireCrm = (p) => readFileSync(join(crm, p), 'utf8');
+  const quota = lireCrm('config/e_invoicing.php').match(/'monthly_included'\s*=>\s*\['essentiel'\s*=>\s*(\d+)\]/);
+  assert.equal(GRILLE_V3.facturesElectroniques.essentielParMois, +quota[1], 'factures électroniques comprises en Essentiel');
+  const v3 = JSON.parse(lireCrm('config/module-pricing-v3.json'));
+  const visio = GRILLE_V3.visio;
+  assert.deepEqual([visio.integreeHtCents, visio.heuresIncluses, visio.heureSupHtCents], [v3.visio.monthly_cents, v3.visio.included_hours, v3.visio.extra_hour_monthly_cents], 'visio intégrée');
+  const mods = JSON.parse(lireCrm('config/modules.json'));
+  assert.equal(visio.compteRenduHtCents, v3.module_monthly_cents[mods.IA13.price_size], 'compte rendu Google Meet');
+  assert.deepEqual([mods.IA4.available_to_sell, mods.IA13.available_to_sell], [false, false], 'les deux options de visio ne sont pas en vente : « bientôt disponible »');
+  // Socle jamais seul.
+  assert.equal(minimumALaCarteHtCents(), 1200, '12 € HT au minimum');
+  const phrase = lireCrm('config/labels.php').match(/'modules\.paid_module_choose' => '([^']*)',/)[1];
+  assert.ok(copie.includes(`paidRequired: '${phrase}'`), 'même phrase que le serveur');
+  for (const modules of [['IA5'], ['IA3'], ['IA3', 'IA5']]) assert.throws(() => demoQuote({ selectedOffer: 'composition', modules }), DemoChooseOffer, `socle seul refusé : ${modules}`);
+  const composer = read('components/elevora-crm/EcrmComposer.tsx');
+  assert.ok(composer.includes('if (!key || !payant)') && composer.includes('disabled>{COMPOSER.button}') && composer.includes('quote.message || QUIZ.summaryError'), 'configurateur : bouton désactivé, phrase du serveur');
+  assert.ok(read('lib/elevora-crm/api.ts').includes("throw new CrmApiError('choose_offer', 0, phraseDuRefus(body))"), 'refus 422 : phrase gardée');
+  // Factures électroniques : carte, tableau, FAQ ; toujours « bientôt disponible » tant que la plateforme n'est pas raccordée.
+  assert.equal((copie.match(/GRILLE_V3\.facturesElectroniques\.essentielParMois/g) || []).length, 4, 'carte, tableau, note et FAQ');
+}, 'règles de prix du 27/12');
 
 console.log(`${n} groupes de contrôles sans écart sur ${etiquettes.size}`);
 if (ecarts.length) {

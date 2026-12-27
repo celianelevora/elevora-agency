@@ -34,7 +34,7 @@ const questions = [
     id: "item-produit",
     title: `Qu’est-ce ${QUE_NOM_PRODUIT} ?`,
     content:
-      `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+      `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Le premier mois est offert : ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   },
   {
     id: "item-3",

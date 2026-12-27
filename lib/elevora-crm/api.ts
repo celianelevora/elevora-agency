@@ -6,7 +6,8 @@
  *   développement local. NE JAMAIS l'activer en production (un bandeau le signale).
  * - Le serveur répond 403 à une autre origine que https://elevora-agency.com, 429 au-delà
  *   de dix lectures par minute (reprise après `Retry-After`), 503 si les prix ne sont pas
- *   lisibles, 422 `choose_offer` pour une sélection refusée.
+ *   lisibles, 422 `choose_offer` (ou `paid_module_required`) pour une sélection refusée ;
+ *   sa phrase (`message`) est gardée dans `detail` pour l'afficher.
  * - Chaque réponse est contrôlée avant usage : une forme inattendue = service indisponible.
  * - Un serveur muet (8 s), une réponse énorme (1 Mo) ou une redirection = service indisponible.
  */
@@ -42,9 +43,17 @@ export const CRM_API_DEMO = process.env.NEXT_PUBLIC_CRM_API_DEMO === '1';
 export type ApiErrorKind = 'unavailable' | 'choose_offer' | 'too_many';
 
 export class CrmApiError extends Error {
-  constructor(public kind: ApiErrorKind, public retryAfter = 0) {
+  /** Phrase du serveur pour une sélection refusée (affichée telle quelle, sans balisage possible : React l'échappe). */
+  constructor(public kind: ApiErrorKind, public retryAfter = 0, public detail = '') {
     super(kind);
   }
+}
+
+/** Seules les réponses de refus connues donnent une phrase, bornée. */
+export function phraseDuRefus(body: unknown): string {
+  const b = body as { code?: unknown; message?: unknown } | null;
+  if (b?.code !== 'choose_offer' && b?.code !== 'paid_module_required') return '';
+  return typeof b.message === 'string' ? b.message.slice(0, 300) : '';
 }
 
 const wait = (ms: number, signal?: AbortSignal) =>
@@ -91,6 +100,7 @@ async function getJson(url: string, signal?: AbortSignal, retried = false): Prom
   try {
     res = await fetch(url, { method: 'GET', credentials: 'omit', mode: 'cors', redirect: 'error', headers: { Accept: 'application/json' }, signal: own.signal });
     if (res.ok) body = await readJson(res);
+    else if (res.status === 422) body = await readJson(res).catch(() => null);
   } catch {
     // Abandon demandé par l'appelant : silencieux ; délai dépassé, réseau ou contenu illisible : indisponible.
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -107,7 +117,7 @@ async function getJson(url: string, signal?: AbortSignal, retried = false): Prom
     }
     throw new CrmApiError('too_many', after);
   }
-  if (res.status === 422) throw new CrmApiError('choose_offer');
+  if (res.status === 422) throw new CrmApiError('choose_offer', 0, phraseDuRefus(body));
   if (!res.ok) throw new CrmApiError('unavailable');
   return body;
 }
@@ -130,7 +140,7 @@ export async function requestQuote(params: QuoteParams, signal?: AbortSignal): P
     try {
       return demoQuote(params);
     } catch (e) {
-      if (e instanceof DemoChooseOffer) throw new CrmApiError('choose_offer');
+      if (e instanceof DemoChooseOffer) throw new CrmApiError('choose_offer', 0, e.message);
       throw e;
     }
   }

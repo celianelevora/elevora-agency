@@ -4,17 +4,22 @@
  * Source : livret de textes v2 du 06/12/2026 (`Elevora_H1_Livret-de-textes_v2.md`,
  * sections 1.1 à 1.8, 2.1 et 2.2), recopié au caractère près. Le livret v2 est plus
  * récent que la fiche 10 du 28/11 : c'est lui qui fait foi ici, SAUF l'essai. Décision de
- * Célian du 17/12/2026 : essai de 30 jours SANS carte bancaire, partout (le livret disait « avec
+ * Célian du 17/12/2026 : l’essai dure 30 jours, SANS carte bancaire, partout (le livret disait « avec
  * carte bancaire, sans débit »). Même jour : plus d'abonnement annuel affiché pour le CRM/ERP sur
  * mesure, « Transport et logistique » retiré des métiers, facture électronique « Bientôt disponible ».
  *
  * Les REMPLACEMENTS imposés par les décisions de Célian (prix hors taxes en grand et TTC en petit depuis le 24/12/2026, plus de prix ni de
  * quota d'avant le tarif par volume) viennent de la fiche 10, décisions D1 à D10, et
  * portent le commentaire `// À RELIRE`. Un texte absent du livret reste « À ÉCRIRE ».
- * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage).
+ * Aucun montant n'est écrit ici : les nombres viennent du serveur (`{…}` remplis à l'affichage) ou de la grille v3 (`grille-v3.ts`).
+ *
+ * 27/12/2026, règles de prix de Célian : un seul « premier mois offert » (l'essai, 30 jours, sans carte bancaire), le bouton s'appelle
+ * « Essayer gratuitement » ; un code ajoute un mois au plus ; le socle ne se prend pas seul ; Essentiel : 100 factures électroniques par mois.
  */
 import type { IndividualOfferCode } from './types';
-import { DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI, NOM_PRODUIT, PAGES_PRODUIT } from '../produit';
+import { CODE_UN_MOIS_DE_PLUS, DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI, NOM_PRODUIT, PAGES_PRODUIT, PREMIER_MOIS_OFFERT } from '../produit';
+import { formatEuros } from './format';
+import { GRILLE_V3, minimumALaCarteHtCents } from './grille-v3';
 
 /** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
 export const IN_SERVICE = { bank: false, googleAgenda: false, googleMeet: false } as const;
@@ -36,7 +41,7 @@ export const SEO = {
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
   titleFallback: `${NOM_PRODUIT} : devis, factures et suivi des clients`,
   description:
-    `Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+    'Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Premier mois offert, sans carte bancaire.',
 };
 
 export const HERO = {
@@ -47,8 +52,8 @@ export const HERO = {
   titleEnd: 'vos clients, vos devis et vos factures',
   secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
   subtitle:
-    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Vous l’essayez gratuitement pendant ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
-  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Votre premier mois est offert : ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  button: 'Essayer gratuitement',
   belowButton: 'Sans carte bancaire à l’inscription.',
 };
 
@@ -56,7 +61,7 @@ export const TRUST = {
   title: `Qui est derrière ${NOM_PRODUIT}`,
   text: `Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. ${NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.`,
   guarantees: [
-    `Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire`,
+    PREMIER_MOIS_OFFERT,
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
     'Prix affichés hors taxes, avec le montant TTC à côté, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
@@ -126,9 +131,9 @@ export const OFFERS = {
   belowCards: 'Devis et factures faits à la main : illimités dans les trois offres. Pas de frais de mise en service.',
   promotionsLabel: 'Promotions',
   promotions:
-    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours. Parrainez un confrère et gagnez des mois offerts, au prix hors taxes de votre offre : conditions dans le règlement du parrainage.',
+    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours. Parrainez un confrère et gagnez des mois offerts, au prix hors taxes de votre offre : conditions dans le règlement du parrainage. ' + CODE_UN_MOIS_DE_PLUS,
   // 24/12/2026 : vérifié dans le logiciel (inscription, « Composer mon CRM »).
-  aLaCarte: 'Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte.',
+  aLaCarte: `Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte. Le socle ne se prend pas seul : il faut au moins un module payant, à partir de ${formatEuros(minimumALaCarteHtCents())} HT par mois.`,
   moreBefore: 'Besoin de quelque chose en plus ? ',
   moreLink: 'Demandez un devis personnalisé',
   loading: 'Chargement des tarifs…', // À RELIRE
@@ -166,6 +171,8 @@ export const CARDS: IndependentCardCopy[] = [
       '{volumeLine}',
       'Vue du jour et rappels du matin',
       'Fiches clients remplies à partir du SIREN',
+      // 27/12/2026 : quota d'Essentiel, dit sur la carte avant l'achat. Rien n'est bloqué au-delà.
+      `${GRILLE_V3.facturesElectroniques.essentielParMois} factures électroniques par mois, envoyées et reçues${E_INVOICING_CONNECTED ? '' : ' (bientôt disponible)'}`,
     ],
     volumeLine: 'Devis par IA : {n} documents par mois',
   },
@@ -234,7 +241,7 @@ export const ENTERPRISE = {
     // À RELIRE (D8) : le livret dit « 300 documents IA par mois et par licence, mis en commun ».
     '{docs} documents IA par mois et par licence, mis en commun',
   ],
-  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  button: 'Essayer gratuitement',
   note: 'Une licence correspond à une personne qui a un profil de connexion. Un indépendant n\'a qu\'un profil : dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise s\'applique.',
   custom: {
     title: 'CRM/ERP sur mesure',
@@ -272,6 +279,7 @@ export const TABLE = {
     ['Vue du jour et rappels du matin', 'Oui', 'Oui', 'Oui'],
     ['Devis, factures conformes, avoirs, numérotation continue', 'Oui', 'Oui', 'Oui'],
     ['Relances de paiement progressives', 'Oui', 'Oui', 'Oui'],
+    [`Factures électroniques, envoyées et reçues${E_INVOICING_CONNECTED ? '' : ' (bientôt disponible)'}`, `${GRILLE_V3.facturesElectroniques.essentielParMois} par mois`, 'Oui', 'Oui'],
     ['Droits RGPD intégrés et double authentification', 'Oui', 'Oui', 'Oui'],
     ['Logo, couleurs, nom et modèles de documents à votre image', 'Oui', 'Oui', 'Oui'],
     ['Vue du chiffre d\'affaires', 'Facturé, encaissé, impayé', 'Et devisé, dépenses', 'Et prévisionnel, pilotage'],
@@ -298,6 +306,7 @@ export const TABLE = {
   ] as Cell[][],
   notes: [
     'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',
+    `Factures électroniques en Essentiel : au-delà de ${GRILLE_V3.facturesElectroniques.essentielParMois} dans le mois, rien n’est bloqué ; nous vous conseillons alors Croissance.`,
     // 21/12/2026 (décision de Célian) : seul le devis généré compte dans le volume ; 3 corrections par l'IA au plus ; la main sans limite.
     'Seul le devis généré par l\'IA compte dans le volume mensuel. Avec Croissance et Pilotage, l\'IA vous aide à corriger un devis 3 fois au plus ; vous pouvez toujours le modifier à la main, sans limite.',
     ...(IN_SERVICE.googleMeet ? ['La réunion Meet demande un compte Google Workspace de votre côté.'] : []),
@@ -353,7 +362,7 @@ export const QUIZ = {
   } as Record<string, string>,
   // Livret v2 tel quel : l'inscription reprend désormais l'offre du devis signé (reçu `#devis=`), la phrase est donc juste.
   below: 'Votre essai s\'ouvrira sur cette offre. Vous pourrez en changer à tout moment pendant l\'essai.',
-  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  button: 'Essayer gratuitement',
   // À RELIRE : libellés du récapitulatif du devis du serveur (absents du livret).
   summaryTitle: 'Votre sélection',
   summaryOffer: '{offer}, {volume} documents par mois',
@@ -370,7 +379,7 @@ export const COMPOSER = {
   eyebrow: 'À la carte', // À RELIRE
   // 21/12/2026 (lot 30) : textes écrits à la place des marqueurs « À ÉCRIRE » visibles sur le site, sans aucun montant (les prix viennent du serveur). À RELIRE.
   title: 'Composez votre CRM module par module',
-  intro: 'Vous ne prenez que les modules dont vous avez besoin : un socle, puis chaque module à son prix, avec une remise par tranche à mesure que vous en ajoutez. Le total s\'affiche aussitôt.',
+  intro: `Vous ne prenez que les modules dont vous avez besoin : un socle, puis chaque module à son prix, avec une remise par tranche à mesure que vous en ajoutez. Le socle ne se prend pas seul : au moins un module payant, à partir de ${formatEuros(minimumALaCarteHtCents())} HT par mois. Le total s'affiche aussitôt.`,
   legend: 'Modules', // À RELIRE : nom accessible de la liste de cases à cocher
   perMonth: 'HT par mois', // À RELIRE
   usage: 'Facturé à l\'usage', // À RELIRE
@@ -380,8 +389,10 @@ export const COMPOSER = {
   extraSeats: 'Licences supplémentaires', // À RELIRE
   discount: 'remise {rate}', // À RELIRE
   usageTitle: 'Fonctions d\'IA, à part', // À RELIRE
-  empty: 'Cochez un ou plusieurs modules pour voir le prix.', // À RELIRE
-  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  empty: 'Cochez au moins un module payant pour voir le prix : le socle ne se prend pas seul.', // À RELIRE
+  // 27/12/2026 : même phrase que le serveur (`modules.paid_module_choose`), affichée tant qu'aucun module payant n'est choisi.
+  paidRequired: 'Ajoutez au moins un module payant : le socle et les modules gratuits ne se prennent pas seuls.',
+  button: 'Essayer gratuitement',
 };
 
 export interface FaqEntry {
@@ -407,8 +418,16 @@ export const FAQ: FaqGroup[] = [
       // À RELIRE (D8) : réponse sans les prix d'avant le tarif par volume.
       { q: 'Quel est l\'avantage du paiement annuel ?', a: 'Vous payez 11 mois au lieu de 12, quel que soit le volume choisi. Il en va de même pour l\'offre Entreprise, quel que soit le nombre de licences.' },
       {
+        q: 'Puis-je prendre le socle seul ?',
+        a: `Non. À la carte, le socle, c’est-à-dire la base du logiciel, ne se prend pas seul : il faut au moins un module payant, soit ${formatEuros(minimumALaCarteHtCents())} HT par mois au minimum. Les modules gratuits ou payés à part ne comptent pas.`,
+      },
+      {
+        q: 'La visio est-elle comprise ?',
+        a: `${IN_SERVICE.googleMeet ? 'Le lien Google Meet d’un rendez-vous est compris avec l’agenda, sans supplément.' : 'Le lien Google Meet d’un rendez-vous sera compris avec l’agenda, sans supplément (bientôt disponible).'} Deux options payantes sont bientôt disponibles, pas encore en vente. Le compte rendu d’une réunion Google Meet (résumé et tâches) : ${formatEuros(GRILLE_V3.visio.compteRenduHtCents)} HT par mois, avec un compte Google Workspace qui transcrit les réunions. La visio intégrée au logiciel : ${formatEuros(GRILLE_V3.visio.integreeHtCents)} HT par mois avec ${GRILLE_V3.visio.heuresIncluses} heures, puis ${formatEuros(GRILLE_V3.visio.heureSupHtCents)} HT de l’heure.`,
+      },
+      {
         q: 'Quelles promotions existent ?',
-        a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours à ce moment-là. Vous pouvez aussi parrainer un confrère et gagner des mois offerts, au prix hors taxes de votre offre : le règlement du parrainage détaille les conditions. Un seul code est utilisable à la fois.',
+        a: 'Chaque année, à la date anniversaire de votre abonnement, vous avez 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours à ce moment-là. Vous pouvez aussi parrainer un confrère et gagner des mois offerts, au prix hors taxes de votre offre : le règlement du parrainage détaille les conditions. ' + CODE_UN_MOIS_DE_PLUS + ' Un seul code est utilisable à la fois.',
       },
       // À RELIRE (D8) : réponse sans les quotas d'avant le tarif par volume.
       {
@@ -422,7 +441,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment fonctionne l\'essai ?',
-        a: `Vous créez votre compte avec votre SIRET, sans carte bancaire. Vous utilisez ${NOM_PRODUIT} gratuitement pendant ${DUREE_ESSAI_JOURS} jours. Vous pouvez changer d’offre ou de modules gratuitement pendant l’essai.`,
+        a: `Vous créez votre compte avec votre SIRET, sans carte bancaire. Votre premier mois est offert : ${DUREE_ESSAI_JOURS} jours pour utiliser ${NOM_PRODUIT}. Vous pouvez changer d’offre ou de modules gratuitement pendant ce mois. ${CODE_UN_MOIS_DE_PLUS}`,
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
@@ -442,7 +461,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Puis-je me rétracter ?',
-        a: 'Oui. Vous disposez de 14 jours à partir de votre premier paiement pour vous rétracter, et nous vous remboursons ce paiement. L\'essai gratuit n\'est pas un paiement : pendant l\'essai, vous pouvez simplement résilier, sans frais. Écrivez-nous depuis votre espace compte.',
+        a: 'Oui. Vous disposez de 14 jours à partir de votre premier paiement pour vous rétracter, et nous vous remboursons ce paiement. Le premier mois offert n\'est pas un paiement : pendant ce mois, vous pouvez simplement résilier, sans frais. Écrivez-nous depuis votre espace compte.',
       },
     ],
   },
@@ -483,9 +502,10 @@ export const FAQ: FaqGroup[] = [
         q: 'Et la facture électronique ?',
         // Décision du 17/12/2026 et consigne SUPER PDP du 16/12/2026 : le fonctionnement réel de la plateforme partenaire
         // (activation par l'abonné lui-même chez SUPER PDP, réception proposée et non imposée, données dans l'Union européenne).
-        a: E_INVOICING_CONNECTED
+        a: (E_INVOICING_CONNECTED
           ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare et envoie les vôtres par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne. Vous l'activez une fois, en une dizaine de minutes : le représentant légal de l'entreprise crée son compte chez SUPER PDP et vérifie son identité, puis revient dans ${NOM_PRODUIT}. Si vous avez déjà une plateforme pour recevoir les factures de vos fournisseurs, elle ne change pas ; sinon, vous pouvez les recevoir chez SUPER PDP. Ensuite, l'état de chaque facture s'affiche en clair : envoyée, reçue, refusée avec le motif, encaissée.`
-          : `Bientôt disponible. Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare déjà vos factures avec les mentions obligatoires et un format structuré. L'envoi passera par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne : le représentant légal de l'entreprise l'activera en une dizaine de minutes, et la réception de vos factures fournisseurs chez SUPER PDP vous sera proposée si vous n'avez pas déjà de plateforme. Le module n'est pas vendu tant que ce raccordement n'est pas en service.`,
+          : `Bientôt disponible. Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare déjà vos factures avec les mentions obligatoires et un format structuré. L'envoi passera par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne : le représentant légal de l'entreprise l'activera en une dizaine de minutes, et la réception de vos factures fournisseurs chez SUPER PDP vous sera proposée si vous n'avez pas déjà de plateforme. Le module n'est pas vendu tant que ce raccordement n'est pas en service.`)
+          + ` L’offre Essentiel ${E_INVOICING_CONNECTED ? 'comprend' : 'comprendra'} ${GRILLE_V3.facturesElectroniques.essentielParMois} factures électroniques par mois, envoyées et reçues ; au-delà, rien n’est bloqué et nous vous conseillons Croissance.`,
       },
       {
         q: `${NOM_PRODUIT} remplace-t-il mon comptable ?`,
@@ -512,7 +532,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment résilier ?',
-        a: 'En un clic depuis votre espace compte. La résiliation prend effet à la fin de la période déjà payée : vous gardez l\'accès normal jusqu\'à cette date, sans remboursement de la période commencée, sauf si vous vous rétractez dans les 14 jours suivant votre premier paiement (l\'essai gratuit n\'est pas un paiement).',
+        a: 'En un clic depuis votre espace compte. La résiliation prend effet à la fin de la période déjà payée : vous gardez l\'accès normal jusqu\'à cette date, sans remboursement de la période commencée, sauf si vous vous rétractez dans les 14 jours suivant votre premier paiement (le premier mois offert n\'est pas un paiement).',
       },
       {
         q: 'Que deviennent mes données ?',
@@ -537,7 +557,7 @@ export const FAQ: FaqGroup[] = [
 
 export const FINAL = {
   title: `Prêt à essayer ${NOM_PRODUIT} ?`,
-  button: `Essayer gratuitement pendant ${DUREE_ESSAI_JOURS} jours`,
+  button: 'Essayer gratuitement',
   belowButton: 'Sans carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
 };
 
@@ -548,7 +568,7 @@ export const TARIF_CARD = {
   hookBefore: 'Le CRM en abonnement, dès ',
   hookAfter: ' par mois.',
   hookFallback: 'Le CRM en abonnement.', // À RELIRE : repli si le prix n'a pas pu être lu
-  text: `Devis, factures conformes et relances de paiement. Essai gratuit de ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+  text: 'Devis, factures conformes et relances de paiement. Premier mois offert, sans carte bancaire.',
   button: `Découvrir ${NOM_PRODUIT}`,
 };
 

@@ -17,7 +17,7 @@ import Chiffres from './Chiffres';
 import EcrmNomConseille from './EcrmNomConseille';
 import EcrmTrialLink from './EcrmTrialLink';
 
-export type QuoteState = { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; quote: Quote };
+export type QuoteState = { status: 'idle' | 'loading' } | { status: 'error'; message?: string } | { status: 'ready'; quote: Quote };
 
 interface Props {
   answers: Answer[];
