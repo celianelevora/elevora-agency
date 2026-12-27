@@ -13,10 +13,11 @@ import fs from 'node:fs';
 import { planches as appareils } from './ecrans-appareils.mjs';
 import { planches as suite } from './ecrans-suite.mjs';
 import { planches as application } from './ecrans-application.mjs';
+import { planches as landing } from './ecrans-landing.mjs';
 const ici = path.dirname(fileURLToPath(import.meta.url)), S = path.join(ici, 'sources'), require = createRequire(import.meta.url), sharp = require('sharp');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const img = (n) => `data:image/webp;base64,${fs.readFileSync(path.join(S, n + '.webp')).toString('base64')}`;
-const P = { atelier: img('photo-atelier'), vase: img('photo-vase'), bol: img('photo-bol'), pichet: img('photo-pichet') };
+const P = { atelier: img('photo-atelier'), vase: img('photo-vase'), bol: img('photo-bol'), pichet: img('photo-pichet'), lampe: img('photo-lampe'), lampePres: img('photo-lampe-pres') };
 
 const style = `<style>
 *{box-sizing:border-box;margin:0;padding:0} body{background:#fff!important;overflow:hidden} .pl{position:absolute;left:0;top:0;width:4096px;height:2048px;background:#fff;z-index:2147483647;font-family:var(--font-montserrat),Montserrat,sans-serif;color:#23202c}
@@ -74,7 +75,7 @@ const planches = {
 const nav = await chromium.launch({ channel: 'chrome', headless: true });
 try {
   const page = await nav.newPage({ viewport: { width: 4096, height: 2048 } }); await page.goto(process.argv[2] ?? 'http://localhost:3049/contact', { waitUntil: 'load', timeout: 120000 }); await page.waitForTimeout(5000);
-  for (const [nom, html] of Object.entries({ ...planches, 'ecrans-appareils': appareils(P)['ecrans-appareils'], ...suite(P), ...application(P) }).filter(([n]) => !process.argv[3] || process.argv[3].split(',').includes(n))) {
+  for (const [nom, html] of Object.entries({ ...planches, 'ecrans-appareils': appareils(P)['ecrans-appareils'], ...suite(P), ...application(P), ...landing(P) }).filter(([n]) => !process.argv[3] || process.argv[3].split(',').includes(n))) {
     await page.evaluate((h) => { document.querySelectorAll('nextjs-portal').forEach((x) => x.remove()); document.body.innerHTML = h; scrollTo(0, 0); }, style + `<div class="pl">${html}</div>`); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
     const f = path.join(S, nom + '.webp'); await sharp(await page.screenshot({ clip: { x: 0, y: 0, width: 4096, height: 2048 } })).webp({ quality: 92 }).toFile(f); console.log(nom, Math.round(fs.statSync(f).size / 1024) + ' Ko');
   }

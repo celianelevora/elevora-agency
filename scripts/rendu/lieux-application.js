@@ -58,6 +58,7 @@ const DALLES = (nu) => PIERRES(LAVANDE, nu).replace('return k*IVOIRE;', `float n
 const JOUR = (x = {}) => jour({ s: '-.60,.54,.59', e: '1.98,1.60,1.30', g: '1.02,.97,1.10', d: '.78,.80,1.20', base: '.120', cote: '.95', large: '.014', ...x });
 const NUITS = (x = {}) => nuit({ s: '-.58,.62,.53', e: '.28,.30,.56', g: '.040,.036,.108', d: '.046,.036,.100', ...x });
 const COMMUN = OBJETS + ECRANS + ATELIER + APPAREILS + VILLE;
+Object.assign(window.COMMUNS_SERVICES, { VILLE, PLATRES }); // pour lieux-landing.js
 
 /* ---------- 1. L'application et son quartier ----------
    Le matin. Sur une terrasse, le téléphone et la tablette, de face. À leurs pieds, le quartier de plâtre : la route rose de la tournée,

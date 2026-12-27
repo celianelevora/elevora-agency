@@ -2,13 +2,14 @@
  * Les mots de la page « Landing page », dans l'ordre de lecture. Ce sont ceux de la page d'avant le 26/12/2026 ; seuls changent, par
  * décision du 26/12/2026 : le prix (hors taxes en grand, toutes taxes comprises à côté), le titre de la liste (« Ce que le prix
  * comprend »), « la seule variable », le tiret long de l'appel final et, le
- * 27/12/2026, la question sur le tarif (« tout compris » promettait trop : même tournure que sur la page Site vitrine). Rien d'inventé : ni client, ni chiffre, ni avis.
+ * 27/12/2026, la question sur le tarif (« tout compris » promettait trop : même tournure que sur la page Site vitrine). Ajoutés à la refonte du 27/12/2026 : les
+ * quatre boutons des moments. Rien d'inventé : ni client, ni chiffre, ni avis.
  */
 const CREER = { href: '/contact', texte: 'Créer ma landing page' } as const;
 
 export const OUVERTURE = {
-  /** Première ligne, début de la seconde, mot en italique. */
-  titre: ['Une page.', 'Un objectif.', 'Convertir.'],
+  /** Première ligne, puis le mot en italique. */
+  titre: ['Une page. Un objectif.', 'Convertir.'],
   chapeau: 'Idéale pour une campagne, un lancement, un événement. Chaque élément est pensé pour transformer le visiteur en lead, puis en client.',
   action: CREER,
   lien: { href: '/portfolio', texte: 'Voir notre portfolio' },
@@ -33,16 +34,16 @@ export const ETAGES = {
 
 export const MOMENTS = {
   titre: ['Une page taillée pour chaque moment', 'clé.'],
+  /** « mot » : le bouton de chaque page, celui que montre son téléphone. */
   moments: [
-    { titre: 'Lancement produit', texte: 'Créez l’attente, capturez vos premiers clients.' },
-    { titre: 'Campagne pub', texte: 'Une page dédiée par campagne, pour un ROI mesurable.' },
-    { titre: 'Événement', texte: 'Inscriptions, billetterie, comptes à rebours.' },
-    { titre: 'Capture d’emails', texte: 'Construisez votre liste avant même de vendre.' },
+    { mot: 'Me prévenir', titre: 'Lancement produit', texte: 'Créez l’attente, capturez vos premiers clients.' },
+    { mot: 'J’en profite', titre: 'Campagne pub', texte: 'Une page dédiée par campagne, pour un ROI mesurable.' },
+    { mot: 'Je m’inscris', titre: 'Événement', texte: 'Inscriptions, billetterie, comptes à rebours.' },
+    { mot: 'Je m’abonne', titre: 'Capture d’emails', texte: 'Construisez votre liste avant même de vendre.' },
   ],
 } as const;
 
 export const DELAI = {
-  duree: '2 à 4\u00a0semaines',
   titre: ['Votre landing page en ligne en 2 à 4', 'semaines.'],
   texte: 'Comptez 2 à 4\u00a0semaines, copywriting, design, tracking et mise en ligne compris.',
 } as const;
