@@ -28,16 +28,17 @@ async function quartier(g) {
 }
 for (const nom of noms.split(',')) {
   const g = GESTES[nom], n = g.poses.length, { L, H } = await lire(dossier, `geste-${nom}-0-plein`, 3), vide = g.opaque || g.pas ? null : await lire(dossier, `geste-${nom}-fond`, 3), bord = 2, l = 2 * Math.ceil(L / 2) + 2 * bord, h = 2 * Math.ceil(H / 2) + 2 * bord;
+  const ajuste = (d) => sharp(d, { raw: { width: L, height: H, channels: 4 } }).resize(l - 2 * bord, h - 2 * bord, { fit: 'fill' }).png().toBuffer(); // la pose remplit sa case, d'une taille paire : sinon elle se décale d'un point
   let colonnes = 1; while (colonnes * l < Math.ceil(n / colonnes) * h) colonnes++;
   const cases = []; let ecart = 0, pire = 0, auBord = 0;
   for (let k = 0; k < n; k++) {
     if (g.opaque) { // un morceau de l'image, dont les bords se fondent dans l'image fixe
       const p = await lire(dossier, `geste-${nom}-${k}-plein`, 4), b = 0.04 * L; for (let i = 0; i < L * H; i++) { const x = i % L, y = (i / L) | 0, u = Math.min(1, Math.min(x, L - 1 - x, y, H - 1 - y) / b); p.d[i * 4 + 3] = Math.round(255 * u * u * (3 - 2 * u)); }
-      cases.push({ input: await sharp(p.d, { raw: { width: L, height: H, channels: 4 } }).png().toBuffer(), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord }); continue;
+      cases.push({ input: await ajuste(p.d), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord }); continue;
     }
     const r = await detache({ plein: await lire(dossier, `geste-${nom}-${k}-plein`, 3), vide: vide ?? (await lire(dossier, `geste-${nom}-${k}-fond`, 3)), seul: g.lumiere ? null : await lire(dossier, `geste-${nom}-${k}-seul`), ...(g.lumiere ? { grains: [0.4, 0.4], seuil: 0.02 } : { grains: [3, 7], seuil: 0.01, bas: g.bas ?? 0, traine: g.traine ? 0.012 * (H / g.zone[3]) : 0 }), bordure: 0.02 });
     ecart += r.ecart / n; pire = Math.max(pire, r.pire); auBord = Math.max(auBord, r.auBord);
-    cases.push({ input: await sharp(r.image, { raw: { width: L, height: H, channels: 4 } }).png().toBuffer(), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord });
+    cases.push({ input: await ajuste(r.image), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord });
   }
   const planche = await sharp({ create: { width: colonnes * l, height: Math.ceil(n / colonnes) * h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(cases).png().toBuffer(), ko = [];
   for (const [s, k] of [['', 1], ['-moyen', 0.5]]) ko.push(Math.round((await sharp(planche).resize((colonnes * l) * k).avif({ quality: 42, effort: 5, chromaSubsampling: '4:4:4' }).toFile(path.join(vers, `${nom}${s}.avif`))).size / 1024));

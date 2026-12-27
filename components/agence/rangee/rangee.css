@@ -30,9 +30,10 @@
 @media (prefers-reduced-motion: reduce) { .li-piece:has(> .ra) .vi-texte li > * { transition-duration: 150ms; } }
 
 /* une scène vivante (Vivant.tsx) : un calque calé sur l'image de la pièce, montré quand tout est chargé */
-.ra-vivant { position: absolute; z-index: -1; overflow: clip; pointer-events: none; }
+.ra-vivant { position: absolute; z-index: -1; overflow: clip; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
 .ra-vivant img { position: absolute; max-width: none; visibility: hidden; }
 .ra-vivant .ra-pile { position: absolute; inset: 0; isolation: isolate; }
 .ra-vivant .ra-geste { will-change: transform; }
 .ra-vivant .ra-moyeu { left: 0; top: 0; height: auto; aspect-ratio: 1; will-change: transform; }
+.ra-vivant.ra-anime { opacity: 1; }
 .ra-vivant.ra-anime :is(img, .ra-geste) { visibility: visible; }

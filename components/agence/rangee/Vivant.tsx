@@ -31,7 +31,7 @@ export default function Vivant({ scene }: { scene: 'quartier' | 'tour' }) {
 
     const tourner = async (points: number) => {
       const boite = cadre.querySelector<HTMLElement>('.ra-geste')!, planche = await charger('tour-roues', boite, zoneDe('tour-roues')[2] * points), e = { p: 0 };
-      return () => { jeu = gsap.timeline({ repeat: -1 }).to(e, { p: 1, duration: 7, ease: 'none', onUpdate: () => planche.avancer(e.p) }); };
+      return () => { jeu = gsap.timeline({ repeat: -1, delay: 0.5 }).to(e, { p: 1, duration: 7, ease: 'none', onUpdate: () => planche.avancer(e.p) }); };
     };
     const rouler = async (points: number) => {
       const boite = cadre.querySelector<HTMLElement>('.ra-geste')!, pile = boite.querySelector<HTMLElement>('.ra-pile')!, moyeux = Array.from(boite.querySelectorAll<HTMLImageElement>('.ra-moyeu')), images = Array.from(cadre.querySelectorAll('img'));
