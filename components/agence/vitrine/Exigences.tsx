@@ -1,6 +1,6 @@
 /**
- * SITE VITRINE, le voile glisse : la lyre apparaît, la toile encore accrochée à une volute. Les quatre exigences sont à droite,
- * sur le mur nu : une ligne fine par exigence, jamais une carte.
+ * SITE VITRINE, les quatre exigences, un matin rose : à gauche, un meuble de pierre à quatre cases, une par exigence (le compas, la
+ * loupe, la clé, le chronomètre). À droite, sur le mur nu, une ligne fine par exigence, jamais une carte.
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
@@ -15,8 +15,8 @@ interface Props {
 
 export default function Exigences({ id, titre, texte, piliers }: Props) {
   return (
-    <section className="li-piece vi-piece vi-glisse" aria-labelledby={id}>
-      <Fond src="/agence/lieux/vitrine-glisse.webp" largeur={2752} hauteur={1801} bord="bas" tailles={[1600]} className="vi-image" />
+    <section className="li-piece vi-piece vi-outils" aria-labelledby={id}>
+      <Fond src="/agence/lieux/vitrine-outils.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
       <Revele className="vi-texte">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <p className="li-texte vi-suite" data-revele="monte">{texte}</p>

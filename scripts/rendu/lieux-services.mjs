@@ -6,6 +6,7 @@
  * --apercu : un tiers de la taille et peu de passages, pour juger un cadrage ; jamais une image finale.
  * --zone : une partie de l'image (de 0 à 1) à la finesse finale, pour juger une matière ; demande RENDU_SORTIE.
  * Avant tout calcul : le verrou « CALCUL-EN-COURS.txt » du dossier « Site web Elevora » (un seul calcul à la fois sur ce PC).
+ * RENDU_ANGLE : gl par défaut (d3d11 met plus d'une minute à préparer les grandes scènes et le pilote abandonne : « contexte perdu »).
  * Variables : PLAYWRIGHT_CORE, RENDU_MODULES (un package.json d'où prendre sharp), RENDU_SORTIE, RENDU_PASSAGES, RENDU_LARGEUR.
  */
 import { createRequire } from 'node:module';
@@ -38,7 +39,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 // le bas de l'image s'efface dans l'image même (comme dans lieux.mjs) : [hauteur en %, opacité]
 const fondre = async (image, l, h, arrets) => sharp(image).ensureAlpha().composite([{ blend: 'dest-in', input: await sharp(await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="1000"><linearGradient id="f" x2="0" y2="1">${arrets.map(([p, a]) => `<stop offset="${p}%" stop-color="#fff" stop-opacity="${a}"/>`).join('')}</linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`)).png().toBuffer()).resize(l, h, { fit: 'fill', kernel: 'cubic' }).png().toBuffer() }]).png().toBuffer();
 
-const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] });
+const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=' + (process.env.RENDU_ANGLE || 'gl'), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] });
 try {
   const page = await nav.newPage();
   page.setDefaultTimeout(0);

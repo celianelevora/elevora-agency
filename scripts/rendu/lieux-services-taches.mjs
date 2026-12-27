@@ -21,9 +21,16 @@ const NUIT = { exposition: 1.7, saturation: 1.05, debruit: 0.35 };
 const VITRINE = { image: 'scripts/rendu/sources/ecrans-vitrine.webp', ciel: true };
 const ecran = (nom, { oeil, recul = 5.9, bord = 1.5, large = 8.496, bas = (-0.34 - oeil) / (recul - bord), exposition = 1.3, defines = {}, ...reste }) =>
   piece(nom, { oeil, recul, bord, large, bas, haut: oeil + recul * (bas + (0.5716 * large) / recul), exposition, defines: { EXPO: exposition.toFixed(3), ...defines }, ...reste });
-ecran('vitrine-voile', { lieu: 'voile', voile: 'ecran', oeil: 1.25, pas: 360, pose: VITRINE,
-  branches: [{ o: [3.70, 0.86, 0.62], d: [-0.35, 1, 0.1], l: 0.95, r: 0.013, e: 0.80, tombe: 0.04, n: 1 }, { o: [3.73, 0.86, 0.62], d: [0.30, 1, 0.05], l: 1.05, r: 0.013, e: 0.80, tombe: 0.05, n: 1 }],
+ecran('vitrine-site', { lieu: 'site', voile: 'ecran', oeil: 0.7, large: 9.2, exposition: 1.24, pas: 360, pose: VITRINE,
+  branches: [{ o: [3.92, 1.2, 0.40], d: [-0.35, 1, 0.1], l: 0.95, r: 0.013, e: 0.80, tombe: 0.04, n: 1 }, { o: [3.94, 1.2, 0.40], d: [0.30, 1, 0.05], l: 1.05, r: 0.013, e: 0.80, tombe: 0.05, n: 1 }],
   ombres: [{ o: [-0.9, 3.75, 1.5], d: [1, -0.22, 0.05], l: 2.3, r: 0.02, e: 1.25, tombe: 0.03, n: 1 }] });
+ecran('vitrine-metiers', { lieu: 'metiers', oeil: 0.78, large: 9.4, pas: 360, pose: VITRINE, ...NUIT });
+ecran('vitrine-outils', { lieu: 'outils', oeil: 0.6, large: 9.2, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [-1.02, 2.5, 0.37], d: [-0.3, 1, 0.1], l: 0.5, r: 0.008, e: 0.5, tombe: 0.05, n: 1 }] });
+ecran('vitrine-panneaux', { lieu: 'panneaux', oeil: 0.85, pas: 360, pose: VITRINE, ...NUIT });
+ecran('vitrine-socle', { lieu: 'socle_vitrine', oeil: 0.72, large: 9.7, pas: 360, pose: VITRINE, exposition: 1.24,
+  branches: [[-0.75, 1, 0.1, 0.95], [-0.25, 1, 0.3, 1.0], [0.3, 1, -0.1, 1.05], [0.8, 1, 0.2, 0.9], [0.05, 1, -0.4, 0.95], [-1.1, 0.7, -0.1, 0.7], [1.1, 0.7, 0, 0.7]].map(([x, y, z, l]) => ({ o: [2.25 + x * 0.05, 1.66, 0.85], d: [x, y, z], l: l * 0.8, r: 0.018, e: 0.9, tombe: 0.06, n: 2 })) });
+ecran('vitrine-devis', { lieu: 'devis', oeil: 0.74, large: 9.4, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [3.22, 1.30, 0.68], d: [0.35, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }, { o: [3.21, 1.32, 0.68], d: [-0.4, 1, 0.1], l: 0.55, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
+ecran('vitrine-chantier', { lieu: 'chantier_vitrine', oeil: 0.6, large: 9.9, pas: 360, pose: VITRINE, exposition: 1.24, branches: [{ o: [3.42, 0.86, 0.6], d: [0.2, 1, 0.1], l: 0.6, r: 0.009, e: 0.6, tombe: 0.05, n: 1 }] });
 piece('vitrine-reserve', { lieu: 'reserve', voile: 'reserve', oeil: 1.5, haut: 5, ...NUIT });
 piece('vitrine-glisse', { lieu: 'glisse', voile: 'glisse', oeil: 1.4, haut: 4.5, bord: 1.9, recul: 6.5 });
 piece('vitrine-lumieres', { lieu: 'lumieres', oeil: 2.35, haut: 5.85, bord: 1.2, ...NUIT });
