@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import StructuredData from '@/components/StructuredData';
+import Reponses from '@/components/agence/equipe/Reponses';
 import Fond from '@/components/agence/lieux/Fond';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
@@ -127,7 +128,7 @@ export default function AgencePage() {
 
       {/* 1. L'atelier */}
       <section className="li-piece li-accueil eq-piece eq-ouverture">
-        <Fond {...image('atelier', 1559)} vite />
+        <Fond {...image('atelier', 1468)} vite />
         <Revele>
           <h1 data-revele="lignes">
             <Mots texte="Trois personnes. Une " />
@@ -192,7 +193,7 @@ export default function AgencePage() {
 
       {/* 4. Trois temps */}
       <section className="li-piece eq-piece eq-temps">
-        <Fond {...image('temps', 1345)} />
+        <Fond {...image('temps', 1560)} />
         <Revele>
           <div className="eq-tete">
             <h2 data-revele="lignes">
@@ -215,7 +216,7 @@ export default function AgencePage() {
 
       {/* 5. Le cloître */}
       <section className="li-piece eq-piece eq-reponses">
-        <Fond {...image('cloitre', 1538)} />
+        <Fond {...image('cloitre', 1518)} />
         <Revele>
           <h2 data-revele="lignes">
             <Mots texte="On a une réponse " />
@@ -223,20 +224,14 @@ export default function AgencePage() {
           </h2>
         </Revele>
         <p className="li-texte">Chaque client arrive avec ses questions. Référencement, sécurité, vitesse, design, données : voici ce qu&apos;on intègre dans tous nos projets, quel que soit votre métier.</p>
-        <Revele className="eq-six">
-          {CONCERNS.map((c) => (
-            <div key={c.title} data-revele="monte">
-              <h3>{c.title}</h3>
-              <p className="li-texte">{c.desc}</p>
-              <p className="eq-dedans">{c.dedans}</p>
-            </div>
-          ))}
+        <Revele>
+          <Reponses liste={CONCERNS} />
         </Revele>
       </section>
 
-      {/* 6. La rotonde */}
+      {/* 6. Le portique : trois travées, une valeur par travée */}
       <section className="li-piece eq-piece li-sombre eq-valeurs">
-        <Fond {...image('plomb', 1514)} />
+        <Fond {...image('portique', 1858)} />
         <Revele>
           <h2 data-revele="lignes">
             <Mots texte="Trois valeurs " />
@@ -258,7 +253,7 @@ export default function AgencePage() {
 
       {/* 7. L'orangerie */}
       <section className="li-piece eq-piece eq-hebergement">
-        <Fond {...image('orangerie', 1689)} />
+        <Fond {...image('orangerie', 1678)} />
         <Revele>
           <h2 data-revele="lignes">
             <Mots texte="Vos sites tournent sur des datacenters " />
