@@ -4,6 +4,7 @@
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from './Titre';
 
 interface Props {
@@ -19,6 +20,7 @@ export default function Questions({ id, titre, questions, image, classe }: Props
   return (
     <section className={`li-piece vi-piece vi-questions ${classe}`} aria-labelledby={id}>
       <Fond src={`/agence/lieux/${image}.webp`} largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+      <Vivant scene={image} />
       <Revele className="vi-texte" debut="top 98%">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <ul>

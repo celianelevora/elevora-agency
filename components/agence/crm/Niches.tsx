@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 
 interface Props {
   id: string;
@@ -21,6 +22,7 @@ export default function Niches({ id, titre, modules, gros, children }: Props) {
   return (
     <section className="li-piece cr-niches" aria-labelledby={id}>
       <Fond src="/agence/lieux/crm-modules.webp" largeur={2752} hauteur={1555} tailles={[1600]} className="cr-niches__mur" />
+      <Vivant scene="crm-modules" />
       {/* les textes sont au bas de l'écran quand la salle arrive : ils entrent dès qu'ils sont visibles */}
       <Revele className="cr-niches__haut" debut="top 98%">
         <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre[0]} /> <span className="li-accent"><Mots texte={titre[1]} /></span></h2>

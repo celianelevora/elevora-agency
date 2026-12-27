@@ -5,6 +5,7 @@
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from '@/components/agence/vitrine/Titre';
 
 interface Props {
@@ -17,6 +18,7 @@ export default function Immeuble({ profils, controle }: Props) {
     <>
       <section className="li-piece li-sombre vi-piece bo-etage" aria-labelledby={profils.id}>
         <Fond src="/agence/lieux/boutique-etage.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+        <Vivant scene="boutique-etage" />
         <Revele className="vi-texte" debut="top 98%">
           <Titre id={profils.id} mots={profils.titre} className="vi-moyen" />
           <p className="li-texte vi-suite" data-revele="monte">{profils.texte}</p>
@@ -29,6 +31,7 @@ export default function Immeuble({ profils, controle }: Props) {
       </section>
       <section className="li-piece li-sombre vi-piece bo-rue" aria-labelledby={controle.id}>
         <Fond src="/agence/lieux/boutique-rue.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+        <Vivant scene="boutique-rue" />
         <Revele className="vi-texte" debut="top 98%">
           <Titre id={controle.id} mots={controle.titre} className="vi-moyen" />
           <dl className="bo-trois">

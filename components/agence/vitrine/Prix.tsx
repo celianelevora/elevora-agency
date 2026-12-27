@@ -5,6 +5,7 @@
 import BoutonRose from '@/components/agence/BoutonRose';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from './Titre';
 
 const TVA = 1.2;
@@ -28,6 +29,7 @@ export default function Prix({ id, titre, ht, delai, action, paiement, note, com
   return (
     <section className={`li-piece vi-piece vi-prix ${classe}`} aria-labelledby={id}>
       <Fond src={`/agence/lieux/${image}.webp`} largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+      <Vivant scene={image} />
       <Revele className="vi-texte">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <p className="cr-prix__ht vi-ht" data-revele="monte"><span>À partir de</span> {nombre(ht)}&nbsp;€&nbsp;HT <small>{nombre(ht * TVA)}&nbsp;€&nbsp;TTC</small></p>
