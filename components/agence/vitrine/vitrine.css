@@ -107,10 +107,13 @@
   /* un écran plus haut que l'image : le mur continue au-dessus, sans bord visible */
   .vi .vi-image { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); }
   .vi-site .vi-texte { width: 50vw; }
-  .vi-metiers { --vi-objets: 19.6vw; }
+  /* leur titre est en haut de la piÃ¨ce : le dÃ©cor descend un peu (une marche de moins), le titre respire sous le menu */
+  .li.vi :is(.vi-metiers, .vi-etapes, .vi-fin) { padding-top: calc(var(--li-entete) + 2.6svh + 1.5vw); }
+  .vi :is(.vi-metiers, .vi-etapes) .vi-image { margin-bottom: -1.9vw; }
+  .vi-metiers { --vi-objets: 17.8vw; }
   .vi-metiers .vi-colonnes, .vi-fin .vi-colonnes { grid-template-columns: repeat(3, 25.2vw); gap: 3.98vw; }
   .vi-metiers .vi-chapeau { max-width: none; margin-top: clamp(6px, 1.2svh, 16px); }
-  .vi-etapes { --vi-objets: 21.6vw; }
+  .vi-etapes { --vi-objets: 19.7vw; }
   .vi-etapes .vi-colonnes { grid-template-columns: repeat(4, 19.2vw); gap: 2.7vw; }
   .vi-outils { --vi-objets: 5vw; }
   .li.vi .vi-outils { padding-left: 50vw; padding-right: 5vw; }
@@ -120,9 +123,9 @@
   .vi-prix .vi-texte { width: 56vw; }
   .vi-details { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); gap: 2.2vw; }
   .vi-details ul { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1.8vw; }
-  .vi-fin { --vi-objets: 6.6vw; }
+  .li.vi .vi-fin { --vi-objets: 5vw; padding-top: calc(var(--li-entete) + 2.6svh + 1.1vw); }
   .vi-fin .vi-colonnes { margin-top: clamp(14px, 2svh, 28px); }
   .vi-fin .vi-colonnes h3 { padding-top: clamp(10px, 1.5svh, 20px); border-top: 1px solid var(--li-trait); }
-  .vi-fin .vi-appel { width: 50vw; margin-top: clamp(22px, 3.8svh, 60px); }
+  .vi-fin .vi-appel { width: 50vw; margin-top: clamp(12px, 3.8svh - 12px, 60px); }
   .li .vi-appel .vi-moyen { font-size: clamp(32px, min(2.65vw, 6svh), 70px); }
 }
