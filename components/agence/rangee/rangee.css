@@ -1,0 +1,24 @@
+/* ============================================================
+   UNE RANGÉE DE BLOCS QUI S'AGRANDISSENT (27/12/2026). Préfixe ra-. Le cadre .ra porte aussi la classe vi-image : il se place et se
+   mesure comme l'image qu'il remplace (vitrine.css et la feuille de chaque page). Dedans, la scène est accrochée au bas, à la largeur
+   du cadre ; seul le mur est recadré et fondu, jamais un bloc qui grandit.
+   ============================================================ */
+.li .ra.vi-image { position: absolute; z-index: -1; left: 50%; bottom: 0; width: var(--li-image); aspect-ratio: 2752 / 1573; translate: -50% 0; pointer-events: none; -webkit-mask: none; mask: none; }
+.ra-mur { position: absolute; inset: 0; overflow: clip; }
+.ra-mur img { position: absolute; left: 0; bottom: 0; width: 100%; max-width: none; height: auto; }
+.ra-scene { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 2752 / 1573; }
+.ra-bloc { position: absolute; }
+.ra-bloc img { display: block; width: 100%; max-width: none; height: auto; }
+.ra-voir { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; pointer-events: auto; cursor: default; -webkit-tap-highlight-color: transparent; }
+.ra-voir:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+/* le texte du bloc choisi garde toute sa clarté, les autres s'effacent un peu : 5 pour 1 au moins sur le mur de nuit */
+.ra-ouverte .vi-texte li:not(.ra-choisie) > * { opacity: 0.66; }
+.li-piece:has(> .ra) .vi-texte li > * { transition: opacity 350ms ease; }
+
+@media (max-width: 1179px) {
+  .li .ra.vi-image { position: relative; left: auto; bottom: auto; width: var(--vi-loupe); height: calc(var(--vi-loupe) * var(--vi-h)); aspect-ratio: auto; translate: none; }
+  .ra-mur { -webkit-mask: linear-gradient(transparent, #000 14%); mask: linear-gradient(transparent, #000 14%); }
+}
+@media (max-width: 699px) { .li .ra.vi-image { display: none; } }
+@media (min-width: 1180px) { .ra-mur { -webkit-mask: linear-gradient(transparent, #000 5vw); mask: linear-gradient(transparent, #000 5vw); } }
+@media (prefers-reduced-motion: reduce) { .li-piece:has(> .ra) .vi-texte li > * { transition-duration: 150ms; } }

@@ -1,4 +1,5 @@
 /* Les images des quatre pages de services : où est l'oeil, le cadre, la taille. Lu par lieux-services.mjs. */
+import fs from 'node:fs';
 export const TACHES = {};
 const n = (x) => x.toFixed(4); // un nombre à virgule, tel que la puce graphique le veut
 
@@ -112,3 +113,15 @@ ecran('landing-calendrier', { lieu: 'calendrier', oeil: 0.9, bord: 1.6, large: 9
 ecran('landing-versions', { lieu: 'versions', oeil: 0.85, large: 9.2, pas: 420, pose: PAGES_MOMENTS, ...NUIT });
 ecran('landing-entonnoir', { lieu: 'entonnoir', oeil: 0.9, bord: 1.6, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
 ecran('landing-geste', { lieu: 'geste', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: PAGES, exposition: 1.32 });
+
+/* Les rangées de blocs qui s'agrandissent au survol (27/12/2026) : la console vide (« -nu »), puis chaque bloc seul, dans sa zone, à la finesse
+   de sa taille agrandie : « -plein » (le bloc et ses ombres), « -vide » (la même zone sans lui), « -seul » (lui sur fond transparent).
+   pieces-mobiles.mjs en tire une image par bloc, l'objet et son ombre sur fond transparent, et leur place : components/agence/rangee/. */
+const ZONES = JSON.parse(fs.readFileSync(new URL('./zones-rangees.json', import.meta.url), 'utf8')), FIN = 5400; // la largeur qu'aurait l'image entière, en pixels
+export const RANGS = { 'application-maisons': 3, 'application-chantiers': 4, 'vitrine-metiers': 3, 'vitrine-panneaux': 4, 'landing-moments': 4, 'boutique-fonctions': 3 };
+for (const [nom, combien] of Object.entries(RANGS)) {
+  const t = TACHES[nom], avec = (d) => ({ ...t, vers: undefined, defines: { ...t.defines, ...d } });
+  TACHES[`${nom}-nu`] = { ...avec({ BLOC: '-1' }), vers: `public/agence/lieux/${nom}-nu.webp` };
+  for (let i = 0; i < combien; i++) { const z = ZONES[nom]?.[i], zone = z && { zone: z, pixels: Math.round(z[2] * FIN) };
+    TACHES[`${nom}-${i + 1}-plein`] = { ...avec({ BLOC: String(i) }), ...zone }; TACHES[`${nom}-${i + 1}-vide`] = { ...avec({ BLOC: '-1' }), ...zone }; TACHES[`${nom}-${i + 1}-seul`] = { ...avec({ BLOC: String(i), SEUL: 'seule>0' }), ...zone }; }
+}

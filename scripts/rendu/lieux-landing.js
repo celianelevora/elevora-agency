@@ -113,9 +113,9 @@ float rang(float x){ return clamp(floor((x-X0)/PAS+.5),0.,3.); }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ if(rnd()<.4){ force=ECLAT*2.5*(p.z<.03?.30:1.); return SOLEIL; }
   float i=rang(p.x), f=smoothstep(PAS*.54,PAS*.30,abs(p.x-X0-i*PAS)); vec3 l=vec3(X0+i*PAS-.30,HC+1.75,1.25)+(vec3(rnd(),rnd(),rnd())-.5)*.08-p; float d=length(l); portee=d; force=vec3(1.,.76,.54)*f*1.60*2.9*FORCE/(d*d+.25)*(p.z<.03?.40*smoothstep(HC+1.50,HC+.9,p.y):1.); return l/d; }
 void ballon(inout vec2 r, vec3 q, float k){ float d=galet(q*vec3(1.,1.-.10*step(q.y,0.)*min(-q.y*6.,1.),1.),vec3(.125,.150,.125)); d=min(d,max(length(q.xz)-.014+.12*(q.y+.150),abs(q.y+.163)-.014)); if(d*.85<r.x){ if(k<0.) r=vec2(d*.85,37.); else { r=vec2(d*.85,30.); gT=k; } } }
-vec2 scene(vec3 p){ ${FOND}
+vec2 scene(vec3 p){ seule=0; ${FOND}
   { float t=pav(p,vec3(0.,HC-.030,.32),vec3(6.,.030,.50),.010); t=min(t,pav(p,vec3(0.,.040,.32),vec3(6.,.045,.46),.008)); r=mini(r,vec2(t,6.)); }
-  float i=rang(p.x); vec3 q=p-vec3(X0+i*PAS,HC,.26); float g=boite(q-vec3(0.,.56,.0),vec3(.84,.60,.42)); if(g>.12) return mini(r,vec2(g-.05,6.));
+  float sol=r.x; if(BLOC<0) return r; float i=BLOC<9?float(BLOC):rang(p.x); vec3 q=p-vec3(X0+i*PAS,HC,.26); float g=boite(q-vec3(0.,.56,.0),vec3(.84,.60,.42)); if(g>.12) return mini(r,vec2(g-.05,6.));
   { vec3 v=q-vec3(-.385,0.,.14); support(r,v,.455); telephone(r,v-vec3(0.,.012,0.),.455,vec2(600.*i,0.),vec2(585.,1266.)); }
   vec3 v=q-vec3(.32,0.,.115); // à distance du mur et de sa plinthe
   if(i<.5){ r=mini(r,vec2(min(cyl(v-vec3(0.,.040,0.),.330,.040,.010),cyl(v-vec3(0.,.120,0.),.270,.042,.010)),6.)); aube(r,v-vec3(0.,.162,-.02),.62); } // le lancement
@@ -129,7 +129,7 @@ vec2 scene(vec3 p){ ${FOND}
     vec3 w=v-vec3(.0,.535,-.04); r=mini(r,vec2(cyl(v-vec3(0.,.030,-.04),.230,.030,.010),6.)); r=mini(r,vec2(max(length(v.xz+vec2(0.,.04))-.028,abs(v.y-.22)-.22),10.)); vec2 e=vec2(abs(w.x)-.180,max(abs(w.x)-.180,-w.y-.130)); float s=w.y>0.?length(w.xy*vec2(1.,1.))-.180:max(abs(w.x)-.180,-w.y-.130); float c=max(s,abs(w.z)-.150)-.006; platre(r,c,11.); platre(r,max(abs(s+.012)-.010,abs(w.z-.158)-.012)-.002,10.); platre(r,pav(w,vec3(0.,.010,.160),vec3(.105,.010,.006),.003),7.);
     r=mini(r,vec2(tige(w,vec3(.198,.0,.05),vec3(.198,.215,.05),.008),10.)); if(pav(w,vec3(.198,.185,.092),vec3(.006,.034,.050),.002)<r.x) r=vec2(pav(w,vec3(.198,.185,.092),vec3(.006,.034,.050),.002),37.);
     vec3 u=v-vec3(.235,.098,.20); float n=pav(u,vec3(0.),vec3(.150,.098,.010),.006); platre(r,n,7.); float f=max(abs(u.y-(.092-.80*(.150-abs(u.x)))-.0)*.78-.0035,abs(u.z-.011)-.003); platre(r,max(f,max(abs(u.x)-.146,-u.y-.03)),10.); float o=max(length(u.xy-vec2(0.,-.022))-.027,abs(u.z-.013)-.006)-.002; if(o<r.x) r=vec2(o,37.); }
-  return r; }
+  if(r.x<sol) seule=max(seule,1); return r; }
 ` + MATIERES + PIERRES();
 
 /* ---------- 5. Deux semaines, quatre au plus ----------

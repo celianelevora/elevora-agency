@@ -23,10 +23,11 @@ if (!noms.length) {
   for (const [k, t] of Object.entries(TACHES)) console.log(k.padEnd(26), `${t.largeur} x ${t.hauteur}`.padEnd(14), 'scène', t.lieu);
   process.exit(process.argv[2] === '--liste' ? 0 : 1);
 }
-const apercu = process.argv.includes('--apercu'), sortie = process.env.RENDU_SORTIE, zone = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
-if (zone && !sortie) throw new Error('--zone demande RENDU_SORTIE : un morceau ne doit jamais remplacer une image du site');
+const apercu = process.argv.includes('--apercu'), sortie = process.env.RENDU_SORTIE, zoneDemandee = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);
+if ((zoneDemandee || noms.some((x) => TACHES[x].zone)) && !sortie) throw new Error('--zone demande RENDU_SORTIE : un morceau ne doit jamais remplacer une image du site');
+const ancreTemps = 'uint graine;', ancreRegard = 'float t=marche(o,d,fin,m);'; // uGeste : la pose d'un objet qui bouge (0 : au repos) ; regard : vrai pour le premier rayon, celui de l'oeil
 const ancre = 'const LIEUX = {};', ancreVoile = "gl.uniform1i(u('uPose'), 2);", ancreFiltre = 'max(dot(g.xyz,g.xyz),.01)', ancreFeu = 'if(vu) col+=flux*FLAMME; stop=true; alb=vec3(.9);', moteur = fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8');
-for (const a of [ancre, ancreVoile, ancreFiltre, ancreFeu]) if (moteur.split(a).length !== 2) throw new Error('lieux.js a changé : « ' + a + ' » est introuvable');
+for (const a of [ancreTemps, ancreRegard, ancre, ancreVoile, ancreFiltre, ancreFeu]) if (moteur.split(a).length !== 2) throw new Error('lieux.js a changé : « ' + a + ' » est introuvable');
 // le débruitage : un point à cheval sur deux plis (pente moyenne courte) prenait la clarté de n'importe quel voisin, d'où des points clairs au bord de l'étoffe
 const filtre = 'max(max(dot(g.xyz,g.xyz),dot(h.xyz,h.xyz)),.01)';
 // un écran allumé (FLAMME lu dans une image) : le débruitage connaît son dessin, sinon il brouille le texte ; ECLAIRE : il éclaire aussi la pièce
@@ -47,9 +48,9 @@ try {
   page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
   for (const f of ['lieux-services.js', 'appareils.js', 'lieux-vitrine.js', 'lieux-boutique.js', 'lieux-application.js', 'lieux-landing.js']) if (fs.existsSync(path.join(ici, f))) await page.addScriptTag({ path: path.join(ici, f) });
-  await page.addScriptTag({ content: poserVerre(moteur).replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreVoile, () => poserVoile + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
+  await page.addScriptTag({ content: poserVerre(moteur).replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreTemps, () => 'uniform vec4 uGeste; bool regard=false; ' + ancreTemps).replace(ancreRegard, () => 'regard=e==0; ' + ancreRegard).replace(ancreVoile, () => poserVoile + "gl.uniform4f(u('uGeste'), ...(t.geste ?? [0, 0, 0, 0])); " + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
   for (const nom of noms) {
-    const { vers, qualite = 93, largeurs, fondu, voile: v, ...t } = structuredClone(TACHES[nom]);
+    const { vers, qualite = 93, largeurs, fondu, voile: v, zone: zoneTache, pixels, ...t } = structuredClone(TACHES[nom]), zone = zoneDemandee ?? zoneTache;
     if (v) { // rangé en entiers de 16 bits pour le voyage : de 0 à 2 m
       const g = voile(v), T = g.tailles, vec = (x) => `vec3(${x.map((y) => y.toFixed(6)).join(',')})`, d = Uint16Array.from(g.donnees, (x) => Math.min(65535, Math.round(x * 32767.5))); Object.assign(t.defines, { VA: vec(g.boite[0]), VB: vec(g.boite[1]), VT: vec(T) });
       await page.evaluate(({ T, s }) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), e = new Uint16Array(b.buffer); window.VOILE = { tailles: T, donnees: Float32Array.from(e, (x) => x / 32767.5) }; }, { T, s: Buffer.from(d.buffer).toString('base64') });
@@ -57,7 +58,8 @@ try {
     if (t.pose) t.pose.image = 'data:image/webp;base64,' + fs.readFileSync(path.join(racine, t.pose.image)).toString('base64');
     if (zone) { const [x, y, l, h] = zone, c = t.camera, [dx, dy] = c.decalage; Object.assign(t, { largeur: Math.round(t.largeur * l), hauteur: Math.round(t.hauteur * h) }); t.camera = { ...c, demi: [c.demi[0] * l, c.demi[1] * h], decalage: [dx + (2 * x + l - 1) * c.demi[0], dy + (1 - 2 * y - h) * c.demi[1]] }; }
     if (apercu) Object.assign(t, { largeur: Math.round(t.largeur / 3), hauteur: Math.round(t.hauteur / 3), echantillons: 40 });
-    if (process.env.RENDU_LARGEUR) { const k = +process.env.RENDU_LARGEUR / t.largeur; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
+    if (process.env.RENDU_LARGEUR || pixels) { const k = +(process.env.RENDU_LARGEUR || pixels) / t.largeur; // pixels : la largeur d'un morceau (zone), à sa finesse finale
+      t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
     if (process.env.RENDU_PASSAGES) t.echantillons = +process.env.RENDU_PASSAGES;
     try {
       const { png, infos } = await page.evaluate((x) => window.rendreLieu(x), t), brute = Buffer.from(png.split(',')[1], 'base64');
