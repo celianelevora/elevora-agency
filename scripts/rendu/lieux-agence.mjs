@@ -1,5 +1,5 @@
 /*
- * Calcule les lieux d'Agence, de Contact et de Démarrer un projet (scènes : lieux-agence.js ; moteur : lieux.js, inchangé).
+ * Calcule les lieux d'Agence, de Méthode, de Contact et de Démarrer un projet (scènes : lieux-agence.js ; moteur : lieux.js, inchangé).
  *   node scripts/rendu/lieux-agence.mjs <tache>[,<tache>] [--epreuve]
  * --epreuve : 1376 px de large et peu de passages, pour juger une composition. Jamais une image finale.
  * Variables : RENDU_MODULES (un package.json d'où prendre sharp), PLAYWRIGHT_CORE, RENDU_SORTIE, RENDU_LARGEUR, RENDU_PASSAGES.
@@ -34,10 +34,20 @@ T['agence-orangerie'] = face('orangerie', { nom: 'agence-orangerie', oeil: [0, 1
 const AMPHORE = [[-0.35, 1, 0.15, 1.05], [0.30, 1, 0.05, 0.95], [-0.75, 0.75, 0.10, 0.85], [0.05, 1, -0.15, 1.15], [0.70, 0.70, 0.12, 0.75]];
 /* l'ombre d'un olivier qu'on ne voit pas, dans la tache de soleil */
 const ombre = (x) => [{ o: [x, 5.0, 3.6], d: [0.95, -0.28, 0.05], l: 2.3, e: 1.1, r: 0.018, tombe: 0.03 }, { o: [x + 0.1, 4.1, 3.5], d: [0.95, -0.10, 0.05], l: 1.6, e: 1.0, r: 0.016, tombe: 0.03 }];
-T['loggia-contact'] = face('loggia', { nom: 'loggia-contact', oeil: [0, 1.55, 6.6], demi: 0.70, haut: 0.36, bas: -0.34, exposition: 1.5, saturation: 1.12, defines: { TACHE_X: '3.55', FEUILLE: '.95' }, ombres: ombre(-1.9),
+T['loggia-contact'] = face('loggia', { nom: 'loggia-contact', oeil: [0, 1.55, 6.6], demi: 0.70, haut: 0.36, bas: -0.34, exposition: 1.4, saturation: 1.16, finesse: 1.5, echantillons: 56, defines: { TACHE_X: '4.02', FEUILLE: '.95' }, ombres: ombre(-1.9),
   branches: AMPHORE.map(([a, b, c, l]) => ({ o: [3.30, 1.02, 1.0], d: [a, b, c], l, e: 0.74, r: 0.014, tombe: 0.024 })) });
-T['loggia-projet'] = face('loggia', { nom: 'loggia-projet', oeil: [0, 1.55, 6.6], demi: 0.70, haut: 0.36, bas: -0.34, exposition: 1.5, saturation: 1.12, defines: { SENS: '-1.', PIERRE: '1', TACHE_X: '-3.40', FEUILLE: '.95' }, ombres: ombre(-8.9),
+T['loggia-projet'] = face('loggia', { nom: 'loggia-projet', oeil: [0, 1.55, 6.6], demi: 0.70, haut: 0.36, bas: -0.34, exposition: 1.4, saturation: 1.16, finesse: 1.5, echantillons: 56, defines: { SENS: '-1.', PIERRE: '1', TACHE_X: '-4.02', FEUILLE: '.95' }, ombres: ombre(-8.9),
   branches: [{ o: [4.95, 2.2, 1.6], d: [-0.85, 0.35, 0.05], l: 1.7, e: 0.9, r: 0.018, tombe: 0.03 }, { o: [5.0, 1.7, 1.5], d: [-0.8, 0.5, 0.05], l: 1.4, e: 0.86, r: 0.016, tombe: 0.03 }] });
+
+/* Méthode (27/12/2026) : une image fait une fois et demie sa hauteur, pour couvrir un écran entier à toutes les tailles (.li-fond) */
+const chemin = (nom, { oeil = [0, 1.5, 8], demi = 0.72, bas = -0.25, x = 0, ...reste }) => face('methode-' + nom, { nom: 'methode-' + nom, oeil, demi, dx: x, haut: bas + (2 * demi) / 1.5, bas, echantillons: 56, pas: 280, finesse: 1.5, ...reste }); // finesse : calculée une fois et demie plus grande, puis réduite, pour des bords sans crans
+T['methode-chemin'] = chemin('chemin', { oeil: [3.78, 1.5, 8], demi: 0.675, x: -0.425, exposition: 1.25, saturation: 1.08 });
+T['methode-table'] = chemin('table', { oeil: [0, 1.45, 6.2], demi: 0.62, bas: -0.27, exposition: 1.25, saturation: 1.1 });
+T['methode-montee'] = chemin('montee', { exposition: 1.42, saturation: 1.12 });
+T['methode-rive'] = chemin('rive', { oeil: [0, 1.0, 9], demi: 0.84, bas: -0.18, exposition: 1.65, saturation: 1.05, debruit: 0.45, echantillons: 80 });
+T['methode-chantier'] = chemin('chantier', { exposition: 1.2, saturation: 1.1 });
+T['methode-amphore'] = chemin('amphore', { oeil: [0, 1.6, 7], demi: 0.84, bas: -0.29, exposition: 1.3, saturation: 1.08 });
+T['methode-porte'] = chemin('porte', { oeil: [0, 1.55, 8], demi: 0.80, bas: -0.24, exposition: 1.5, saturation: 1.05, debruit: 0.45, echantillons: 80 });
 
 const noms = (process.argv[2] ?? '').split(',').filter((n) => T[n]);
 if (!noms.length) { console.log('tâches : ' + Object.keys(T).join(', ')); process.exit(1); }
@@ -51,13 +61,13 @@ try {
   await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = window.LIEUX_SUITE;') });
   for (const n of noms) {
     const { vers, largeurs, qualite = 93, nom, ...t } = structuredClone(T[n]);
-    const large = +(process.env.RENDU_LARGEUR || (epreuve ? 1376 : 0)); if (large) { const k = large / t.largeur; t.largeur = large; t.hauteur = Math.round(t.hauteur * k); }
+    const large = +(process.env.RENDU_LARGEUR || (epreuve ? 1376 : 0)); const fin = t.largeur; if (large || t.finesse) { const k = large ? large / t.largeur : t.finesse; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
     if (epreuve) t.echantillons = 36; if (process.env.RENDU_PASSAGES) t.echantillons = +process.env.RENDU_PASSAGES;
     try {
       const { png, infos } = await page.evaluate((x) => window.rendreLieu(x), t), brute = Buffer.from(png.split(',')[1], 'base64');
       const fichier = epreuve || process.env.RENDU_SORTIE ? path.join(process.env.RENDU_SORTIE ?? ici, n + '.png') : path.join(racine, vers);
       fs.mkdirSync(path.dirname(fichier), { recursive: true });
-      await (fichier.endsWith('.png') ? sharp(brute).png() : sharp(brute).webp({ quality: qualite, effort: 5 })).toFile(fichier);
+      await (fichier.endsWith('.png') ? sharp(brute).png() : sharp(brute).resize(fin).webp({ quality: qualite, effort: 5 })).toFile(fichier);
       if (fichier.endsWith('.webp')) for (const l of largeurs) await sharp(brute).resize(l).webp({ quality: qualite, effort: 5 }).toFile(fichier.replace(/\.webp$/, `-${l}.webp`));
       console.log(n, t.largeur + 'x' + t.hauteur, t.echantillons, 'passages', JSON.stringify(infos), fichier);
     } catch (e) { console.log(n, 'ÉCHEC', String(e.message).slice(0, 900)); }
