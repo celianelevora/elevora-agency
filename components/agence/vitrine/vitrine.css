@@ -106,6 +106,17 @@
   .vi-etapes .vi-colonnes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
   .vi-details, .vi-garanties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* L'OUVERTURE SUR TABLETTE ET DANS UNE PETITE FENÊTRE (Célian, 27/12/2026) : le décor était coupé en bas de l'écran. Il y tient en entier.
+   Debout : sous le texte (560 px, menu compris), l'image prend la hauteur qui reste. Couché : comme sur un ordinateur, le décor à droite. */
+@media (min-width: 700px) and (max-width: 1179px) {
+  .li.li.vi .vi-site { min-height: 100svh; }
+  .li.li.vi .vi-site .vi-image { --vi-loupe: clamp(100vw, (100svh - 560px) / var(--vi-h), 150vw); --vi-x: calc(var(--vi-loupe) - 100vw); margin-top: auto; }
+}
+@media (min-width: 700px) and (max-width: 1179px) and (min-aspect-ratio: 17 / 20) {
+  .li.li.vi .vi-site { padding-bottom: 4vw; }
+  .li.li.vi .vi-site .vi-texte { width: 43vw; }
+  .li.li.vi .vi-site .vi-image { position: absolute; left: 0; bottom: 0; width: 100vw; height: auto; margin: 0; -webkit-mask: linear-gradient(transparent, #000 7vw); mask: linear-gradient(transparent, #000 7vw); }
+}
 
 @media (min-width: 1180px) {
   /* un écran, pas plus. --vi-objets : la place des objets posés SOUS un texte, comptée du bas : le texte ne l'atteint jamais ; s'il est

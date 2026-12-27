@@ -68,7 +68,7 @@ bool objet(vec3 p, inout vec3 n, float m, inout float brillant, inout float rug,
    coule sur les marches. À côté, le même site sur un téléphone. Une branche d'olivier dans un vase, son ombre sur le mur. */
 L.site = TETE + jour({ s: '-.66,.50,.56', e: '1.85,1.52,1.24', g: '1.10,.95,.93', d: '.74,.84,1.14', base: '.115', cote: '.95', large: '.014' }) + OBJETS + ECRANS + ATELIER + APPAREILS + TOILE + `
 const vec3 TISSU=vec3(.77,.345,.435), IVOIRE=vec3(1.045,1.,.945);
-const vec3 PIED=vec3(1.86,.138,1.); const float XN=2.12; const vec3 TEL=vec3(.09,.72,1.27); // tout est de face : les lignes des pages sont parallèles à l'image
+const vec3 PIED=vec3(1.86,.138,1.); const float XN=2.12; const vec3 TEL=vec3(.61,.72,1.10); // tout est de face : les lignes des pages sont parallèles à l'image
 vec3 dansEcran(vec3 p){ return p-PIED; }
 vec3 soleil(vec3 p, vec3 n, inout vec3 force){ vec2 q=p.xy-SOLEIL.xy/SOLEIL.z*p.z; force*=.46+.66*fenetre(q-vec2(2.45,1.75),1.95,3.2,0.); return SOLEIL; }
 vec2 scene(vec3 p){
@@ -78,7 +78,7 @@ vec2 scene(vec3 p){
   r=rebord(p,r); vec3 q=p-vec3(PIED.x,0.,PIED.z);
   { float s=cyl(q-vec3(0.,.034,0.),1.58,.034,.010); s=min(s,cyl(q-vec3(0.,.104,0.),1.42,.034,.010)); r=mini(r,vec2(s,6.)); }
   moniteur(r,dansEcran(p),2.15,vec2(0.),vec2(1600.,1000.));
-  { float s=cyl(p-vec3(TEL.x,.67,TEL.z-.02),.150,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.05,TEL.z-.02),.180,.05,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.126,16.,.011)); s=max(s,abs(p.y-.36)-.36); r=mini(r,vec2(s,6.)); // une petite colonne porte le téléphone
+  { float s=cyl(p-vec3(TEL.x,.67,TEL.z-.02),.150,.050,.008); s=min(s,cyl(p-vec3(TEL.x,.178,TEL.z-.02),.163,.040,.010)); s=min(s,cannele((p.xz-TEL.xz+vec2(0.,.02)),.126,16.,.011)); s=max(s,abs(p.y-.429)-.291); r=mini(r,vec2(s,6.)); // une petite colonne, sur la marche ronde, porte le téléphone
     vec3 v=p-TEL; telephone(r,v-vec3(0.,.012,0.),.252,vec2(1640.,0.),vec2(780.,1688.)); // son support : un petit socle d'aluminium, un rebord plus bas que l'écran
     metal(r,pav(v,vec3(0.,.007,-.012),vec3(.084,.007,.062),.003),vec3(9.)); metal(r,pav(v,vec3(0.,.013,.020),vec3(.060,.007,.0035),.0025),vec3(9.)); metal(r,pav(v,vec3(0.,.12,-.022),vec3(.044,.12,.004),.003),vec3(9.)); }
   r=mini(r,vec2(bouteille(p-vec3(3.93,0.,.45),1.30),13.)); r=mini(r,vec2(boule(p-vec3(2.42,.138,1.80),.36),14.)); // les poteries du site, en vrai
