@@ -243,7 +243,7 @@ vec2 scene(vec3 p){ seule=0; ${NU}
   telephone(r,p-vec3(1.34,.192,.80),.800,vec2(1180.,0.),vec2(780.,1688.)); support(r,p-vec3(1.34,.180,.80),.80);
   { vec3 q=p-vec3(2.84,.290+.560,.62); float d=corps(q,vec2(.560),.150,.215,.045); platre(r,d,9.); // l'icône, et sa pousse en relief
     if(d<.2){ vec2 u=q.xy; float f=length(vec2(u.x,u.y-clamp(u.y,-.360,.090)))-.016; f=min(f,feuille2(u,vec2(0.,.060),vec2(0.,.375),.21)); for(int k=0;k<2;k++){ vec2 w=vec2(abs(u.x),u.y+.215*float(k)); f=min(f,feuille2(w,vec2(.006,-.045),vec2(.285,.125),.19)); } // une tige droite, cinq feuilles pointues
- platre(r,max(f,abs(q.z-.150)-.034)*.9-.006,7.); } }
+ platre(r,max(f,abs(q.z-.150)-.034)*.9-.006,7.); } else platre(r,d-.06,9.); } // de loin, l'approche tient compte du relief : sinon le rayon saute dedans
   maison(r,p-vec3(1.93,.0,1.42),vec3(.150,.140,.095),.105,vec2(7.,4.),0.); arbre(r,p-vec3(2.24,0.,1.56),.24); arbre(r,p-vec3(.62,0.,1.10),.40); arbre(r,p-vec3(.88,0.,1.36),.20);  arbre(r,p-vec3(1.66,0.,1.46),.17);
   return r; }
 ` + PLATRES + DALLES('smoothstep(1.0,2.2,p.x)');
