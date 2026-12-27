@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { TACHES } from './lieux-taches.mjs';
+import { poserVerre } from './verre.mjs';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), racine = path.join(ici, '..', '..');
 const require = createRequire(import.meta.url);
@@ -28,7 +29,7 @@ try {
   page.setDefaultTimeout(0);
   page.on('console', (c) => c.text().startsWith('passage') && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
-  await page.addScriptTag({ path: path.join(ici, 'lieux.js') });
+  await page.addScriptTag({ content: poserVerre(fs.readFileSync(path.join(ici, 'lieux.js'), 'utf8')) });
   for (const n of noms) {
     const { vers, qualite = 93, largeurs, decoupes, fondu, ...t } = structuredClone(TACHES[n]);
     const zone = process.argv.find((a) => a.startsWith('--zone='))?.slice(7).split(',').map(Number);

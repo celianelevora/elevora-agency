@@ -1,5 +1,5 @@
 /*
- * Le verre des sabliers (27/12/2026) : le moteur (lieux.js, inchangé) ne connaît que des matières pleines ; une ampoule vide y
+ * Le verre des sabliers (27/12/2026) : le moteur (lieux.js, dont le calcul ne change pas) ne connaît que des matières pleines ; une ampoule vide y
  * paraissait blanche. Une scène qui écrit « #define VERRE <matière> » et range son ampoule derrière « if(!sansVerre) » reçoit ici un
  * vrai verre mince : au contact, le regard se reflète (loi de Fresnel) ou passe au travers, un peu assombri sur les bords ; la
  * lumière et les ombres l'ignorent. Une scène sans VERRE calcule exactement la même image qu'avant.
