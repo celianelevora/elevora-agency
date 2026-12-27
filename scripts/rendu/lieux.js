@@ -472,7 +472,7 @@ vec2 scene(vec3 p){
   float creux=length(vec3(q.x,max(p.y-NAIS,0.),p.z))-RN; vec2 r=vec2(max(p.z,-max(creux,TAB-p.y)),3.); // le mur et ses niches en demi-coupole
   { float a=p.y<NAIS?abs(q.x)-RN:length(vec2(q.x,p.y-NAIS))-RN; float c=max(abs(a-.062)-.026,abs(p.z)-.030)-.008; c=min(c,max(abs(a-.018)-.012,abs(p.z)-.014)-.006); r=mini(r,vec2(max(c,TAB-p.y),6.));
     float x=abs(q.x); vec3 k=vec3(q.x,p.y-TAB+.034,p.z); float t=boite(k,vec3(.580,.026,.150))-.008; t=min(t,boite(k+vec3(0.,.055,0.),vec3(.556,.020,.115))-.010); t=min(t,boite(k+vec3(0.,.095,0.),vec3(.532,.012,.088))-.008); r=mini(r,vec2(t,6.)); } // la tablette
-  { vec3 o=q-vec3(0.,TAB,-.10); float b=boite(o-vec3(0.,.60,.03),vec3(.42,.60,.36)); if(b>.08) r=mini(r,vec2(b,9.)); else r=mini(r,i<-1.5?amphore(o):i<-.5?pieces(o):i<.5?laurier(o):i<1.5?sablier(o+vec3(0.,0.,.045)):clef(o)); }
+  { vec3 o=q-vec3(0.,TAB,-.10); float b=boite(o-vec3(0.,.60,.03),vec3(.42,.60,.36)); if(b>.08) r=mini(r,vec2(b,9.)); else r=mini(r,i<-1.5?amphore(o):i<-.5?pieces(o):i<.5?laurier(o):i<1.5?sablier(o+vec3(0.,0.,.030)):clef(o)); }
   return r; }
 const vec3 IVOIRE=vec3(1.035,1.,.925);
 vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ brillant=0.; rug=0.;

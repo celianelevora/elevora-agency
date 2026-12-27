@@ -21,7 +21,7 @@ const source = fs.readFileSync(path.join(ici, 'lieux-agence.mjs'), 'utf8'), AGEN
 const ARCHIVES = /^(vitrine-(reserve|glisse|lumieres|devoilee)|boutique-(etal|devanture|comptoir|depart|quai)|landing-(source|goutte|cascade|becs|clepsydre|bassin)|application-(sphere|trace|anneaux|meridienne|socle|soir)|agence-plomb|methode-.*\*|tarifs-(voute|drap))$/;
 const SERVICES = { x: [-4.7, 4.7], y: [-0.02, 2.7], z: [-0.5, 2.1] }, GRANDES = { x: [-5.6, 6.6], y: [-0.02, 4.2], z: [-1, 3.4] };
 const taches = {};
-for (const [n, t] of Object.entries(TACHES)) if (!ARCHIVES.test(n)) taches[n] = { ...t, jeu: 'services', zone: SERVICES };
+for (const [n, t] of Object.entries(TACHES)) if (!ARCHIVES.test(n) && t.defines?.CALQUE === undefined) taches[n] = { ...t, jeu: 'services', zone: SERVICES };
 for (const [n, t] of Object.entries(AGENCE)) if (!ARCHIVES.test(n)) taches[n] = { ...t, jeu: 'agence', zone: GRANDES };
 for (const [n, t] of Object.entries(SALLES)) if (/^(crm|tarifs)-/.test(n) && !ARCHIVES.test(n)) taches[n] = { ...t, jeu: 'salles', zone: GRANDES };
 const demande = process.argv[2]?.startsWith('--') ? null : process.argv[2], noms = demande ? demande.split(',').filter((n) => taches[n]) : Object.keys(taches);
