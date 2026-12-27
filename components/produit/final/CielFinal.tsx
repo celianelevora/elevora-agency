@@ -82,7 +82,7 @@ export default function CielFinal({ temple, page }: Props) {
     const peindre = () => {
       section.style.setProperty('--p', p.toFixed(4));
       section.style.setProperty('--n', n.toFixed(4));
-      if (prete) mer!.image({ t, p, n, x, y, arrive: brume, titre: calme ? 0 : 0.17 * (1 - p) ** 1.6, haut: calme ? 0 : borne((section.getBoundingClientRect().top / window.innerHeight) * 8), texte });
+      if (prete) mer!.image({ t, p, n, x, y, arrive: brume, titre: calme ? 0 : 0.17 * (1 - p) ** 1.6, lisiere: calme ? -9 : Math.min(0, section.getBoundingClientRect().top / window.innerHeight), texte });
     };
     const boucle = (h: number) => {
       demande = 0;
