@@ -195,13 +195,13 @@ float assise(vec3 q, vec3 b, float nb, float dec){ float o=boite(q,b-.012)-.012;
 vec2 scene(vec3 p){ ${NU}
   vec3 q=p-O; float g=boite(q-vec3(-.15,.62,0.),vec3(1.95,.70,.72)); if(g>.25) r=mini(r,vec2(g-.1,6.)); else {
     float s=assise(q-vec3(0.,.145,0.),vec3(.98,.145,.58),4.,0.); s=min(s,assise(q-vec3(0.,.415,0.),vec3(.80,.125,.48),3.,.5)); s=min(s,assise(q-vec3(0.,.655,0.),vec3(.62,.115,.40),2.,0.)); s=min(s,pav(q,vec3(0.,.790,0.),vec3(.68,.020,.45),.008)); // le socle
-    s=min(s,pav(q,vec3(1.24,.145,.05),vec3(.235,.145,.40),.012)); { vec3 v=q-vec3(1.30,.41,.02); v.xz=tourne(.22)*v.xz; s=min(s,boite(v,vec3(.21,.108,.30))-.012); } { vec3 v=q-vec3(-.88,.075,.66); v.xz=tourne(-.35)*v.xz; s=min(s,boite(v,vec3(.17,.063,.11))-.012); } r=mini(r,vec2(s,6.));
+    s=min(s,pav(q,vec3(1.24,.145,.05),vec3(.235,.145,.40),.012)); { vec3 v=q-vec3(1.30,.41,.02); v.xz=tourne(.22)*v.xz; s=min(s,boite(v,vec3(.21,.108,.30))-.012); } { vec3 v=q-vec3(-.895,.345,.12); v.xz=tourne(-.12)*v.xz; s=min(s,boite(v,vec3(.060,.040,.15))-.012); } r=mini(r,vec2(s,6.));
     r=mini(r,vec2(max(max(length(q.xz)-mix(.20,.30,smoothstep(.81,1.12,q.y)),abs(q.y-.96)-.15)*.9,-max(length(q.xz)-.265,1.06-q.y)),14.)); r=mini(r,vec2(max(length(q.xz)-.245,abs(q.y-1.03)-.03),16.)); // le pot et sa terre
     { vec3 v=q-vec3(-1.42,0.,-.15); float o=boite(v-vec3(0.,.60,0.),vec3(.29,.60,.29)); if(o>.10) r=mini(r,vec2(o-.03,8.)); else { float c=pav(v,vec3(0.,.62,0.),vec3(.27,.58,.27),.014); float y=(v.y-.62)/.165, k=clamp(floor(y+.5),-3.,3.); vec3 w=vec3(v.x,v.y-.62-k*.165,v.z-.275); c=max(c,-boite(w,vec3(.235,.068,.030))); c=min(c,pav(v,vec3(0.,.022,0.),vec3(.29,.022,.29),.006)); r=mini(r,vec2(c,8.)); // le serveur
       float t=pav(w,vec3(0.,0.,-.016),vec3(.230,.062,.012),.006); t=max(t,-(max(abs(fract(w.x/.024)-.5)*.024-.0065,max(abs(w.y)-.036,abs(w.x-.060)-.150)))); r=mini(r,vec2(t,12.)); for(int e=0;e<2;e++) lampe(r,length(w-vec3(-.185+.040*float(e),.0,-.004))-.0105,e==0?vec3(.35,1.05,2.6):vec3(2.4,.42,1.05)); } } }
-  { float t=length(q-clamp(q,vec3(-.4,1.,-.3),vec3(.4,2.1,.3))); if(t>.3) r=mini(r,vec2(t-.1,16.)); else { vec3 v=q; v.x+=.045*sin(v.y*5.2)-.02; v.z+=.03*sin(v.y*4.1+1.); float o=max(length(v.xz)-mix(.070,.036,smoothstep(1.02,1.7,v.y))-.010*sin(atan(v.z,v.x)*5.+v.y*9.),abs(v.y-1.36)-.36)*.7; r=mini(r,vec2(o,16.)); } } // le tronc
+  { float t=length(q-clamp(q,vec3(-.4,1.,-.3),vec3(.4,2.1,.3))); if(t>.3) r=mini(r,vec2(t-.1,16.)); else { vec3 v=q; v.x+=.045*sin(v.y*5.2)-.02; v.z+=.03*sin(v.y*4.1+1.); float o=max(length(v.xz)-mix(.070,.036,smoothstep(1.02,1.7,v.y))-.010*sin(atan(v.z,v.x)*5.+v.y*9.),abs(v.y-1.36)-.36)*.7; r=mini(r,vec2(o,16.4)); } } // le tronc
   return r; }
-` + MATIERE.replace('vec3 c;', 'vec3 c; if(m>11.5&&m<12.4){ brillant=.05; rug=.14; return vec3(.15,.15,.20); }') + PIERRES('.985,.985,1.0', 'smoothstep(.8,2.2,p.x)');
+` + MATIERE.replace('vec3 c;', 'vec3 c; if(m>16.2&&m<16.6) return vec3(.33,.27,.25)*(.72+.5*bruit(p*vec3(26.,5.,26.))); if(m>11.5&&m<12.4){ brillant=.05; rug=.14; return vec3(.15,.15,.20); }') + PIERRES('.985,.985,1.0', 'smoothstep(.8,2.2,p.x)');
 
 /* ---------- 6. Le devis ----------
    Le jour. À droite, le devis en grand sur un pupitre de pierre, tenu par une pince de laiton ; un stylo prêt à signer ; la fenêtre au mur. */

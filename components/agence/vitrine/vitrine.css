@@ -77,11 +77,11 @@
 @media (max-width: 699px) {
   .vi :is(.vi-metiers, .vi-etapes) .vi-image { display: none; }
   .li.vi :is(.vi-metiers, .vi-etapes) { padding-bottom: 44px; }
-  .vi-vignette { display: block; height: calc(var(--vi-loupe) * var(--vi-h)); margin: 14px calc(var(--li-marge) * -1) 0; background: url('/agence/lieux/vitrine-metiers-1600.webp') calc(var(--vi-x) * -1) 100% / var(--vi-loupe) auto no-repeat; -webkit-mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); }
-  .vi-metiers .vi-vignette { --vi-loupe: 270vw; --vi-h: 0.225; --vi-x: 6vw; }
+  .vi-vignette { display: block; height: calc(var(--vi-loupe) * var(--vi-h)); margin: 14px calc(var(--li-marge) * -1) 0; background: url('/agence/lieux/vitrine-metiers-1600.webp') left calc(var(--vi-x) * -1) bottom calc(var(--vi-loupe) * var(--vi-y) * -1) / var(--vi-loupe) auto no-repeat; -webkit-mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); mask: linear-gradient(transparent, #000 14%, #000 90%, transparent); }
+  .vi-metiers .vi-vignette { --vi-loupe: 270vw; --vi-h: 0.215; --vi-y: 0.022; --vi-x: 6vw; }
   .vi-metiers li:nth-child(2) .vi-vignette { --vi-x: 78vw; }
   .vi-metiers li:nth-child(3) .vi-vignette { --vi-x: 160vw; }
-  .vi-etapes .vi-vignette { --vi-loupe: 400vw; --vi-h: 0.215; --vi-x: 20vw; background-image: url('/agence/lieux/vitrine-panneaux-1600.webp'); }
+  .vi-etapes .vi-vignette { --vi-loupe: 400vw; --vi-h: 0.195; --vi-y: 0.056; --vi-x: 20vw; background-image: url('/agence/lieux/vitrine-panneaux-1600.webp'); }
   .vi-etapes li:nth-child(2) .vi-vignette { --vi-x: 106vw; }
   .vi-etapes li:nth-child(3) .vi-vignette { --vi-x: 192vw; }
   .vi-etapes li:nth-child(4) .vi-vignette { --vi-x: 279vw; }
