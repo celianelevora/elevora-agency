@@ -88,6 +88,11 @@ ecran('application-tour', { lieu: 'tour', oeil: 0.9, bord: 1.3, large: 9.2, pas:
 ecran('application-bulles', { lieu: 'bulles', oeil: 0.8, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32 });
 ecran('application-icone', { lieu: 'icone', oeil: 0.9, bord: 1.7, large: 9.2, pas: 420, pose: APPLI_FIN, exposition: 1.32, branches: pousses(2.86, 1.40, 0.53, 0.5, 5, 0.7) });
 
+// les objets qui pourront bouger, à part : la scène sans eux, puis chacun sur fond transparent, au même cadrage (à calculer avec RENDU_SORTIE)
+for (const [nom, pieces] of [['application-quartier', ['camion']], ['application-chantiers', ['grue']], ['application-tour', ['roue', 'petite-roue', 'camion']]]) ['fond', ...pieces].forEach((p, i) => {
+  TACHES[`${nom}-${p}`] = { ...TACHES[nom], vers: `public/agence/lieux/${nom}-${p}.webp`, defines: { ...TACHES[nom].defines, CALQUE: String(i), ...(i ? { SEUL: `seule==${i}` } : {}) } };
+});
+
 /* Les « photos » des faux sites montrés à l'écran (ecrans-services.mjs) : des poteries, à la taille d'un produit */
 const photo = (nom, defines, l, h, reste) => { piece(nom, { lieu: 'photo', oeil: 0.62, recul: 4.2, large: (1.9 * l) / 1500, haut: 1.2, bas: -0.17, exposition: 0.86, saturation: 1.12, defines, ...reste }); const t = TACHES[nom], d = t.camera.demi[0]; Object.assign(t, { largeur: l, hauteur: h, largeurs: [], vers: `scripts/rendu/sources/${nom}.webp` }); t.camera.demi[1] = (d * h) / l; t.camera.decalage = [0, reste?.vise ?? -0.04]; };
 photo('photo-atelier', { SUJET: '0' }, 1600, 1100, { large: 2.3, vise: 0.012, branches: [{ o: [0.30, 0.92, 0.42], d: [0.45, 1, 0.1], l: 0.62, r: 0.008, e: 0.42, tombe: 0.05, n: 1 }, { o: [0.29, 0.92, 0.42], d: [-0.35, 1, 0.2], l: 0.5, r: 0.007, e: 0.42, tombe: 0.06, n: 1 }] });
