@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { poserVerre } from './verre.mjs';
 
 const ici = path.dirname(fileURLToPath(import.meta.url)), racine = path.join(ici, '..', '..');
 const require = createRequire(process.env.RENDU_MODULES || import.meta.url), sharp = require('sharp');
@@ -58,7 +59,7 @@ try {
   const page = await nav.newPage(); page.setDefaultTimeout(0); await page.goto('about:blank');
   page.on('console', (c) => c.text().startsWith('passage') && !epreuve && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.addScriptTag({ path: path.join(ici, 'lieux-agence.js') });
-  await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = window.LIEUX_SUITE;') });
+  await page.addScriptTag({ content: poserVerre(moteur).replace(ancre, () => 'const LIEUX = window.LIEUX_SUITE;') });
   for (const n of noms) {
     const { vers, largeurs, qualite = 93, nom, ...t } = structuredClone(T[n]);
     const large = +(process.env.RENDU_LARGEUR || (epreuve ? 1376 : 0)); const fin = t.largeur; if (large || t.finesse) { const k = large ? large / t.largeur : t.finesse; t.largeur = Math.round(t.largeur * k); t.hauteur = Math.round(t.hauteur * k); }
