@@ -695,5 +695,5 @@ vec3 matiere(vec3 p, inout vec3 n, float m, out float brillant, out float rug){ 
   if(n.y>.6){ float j; vec3 c=dalles(p,vec2(1.45,1.10),1.8,j); brillant=.24*j; rug=.012; return c*AZUR; } return marbre(p*.9,.5)*AZUR; }
 `;
 // les morceaux communs, pour les scènes rangées à part (lieux-vitrine.js, lieux-boutique.js)
-window.COMMUNS_SERVICES = { TETE, jour, nuit, HUILE, TOILE, COLIS };
+window.COMMUNS_SERVICES = { TETE, jour, nuit, HUILE, TOILE, COLIS, EAU, SPHERE };
 })();

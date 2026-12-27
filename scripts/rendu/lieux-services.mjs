@@ -45,7 +45,7 @@ try {
   page.setDefaultTimeout(0);
   page.on('console', (c) => c.text().startsWith('passage') && !apercu && console.log(new Date().toLocaleTimeString('fr-FR'), c.text()));
   await page.goto('about:blank');
-  for (const f of ['lieux-services.js', 'lieux-vitrine.js', 'lieux-boutique.js']) if (fs.existsSync(path.join(ici, f))) await page.addScriptTag({ path: path.join(ici, f) });
+  for (const f of ['lieux-services.js', 'lieux-vitrine.js', 'lieux-boutique.js', 'lieux-application.js', 'lieux-landing.js']) if (fs.existsSync(path.join(ici, f))) await page.addScriptTag({ path: path.join(ici, f) });
   await page.addScriptTag({ content: moteur.replace(ancre, () => 'const LIEUX = { ...window.LIEUX_SERVICES };').replace(ancreVoile, () => poserVoile + ancreVoile).replace(ancreFiltre, () => filtre).replace(ancreFeu, () => '\n#ifdef ECLAIRE\n' + feu + '\n#else\n' + ancreFeu + '\n#endif\n') });
   for (const nom of noms) {
     const { vers, qualite = 93, largeurs, fondu, voile: v, ...t } = structuredClone(TACHES[nom]);

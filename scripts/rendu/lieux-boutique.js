@@ -221,4 +221,5 @@ vec2 scene(vec3 p){ ${NU}
   { vec3 k=p-vec3(-2.72,.108,1.14); k.xz=tourne(.25)*k.xz; livre(r,k,vec3(.20,.034,.14),0.); k.y-=.064; k.xz=tourne(-.4)*k.xz; livre(r,k,vec3(.17,.028,.12),2.); } r=mini(r,vec2(boule(p-vec3(-1.56,.072,1.16),.24),14.)); r=mini(r,vec2(coupelle(p-vec3(-1.26,.072,1.24),.075),13.)); r=mini(r,vec2(bouteille(p-vec3(-3.92,.0,.34),1.12),13.));
   return r; }
 ` + COULEURS.replace('if(m>24.5)', 'if(m>26.5){ float y=p.y-.072-.76-.340, l=length(p.xz-vec2(-1.00,.70)); bool sable=y>0.?y<.115+.02*bruit(p*20.):y<-.150-.55*l+.07; brillant=.22; rug=.05; return sable?vec3(.74,.30,.38)*(.85+.3*bruit(p*240.)):vec3(.84,.84,.86); } if(m>24.5)') + PIERRES('1.05,.950,.935', 'smoothstep(-.9,-2.4,p.x)').replace('2.,j);', '2.,j); if(p.x>-.24){ j=1.; k=marbre(p*.8+vec3(3.,7.,2.),.12)*.95; }'); // un sol uni sous la dernière réponse
+Object.assign(window.COMMUNS_SERVICES, { MARCHE, COULEURS, MIELS }); // pour lieux-application.js et lieux-landing.js
 })();
