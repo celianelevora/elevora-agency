@@ -112,6 +112,7 @@
   .vi-metiers .vi-chapeau { max-width: none; margin-top: clamp(6px, 1.2svh, 16px); }
   .vi-etapes { --vi-objets: 21.6vw; }
   .vi-etapes .vi-colonnes { grid-template-columns: repeat(4, 19.2vw); gap: 2.7vw; }
+  .vi-outils { --vi-objets: 5vw; }
   .li.vi .vi-outils { padding-left: 50vw; padding-right: 5vw; }
   .vi-outils ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vi-socle .vi-texte { width: 46vw; }
