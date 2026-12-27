@@ -856,15 +856,78 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), #fff 50%, rgba(255, 255, 255, 0.75));
 }
 
+/* le rond posé sur la lame, à tirer (demande de Célian du 27/12/2026) */
+.acc .lame-poignee {
+  position: absolute;
+  left: calc(50% + 0.4vw); /* la lame est en biais : à 47 % de la hauteur, elle est un peu à droite du milieu */
+  top: 47%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  color: #12264f;
+  background: #fff; /* le trait s'élargit en un petit disque : même blanc, sans contour */
+  box-shadow:
+    0 1px 3px rgba(12, 28, 70, 0.22),
+    0 8px 22px -6px rgba(12, 28, 70, 0.38);
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  transition:
+    opacity 0.2s,
+    scale 0.3s var(--ease);
+}
+.acc.scinde .lame-poignee {
+  opacity: 1;
+  pointer-events: auto;
+}
+.acc.scinde .lame-poignee:hover {
+  scale: 1.08;
+}
+.acc.tire .lame-poignee {
+  scale: 0.96;
+}
+.acc .lame-poignee svg {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+/* le doigt a droit à une cible plus large que le dessin */
+.acc .lame-poignee::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+
+/* Les valeurs du mouvement s'arrêtent ici : sans cela, chaque image recalculait le style du millier d'éléments des
+   écrans du logiciel, qui ne s'en servent pas (19 ms par image mesurées le 27/12/2026). */
+.acc .ecrans > *,
+.acc .etape > * {
+  --b: 0;
+  --bp: 0;
+  --front: 0;
+  --na: 0;
+  --ns: 0;
+  --np: 0;
+  --recul-n: 0;
+  --recul-j: 0;
+  --perle: 0;
+  --pg: 0;
+  --pd: 0;
+}
+
 /* les textes de chaque moitié */
 /* --entree : la place de la promesse et de la porte ; --boutons : celle des boutons de l'écran plein */
 .acc.lame .monde__interieur {
   --entree: 146px;
   --n: var(--na);
+  transform: translateX(calc(var(--recul-n, 0) * -16vw));
 }
 .acc.lame .saas .monde__interieur {
   --n: var(--ns);
-  transform: translateX(calc(var(--n) * (52.5vw - var(--marge))));
+  transform: translateX(calc(var(--n) * (52.5vw - var(--marge)) + var(--recul-j, 0) * 88vw));
 }
 .acc.lame .monde__titre {
   transform: translateY(calc(var(--n) * var(--monte)));
@@ -991,6 +1054,7 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
     /* à droite, l'écran du CRM descend jusqu'à 54 % de la hauteur : le nom se pose sous lui (58 %), à côté du titre */
     padding-top: 16vh;
     padding-bottom: 0;
+    opacity: calc(1 - var(--recul-j, 0) * 12); /* le titre du logiciel vient à sa place */
   }
   .acc.scinde .bord::before {
     transform: scaleX(calc(0.6 + var(--pres) * 1.4));
@@ -1111,6 +1175,12 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   }
   .acc.lame .lame-trait {
     transform: translateY(calc(var(--front) - 50%));
+  }
+  .acc .lame-poignee {
+    left: 82%; /* à droite : au milieu, il touchait le bouton de l'agence */
+    top: calc(50% - 1.9vh);
+    rotate: 90deg;
+    cursor: ns-resize;
   }
   .acc .lame-trait i {
     width: 160vw;

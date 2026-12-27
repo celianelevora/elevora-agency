@@ -76,6 +76,12 @@ export default function SceneAccueil({
       {scinde && (
         <div className="lame-trait" aria-hidden="true">
           <i />
+          {/* Le rond à tirer : au clavier, les flèches et la perle font la même chose. */}
+          <span className="lame-poignee">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m16.5 15.5-4.5 4.5 4.5 4.5M23.5 15.5l4.5 4.5-4.5 4.5" />
+            </svg>
+          </span>
         </div>
       )}
 

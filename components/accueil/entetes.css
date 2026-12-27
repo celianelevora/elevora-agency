@@ -170,8 +170,8 @@
 .acc-tete.lame .bar > :not(.hdr-logo),
 .acc-tete.lame .pdt-hdr__barre > :not(.pdt-marque) { opacity: clamp(0, calc(1 - var(--np, 0) * 6), 1); }
 .acc-tete.lame .acc-perle .univers__lien { opacity: 1; font-weight: 600; }
-.acc-tete.lame .acc-perle .univers__lien:first-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 4.7, 1) * 100%), #fff); }
-.acc-tete.lame .acc-perle .univers__lien:last-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--b) * 9 - 3.3, 1) * 100%), #fff); }
+.acc-tete.lame .acc-perle .univers__lien:first-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--bp, var(--b)) * 9 - 4.7, 1) * 100%), #fff); }
+.acc-tete.lame .acc-perle .univers__lien:last-of-type { color: color-mix(in srgb, #0d0d1a calc(clamp(0, var(--bp, var(--b)) * 9 - 3.3, 1) * 100%), #fff); }
 .acc-tete.lame .roman-rail { opacity: 0; pointer-events: none; visibility: hidden; }
 /* sans JavaScript, rien ne s'ouvrira : la barre de l'agence garde sa navigation, sur son fond de nuit */
 @media (scripting: none) {

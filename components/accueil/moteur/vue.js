@@ -423,6 +423,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     }
     if (der && durees.push(t - der) === 60) juger();
     der = t;
+    bascule.image(); // le trait et les textes, dans la même image que la 3D
     lire(t / 1000);
     dessiner();
   };
@@ -644,6 +645,7 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       relancer();
     },
     detruire: finir,
+    enMarche: () => demande !== 0 && !document.hidden,
     // crochets d'essai (captures comparées au modèle), exposés seulement avec ?essai
     essai: {
       arrets: () => ARRETS,

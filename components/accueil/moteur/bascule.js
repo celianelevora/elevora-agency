@@ -5,7 +5,8 @@
  * Une seule règle pour la souris (retours de Célian des 23 et 24/12/2026) : au milieu, rien ne bouge ; il faut aller
  * tout au bord (BORDS) et y rester (MAINTIEN).
  * 1. À L'ARRIVÉE, l'écran est SCINDÉ (S.lame) : la nuit à gauche, le jour à droite, une lame en biais au milieu. Le bord
- *    gauche ouvre l'agence, le bord droit le logiciel ; à l'approche, le bord s'éveille et la lame se penche. Un clic ou un
+ *    gauche ouvre l'agence, le bord droit le logiciel ; dès le tiers de l'écran, la lame suit la souris (APPROCHE), ou le
+ *    rond posé dessus quand on le tire. Un clic ou un
  *    toucher dans une moitié, ou les flèches du clavier, l'ouvrent aussi. La molette ne choisit pas du premier coup :
  *    le premier geste montre les deux bords, le suivant ouvre la moitié sous la souris.
  * 2. UNE FOIS OUVERT, le bord opposé change d'univers.
@@ -19,8 +20,12 @@ export const BORDS = { gauche: 0.07, droite: 0.94 };
 /** Combien de temps la souris doit y rester, en millisecondes. */
 export const MAINTIEN = 260;
 
-/** L'écran scindé : vu au moins `vu` ms et un vrai mouvement (`course` px) avant de pouvoir s'ouvrir ; `penche` : ce que la lame glisse à l'approche d'un bord. */
-const SCISSION = { vu: 1000, course: 36, duree: 1.35, penche: 0.011 };
+/** L'écran scindé : vu au moins `vu` ms et un vrai mouvement (`course` px) avant de pouvoir s'ouvrir ; `penche` : ce que la lame glisse à l'approche d'un bord (0,069 = 14,5 % de la largeur, demande de Célian du 27/12/2026). */
+const SCISSION = { vu: 1000, course: 36, duree: 1.35, penche: 0.069 };
+/** L'écran scindé : où la souris commence à entraîner la lame, et où la lame est au bout de sa course. */
+const APPROCHE = { gauche: [0.3, 0.11], droite: [0.73, 0.91] };
+/** Le rond de la lame : tiré au-delà de `ouvre` (part de l'écran depuis le milieu), il ouvre ; `clic` : en deçà, c'est un clic. */
+const POIGNEE = { ouvre: 0.12, clic: 6 };
 /** Où le bord commence à s'éveiller, bien avant de basculer. */
 const EVEIL = { gauche: 0.28, droite: 0.72 };
 /** La molette sur l'écran scindé : un nouveau geste après `pause` ms d'arrêt, ou une insistance (`course` px), ouvre une moitié. */
@@ -57,7 +62,8 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     visee = null,
     origine = 'adresse',
     coupe = scinde, // rien n'est encore choisi
-    ouverture = null;
+    ouverture = null,
+    tiree = null; // le rond de la lame est tenu
 
   const p = () => moteur?.p() ?? 0;
   const enHaut = () => window.scrollY < window.innerHeight * 0.06 && p() < 0.02;
@@ -86,39 +92,60 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     porter();
   };
 
-  const poser = () => {
+  /**
+   * Écrit la bascule dans la page. Pendant un mouvement, c'est la boucle de la 3D qui appelle (`image`), juste avant de
+   * dessiner : le trait, les textes et l'image changent dans la même image. Avant, chacun suivait son horloge et un liseré
+   * apparaissait entre le trait et la page (retour de Célian du 27/12/2026).
+   */
+  let aEcrire = false;
+  const ecrire = () => {
+    aEcrire = false;
     etats.variable('--b', S.bascule.toFixed(4));
     etats.variable('--front', (155 - 210 * S.bascule).toFixed(2) + '%');
     etats.classe('passe', !S.lame && S.bascule > 0 && S.bascule < 1 && !calme);
     etats.classe('lame', S.lame);
     if (S.lame) {
+      // la perle voyage avec la lame : ses deux mots gardent leur couleur tant que rien n'est ouvert
+      etats.variable('--bp', (0.5 + (S.bascule - 0.5) * Math.min(1, (1 - S.np) * 4)).toFixed(4));
       etats.variable('--na', S.na.toFixed(4));
       etats.variable('--ns', S.ns.toFixed(4));
       etats.variable('--np', S.np.toFixed(4));
+      // la moitié qui recule emmène ses textes avec la lame : ils ne sont jamais coupés au milieu d'un mot
+      const d = portrait() ? 0 : 1.05 - 2.1 * S.bascule;
+      etats.variable('--recul-n', Math.max(0, -d).toFixed(4));
+      etats.variable('--recul-j', Math.max(0, d).toFixed(4));
     }
     perle();
     etats.data('monde', S.lame ? monde : S.bascule > 0.6 ? 'saas' : 'agence');
+    if (coupe) porter();
+  };
+  const poser = () => {
+    ecrire();
     if (moteur && calme) moteur.dessiner();
   };
+  /** Un pas du mouvement : écrit par la prochaine image de la 3D, ou tout de suite si elle ne tourne pas. */
+  const avancer = () => {
+    if (moteur?.enMarche()) aEcrire = true;
+    else poser();
+  };
 
-  /** À l'approche d'un bord, la lame se penche un peu vers l'autre côté : l'univers visé commence à prendre la place. */
-  let penchee = 0;
+  /** La souris entraîne la lame vers l'autre côté : elle la rejoint comme un ressort sans rebond, sans à-coup quand la souris change d'avis. */
+  let cap = 0,
+    vitesse = 0;
   const pencher = (v) => {
     etats.variable('--pg', Math.max(0, -v).toFixed(3));
     etats.variable('--pd', Math.max(0, v).toFixed(3));
-    const but = calme ? 0 : v;
-    if (!coupe || Math.abs(but - penchee) < 0.01) return;
-    penchee = but;
-    gsap.to(S, {
-      bascule: 0.5 + but * SCISSION.penche,
-      duration: 0.7,
-      ease: 'power2.out',
-      overwrite: true,
-      onUpdate: () => {
-        poser();
-        porter();
-      },
-    });
+    cap = calme ? 0 : v;
+  };
+  const suivre = (_, ms) => {
+    if (!coupe || tiree) return;
+    const w = 8,
+      dt = Math.min(0.034, ms / 1000),
+      ecart = 0.5 + cap * SCISSION.penche - S.bascule;
+    if (Math.abs(ecart) < 2e-5 && Math.abs(vitesse) < 2e-4) return;
+    vitesse += (w * w * ecart - 2 * w * vitesse) * dt;
+    S.bascule += vitesse * dt;
+    avancer();
   };
   /** Un geste qui ne choisit pas encore : les deux bords se montrent. */
   let signal = 0;
@@ -165,7 +192,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     }
     const d = SCISSION.duree;
     ouverture = gsap
-      .timeline({ onUpdate: poser, onComplete: fini })
+      .timeline({ onUpdate: avancer, onComplete: fini })
       // au-delà de 0,79 (ou en deçà de 0,21), la lame est hors de l'écran
       .to(S, { bascule: m === 'saas' ? 0.79 : 0.21, duration: d, ease: 'power3.inOut' }, 0)
       .to(S, { [m === 'saas' ? 'ns' : 'na']: 0, duration: d, ease: 'power3.inOut' }, 0.04)
@@ -195,7 +222,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       duration: calme ? 0.15 : 1.5,
       ease: calme ? 'none' : 'power2.inOut',
       overwrite: 'auto',
-      onUpdate: poser,
+      onUpdate: avancer,
       onComplete: () => surFin(monde, origine),
     });
   }
@@ -258,6 +285,8 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
   };
   /** Combien la souris est proche d'un bord : 0 loin, 1 dans la zone qui bascule. */
   const eveil = (u, cote) => Math.max(0, Math.min(1, (u - EVEIL[cote]) / (BORDS[cote] - EVEIL[cote])));
+  /** L'écran scindé : combien la souris entraîne la lame, 0 au milieu, 1 au bout de la course. */
+  const entraine = (u, cote) => Math.max(0, Math.min(1, (u - APPROCHE[cote][0]) / (APPROCHE[cote][1] - APPROCHE[cote][0])));
   /** La souris va vers les boutons de l'univers ouvert (ils touchent le bord gauche) : ce n'est pas un départ. */
   const versBoutons = (x, y) => {
     const b = scene.querySelector(`.monde[data-de='${monde}'] .ctas`)?.getBoundingClientRect();
@@ -270,13 +299,14 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       souris.x = (e.clientX / window.innerWidth) * 2 - 1;
       souris.y = (e.clientY / window.innerHeight) * 2 - 1;
       const bouton = e.target.closest?.(INTERACTIF);
+      if (tiree) return;
       if (coupe) {
         // le navigateur annonce la souris au chargement sans qu'elle ait bougé : seul un vrai trajet compte
         if (ici) parcouru += Math.hypot(e.clientX - ici[0], e.clientY - ici[1]);
         ici = [e.clientX, e.clientY];
         const u = e.clientX / document.documentElement.clientWidth,
           pret = visible && parcouru > SCISSION.course && enHaut() && !portrait(), // en hauteur, les moitiés sont l'une sur l'autre : on touche
-          v = !pret ? 0 : u > EVEIL.droite ? eveil(u, 'droite') : u < EVEIL.gauche ? -eveil(u, 'gauche') : 0,
+          v = !pret ? 0 : entraine(u, 'droite') - entraine(u, 'gauche'),
           bord = u <= BORDS.gauche ? 'agence' : u >= BORDS.droite && u < 1 ? 'saas' : null;
         pencher(v);
         etats.data('vise', v > 0.3 ? 'saas' : v < -0.3 ? 'agence' : '');
@@ -314,10 +344,51 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
   document.documentElement.addEventListener('pointerleave', lacher, ecoute);
   window.addEventListener('blur', lacher, ecoute);
 
+  // ---------- le rond de la lame : on le tire, la lame suit ----------
+  const poignee = scene.querySelector('.lame-poignee');
+  poignee?.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!coupe || e.button) return;
+      e.preventDefault();
+      viser(null);
+      poignee.setPointerCapture(e.pointerId);
+      gsap.killTweensOf(S);
+      tiree = { x: e.clientX, y: e.clientY, de: S.bascule, bouge: 0 };
+      etats.classe('tire', true);
+    },
+    ecoute,
+  );
+  poignee?.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!tiree) return;
+      const part = portrait() ? (e.clientY - tiree.y) / window.innerHeight : (e.clientX - tiree.x) / document.documentElement.clientWidth;
+      tiree.bouge = Math.max(tiree.bouge, Math.hypot(e.clientX - tiree.x, e.clientY - tiree.y));
+      S.bascule = Math.max(0.27, Math.min(0.73, tiree.de - part / 2.1));
+      avancer();
+    },
+    ecoute,
+  );
+  const relacher = (e) => {
+    if (!tiree) return;
+    const ecart = (0.5 - S.bascule) * 2.1,
+      clic = tiree.bouge < POIGNEE.clic;
+    tiree = null;
+    etats.classe('tire', false);
+    if (e.type === 'pointerup' && !clic && Math.abs(ecart) > POIGNEE.ouvre) return ouvrir(ecart > 0 ? 'agence' : 'saas');
+    if (clic) signaler();
+    vitesse = 0;
+    pencher(0);
+  };
+  poignee?.addEventListener('pointerup', relacher, ecoute);
+  poignee?.addEventListener('pointercancel', relacher, ecoute);
+
   // ---------- écran scindé : clic, doigt, molette et clavier ----------
   scene.addEventListener(
     'click',
     (e) => {
+      if (e.target.closest('.lame-poignee')) return; // lâcher le rond n'est pas un clic dans une moitié
       const b = e.target.closest('[data-ouvre]');
       if (b) e.preventDefault();
       if (!coupe || (!b && e.target.closest('a, button'))) return;
@@ -375,7 +446,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
   scene.addEventListener(
     'touchstart',
     (e) => {
-      doigt = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+      doigt = e.touches.length === 1 && !e.target.closest?.('.lame-poignee') ? [e.touches[0].clientX, e.touches[0].clientY] : null;
     },
     { ...ecoute, passive: true },
   );
@@ -407,8 +478,13 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
   mesurer();
   poser();
   if (scinde) document.fonts?.ready.then(mesurer);
+  gsap.ticker.add(suivre);
   return {
     S,
+    /** Appelée par la boucle de la 3D avant chaque image. */
+    image: () => {
+      if (aEcrire) ecrire();
+    },
     souris,
     monde: () => monde,
     scinde: () => coupe,
@@ -428,6 +504,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     },
     detruire() {
       arret.abort();
+      gsap.ticker.remove(suivre);
       window.clearTimeout(attente);
       window.clearTimeout(signal);
       ouverture?.kill();
