@@ -951,6 +951,12 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   height: var(--entree);
   opacity: calc(var(--n) * 3 - 2);
 }
+/* plus étroit à droite : quand la lame pousse les textes, la phrase reste dans l'écran */
+@media (min-width: 761px) {
+  .acc.lame .saas .entree {
+    width: min(33vw, 620px);
+  }
+}
 .acc.lame .entree p {
   margin: 0;
   font-size: clamp(15px, 1.08vw, 18px);
