@@ -282,6 +282,7 @@
 .tf-bon__usage ul { margin: 0 0 10px; padding-left: 16px; }
 .tf-bon__erreur p { margin: 0 0 10px; color: #a8144f; }
 .tf-bon .cl-btn { width: 100%; margin-top: 8px; }
+.tf-bon__inactif:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .tf-bon__vider { display: block; min-height: 44px; margin: 6px auto 0; border: 0; background: none; font: 600 14px var(--sans); color: var(--cl-italique); text-decoration: underline; cursor: pointer; }
 .tf-faqlien { padding-bottom: 72px; text-align: center; font-size: 15px; }
 

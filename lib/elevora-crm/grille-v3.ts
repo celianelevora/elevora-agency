@@ -18,11 +18,20 @@
  */
 import type { Catalog, CatalogModule, CatalogStep } from './types';
 
+/** À la carte, le socle ne se prend pas seul (27/12/2026) : le moins cher est le socle avec le plus petit module payant. */
+export function minimumALaCarteHtCents(): number {
+  return GRILLE_V3.modules.socleMensuelHtCents + Math.min(...Object.values(GRILLE_V3.modules.parTaille));
+}
+
 /** Montants en centimes HT. */
 export const GRILLE_V3 = {
   tvaPointsDeBase: 2000,
   // 21/12/2026 (décision de Célian) : 1 mois offert en paiement annuel pour TOUTES les offres (11 mois payés ; avant : 10).
   moisPayesEnAnnuel: 11,
+  // Règles du 27/12/2026, relues contre le SaaS par le contrôle « règles de prix du 27/12 » : factures électroniques comprises chaque mois
+  // en Essentiel (envoyées et reçues, rien n'est bloqué au-delà), et les deux options de visio, pas encore en vente.
+  facturesElectroniques: { essentielParMois: 100 },
+  visio: { compteRenduHtCents: 600, integreeHtCents: 900, heuresIncluses: 4, heureSupHtCents: 200 },
   documentSupplementaire: { mensuelHtCents: 50, annuelHtCents: 550 },
   // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois (avant : 10, 50 et 100), prix inchangés.
   // La position 25 est ajoutée au curseur pour que le volume de départ de Croissance soit une position réelle. À reporter dans la

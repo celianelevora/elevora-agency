@@ -4,10 +4,13 @@
  * Composition module par module (affichée seulement si le serveur publie une grille de
  * modules) : des interrupteurs, et à droite le bon de commande (S15). Le serveur résout les dépendances, applique les remises par tranche et rend
  * les lignes, le HT, la TVA et le TTC : rien n'est calculé ici. Appels temporisés.
+ *
+ * 27/12/2026 : le socle ne se prend pas seul. Sans module payant, aucun devis n'est demandé, la phrase est affichée et le bouton
+ * est désactivé ; la phrase d'un refus du serveur (`paid_module_required`, 422) est affichée de même.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { COMPOSER, QUIZ, fill } from '@/lib/elevora-crm/copy';
-import { CRM_API_BASE, requestQuote } from '@/lib/elevora-crm/api';
+import { CRM_API_BASE, CrmApiError, requestQuote } from '@/lib/elevora-crm/api';
 import { formatEuros, formatPercent } from '@/lib/elevora-crm/format';
 import { texteAbonnementBulle } from '@/lib/elevora-crm/bulle';
 import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
@@ -27,8 +30,11 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
   const key = useMemo(() => [...picked].sort().join(','), [picked]);
   const names = useMemo(() => new Map(modules.map((m) => [m.code, m.name])), [modules]);
 
+  // Un module payant est un module au mois avec un prix : les modules gratuits, à l'usage et Bulle ne comptent pas.
+  const payant = picked.some((c) => modules.some((m) => m.code === c && m.pricing_mode === 'monthly' && (m.monthly_ht_cents ?? 0) > 0));
+
   useEffect(() => {
-    if (!key) {
+    if (!key || !payant) {
       setQuote({ status: 'idle' });
       return;
     }
@@ -38,14 +44,14 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
       requestQuote({ selectedOffer: 'composition', modules: key.split(','), seats: 1 }, ctrl.signal)
         .then((q) => setQuote({ status: 'ready', quote: q }))
         .catch((e) => {
-          if ((e as Error)?.name !== 'AbortError') setQuote({ status: 'error' });
+          if ((e as Error)?.name !== 'AbortError') setQuote({ status: 'error', message: e instanceof CrmApiError ? e.detail : '' });
         });
     }, 600);
     return () => {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [key, attempt]);
+  }, [key, payant, attempt]);
 
   const flat = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const shown = (m: CatalogModule) => !search.trim() || flat(`${m.name} ${m.description}`).includes(flat(search.trim()));
@@ -95,11 +101,11 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
             ))}
           </ul>
         )}
-        {quote.status === 'idle' && <p className="cl-vide">{COMPOSER.empty}</p>}
+        {quote.status === 'idle' && <p className="cl-vide">{picked.length === 0 ? COMPOSER.empty : COMPOSER.paidRequired}</p>}
         {quote.status === 'loading' && <p className="cl-vide">{QUIZ.summaryLoading}</p>}
         {quote.status === 'error' && (
           <div className="tf-bon__erreur" role="alert">
-            <p>{QUIZ.summaryError}</p>
+            <p>{quote.message || QUIZ.summaryError}</p>
             <button type="button" className="cl-btn cl-btn--verre cl-btn--petit" onClick={() => setAttempt((n) => n + 1)}>{TARIFS_PAGE.reessayer}</button>
           </div>
         )}
@@ -144,6 +150,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
             </EcrmTrialLink>
           </>
         )}
+        {!q && <button type="button" className="cl-btn tf-bon__inactif" disabled>{COMPOSER.button}</button>}
         {picked.length > 0 && <button type="button" className="tf-bon__vider" onClick={() => setPicked([])}>{TARIFS_PAGE.vider}</button>}
       </aside>
       {picked.length > 0 && (

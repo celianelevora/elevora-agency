@@ -214,6 +214,10 @@ export function demoQuote(p: QuoteParams): Quote {
   if (offer === 'composition') {
     if (!p.modules || p.modules.length === 0) throw new DemoChooseOffer();
     const selection = withDeps(p.modules);
+    // Comme le serveur (27/12/2026) : le socle ne se prend pas seul, il faut au moins un module payant.
+    if (!selection.some((code) => MODULES.find((m) => m.code === code)!.monthly_ht_cents !== null)) {
+      throw new DemoChooseOffer('Ajoutez au moins un module payant : le socle et les modules gratuits ne se prennent pas seuls.');
+    }
     modules = selection.join(',');
     const priced = selection
       .map((code) => MODULES.find((m) => m.code === code)!)

@@ -19,12 +19,19 @@ export const DE_NOM_PRODUIT = /^[aeiouhàâäéèêëîïôöùûü]/i.test(NOM_
 export const SIGNATURE_PRODUIT = 'par Elevora Agency';
 
 /**
- * Durée de l'essai gratuit, en jours, SANS carte bancaire. Source qui fait foi : le serveur du SaaS,
+ * Durée de l’essai (le « premier mois offert »), en jours, SANS carte bancaire. Source qui fait foi : le serveur du SaaS,
  * `config/subscriptions.php`, clé `trial_days` (lue le 21/12/2026 dans `elevora-crm-visuel-finition` : 30 ;
  * migration 202612091402 « open_cardless_trials » : plus de carte à l'inscription). Le contrôle
  * `tests/elevora-crm/elevora-crm.check.mjs` (groupe 15) relit ce fichier et échoue au moindre écart.
  */
 export const DUREE_ESSAI_JOURS = 30;
+
+/**
+ * Règles de prix de Célian du 27/12/2026 : l’essai EST le « premier mois offert » (30 jours, sans carte bancaire), le seul sans code ;
+ * un code de parrainage ou de conseiller ajoute un mois, deux au maximum, en paiement mensuel. Phrases reprises partout où on le dit.
+ */
+export const PREMIER_MOIS_OFFERT = `Premier mois offert (${DUREE_ESSAI_JOURS} jours), sans carte bancaire`;
+export const CODE_UN_MOIS_DE_PLUS = 'Pour un premier abonnement, un code de parrainage ou de conseiller ajoute un mois au premier mois offert : deux mois offerts au maximum, en paiement mensuel.';
 
 /**
  * Décision de Célian du 21/12/2026 : sans abonnement, le compte passe en lecture seule à la fin de l'essai et est effacé ce nombre de
