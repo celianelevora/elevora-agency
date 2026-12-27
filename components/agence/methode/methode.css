@@ -50,9 +50,11 @@
 .li .me-etape__emporte li { font-weight: 600; }
 
 /* la couleur de chaque mur, relevée dans son image */
+/* les murs sont moins pâles que ceux des autres pages : framboise plus profond, pour garder 4,5 pour 1 */
+:is(.me-chemin, .me-etape:not(.li-sombre)) { --li-framboise: #760d36; }
 .me-chemin { --me-mur: #beaeba; }
 .me-table { --me-mur: #c0b4be; }
-.me-etape--montee { --me-mur: #d7b9d5; --li-framboise: #8a1240; } /* le mur rendu fonce à gauche : framboise plus profond pour garder 3 pour 1 */
+.me-etape--montee { --me-mur: #d7b9d5; }
 .me-etape--rive { --me-mur: #24255d; }
 .me-etape--chantier { --me-mur: #c6b9b0; }
 .me-etape--amphore { --me-mur: #cda9ab; }
