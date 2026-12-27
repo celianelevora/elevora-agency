@@ -757,13 +757,17 @@ ok(() => {
 }, 'lot 35 : Entreprise payée à l’année');
 
 // Lot 44, W1 : la remise d'anniversaire n'est pas posée quand un coupon est déjà en cours (PromotionEngine::anniversary) : les deux annonces le disent.
+// 27/12/2026 (décision de Célian) : « (code ou parrainage) » retiré, le parrain garde les deux ; le mois gagné par le parrain est une somme hors taxes.
 ok(() => {
   const copie = readFileSync(join(ROOT, 'lib/elevora-crm/copy.ts'), 'utf8');
   const annonces = copie.split('\n').filter((l) => l.includes('25 % de remise'));
   assert.equal(annonces.length, 2, 'la carte et la FAQ');
   for (const a of annonces) {
     assert.match(a, /paiement mensuel/);
-    assert.match(a, /sauf si une autre remise \(code ou parrainage\) est déjà en cours/);
+    assert.match(a, /sauf si une autre remise est déjà en cours/);
+    assert.doesNotMatch(a, /code ou parrainage/);
+    assert.match(a, /mois offerts, au prix hors taxes de votre offre/);
+    assert.match(a, /règlement du parrainage/);
   }
 }, 'lot 44 : condition de la remise d’anniversaire');
 
