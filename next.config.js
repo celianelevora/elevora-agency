@@ -58,6 +58,8 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Le typage est vérifié sur le PC avant chaque envoi : le serveur, à mémoire limitée, ne le refait pas.
+  typescript: { ignoreBuildErrors: true },
   // Construire ailleurs sans toucher au dossier qu'un serveur d'essai est en train de servir (NEXT_DIST_DIR=.next-essai).
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Supprime l'en-tête X-Powered-By (ne révèle plus la stack Next.js).
