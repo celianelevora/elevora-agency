@@ -68,6 +68,11 @@
   .pdt-tiroir:not([hidden]) { top: 64px; max-height: calc(100dvh - 64px); padding: 16px 16px 24px; }
 }
 @media (min-width: 1200px) { .pdt-tiroir:not([hidden]) { display: none; } }
+/* 320 px : le bouton du menu sortait de l'écran à droite (28/12/2026). */
+@media (max-width: 340px) {
+  .pdt-hdr__barre { gap: 6px; padding: 0 12px; }
+  .pdt-marque__sig { font-size: 9.5px; letter-spacing: 0.05em; }
+}
 
 /* ---------- Boutons (interface : angles de 8 px) ---------- */
 .pdt-btn {

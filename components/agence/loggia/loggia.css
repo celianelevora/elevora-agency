@@ -6,7 +6,7 @@
 .lo { --lo-large: clamp(320px, min(52vw, 118svh), 1180px); }
 .lo-decor { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: clip; z-index: 0; }
 .lo-decor img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: max(100vw, 201svh); max-width: none; height: auto; } /* l’image fait 2 pour 1 : à 197 il manquait 13 px en haut d’un téléphone */
-.lo-devant { position: relative; z-index: 1; display: grid; justify-items: center; padding: 0 20px clamp(90px, 20svh, 220px); }
+.lo-devant { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 20px clamp(90px, 20svh, 220px); }
 .lo h1 { text-align: center; }
 .lo-tete { display: contents; }
 .lo-tete > .li-texte { margin-top: clamp(10px, 2svh, 24px); max-width: 37em; text-align: center; text-wrap: balance; }

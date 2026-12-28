@@ -1280,6 +1280,34 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   }
 }
 
+/* très petit téléphone (320 px), écran scindé : la phrase du logiciel passait sur son titre. Elle se resserre et les deux
+   moitiés profitent de la place libre en bas et au-dessus de la lame (28/12/2026). */
+@media (max-width: 340px) and (max-aspect-ratio: 4/5) {
+  /* le titre de l'agence sortait de l'écran (« donne » coupé) ; même taille qu'avant dans la moitié scindée */
+  .acc .agence .grand-titre {
+    font-size: 9.2vw;
+  }
+  .acc.lame .agence .grand-titre {
+    --taille: 0.81;
+  }
+  .acc.lame .entree {
+    gap: 10px;
+  }
+  .acc.lame .entree p {
+    font-size: 13.5px;
+    line-height: 1.38;
+  }
+  .acc.lame .porte {
+    min-height: 46px;
+  }
+  .acc.lame .agence .monde__interieur {
+    transform: translateY(calc(var(--n) * (137px - 52.5dvh)));
+  }
+  .acc.lame .saas .monde__interieur {
+    transform: translateY(calc(var(--n) * 140px));
+  }
+}
+
 /* scène hors de l'écran : ses animations attendent, elles reprennent où elles en étaient (moteur/vue.js) */
 .acc .scene[data-hors-vue] * { animation-play-state: paused !important; }
 

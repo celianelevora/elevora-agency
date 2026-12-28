@@ -209,6 +209,11 @@
   .acc-tete .acc-perle .univers__lien { font-size: 14px; padding: 0 7px; }
 }
 
+/* 320 px : le mot du commutateur passait sur « Nantes », la signature prend deux lignes (28/12/2026). */
+@media (max-width: 340px) {
+  .acc-tete.sur-scene .hdr .hdr-logo-tag { white-space: normal; max-width: 108px; line-height: 1.3; }
+}
+
 /* ---------- la scène et la suite de la page ---------- */
 .acc-main { padding-top: 0; }
 .acc-suite { position: relative; }
