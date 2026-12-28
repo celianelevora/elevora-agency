@@ -1321,6 +1321,21 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   }
 }
 
+/* écran scindé en hauteur : les titres passaient sur la phrase (tablettes, 28/12/2026).
+   Agence : quand ses deux boutons tiennent sur une ligne, ils ne prennent que 52 px et non 116. Ces boutons sont
+   cachés tant que l'écran est scindé ; seule la place du titre change. */
+@media (min-width: 512px) and (max-width: 760px) and (max-aspect-ratio: 4/5), (min-width: 806px) and (max-aspect-ratio: 4/5) {
+  .acc.lame .agence .monde__interieur {
+    --boutons: 52px;
+  }
+}
+/* Logiciel : sa phrase, dans une colonne étroite, prenait quatre lignes et remontait sur le titre. */
+@media (min-width: 761px) and (max-width: 930px) and (max-aspect-ratio: 4/5) {
+  .acc.lame .saas .entree {
+    width: min(100vw - 44px, 620px);
+  }
+}
+
 /* écran très bas (zoom à 150 % sur un portable) : le texte d'une étape tient entre l'en-tête et le bas */
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 600px) {
   .acc.anime .etape:not(.droite-haut) {
