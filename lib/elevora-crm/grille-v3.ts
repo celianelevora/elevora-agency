@@ -29,8 +29,8 @@ export const GRILLE_V3 = {
   // 21/12/2026 (décision de Célian) : 1 mois offert en paiement annuel pour TOUTES les offres (11 mois payés ; avant : 10).
   moisPayesEnAnnuel: 11,
   // Règles du 27/12/2026, relues contre le SaaS par le contrôle « règles de prix du 27/12 » : factures électroniques comprises chaque mois
-  // en Essentiel (envoyées et reçues, rien n'est bloqué au-delà), et les deux options de visio, pas encore en vente.
-  facturesElectroniques: { essentielParMois: 100 },
+  // en Essentiel (envoyées et reçues, rien n'est bloqué au-delà ; 28/12 : 0,10 € HT par facture envoyée en plus, 20 € HT par mois au plus), et les deux options de visio, pas encore en vente.
+  facturesElectroniques: { essentielParMois: 100, supplementHtCents: 10, plafondMensuelHtCents: 2000 },
   visio: { compteRenduHtCents: 600, integreeHtCents: 900, heuresIncluses: 4, heureSupHtCents: 200 },
   documentSupplementaire: { mensuelHtCents: 50, annuelHtCents: 550 },
   // 21/12/2026 (décision de Célian) : volumes de départ 10, 25 et 50 devis par IA par mois (avant : 10, 50 et 100), prix inchangés.

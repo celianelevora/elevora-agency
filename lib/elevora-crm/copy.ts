@@ -306,7 +306,7 @@ export const TABLE = {
   ] as Cell[][],
   notes: [
     'Les devis et factures faits à la main sont illimités dans les trois offres. Le devis par IA est un choix : vous pouvez le désactiver.',
-    `Factures électroniques en Essentiel : au-delà de ${GRILLE_V3.facturesElectroniques.essentielParMois} dans le mois, rien n’est bloqué ; nous vous conseillons alors Croissance.`,
+    `Factures électroniques en Essentiel : au-delà de ${GRILLE_V3.facturesElectroniques.essentielParMois} dans le mois, rien n’est bloqué ; chaque facture envoyée en plus coûte ${formatEuros(GRILLE_V3.facturesElectroniques.supplementHtCents)} HT, ${formatEuros(GRILLE_V3.facturesElectroniques.plafondMensuelHtCents)} HT par mois au maximum.`,
     // 21/12/2026 (décision de Célian) : seul le devis généré compte dans le volume ; 3 corrections par l'IA au plus ; la main sans limite.
     'Seul le devis généré par l\'IA compte dans le volume mensuel. Avec Croissance et Pilotage, l\'IA vous aide à corriger un devis 3 fois au plus ; vous pouvez toujours le modifier à la main, sans limite.',
     ...(IN_SERVICE.googleMeet ? ['La réunion Meet demande un compte Google Workspace de votre côté.'] : []),
@@ -507,7 +507,7 @@ export const FAQ: FaqGroup[] = [
         a: (E_INVOICING_CONNECTED
           ? `Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare et envoie les vôtres par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne. Vous l'activez une fois, en une dizaine de minutes : le représentant légal de l'entreprise crée son compte chez SUPER PDP et vérifie son identité, puis revient dans ${NOM_PRODUIT}. Si vous avez déjà une plateforme pour recevoir les factures de vos fournisseurs, elle ne change pas ; sinon, vous pouvez les recevoir chez SUPER PDP. Ensuite, l'état de chaque facture s'affiche en clair : envoyée, reçue, refusée avec le motif, encaissée.`
           : `Bientôt disponible. Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les PME et les micro-entreprises devront aussi les émettre. ${NOM_PRODUIT} prépare déjà vos factures avec les mentions obligatoires et un format structuré. L'envoi passera par SUPER PDP, une plateforme agréée, qui héberge les données dans l'Union européenne : le représentant légal de l'entreprise l'activera en une dizaine de minutes, et la réception de vos factures fournisseurs chez SUPER PDP vous sera proposée si vous n'avez pas déjà de plateforme. Le module n'est pas vendu tant que ce raccordement n'est pas en service.`)
-          + ` L’offre Essentiel ${E_INVOICING_CONNECTED ? 'comprend' : 'comprendra'} ${GRILLE_V3.facturesElectroniques.essentielParMois} factures électroniques par mois, envoyées et reçues ; au-delà, rien n’est bloqué et nous vous conseillons Croissance.`,
+          + ` L’offre Essentiel ${E_INVOICING_CONNECTED ? 'comprend' : 'comprendra'} ${GRILLE_V3.facturesElectroniques.essentielParMois} factures électroniques par mois, envoyées et reçues ; au-delà, rien n’est bloqué : ${formatEuros(GRILLE_V3.facturesElectroniques.supplementHtCents)} HT par facture envoyée en plus, ${formatEuros(GRILLE_V3.facturesElectroniques.plafondMensuelHtCents)} HT par mois au maximum.`,
       },
       {
         q: `${NOM_PRODUIT} remplace-t-il mon comptable ?`,
