@@ -4,6 +4,7 @@
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from './Titre';
 
 interface Props {
@@ -17,6 +18,7 @@ export default function Exigences({ id, titre, texte, piliers }: Props) {
   return (
     <section className="li-piece vi-piece vi-outils" aria-labelledby={id}>
       <Fond src="/agence/lieux/vitrine-outils.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+      <Vivant scene="vitrine-outils" />
       <Revele className="vi-texte">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <p className="li-texte vi-suite" data-revele="monte">{texte}</p>

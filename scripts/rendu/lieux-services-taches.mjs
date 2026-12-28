@@ -1,6 +1,7 @@
 /* Les images des quatre pages de services : où est l'oeil, le cadre, la taille. Lu par lieux-services.mjs. */
 import fs from 'node:fs';
 import { CAMION, GESTES } from './gestes-poses.mjs';
+import { TACHES as LIEUX_TACHES } from './lieux-taches.mjs';
 export const TACHES = {};
 const n = (x) => x.toFixed(4); // un nombre à virgule, tel que la puce graphique le veut
 
@@ -125,7 +126,7 @@ for (const [nom, combien] of Object.entries(RANGS)) {
 /* Les objets qui bougent (27/12/2026, gestes-poses.mjs) : « geste-<nom>-fond », la zone sans l'objet ; puis chaque pose, « -plein » (l'objet et ses
    ombres) et « -seul » (lui sur fond transparent). « <rangée>-<n>-fond-plein|seul » : le bloc entier sans son objet. gestes.mjs les assemble. */
 for (const [nom, g] of Object.entries(GESTES)) {
-  const t = TACHES[g.tache], { demi, decalage: [dx, dy], pos: [, oeil, recul] } = t.camera, bloc = g.bloc === undefined ? {} : { BLOC: String(g.bloc) }, r5 = (x) => Math.round(x * 1e5) / 1e5;
+  const t = TACHES[g.tache] ?? LIEUX_TACHES[g.tache], { demi, decalage: [dx, dy], pos: [, oeil, recul] } = t.camera, bloc = g.bloc === undefined ? {} : { BLOC: String(g.bloc) }, r5 = (x) => Math.round(x * 1e5) / 1e5;
   // un point en mètres, vu par l'oeil : sa place dans l'image, de 0 à 1
   g.voir = ([x, y, z]) => [((x / (recul - z) - dx) / demi[0] + 1) / 2, (1 - ((y - oeil) / (recul - z) - dy) / demi[1]) / 2];
   // les boîtes en mètres : la plus petite zone de l'image qui les contient
@@ -133,8 +134,8 @@ for (const [nom, g] of Object.entries(GESTES)) {
   if (g.pas) { // l'objet voyage : la case voyage avec lui, toujours de la même taille
     const c = g.objet[1][2], large = zone(0), milieu = g.voir([0, 0, c])[0]; g.zones = g.poses.map((_, k) => [r5(large[0] + g.voir([g.pas(k), 0, c])[0] - milieu), ...large.slice(1)]); g.zone = g.zones[0];
   } else g.zone = zone(0);
-  const avec = (d, geste, k = 0) => ({ ...t, vers: undefined, zone: g.zones?.[k] ?? g.zone, pixels: Math.round(g.zone[2] * g.large), defines: { ...t.defines, ...bloc, ...d }, geste: [...(geste ?? []), 0, 0, 0, 0].slice(0, 4) });
-  if (g.opaque) g.poses.forEach((q, k) => { TACHES[`geste-${nom}-${k}-plein`] = avec({}, q); });
+  const avec = (d, geste, k = 0) => ({ ...t, vers: undefined, fondu: undefined, decoupes: undefined, zone: g.zones?.[k] ?? g.zone, pixels: Math.round(g.zone[2] * g.large), defines: { ...t.defines, ...bloc, ...g.defines, ...(geste?.a ? { FLOU: '1' } : {}), ...d }, geste: geste?.a ?? geste ?? [], gesteFin: geste?.b, ...(g.branches ? { branches: g.branches(t.branches, k) } : {}) });
+  if (g.opaque) g.poses.forEach((q, k) => { TACHES[`geste-${nom}-${k}-plein`] = avec({}, q, k); });
   else if (g.pas) g.poses.forEach((q, k) => { const S = { SANSDEVANT: '1' }; Object.assign(TACHES, { [`geste-${nom}-${k}-fond`]: avec({ ...S, CAMION: 'false' }, q, k), [`geste-${nom}-${k}-plein`]: avec(S, q, k), [`geste-${nom}-${k}-seul`]: avec({ ...S, SEUL: 'seule==1' }, q, k) }); });
   else {
     TACHES[`geste-${nom}-fond`] = avec(g.lumiere ? {} : { CALQUE: '0' });
@@ -148,4 +149,10 @@ for (const [nom, g] of Object.entries(GESTES)) {
   TACHES['application-quartier-devant'] = { ...t, vers: undefined, defines: { ...t.defines, CAMION: 'false', SEUL: 'seule==5' } };
   TACHES['geste-quartier-camion-moyeu'] = { ...t, vers: undefined, zone: [x - r, y - rh, 2 * r, 2 * rh], pixels: 64, defines: { ...t.defines, SEUL: 'seule==1&&roue==1' } };
   g.moyeu = r; }
+// les billes de l'entonnoir (K5) : le décor sans elles, au soleil et à l'ombre ; une bille seule, à toutes ses lumières (billes.mjs, billes-rendu.ts)
+export const BILLES = { zone: [0.17, 0.655, 0.31, 0.28], mate: [-1.36, 0.5, 1.2] };
+{ const t = TACHES['landing-entonnoir'], { demi, decalage: [dx, dy], pos: [, oeil, recul] } = t.camera, [x, y, z] = BILLES.mate, w = recul - z, S = { SANSBILLES: '1' }, B = { ...S, BILLE: `vec3(${BILLES.mate.map(n).join(',')})`, SEUL: 'id==37.' };
+  const u = ((x / w - dx) / demi[0] + 1) / 2, v = (1 - ((y - oeil) / w - dy) / demi[1]) / 2, a = (0.0625 / w / demi[0]) / 2, b = (0.0625 / w / demi[1]) / 2; BILLES.zoneMate = [u - a, v - b, 2 * a, 2 * b];
+  const de = (zone, pixels, defines) => ({ ...t, vers: undefined, echantillons: 200, zone, pixels, defines: { ...t.defines, ...defines } });
+  Object.assign(TACHES, { 'geste-billes-soleil': de(BILLES.zone, 1100, S), 'geste-billes-ombre': de(BILLES.zone, 1100, { ...S, OMBRE: '1' }), 'geste-billes-bille-soleil': de(BILLES.zoneMate, 192, B), 'geste-billes-bille-ombre': de(BILLES.zoneMate, 192, { ...B, OMBRE: '1' }) }); }
 export { GESTES };

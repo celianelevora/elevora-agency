@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 
 const TVA = 1.2;
 const nombre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n).replace(/\s/g, '\u00a0');
@@ -27,6 +28,7 @@ export default function NichePrix({ id, titre, ht, precision, notes, compris, ch
   return (
     <section className="li-piece cr-prix" aria-labelledby={id}>
       <Fond src="/agence/lieux/crm-bassin.webp" largeur={2752} hauteur={2045} bord="bas" tailles={[1600]} className="cr-prix__image" />
+      <Vivant scene="crm-bassin" />
       <Revele className="cr-prix__texte">
         <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre[0]} /> <span className="li-accent"><Mots texte={titre[1]} /></span></h2>
         <p className="cr-prix__ht" data-revele="monte">

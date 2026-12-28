@@ -64,6 +64,9 @@
   .cr-niches__objet { max-width: 190px; }
 }
 @media (max-width: 1179px) {
+  /* le sablier de la quatrième niche vit aussi quand elle est montrée seule (rangee/Vivant.tsx, « coupe ») */
+  .cr-niches__haut li { position: relative; }
+  .cr-niches__haut .ra-vivant { border-radius: 50% 50% 0 0 / 37% 37% 0 0; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 80%, transparent); } /* en se retournant, il dépasse de sa niche : le bord s'efface en douceur */
   /* écran étroit : du bas de la salle, on ne garde que le sol et la plinthe, sous l'écran */
   .cr-etabli .li-fond { --li-image: max(100vw, 760px); height: calc(var(--li-image) * 0.155); object-fit: cover; object-position: 50% 100%; }
 }

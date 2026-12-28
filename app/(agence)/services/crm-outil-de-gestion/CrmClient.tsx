@@ -13,6 +13,7 @@ import Galerie from '@/components/agence/crm/Galerie';
 import NichePrix from '@/components/agence/crm/NichePrix';
 import Niches from '@/components/agence/crm/Niches';
 import Portes from '@/components/agence/crm/Portes';
+import Pause from '@/components/agence/rangee/Pause';
 import CrmCrossLink from '@/components/CrmCrossLink';
 import { COMPARAISON, ETAPES, GALERIE, MODULES, PRIX, QUESTIONS, RAISONS } from './textes';
 
@@ -40,6 +41,7 @@ export default function CrmClient() {
 
         {/* 6 — Les questions */}
         <Bibliotheque id="questions" {...QUESTIONS} />
+        <Pause />
       </div>
 
       {/* 7 — CTA : l'appel final est celui du pied commun, juste après cette page (components/agence/FinAgence.tsx) */}

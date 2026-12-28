@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 
 interface Props {
   id: string;
@@ -19,6 +20,7 @@ export default function Escalier({ id, titre, etapes, lien }: Props) {
   return (
     <section className="li-piece li-sombre cr-escalier" aria-labelledby={id}>
       <Fond src="/agence/lieux/crm-escalier.webp" largeur={2752} hauteur={1754} bord="bas" tailles={[1600]} />
+      <Vivant scene="crm-escalier" />
       <Revele className="cr-escalier__texte">
         <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre[0]} /> <span className="li-accent"><Mots texte={titre[1]} /></span></h2>
         <p className="cr-escalier__lien" data-revele="monte"><Link href={lien.href} className="cr-lien">{lien.texte}</Link></p>

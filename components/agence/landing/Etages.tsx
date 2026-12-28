@@ -4,6 +4,7 @@
  */
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Titre from '@/components/agence/vitrine/Titre';
 
 interface Props { id: string; titre: readonly [string, string, string?]; etages: readonly { titre: string; texte: string }[] }
@@ -12,6 +13,7 @@ export default function Etages({ id, titre, etages }: Props) {
   return (
     <section className="li-piece vi-piece la-etages" aria-labelledby={id}>
       <Fond src="/agence/lieux/landing-etages.webp" largeur={2752} hauteur={1573} bord="bas" tailles={[1600]} className="vi-image" />
+      <Vivant scene="landing-etages" />
       <Revele className="vi-texte" debut="top 98%">
         <Titre id={id} mots={titre} className="vi-moyen" />
         <ol>

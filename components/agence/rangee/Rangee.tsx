@@ -15,14 +15,21 @@ import { DUREE, gsap, preparerGsap, reduit, useGSAP } from '@/lib/mouvement';
 import { planifier, type Boite } from './plan';
 import { charger, zoneDe, type NomGeste, type Planche } from './geste';
 import { JEUX } from './jeux';
+import { annoncer, ecouter, enPause } from './etat-pause';
 import PLACES from './places.json';
 import './rangee.css';
 
 type Place = { zone: number[]; objet: number[]; taille: number[] };
 interface Props { nom: keyof typeof PLACES; /** le nom de chaque bloc, dit au lecteur d'écran */ blocs: readonly string[] }
 
-/** l'objet qui bouge dans chaque bloc agrandi (B4) */
-const GESTES: Partial<Record<Props['nom'], NomGeste[]>> = { 'application-chantiers': ['chantiers-rouleau', 'chantiers-maquette', 'chantiers-grue', 'chantiers-fenetres'] };
+/** l'objet qui bouge dans chaque bloc (B4, puis K3 et K6), ou rien */
+const GESTES: Partial<Record<Props['nom'], (NomGeste | null)[]>> = {
+  'application-chantiers': ['chantiers-rouleau', 'chantiers-maquette', 'chantiers-grue', 'chantiers-fenetres'],
+  'vitrine-metiers': [null, 'metiers-lampe', null],
+  'landing-moments': ['moments-lampe', null, 'moments-ballons', 'moments-drapeau'],
+};
+/** seule la lumière change : l'objet fixe reste dessous */
+const LUMIERES: readonly string[] = ['chantiers-fenetres', 'metiers-lampe', 'moments-lampe'];
 
 const L = 2752, H = 1573, pc = (x: number) => `${+(x * 100).toFixed(3)}%`;
 
@@ -37,8 +44,8 @@ export default function Rangee({ nom, blocs }: Props) {
     let actif = -1, boites: Boite[] = [], bords: number[] = [], attente: gsap.core.Tween | null = null, fondu: gsap.core.Timeline | null = null, souris = false;
 
     // l'objet du bloc agrandi. Ses poses se chargent la première fois ; elles prennent alors la place de l'objet fixe, au même endroit
-    const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); const jeux = new Map<number, gsap.core.Timeline>(); let vivant = true, visible = false, lance = false;
-    const etats = places.map(() => ({ p: 0 })), souffler = () => jeux.forEach((j) => j.paused(!visible || document.hidden));
+    const gestes = GESTES[nom], planches = new Map<number, Planche>(), pages = new Map<number, Promise<Planche | null>>(); const jeux = new Map<number, gsap.core.Animation>(); let vivant = true, visible = false, lance = false;
+    const etats = places.map(() => ({ p: 0 })), souffler = () => { jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); annoncer(racine, visible && (jeux.size > 0 || (enPause() && !reduit() && !!gestes?.some(Boolean) && scene.offsetWidth >= 690))); }, sourd = ecouter(() => { if (visible) reveiller(); jeux.forEach((j) => j.paused(!visible || document.hidden || enPause())); });
     const animer = contextSafe(async (i: number) => {
       const g = gestes?.[i], lancer = g && JEUX[g]; if (!g || !lancer || reduit() || scene.offsetWidth < 690) return;
       const bloc = images[i], cadre = bloc.querySelector<HTMLElement>('.ra-geste'), fond = bloc.querySelector<HTMLImageElement>('.ra-fond'); if (!cadre) return;
@@ -48,7 +55,7 @@ export default function Rangee({ nom, blocs }: Props) {
       jeux.set(i, lancer(etats[i], () => planche.avancer(etats[i].p))); souffler();
     });
     // les objets se chargent l'un après l'autre, la première fois qu'on voit la rangée
-    const reveiller = async () => { if (lance || reduit() || scene.offsetWidth < 690) return; lance = true; for (let i = 0; i < places.length && vivant; i++) await animer(i); };
+    const reveiller = async () => { if (lance || enPause() || reduit() || scene.offsetWidth < 690) return; lance = true; for (let i = 0; i < places.length && vivant; i++) await animer(i); };
     const guet = new IntersectionObserver(([e]) => { visible = e.isIntersecting; souffler(); if (visible) reveiller(); }, { threshold: 0.15 }); guet.observe(racine); document.addEventListener('visibilitychange', souffler);
 
     // au premier geste vers la rangée, les images passent à la finesse de leur taille agrandie
@@ -99,7 +106,7 @@ export default function Rangee({ nom, blocs }: Props) {
     piece.addEventListener('pointerenter', affiner, { once: true }); piece.addEventListener('pointermove', bouger); piece.addEventListener('pointerleave', sortir); racine.addEventListener('focusin', focus); racine.addEventListener('focusout', perdre); racine.addEventListener('click', cliquer);
     document.addEventListener('pointerdown', ailleurs); document.addEventListener('keydown', echap); window.addEventListener('resize', redimensionner);
     return () => {
-      vivant = false; jeux.forEach((j) => j.kill()); guet.disconnect(); document.removeEventListener('visibilitychange', souffler); etats.forEach((e) => gsap.killTweensOf(e)); planches.forEach((p) => p.retirer()); images.forEach((b) => b.classList.remove('ra-anime'));
+      vivant = false; sourd(); annoncer(racine, false); jeux.forEach((j) => j.kill()); guet.disconnect(); document.removeEventListener('visibilitychange', souffler); etats.forEach((e) => gsap.killTweensOf(e)); planches.forEach((p) => p.retirer()); images.forEach((b) => b.classList.remove('ra-anime'));
       piece.removeEventListener('pointerenter', affiner); piece.removeEventListener('pointermove', bouger); piece.removeEventListener('pointerleave', sortir); racine.removeEventListener('focusin', focus); racine.removeEventListener('focusout', perdre); racine.removeEventListener('click', cliquer);
       document.removeEventListener('pointerdown', ailleurs); document.removeEventListener('keydown', echap); window.removeEventListener('resize', redimensionner);
       piece.classList.remove('ra-ouverte'); colonnes.forEach((c) => c.classList.remove('ra-choisie'));
@@ -115,7 +122,7 @@ export default function Rangee({ nom, blocs }: Props) {
         {places.map(({ zone: [x, y, l, h], objet: [x0, y0, x1, y1], taille }, i) => (
           <div key={blocs[i]} className="ra-bloc" style={{ left: pc(x), top: pc(y), width: pc(l), aspectRatio: `${taille[0]} / ${taille[1]}`, transformOrigin: `${pc(((x0 + x1) / 2 - x) / l)} ${pc((y1 - y) / h)}` } as CSSProperties}>
             <picture><img src={`/agence/rangees/${nom}-${i + 1}.webp`} srcSet={`/agence/rangees/${nom}-${i + 1}-moyen.webp ${Math.round(taille[0] / 2)}w, /agence/rangees/${nom}-${i + 1}.webp ${taille[0]}w`} sizes={`${Math.round(l * 100)}vw`} data-grand={`${Math.round(l * 200)}vw`} width={taille[0]} height={taille[1]} alt="" aria-hidden="true" loading="lazy" decoding="async" /></picture>
-            {GESTES[nom] && <Geste bloc={i} nom={nom} zone={[x, y, l, h]} geste={GESTES[nom][i]} taille={taille} />}
+            {GESTES[nom]?.[i] && <Geste bloc={i} nom={nom} zone={[x, y, l, h]} geste={GESTES[nom][i]} taille={taille} />}
             <button type="button" className="ra-voir" data-bloc={i} aria-pressed={choisi === i} aria-label={`Agrandir l'image : ${blocs[i]}`} style={{ left: pc((x0 - x) / l), top: pc((y0 - y) / h), width: pc((x1 - x0) / l), height: pc((y1 - y0) / h) }} />
           </div>
         ))}
@@ -129,7 +136,7 @@ function Geste({ nom, bloc, geste, zone: [x, y, l, h], taille }: { nom: Props['n
   const [gx, gy, gl, gh] = zoneDe(geste), base = `/agence/rangees/${nom}-${bloc + 1}-fond`;
   return (
     <>
-      {geste !== 'chantiers-fenetres' && <picture><img className="ra-fond" alt="" aria-hidden="true" width={taille[0]} height={taille[1]} sizes={`${Math.round(l * 200)}vw`} data-src={`${base}.webp`} data-srcset={`${base}-moyen.webp ${Math.round(taille[0] / 2)}w, ${base}.webp ${taille[0]}w`} /></picture>}
+      {!LUMIERES.includes(geste) && <picture><img className="ra-fond" alt="" aria-hidden="true" width={taille[0]} height={taille[1]} sizes={`${Math.round(l * 200)}vw`} data-src={`${base}.webp`} data-srcset={`${base}-moyen.webp ${Math.round(taille[0] / 2)}w, ${base}.webp ${taille[0]}w`} /></picture>}
       <div className="ra-geste" aria-hidden="true" style={{ left: pc((gx - x) / l), top: pc((gy - y) / h), width: pc(gl / l), height: pc(gh / h) }} />
     </>
   );

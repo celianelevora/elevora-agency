@@ -9,7 +9,7 @@ import PLANS from './gestes.json';
 export type NomGeste = keyof typeof PLANS;
 interface Plan { zone: number[]; poses: number; colonnes: number; case: number[]; bord: number; boucle?: boolean; instants?: number[] }
 
-export interface Planche { avancer: (p: number) => void; retirer: () => void }
+export interface Planche { avancer: (p: number) => void; /** cacher ou montrer toute la pile, sans toucher aux poses */ montrer: (oui: boolean) => void; retirer: () => void }
 
 export const zoneDe = (nom: NomGeste) => (PLANS[nom] as Plan).zone;
 
@@ -43,5 +43,5 @@ export async function charger(nom: NomGeste, cadre: HTMLElement, large: number):
     feuilles[i].style.opacity = (1 - f).toFixed(3); feuilles[j].style.opacity = f.toFixed(3); visibles = [i, j];
   };
   avancer(0);
-  return { avancer, retirer: () => cadre.replaceChildren() };
+  return { avancer, montrer: (oui) => { cadre.style.opacity = oui ? '1' : '0'; }, retirer: () => cadre.replaceChildren() };
 }

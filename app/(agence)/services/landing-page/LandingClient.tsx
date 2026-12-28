@@ -6,6 +6,8 @@
  * du pied commun. Mise en page commune avec « Site vitrine » (vitrine.css) ; le reste : components/agence/landing/. Mots : textes.ts.
  * Rendue par le serveur, sans état.
  */
+import Pause from '@/components/agence/rangee/Pause';
+import Vivant from '@/components/agence/rangee/Vivant';
 import Site from '@/components/agence/vitrine/Site';
 import Prix from '@/components/agence/vitrine/Prix';
 import Questions from '@/components/agence/vitrine/Questions';
@@ -18,7 +20,7 @@ import { APPEL, DELAI, ETAGES, MOMENTS, OUVERTURE, PRINCIPE, PRIX, QUESTIONS } f
 export default function LandingClient() {
   return (
     <div className="li vi la">
-      <Site id="landing-page" {...OUVERTURE} image="landing-deroulee" classe="la-deroulee" />
+      <Site id="landing-page" {...OUVERTURE} image="landing-deroulee" classe="la-deroulee" vivant={<Vivant scene="landing-deroulee" />} />
       <Idee id="principe" {...PRINCIPE} image="landing-carrefour" classe="li-sombre la-carrefour" />
       <Etages id="etages" {...ETAGES} />
       <Colonnes id="moments" titre={MOMENTS.titre} colonnes={MOMENTS.moments} image="landing-moments" classe="la-moments" />
@@ -26,6 +28,7 @@ export default function LandingClient() {
       <Prix id="prix" {...PRIX} image="landing-versions" classe="li-sombre la-versions" />
       <Questions id="questions" {...QUESTIONS} image="landing-entonnoir" classe="la-entonnoir" />
       <Appel id="commencer" {...APPEL} image="landing-geste" classe="la-geste" />
+      <Pause />
     </div>
   );
 }

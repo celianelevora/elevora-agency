@@ -6,6 +6,7 @@
 import Mots from '@/components/mouvement/Mots';
 import Revele from '@/components/mouvement/Revele';
 import Fond from '@/components/agence/lieux/Fond';
+import Vivant from '@/components/agence/rangee/Vivant';
 import { DetailAgenda, DetailFacture, DetailPipeline } from './Details';
 
 const DETAILS = [DetailAgenda, DetailPipeline, DetailFacture];
@@ -23,6 +24,7 @@ export default function Galerie({ id, titre, raisons, vues, legende }: Props) {
   return (
     <section className="li-piece li-sombre cr-galerie" aria-labelledby={id}>
       <Fond src="/agence/lieux/crm-galerie.webp" largeur={2752} hauteur={1682} tailles={[1600]} className="cr-galerie__image" />
+      <Vivant scene="crm-galerie" />
       <Revele className="cr-galerie__texte">
         <h2 id={id} className="cr-titre" data-revele="lignes"><Mots texte={titre} /></h2>
         <ul role="list">

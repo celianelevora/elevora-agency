@@ -33,7 +33,8 @@ for (const nom of noms.split(',')) {
   const cases = []; let ecart = 0, pire = 0, auBord = 0;
   for (let k = 0; k < n; k++) {
     if (g.opaque) { // un morceau de l'image, dont les bords se fondent dans l'image fixe
-      const p = await lire(dossier, `geste-${nom}-${k}-plein`, 4), b = 0.04 * L; for (let i = 0; i < L * H; i++) { const x = i % L, y = (i / L) | 0, u = Math.min(1, Math.min(x, L - 1 - x, y, H - 1 - y) / b); p.d[i * 4 + 3] = Math.round(255 * u * u * (3 - 2 * u)); }
+      const p = await lire(dossier, `geste-${nom}-${k}-plein`, 4), b = g.bords ?? 0.04, [bx, haut, bas] = Array.isArray(b) ? [b[0] * L, b[1] * H, b[2] * H] : [b * L, b * L, b * L], doux = (u) => (u >= 1 ? 1 : u * u * (3 - 2 * u)); // un halo : trois bords à part, coins arrondis
+      for (let i = 0; i < L * H; i++) { const x = i % L, y = (i / L) | 0; p.d[i * 4 + 3] = Math.round(255 * doux(Math.min(x, L - 1 - x) / bx) * doux(y / haut) * doux((H - 1 - y) / bas)); }
       cases.push({ input: await ajuste(p.d), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord }); continue;
     }
     const r = await detache({ plein: await lire(dossier, `geste-${nom}-${k}-plein`, 3), vide: vide ?? (await lire(dossier, `geste-${nom}-${k}-fond`, 3)), seul: g.lumiere ? null : await lire(dossier, `geste-${nom}-${k}-seul`), ...(g.lumiere ? { grains: [0.4, 0.4], seuil: 0.02 } : { grains: [3, 7], seuil: 0.01, bas: g.bas ?? 0, traine: g.traine ? 0.012 * (H / g.zone[3]) : 0 }), bordure: 0.02 });
@@ -41,8 +42,8 @@ for (const nom of noms.split(',')) {
     cases.push({ input: await ajuste(r.image), left: (k % colonnes) * l + bord, top: Math.floor(k / colonnes) * h + bord });
   }
   const planche = await sharp({ create: { width: colonnes * l, height: Math.ceil(n / colonnes) * h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(cases).png().toBuffer(), ko = [];
-  for (const [s, k] of [['', 1], ['-moyen', 0.5]]) ko.push(Math.round((await sharp(planche).resize((colonnes * l) * k).avif({ quality: 42, effort: 5, chromaSubsampling: '4:4:4' }).toFile(path.join(vers, `${nom}${s}.avif`))).size / 1024));
-  const o = fs.existsSync(plan) ? JSON.parse(fs.readFileSync(plan, 'utf8')) : {}; o[nom] = { zone: g.zone, poses: n, colonnes, case: [l, h], bord, ...(g.boucle ? { boucle: true } : {}), ...(g.instants ? { instants: g.instants } : {}) };
+  for (const [s, k] of [['', 1], ['-moyen', 0.5]]) ko.push(Math.round((await sharp(planche).resize((colonnes * l) * k).avif({ quality: g.qualite ?? 42, effort: 5, chromaSubsampling: '4:4:4' }).toFile(path.join(vers, `${nom}${s}.avif`))).size / 1024));
+  const o = fs.existsSync(plan) ? JSON.parse(fs.readFileSync(plan, 'utf8')) : {}; o[nom] = { zone: g.zone, poses: n, colonnes, case: [l, h], bord, ...(g.boucle ? { boucle: true } : {}), ...(g.instants ? { instants: g.instants } : {}), ...g.jeu };
   if (g.pas) { // le voyage : où est la case à chaque pose, où sont les deux moyeux dedans, leur rayon, et la distance parcourue pour un rayon de roue
     const C = CAMION, [zx0, zy, zl, zh] = g.zone, r = (x) => Math.round(x * 1e4) / 1e4;
     Object.assign(o[nom], { cases: g.zones.map((z) => z[0]), moyeux: g.poses.map((_, k) => { const { x, y, penche } = C.poses[k]; return C.essieux.flatMap((e) => { const [u, v] = g.voir([x + C.h * (e * Math.cos(penche) - 0.17 * Math.sin(penche)), C.sol + y + C.h * (e * Math.sin(penche) + 0.17 * Math.cos(penche)), C.z + 0.38 * C.h]); return [r((u - g.zones[k][0]) / zl), r((v - zy) / zh)]; }); }), moyeu: r(g.moyeu / zl), tour: C.rayon, ...(await quartier(g)), pas: 1 / 30, depart: C.poses.findIndex((p) => Math.abs(p.x - C.place) < 1e-6) });
