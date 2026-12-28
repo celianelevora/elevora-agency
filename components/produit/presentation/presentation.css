@@ -469,3 +469,10 @@ ul.mt { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr
   .pc-signature.est-signe path { transition: none; }
   .pc-attente i { animation: none; }
 }
+
+/* Le compte Google, facultatif (28/12/2026) : deux colonnes, rien qui bouge. */
+.pr-google__grille { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.pr-google ul { margin: 0 0 20px; padding: 0; list-style: none; }
+.pr-google li { padding: 14px 0; border-bottom: 1px solid var(--cl-trait); line-height: 1.65; color: var(--cl-encre); }
+.pr-google a { color: var(--cl-italique); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 900px) { .pr-google__grille { grid-template-columns: minmax(0, 1fr); } }

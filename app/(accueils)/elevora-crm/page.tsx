@@ -3,6 +3,7 @@ import Link from 'next/link';
 import StructuredData from '@/components/StructuredData';
 import EcrmTrust from '@/components/elevora-crm/EcrmTrust';
 import EcrmFaq from '@/components/elevora-crm/EcrmFaq';
+import EcrmCompteGoogle from '@/components/elevora-crm/EcrmCompteGoogle';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
 import { CATALOGUE_REPLI, CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
@@ -149,6 +150,7 @@ export default async function ElevoraCrmPage() {
         {/* 5. L'essai, puis la confiance et les questions */}
         <div data-roman-section="" data-roman="06" data-roman-title="Essai et questions">
           <Essai />
+          <EcrmCompteGoogle />
           <EcrmTrust captures={false} />
           <EcrmFaq />
         </div>

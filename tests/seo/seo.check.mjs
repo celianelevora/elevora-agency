@@ -69,7 +69,7 @@ const chaines = (valeur, sortie = []) => {
 const cheminDe = (url) => url.replace(SITE, '') || '/';
 
 // --- Site construit --------------------------------------------------------------------------------
-assert.ok(existsSync(join(ROOT, '.next', 'BUILD_ID')), 'construisez d’abord le site : npm run build');
+assert.ok(existsSync(join(ROOT, process.env.NEXT_DIST_DIR || '.next', 'BUILD_ID')), 'construisez d’abord le site : npm run build');
 const libre = await new Promise((resolve) => {
   const s = createServer();
   s.once('error', () => resolve(false));

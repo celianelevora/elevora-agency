@@ -22,6 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/elevora-crm/metiers', priority: 0.8, changeFrequency: 'monthly' as const },
     ...METIERS.map((m) => ({ url: `/elevora-crm/metiers/${m.slug}`, priority: 0.7, changeFrequency: 'monthly' as const })),
     { url: '/elevora-crm/securite', priority: 0.6, changeFrequency: 'monthly' as const },
+    // Textes légaux du logiciel (28/12/2026), à part de ceux du site de l'agence.
+    { url: '/elevora-crm/confidentialite', priority: 0.2, changeFrequency: 'yearly' as const },
+    { url: '/elevora-crm/conditions', priority: 0.2, changeFrequency: 'yearly' as const },
     { url: '/agence', priority: 0.7, changeFrequency: 'monthly' as const },
     { url: '/contact', priority: 0.8, changeFrequency: 'yearly' as const },
     { url: '/demarrer-un-projet', priority: 0.8, changeFrequency: 'yearly' as const },

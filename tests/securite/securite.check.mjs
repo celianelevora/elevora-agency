@@ -172,7 +172,7 @@ await ok(() => {
 
 // --- 3. Le site construit ----------------------------------------------------
 
-assert.ok(existsSync(join(ROOT, '.next', 'BUILD_ID')), 'lancer d\'abord « npm run build »');
+assert.ok(existsSync(join(ROOT, process.env.NEXT_DIST_DIR || '.next', 'BUILD_ID')), 'lancer d\'abord « npm run build »');
 
 const libre = await new Promise((resolve) => {
   const s = createServer();
@@ -249,7 +249,7 @@ try {
       '/.env', '/.env.local', '/.env.example', '/.git/config', '/package.json', '/next.config.js', '/tsconfig.tsbuildinfo',
       '/docs/SECURITY-AUDIT.md', '/tests/securite/securite.check.mjs', '/app/api/contact/route.ts', '/server/app/api/contact/route.js',
     ]) assert.equal((await fetch(BASE + chemin)).status, 404, chemin);
-    const parts = [join(ROOT, '.next', 'static')];
+    const parts = [join(ROOT, process.env.NEXT_DIST_DIR || '.next', 'static')];
     while (parts.length) {
       const d = parts.pop();
       for (const e of readdirSync(d, { withFileTypes: true })) {
