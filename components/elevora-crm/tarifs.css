@@ -346,6 +346,11 @@ html:has(.tf-video[open]) { overflow: hidden; }
   .tf-table thead th { padding-inline: 0; }
   .tf-table thead button { font-size: 11px; letter-spacing: -0.02em; }
 }
+/* 320 : « Croissance » et « documents » se coupaient (28/12/2026) */
+@media (max-width: 340px) {
+  .tf-table thead button { font-size: 10px; letter-spacing: -0.03em; }
+  .tf-table td { padding-inline: 0; font-size: 10px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ch__col, .ch__col::before, .ch__sep { transition: none; }
   .tf-config > .container, .tf-tete > .container { animation: cl-fondu 0.15s linear both; }

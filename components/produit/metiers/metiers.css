@@ -318,6 +318,18 @@
   .au__nom { font-size: 17px; align-items: flex-end; }
   .au__nom .cl-ic { width: 19px; height: 19px; }
 }
+/* petits téléphones : l'étiquette, sur une seule ligne, élargissait la case et le texte sortait de la carte, coupé par
+   la voisine (28/12/2026). */
+@media (max-width: 380px) {
+  .me-p__poche { grid-template-columns: minmax(0, 1fr); }
+  .me-p .cl-puce { padding-inline: 9px; }
+}
+@media (max-width: 340px) {
+  .me-p__poche { padding-inline: 11px; }
+  .me-p__nom { font-size: 15px; gap: 5px; }
+  .me-p__texte { font-size: 13px; }
+  .me-p .cl-puce { padding-inline: 8px; font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .au__case::after, .au__nom .cl-ic, .au__grille > canvas { transition-duration: 0.15s; }
   .au__case:is(:hover, :focus-visible) .cl-ic { transform: none; }
