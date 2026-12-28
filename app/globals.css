@@ -1750,11 +1750,6 @@ body:has(.home-with-cinematic-footer) {
   .site-footer-col .site-footer-contact { white-space: normal; overflow-wrap: anywhere; }
 }
 
-/* 320 px : une demi-largeur coupait l'adresse e-mail en trois et le numéro en deux (28/12/2026). */
-@media (max-width: 340px) {
-  .site-footer-cols > .site-footer-col:last-child { grid-column: 1 / -1; }
-}
-
 /* Le footer 4 colonnes s'affiche partout, y compris sur la home
    (après le footer cinématique) */
 
