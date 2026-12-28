@@ -49,7 +49,7 @@ const FOUNDERS = [
     tag: 'Création web & réseau',
     hoverTagline: 'Pose les questions que les autres oublient.',
     description:
-      "Paloma conçoit. Sites web, identités, parcours utilisateur : elle pose les questions que les autres oublient de poser. Elle développe aussi le réseau d'Elevora avec une précision qu'on aurait tort de sous-estimer.",
+      "Paloma conçoit. Sites web, identités, parcours utilisateur\u00a0: elle pose les questions que les autres oublient de poser. Elle développe aussi le réseau d'Elevora avec une précision qu'on aurait tort de sous-estimer.",
   },
 ];
 
@@ -153,7 +153,7 @@ export default function AgencePage() {
           <div className="eq-histoire">
             <div data-revele="monte">
               <p className="li-texte">En mai 2026, à Nantes, on a créé Elevora. Pas pour révolutionner le marché : pour faire simplement ce qu&apos;on s&apos;engage à faire, avec des vrais gens derrière chaque projet. Légère, directe, joignable.</p>
-              <p className="li-texte">On est jeunes, assumés, et motivés par quelque chose que les grosses structures ont souvent perdu : l&apos;envie que chaque client reparte avec quelque chose de bien fait.</p>
+              <p className="li-texte">On est jeunes, assumés, et motivés par quelque chose que les grosses structures ont souvent perdu&nbsp;: l&apos;envie que chaque client reparte avec quelque chose de bien fait.</p>
             </div>
             <div data-revele="monte">
               <p className="li-texte">Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. {NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.</p>

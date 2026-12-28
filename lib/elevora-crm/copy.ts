@@ -52,7 +52,7 @@ export const HERO = {
   titleEnd: 'vos clients, vos devis et vos factures',
   secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
   subtitle:
-    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Votre premier mois est offert : ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Votre premier mois est offert\u00a0: ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   button: 'Essayer gratuitement',
   belowButton: 'Sans carte bancaire à l’inscription.',
 };
@@ -471,11 +471,11 @@ export const FAQ: FaqGroup[] = [
     title: 'Données et sécurité',
     items: [
       {
-        q: 'À qui appartiennent mes données ?',
+        q: 'À qui appartiennent mes données\u00a0?',
         a: `À vous. Le contenu que vous mettez dans ${NOM_PRODUIT} (clients, devis, factures, notes) reste votre propriété. Nous ne l'utilisons que pour fournir le service : jamais pour entraîner une IA, faire de la prospection ou le vendre. Vous pouvez l'exporter en entier à tout moment, même en lecture seule.`,
       },
       {
-        q: 'Où sont hébergées mes données ?',
+        q: 'Où sont hébergées mes données\u00a0?',
         a: `La base de données est hébergée à Paris, dans l'Union européenne. Vos fichiers et les copies de sauvegarde sont hébergés en Suisse. Pour fonctionner, ${NOM_PRODUIT} utilise aussi des prestataires pour le paiement, l'envoi d'e-mails et l'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.`,
       },
       {
@@ -497,7 +497,7 @@ export const FAQ: FaqGroup[] = [
     title: 'Facture électronique et comptabilité',
     items: [
       {
-        q: 'Mes factures sont-elles conformes ?',
+        q: 'Mes factures sont-elles conformes\u00a0?',
         a: 'Vos factures portent les mentions obligatoires : numérotation continue, SIREN de votre client, plusieurs taux de TVA sur une même facture, catégorie d\'opération, option pour la TVA sur les débits et adresse de livraison si elle diffère. Si vous êtes en franchise en base de TVA, vos factures sont établies sans TVA, avec la mention prévue.',
       },
       {
@@ -520,7 +520,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       { q: 'Qu\'est-ce qu\'une licence ?', a: 'Une licence correspond à une personne qui a un profil de connexion. Vos clients et contacts enregistrés ne comptent pas.' },
       {
-        q: 'Pourquoi deux licences au minimum ?',
+        q: 'Pourquoi deux licences au minimum\u00a0?',
         a: 'Un indépendant n\'a qu\'un profil de connexion. Dès que plusieurs personnes utilisent le CRM, l\'offre Entreprise apporte les rôles et les droits.',
       },
       {

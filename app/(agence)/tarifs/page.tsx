@@ -88,7 +88,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Comment se passe le paiement ?",
-    a: "On cadre le projet, puis on signe un devis. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.",
+    a: "On cadre le projet, puis on signe un devis. Par défaut, 30\u00a0% à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.",
   },
   {
     q: "Le prix peut-il évoluer en cours de projet ?",
@@ -109,7 +109,7 @@ const COMPRIS = [
     title: "Hébergement vert",
     desc: (
       <>
-        Pour les sites : serveurs en Suisse, énergie 100 % renouvelable (
+        Pour les sites : serveurs en Suisse, énergie 100&nbsp;% renouvelable (
         <a href="https://www.infomaniak.com/fr/ecologie" target="_blank" rel="noopener noreferrer">selon Infomaniak</a>).
         Sauvegarde quotidienne automatique.
       </>

@@ -76,7 +76,7 @@
 .tf-carte.est-reco { color: #fff; transform: translateY(-10px); box-shadow: 0 50px 80px -40px rgba(16, 32, 84, 0.85); }
 .tf-carte.est-reco::before { opacity: 1; }
 .tf-carte h3 { margin: 0; color: inherit; font: 600 clamp(21.6px, 1.76vw, 28.8px)/1.25 var(--sans); letter-spacing: -0.015em; }
-.tf-carte__reco { position: absolute; top: -17px; left: clamp(20px, 1.9vw, 30px); padding: 9px 16px; box-shadow: 0 10px 22px -10px rgba(16, 32, 84, 0.7); border-radius: 999px; background: #fff; color: #163f70; font: 600 13.5px/1.2 var(--sans); animation: cl-fondu 0.5s ease both; }
+.tf-carte__reco { position: absolute; bottom: calc(100% - 17px); left: clamp(20px, 1.9vw, 30px); padding: 9px 16px; box-shadow: 0 10px 22px -10px rgba(16, 32, 84, 0.7); border-radius: 999px; background: #fff; color: #163f70; font: 600 13.5px/1.2 var(--sans); animation: cl-fondu 0.5s ease both; }
 .tf-carte__pour { margin: 6px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--cl-doux); text-wrap: balance; transition: color 0.35s; }
 .est-reco .tf-carte__pour, .est-reco .tf-prix__cote, .est-reco .tf-carte__volume { color: #cfdcf8; }
 .tf-prix { display: grid; gap: 2px; margin: 16px 0 14px; }
@@ -340,6 +340,11 @@ html:has(.tf-video[open]) { overflow: hidden; }
   .tf-table tbody th { width: auto; padding: 9px 4px 9px 8px; font-size: 11.5px; }
   .tf-table td { padding: 9px 2px; font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }
   .tf-table td svg { width: 17px; height: 17px; }
+}
+/* téléphones de 360 et 375 : « Croissance » tient entier dans sa colonne */
+@media (max-width: 380px) {
+  .tf-table thead th { padding-inline: 0; }
+  .tf-table thead button { font-size: 11px; letter-spacing: -0.02em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ch__col, .ch__col::before, .ch__sep { transition: none; }

@@ -308,6 +308,10 @@
   .mj-kpis dd { font-size: 16px; }
   .mj-depense { padding: 0; gap: 14px; }
 }
+/* fenêtre étroite : la maquette penchée recouvrait le texte (1001 et 1024) */
+@media (max-width: 1120px) and (min-width: 1001px) {
+  .mv__plan { zoom: 0.72; }
+}
 @media (max-width: 1000px) {
   .mv { height: auto; }
   .mv__fixe { position: relative; height: auto; min-height: 0; padding: 112px 0 48px; overflow: clip; }

@@ -32,7 +32,7 @@ export const QUESTIONS = [
   {
     question: 'Proposez-vous un paiement en plusieurs fois ?',
     answer:
-      'Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison ; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.',
+      'Oui. Par défaut, 30 % à la signature du devis et le solde à la livraison\u00a0; le devis peut prévoir un autre échéancier. Pour un site, aucun abonnement imposé.',
   },
   {
     question: 'Que se passe-t-il après la mise en ligne ?',
