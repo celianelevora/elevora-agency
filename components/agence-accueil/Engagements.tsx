@@ -7,14 +7,11 @@ const ENGAGEMENTS: [string, string][] = [
   ['Un socle fait pour durer', 'Next.js, TypeScript, Tailwind : des outils modernes et maintenus, que d’autres développeurs sauront reprendre.'],
 ];
 
-/** 06, pourquoi Elevora : six promesses taillées dans un mur de marbre presque noir à veines d'or ; celle qu'on lit se dore. */
+/** 06, pourquoi Elevora : six promesses sur le mur de marbre clair, qui se continue dans les questions. */
 export default function Engagements() {
   return (
     <section className="ga-suite ga-promesses" id="engagements" aria-labelledby="ga-promesses-titre">
-      {/* la pierre, un peu plus grande que le mur : le joint reste au milieu */}
       <span className="ga-promesses__pierre" aria-hidden="true" />
-      {/* une lueur chaude reste au milieu de l'écran : c'est le mur qui passe devant elle */}
-      <span className="ga-promesses__lumiere" aria-hidden="true" />
       {/* où le rail de navigation vient se poser */}
       <span className="ga-suite__cible" data-rail-cible="" aria-hidden="true" />
       <div className="ga-suite__tete">

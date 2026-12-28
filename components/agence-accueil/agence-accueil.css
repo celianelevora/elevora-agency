@@ -313,40 +313,22 @@
   .ga-chantier::after { inset: 52% 0 0; background: linear-gradient(rgba(17, 30, 92, 0), rgba(17, 30, 92, 0.76) 38%, rgba(17, 30, 92, 0.9)); }
 }
 
-/* ---------- 06, les engagements : un mur de marbre presque noir à veines d'or, bord à bord, entre une corniche et un socle de pierre ----------
-   Le joint des deux dalles est au milieu : deux colonnes égales,
-   gouttière à cheval dessus, et le titre sur deux lignes, pour qu'il ne coupe aucun mot. Six inscriptions séparées par un sillon ; la ligne du milieu de l'écran se dore pendant que le mur passe. */
-.ga .ga-suite.ga-promesses { --corniche: clamp(20px, 3.4vh, 40px); overflow: clip; isolation: isolate; padding: calc(var(--corniche) + clamp(74px, 10.5vh, 140px)) var(--ga-marge) calc(var(--corniche) + clamp(16px, 2.6vh, 60px)); background: #0a0c1a; color: #fff; }
-.ga-promesses__pierre { position: absolute; z-index: -2; inset: -4%; pointer-events: none; background: url('/agence/marbre-nuit.webp') center / cover no-repeat; }
-/* la corniche en haut et le socle en bas : de la pierre, avec son arête éclairée et son ombre portée */
-.ga-promesses::before, .ga-promesses::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; height: var(--corniche); background: linear-gradient(#fbfaff 0 2px, rgba(255, 255, 255, 0) 2px 38%, rgba(70, 56, 100, 0.4) 40%, rgba(255, 255, 255, 0.75) 46%, rgba(255, 255, 255, 0) 52% 80%, rgba(58, 44, 90, 0.34)), url('/agence/temple/pierre.webp') center / 900px auto; filter: saturate(0.1) brightness(1.08); }
-.ga-promesses::before { top: 0; box-shadow: 0 14px 26px rgba(2, 4, 20, 0.6); }
-.ga-promesses::after { bottom: 0; box-shadow: 0 -10px 22px rgba(2, 4, 20, 0.45); }
-.ga-promesses__lumiere { position: sticky; z-index: -1; top: 52vh; top: 52svh; display: block; height: 0; pointer-events: none; }
-.ga-promesses__lumiere::before { content: ''; position: absolute; left: calc(var(--ga-marge) * -1); width: 100vw; top: -34vh; height: 68vh;
-  background: radial-gradient(50% 50% at 34% 50%, rgba(255, 214, 160, 0.055), rgba(255, 214, 160, 0) 100%); }
-.ga .ga-promesses h2 { font-size: clamp(34px, min(3.4vw, 7vh), 92px); line-height: 1.06; color: #fff; }
+/* ---------- 06, les engagements : le mur de marbre clair des questions, commencé un écran plus haut ----------
+   Choix de Célian du 28/12/2026 (ni noir, ni or, ni barres de pierre) : un écran entier, aucun bord visible. La partie
+   d'avant s'efface dans le mur (::before), qui se continue sans couture dans les questions : même couleur aux deux bouts. */
+.ga .ga-suite.ga-promesses { z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: clamp(110px, 14vh, 190px) var(--ga-marge) clamp(70px, 11vh, 150px); background: #e9e7ed; }
+.ga-promesses::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 34vh; pointer-events: none; background: linear-gradient(rgba(233, 231, 237, 0), rgba(233, 231, 237, 0.62) 58%, #e9e7ed); }
+/* le raccord avec le mur des questions, sauf devant la statue */
+.ga-promesses::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 20vh; pointer-events: none; background: linear-gradient(#e9e7ed, rgba(233, 231, 237, 0)); -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent 82%); mask-image: linear-gradient(90deg, #000 68%, transparent 82%); }
+.ga-promesses__pierre { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#e9e7ed, rgba(233, 231, 237, 0) 22%, rgba(233, 231, 237, 0) 78%, #e9e7ed), url('/agence/promesses-mur.webp') center / cover no-repeat; }
+.ga-promesses .ga-suite__tete, .ga-inscriptions { position: relative; }
+.ga .ga-promesses h2 { font-size: clamp(34px, min(3.4vw, 7vh), 92px); line-height: 1.06; }
 .ga-inscriptions { list-style: none; margin: clamp(14px, 3vh, 44px) 0 0; padding: 0; }
-/* le sillon : un trait d'ombre, puis l'arête qui prend la lumière */
-.ga-inscriptions li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(48px, 6vw, 170px); padding: clamp(8px, 1.35vh, 24px) 0; border-top: 2px solid rgba(2, 4, 18, 0.72); box-shadow: inset 0 1px 0 rgba(255, 226, 184, 0.17); }
-.ga-inscriptions li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, #f0cf94, #c79a56 55%, rgba(199, 154, 86, 0)); opacity: 0; }
-/* taillés dans la pierre : l'arête du haut est dans l'ombre, celle du bas prend la lumière */
-.ga .ga-inscriptions h3 { margin: 0; font-family: var(--ga-sans); font-size: clamp(18px, min(1.5vw, 3.4vh), 35px); line-height: 1.28; font-weight: 600; color: #ece7dd; text-shadow: 0 -1px 0 rgba(0, 0, 6, 0.95), 0 1px 0 rgba(255, 232, 196, 0.34); }
-.ga .ga-inscriptions p { margin: 0; max-width: 46em; font-size: clamp(16px, min(1.1vw, 2.4vh), 24px); line-height: 1.45; font-weight: 500; color: #cfccd2; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ga-inscriptions li { view-timeline: --inscription block; }
-    .ga .ga-inscriptions h3, .ga .ga-inscriptions p, .ga-inscriptions li::before { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --inscription; animation-range: cover 34% cover 66%; }
-    .ga .ga-inscriptions p { animation-name: ga-eclaire; }
-    .ga .ga-inscriptions h3 { animation-name: ga-taille; }
-    .ga-inscriptions li::before { animation-name: ga-sillon; }
-  }
-}
-/* les autres inscriptions restent lisibles (plus de 7 pour 1 sur le marbre) ; celle qu'on lit est dorée à la feuille, comme les inscriptions des monuments */
-@keyframes ga-eclaire { 50% { color: #fff; } }
-@keyframes ga-taille { 50% { color: #ffdf9f; text-shadow: 0 -1px 0 rgba(0, 0, 6, 1), 0 1px 0 rgba(255, 240, 210, 0.5); } }
-@keyframes ga-sillon { 50% { opacity: 1; } }
-@media (forced-colors: active) { .ga-promesses::before, .ga-promesses::after, .ga-promesses__lumiere { display: none; } }
+.ga-inscriptions li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(48px, 6vw, 170px); padding: clamp(8px, 1.35vh, 24px) 0; border-top: 1px solid rgba(26, 26, 46, 0.18); }
+.ga .ga-inscriptions h3 { margin: 0; font-family: var(--ga-sans); font-size: clamp(18px, min(1.5vw, 3.4vh), 35px); line-height: 1.28; font-weight: 600; color: #1b4f8a; }
+.ga .ga-inscriptions p { margin: 0; max-width: 46em; font-size: clamp(16px, min(1.1vw, 2.4vh), 24px); line-height: 1.45; font-weight: 500; color: #3a3a55; }
+@media (max-width: 1023px) { .ga-promesses::before { height: 9vh; } .ga-promesses::after { display: none; } }
+@media (forced-colors: active) { .ga-promesses::before, .ga-promesses::after { display: none; } }
 
 /* ---------- 07, les questions : le titre et la statue d'un côté, la liste de l'autre ---------- */
 .ga .ga-questions { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 140px); padding: 0 var(--ga-marge); background: #e9e7ed; color: var(--ga-nuit); interpolate-size: allow-keywords; }
@@ -431,10 +413,7 @@ body:has(.home-with-cinematic-footer .ga-place) > .site-footer .site-footer-inne
   .ga-questions__liste { grid-area: 3 / 1; padding: 0 0 96px; }
 }
 @media (max-width: 767px) {
-  .ga-promesses__pierre { inset: 0; background-image: url('/agence/marbre-nuit-tel.webp'); }
   .ga-inscriptions li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 0; }
-  /* au téléphone, une veine claire passe derrière le texte : le texte passe au blanc, la pierre reste nue */
-  .ga .ga-inscriptions h3, .ga .ga-inscriptions p { color: #fff; }
   .ga .ga-place { --hz: 73%; min-height: 120svh; }
   .ga-place__tete { padding-top: 132px; }
   .ga-soir__mer { width: max(104vw, 240svh); }
