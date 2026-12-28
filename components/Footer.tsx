@@ -147,7 +147,7 @@ export default function Footer() {
                     {href ? (
                       <a href={href} className="site-footer-contact">
                         <Icon className="ic" size={15} />
-                        <span>{text}</span>
+                        <span>{text.includes('@') ? <>{text.split('@')[0]}@<wbr />{text.split('@')[1]}</> : text}</span>
                       </a>
                     ) : (
                       <address className="site-footer-contact">

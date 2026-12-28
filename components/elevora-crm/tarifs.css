@@ -341,6 +341,11 @@ html:has(.tf-video[open]) { overflow: hidden; }
   .tf-table td { padding: 9px 2px; font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }
   .tf-table td svg { width: 17px; height: 17px; }
 }
+/* téléphones de 360 et 375 : « Croissance » tient entier dans sa colonne */
+@media (max-width: 380px) {
+  .tf-table thead th { padding-inline: 0; }
+  .tf-table thead button { font-size: 11px; letter-spacing: -0.02em; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ch__col, .ch__col::before, .ch__sep { transition: none; }
   .tf-config > .container, .tf-tete > .container { animation: cl-fondu 0.15s linear both; }
