@@ -1161,6 +1161,21 @@ ok(() => {
   assert.equal((copie.match(/GRILLE_V3\.facturesElectroniques\.essentielParMois/g) || []).length, 4, 'carte, tableau, note et FAQ');
 }, 'règles de prix du 27/12');
 
+// Vidéo d'un module dans le configurateur (28/12/2026) : bouton seulement si l'adresse existe, hors de la case à
+// cocher, fenêtre modale, vidéo chargée à l'ouverture et arrêtée à la fermeture.
+ok(() => {
+  const composer = readFileSync(join(ROOT, 'components/elevora-crm/EcrmComposer.tsx'), 'utf8');
+  const fenetre = readFileSync(join(ROOT, 'components/elevora-crm/EcrmFenetreVideo.tsx'), 'utf8');
+  assert.ok(composer.includes('{VIDEOS_MODULES[m.code] && ('), 'aucun bouton sans adresse');
+  const bouton = composer.slice(composer.indexOf('{VIDEOS_MODULES[m.code] && ('), composer.indexOf('</button>', composer.indexOf('{VIDEOS_MODULES[m.code] && (')));
+  assert.ok(bouton.includes('type="button"') && bouton.includes('aria-haspopup="dialog"') && bouton.includes('${COMPOSER.videoButton} : ${m.name}'), 'bouton nommé avec le module');
+  assert.ok(composer.indexOf('{VIDEOS_MODULES[m.code] && (') > composer.indexOf('</label>', composer.indexOf('className={`tf-mod')), 'bouton hors de l’étiquette : il ne coche rien');
+  assert.ok(!bouton.includes('toggle') && !bouton.includes('setPicked'), 'le bouton ne touche pas au choix');
+  assert.ok(composer.includes('{video && <EcrmFenetreVideo'), 'la fenêtre, et donc la vidéo, n’existe qu’ouverte');
+  assert.ok(fenetre.includes('<VideoModule src={src} titre={titre} />') && fenetre.includes('showModal()') && fenetre.includes('aria-labelledby="tf-video-titre"'), 'lecteur du site, fenêtre modale nommée');
+  assert.ok(fenetre.includes('v.pause()') && fenetre.includes("v.removeAttribute('src')") && fenetre.includes('retour?.focus()'), 'arrêt à la fermeture, focus rendu');
+}, 'vidéos du configurateur');
+
 console.log(`${n} groupes de contrôles sans écart sur ${etiquettes.size}`);
 if (ecarts.length) {
   console.log(`${ecarts.length} écart${ecarts.length > 1 ? 's' : ''} :`);

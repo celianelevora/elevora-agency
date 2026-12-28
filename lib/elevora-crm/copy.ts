@@ -393,6 +393,8 @@ export const COMPOSER = {
   // 27/12/2026 : même phrase que le serveur (`modules.paid_module_choose`), affichée tant qu'aucun module payant n'est choisi.
   paidRequired: 'Ajoutez au moins un module payant : le socle et les modules gratuits ne se prennent pas seuls.',
   button: 'Essayer gratuitement',
+  videoButton: 'Voir la vidéo', // fenêtre de la vidéo d'un module (28/12/2026)
+  videoClose: 'Fermer',
 };
 
 export interface FaqEntry {
