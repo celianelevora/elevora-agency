@@ -8,7 +8,7 @@ export const PAGE_SECURITE = {
   questionsTitre: 'Six questions, six réponses',
   // fort : les mots décisifs de la réponse, mis en gras. Ils doivent s'y trouver tels quels.
   questions: [
-    { ancre: 'lieux', q: 'Où sont mes données ?', r: 'La base est à Paris. L’application, vos fichiers et les sauvegardes sont en Suisse.', fort: 'La base est à Paris.' },
+    { ancre: 'lieux', q: 'Où sont mes données ?', r: 'La base est à Zurich. L’application, vos fichiers et les sauvegardes sont en Suisse aussi.', fort: 'La base est à Zurich.' },
     { ancre: 'acces', q: 'Qui peut les voir ?', r: 'Votre équipe, selon les droits que vous réglez. Nous, seulement pour la maintenance, le support que vous demandez et la sécurité.', fort: 'Votre équipe' },
     { ancre: 'protections', q: 'Et si quelqu’un essaie mon mot de passe ?', r: `Le compte se verrouille après des échecs répétés. La double authentification est ${selonOuverture('disponible', 'proposée')}.`, fort: 'Le compte se verrouille' },
     { ancre: 'ia', q: 'Que reçoit l’IA ?', r: 'Des repères à la place des noms de vos fiches. Si le masquage échoue, rien ne part.', fort: 'Des repères à la place des noms' },

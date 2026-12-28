@@ -337,7 +337,8 @@ ok(() => {
   assert.ok(securite.length > 1000, 'textes de la page Sécurité');
   const code = securite.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
   assert.ok(!/certifi|ISO ?27|HDS|SecNumCloud|99,\d|taux de disponibilité|chiffrées? au repos|disques? chiffrés?/i.test(code), 'aucune promesse non prouvée');
-  assert.ok(code.includes('n’est pas en Suisse'), 'la base de données n’est pas en Suisse');
+  // 28/12/2026 : la base de production passe de Paris à Zurich (décision de Célian).
+  assert.ok(code.includes('La base de données est à Zurich, en Suisse') && !code.includes('Paris'), 'la base de données est à Zurich, en Suisse');
   assert.ok(read('lib/elevora-crm/copy.ts').includes('SECURITY_PAGE_URL: string | null = PAGES_PRODUIT.securite'), 'lien Sécurité du bloc de confiance');
   // Devis CRM sur mesure : le formulaire existant, aucune nouvelle route d'envoi.
   assert.ok(read('components/elevora-crm/EcrmEnterprise.tsx').includes('href="/demarrer-un-projet"'));
@@ -636,12 +637,15 @@ ok(() => {
   // 27/12/2026 : le portfolio, servi tel quel, écrit aussi les deux clés de sa musique. Rien d'autre : ni session, ni cookie, ni base.
   const voyage = readdirSync(join(ROOT, 'public/portfolio-voyage')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(ROOT, 'public/portfolio-voyage', f), 'utf8')).join('\n');
   const clesVoyage = [...new Set([...voyage.matchAll(/["'`](elevora-[a-z-]+)["'`]/g)].map((m) => m[1]))].sort();
-  assert.deepEqual(clesVoyage, ['elevora-musique', 'elevora-musique-volume'], 'clés de stockage du portfolio');
+  // 28/12/2026 : le portfolio contient aussi la mémoire des créations vues, éteinte par data-memoire="non" ; rallumée, elle devra entrer
+  // dans le tableau de la page Cookies et dans le compte des informations.
+  assert.deepEqual(clesVoyage, ['elevora-creations-vues', 'elevora-musique', 'elevora-musique-volume'], 'clés de stockage du portfolio');
+  assert.ok(readFileSync(join(ROOT, 'app/(agence)/portfolio/page.html'), 'utf8').includes('data-memoire="non"'), 'mémoire des créations vues : désactivée');
   assert.ok(!/sessionStorage|document\.cookie|indexedDB/.test(voyage), 'portfolio : ni session, ni cookie, ni base du navigateur');
   assert.ok(readFileSync(join(ROOT, 'components/elevora-crm/EcrmQuestionnaireLong.tsx'), 'utf8').includes("const CLE_QUESTIONNAIRE = 'elevora-questionnaire';"));
   const page = readFileSync(join(ROOT, 'app/(agence)/cookies/page.tsx'), 'utf8');
-  const clesDuSite = ['elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu', 'elevora-questionnaire', ...clesVoyage];
-  for (const k of ['elevora-cookie-consent', ...clesDuSite]) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
+  const clesDuSite = ['elevora-univers', 'elevora-ouverture', 'elevora-seuil-vu', 'elevora-questionnaire', ...clesVoyage.filter((k) => k !== 'elevora-creations-vues')];
+  for (const k of ['elevora-cookie-consent', 'elevora-creations-vues', ...clesDuSite]) assert.ok(page.includes(`« ${k} »`), `clé ${k} décrite dans la page Cookies`);
   for (const k of clesDuSite) assert.ok(page.includes(`<td>Clé « ${k} » (stockage`), `clé ${k} dans le tableau de la page Cookies`);
   // Le même nombre, et le bon, dans les trois pages juridiques.
   assert.equal(clesDuSite.length, 6);
@@ -669,7 +673,7 @@ ok(() => {
   assert.ok(/Cookie de reconnaissance de l'appareil[\s\S]{0,500}<td>90 jours, renouvelés à chaque connexion/.test(page), 'page Cookies : reconnaissance 90 jours');
   assert.ok(page.includes('espace client</strong>') && page.includes('espace partenaire</strong>'), 'page Cookies : espaces client et partenaire nommés');
   assert.ok(/id="espaces"[\s\S]*4\.1 Application Elevora CRM[\s\S]*4\.2 Espaces client et partenaire/.test(page), 'page Cookies : application (4.1) puis espaces client et partenaire (4.2)');
-  assert.ok(page.includes('version="2.9"') && page.includes('lastUpdate="27 décembre 2026"'), 'page Cookies : version et date de mise à jour');
+  assert.ok(page.includes('version="3.0"') && page.includes('lastUpdate="28 décembre 2026"'), 'page Cookies : version et date de mise à jour');
   assert.ok(/stockage local[\s\S]{0,400}app\.elevora-agency\.com|app\.elevora-agency\.com[\s\S]{0,400}stockage local/.test(readFileSync(join(ROOT, 'app/(agence)/confidentialite/page.tsx'), 'utf8')), 'confidentialité : le stockage local et la requête vers l’application');
   // 23/12/2026 (retour de Célian) : un seul pied de page, le même partout. Les conditions de l'agence et celles de l'application y sont sous deux titres distincts.
   const pied = readFileSync(join(ROOT, 'components/Footer.tsx'), 'utf8');

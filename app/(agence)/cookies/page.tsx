@@ -21,11 +21,14 @@
    Mise à jour du 24/12/2026 (version 2.8) : clé de session « elevora-questionnaire » (questionnaire détaillé des Tarifs).
    Mise à jour du 27/12/2026 (version 2.9) : les deux clés de la musique du portfolio (« elevora-musique » et
    « elevora-musique-volume »), oubliées jusque-là ; le même nombre, six, aux points 2.1, 3 et 5.
+   Mise à jour du 28/12/2026 (version 3.0) : tant qu'Elevora CRM n'est pas ouvert (lib/elevora-crm/ouverture.ts), ni requête de prix
+   ni lien vers l'application ; la mémoire « elevora-creations-vues » du portfolio est nommée, et dite désactivée.
    ============================================================================ */
 import type { Metadata } from 'next';
 import { metaPage } from '@/lib/seo';
 import LegalLayout from '@/components/LegalLayout';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
+import { selonOuverture } from '@/lib/elevora-crm/ouverture';
 
 export const metadata: Metadata = {
   ...metaPage({
@@ -53,8 +56,8 @@ export default function CookiesPage() {
       fil={{ name: 'Cookies', path: '/cookies' }}
       title={`Politique de <span class="italic">cookies</span>`}
       intro="La présente politique a pour objet d'informer les utilisateurs du site elevora-agency.com sur l'utilisation des cookies et autres traceurs, conformément à l'article 82 de la loi Informatique et Libertés et aux lignes directrices de la CNIL du 17 septembre 2020."
-      lastUpdate="27 décembre 2026"
-      version="2.9"
+      lastUpdate="28 décembre 2026"
+      version="3.0"
       toc={TOC}
     >
       <section id="definition" className="legal-section">
@@ -73,7 +76,11 @@ export default function CookiesPage() {
         <h3>2.1 Information enregistrée sur votre appareil</h3>
         <p><strong>Aucun bandeau n'est affiché sur ce site, parce qu'aucun cookie n'y est déposé.</strong> Le site garde seulement dans votre navigateur six informations techniques, sans cookie et sans jamais les envoyer à nos serveurs : le dernier monde choisi, agence ou produit (clé « elevora-univers », stockage local, sans date d'expiration, jusqu'à ce que vous effaciez les données du site), un repère qui évite de vous montrer à nouveau l'écran d'ouverture (clé « elevora-ouverture », stockage local, même durée), et un repère de session, écrit seulement si vous ouvrez la page d'aperçu elevora-agency.com/seuil, qui sert à y rejouer en plus court l'animation d'entrée (clé « elevora-seuil-vu », stockage de session, jusqu'à la fermeture de l'onglet). La quatrième n'est écrite que si vous ouvrez le questionnaire détaillé de la page Tarifs : vos choix cochés, pour le reprendre après un rechargement de la page (clé « elevora-questionnaire », stockage de session, jusqu'à la fermeture de l'onglet). Les deux dernières ne sont écrites que si vous réglez la musique du portfolio : votre choix de la couper ou de la remettre (clé « elevora-musique ») et le volume choisi (clé « elevora-musique-volume »), en stockage local, jusqu'à ce que vous effaciez les données du site.</p>
         <p>Avant le 21 décembre 2026, le site affichait un bandeau et enregistrait votre choix (clé « elevora-cookie-consent »). Le bandeau est retiré : le site n'écrit plus cette clé et ne la lit plus. Si elle subsiste sur votre appareil, vous pouvez l'effacer avec les données du site.</p>
-        <p>Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur). Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
+        <p>Le portfolio prévoit aussi un repère des créations déjà visitées (clé « elevora-creations-vues ») : il est désactivé aujourd'hui et rien n'est écrit sur votre appareil.</p>
+        <p>{selonOuverture(
+          "Les pages du monde produit (Elevora CRM) demandent à l'application (app.elevora-agency.com) les prix publics : une simple lecture, sans cookie ni identifiant (le serveur reçoit, comme toute requête, votre adresse IP et le type de navigateur).",
+          "Elevora CRM n'est pas encore ouvert : ses pages n'interrogent pas l'application, et les prix affichés viennent du site lui-même.",
+        )} Le site ne charge aucune police, aucun script, aucune vidéo ni aucune image d'un autre service : polices et médias sont servis par elevora-agency.com.</p>
         <table>
           <thead>
             <tr><th>Information</th><th>Finalité</th><th>Durée</th><th>Émetteur</th></tr>
@@ -112,7 +119,10 @@ export default function CookiesPage() {
         <p>Le présent site ne dépose aucun cookie. En revanche, lorsque vous vous connectez à l'un des espaces décrits ci-dessous, cet espace utilise ses propres traceurs, déposés par lui, à son adresse, et non par le présent site.</p>
 
         <h3>4.1 Application Elevora CRM</h3>
-        <p>L'application Elevora CRM (app.elevora-agency.com) décrit ses traceurs dans sa propre politique de cookies : <a href={`${CRM_API_BASE}/legal/cookies`}>consulter la politique de cookies de l'application</a>.</p>
+        {selonOuverture(
+          <p>L'application Elevora CRM (app.elevora-agency.com) décrit ses traceurs dans sa propre politique de cookies : <a href={`${CRM_API_BASE}/legal/cookies`}>consulter la politique de cookies de l'application</a>.</p>,
+          <p>L'application Elevora CRM n'est pas encore ouverte. Elle décrira ses traceurs dans sa propre politique de cookies, consultable à l'ouverture.</p>,
+        )}
 
         <h3>4.2 Espaces client et partenaire (CRM interne)</h3>
         <p>Lorsque vous vous connectez à l'un de nos espaces du CRM interne (outil de gestion de l'équipe, <strong>espace client</strong>, <strong>espace partenaire</strong> des agents commerciaux), des traceurs <strong>strictement nécessaires</strong> sont utilisés, exemptés de consentement :</p>

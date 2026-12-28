@@ -33,7 +33,8 @@ export interface TexteDuLogiciel {
   texte: string;
 }
 
-export default function TexteLegal({ chemin, nom, source }: { chemin: string; nom: string; source: TexteDuLogiciel }) {
+/** avant : une ligne du site, au-dessus du texte repris (elle n'en fait pas partie). */
+export default function TexteLegal({ chemin, nom, source, avant }: { chemin: string; nom: string; source: TexteDuLogiciel; avant?: string }) {
   return (
     <article className="tl" data-version={source.version}>
       <StructuredData
@@ -43,6 +44,7 @@ export default function TexteLegal({ chemin, nom, source }: { chemin: string; no
         {source.publication && (
           <p className="tl__date">Version mise en ligne le {source.publication.split('-').reverse().join('/')}.</p>
         )}
+        {avant && <p className="tl__date">{avant}</p>}
         {lireTexte(source.texte).map((b, i) => {
           if (b.t === 'titre') {
             if (b.niveau === 1) return <h1 key={i}>{enLigne(b.texte)}</h1>;

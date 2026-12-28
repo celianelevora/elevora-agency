@@ -19,7 +19,7 @@ const [NOM, REPERE] = T.ia.masques[0];
 const ETAGES: Record<(typeof T.questions)[number]['ancre'], ReactNode> = {
   lieux: (
     <>
-      <p><b>Paris</b><small>La base</small></p>
+      <p><b>Zurich</b><small>La base</small></p>
       <p><b>Suisse</b><small>Application, fichiers, sauvegardes</small></p>
     </>
   ),

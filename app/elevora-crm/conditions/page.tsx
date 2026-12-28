@@ -3,6 +3,7 @@ import TexteLegal from '@/components/elevora-crm/TexteLegal';
 import source from '@/content/logiciel/conditions.json';
 import { DE_NOM_PRODUIT, NOM_PRODUIT } from '@/lib/produit';
 import { metaProduit } from '@/lib/produit-seo';
+import { selonOuverture } from '@/lib/elevora-crm/ouverture';
 
 const PATH = '/elevora-crm/conditions';
 
@@ -13,5 +14,6 @@ export const metadata: Metadata = metaProduit(
 );
 
 export default function ConditionsLogiciel() {
-  return <TexteLegal chemin={PATH} nom="Conditions d’utilisation" source={source} />;
+  const avant = selonOuverture<string | undefined>(undefined, `Ces conditions s’appliquent à l’ouverture ${DE_NOM_PRODUIT}.`);
+  return <TexteLegal chemin={PATH} nom="Conditions d’utilisation" source={source} avant={avant} />;
 }

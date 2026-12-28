@@ -23,9 +23,11 @@
    Mise à jour du 24/12/2026 (version 2.4) : le repère de session ne sert plus à l'accueil, seulement à la page d'aperçu /seuil.
    Mise à jour du 27/12/2026 (version 2.5) : six informations de stockage, comme dans la politique de cookies
    (questionnaire des Tarifs et musique du portfolio ajoutés).
+   Mise à jour du 28/12/2026 (version 2.6) : tant qu'Elevora CRM n'est pas ouvert, la requête de lecture des prix n'a pas lieu.
    ============================================================================ */
 import type { Metadata } from 'next';
 import { metaPage } from '@/lib/seo';
+import { selonOuverture } from '@/lib/elevora-crm/ouverture';
 import LegalLayout from '@/components/LegalLayout';
 
 export const metadata: Metadata = {
@@ -59,8 +61,8 @@ export default function ConfidentialitePage() {
       fil={{ name: 'Confidentialité', path: '/confidentialite' }}
       title={`Politique de <span class="italic">confidentialité</span>`}
       intro="La société Elevora attache une importance particulière à la protection de votre vie privée et de vos données personnelles. La présente politique détaille la manière dont nous collectons, utilisons, partageons et protégeons vos données dans le respect du Règlement (UE) 2016/679 (RGPD) et de la loi Informatique et Libertés."
-      lastUpdate="27 décembre 2026"
-      version="2.5"
+      lastUpdate="28 décembre 2026"
+      version="2.6"
       toc={TOC}
     >
       <section id="responsable" className="legal-section">
@@ -105,7 +107,10 @@ export default function ConfidentialitePage() {
 
         <h3>2.3 Données techniques de connexion</h3>
         <p>Lors de votre navigation, des données techniques sont collectées par notre hébergeur dans le cadre de la sécurisation du site : adresse IP, type et version du navigateur, système d'exploitation, pages consultées, date et heure de connexion. Ces données sont conservées dans les journaux d'accès de l'hébergeur pour une durée limitée, qu'il fixe.</p>
-        <p>Le site ne dépose aucun cookie. Il garde seulement dans votre navigateur six informations techniques au plus (le dernier monde consulté et le fait d'avoir déjà vu l'écran d'ouverture, en stockage local ; si vous réglez la musique du portfolio, ce réglage et son volume, en stockage local ; et deux repères de session, écrits seulement si vous ouvrez le questionnaire détaillé des Tarifs ou la page d'aperçu /seuil), jamais envoyées à nos serveurs ; le détail est dans la <a href="/cookies">politique de cookies</a>. Les pages du monde produit (Elevora CRM) demandent par ailleurs à l'application (app.elevora-agency.com) les prix publics, par une simple requête de lecture, sans cookie ni identifiant : comme toute requête, elle fait parvenir à l'application votre adresse IP et le type de votre navigateur.</p>
+        <p>Le site ne dépose aucun cookie. Il garde seulement dans votre navigateur six informations techniques au plus (le dernier monde consulté et le fait d'avoir déjà vu l'écran d'ouverture, en stockage local ; si vous réglez la musique du portfolio, ce réglage et son volume, en stockage local ; et deux repères de session, écrits seulement si vous ouvrez le questionnaire détaillé des Tarifs ou la page d'aperçu /seuil), jamais envoyées à nos serveurs ; le détail est dans la <a href="/cookies">politique de cookies</a>. {selonOuverture(
+          "Les pages du monde produit (Elevora CRM) demandent par ailleurs à l'application (app.elevora-agency.com) les prix publics, par une simple requête de lecture, sans cookie ni identifiant : comme toute requête, elle fait parvenir à l'application votre adresse IP et le type de votre navigateur.",
+          "Elevora CRM n'est pas encore ouvert : ses pages n'interrogent pas l'application, et les prix affichés viennent du site lui-même.",
+        )}</p>
 
         <h3>2.4 Données issues de notre activité et de notre outil de gestion (CRM)</h3>
         <p>Pour exercer notre activité, nous utilisons un outil de gestion (CRM) dans lequel nous enregistrons, selon votre relation avec nous :</p>

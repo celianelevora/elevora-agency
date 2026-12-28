@@ -48,8 +48,7 @@ else {
 
   ok(() => {
     for (const [nom, html] of pages) {
-      // Seule exception connue : la page Cookies de l'agence renvoie à la politique de cookies de l'application.
-      const vers = liens(html).filter((h) => h.includes('app.elevora-agency.com') && !(nom === 'cookies.html' && h.endsWith('/legal/cookies')));
+      const vers = liens(html).filter((h) => h.includes('app.elevora-agency.com'));
       assert.deepEqual(vers, [], `${nom} : lien vers l’application, pas encore en ligne`);
     }
   }, 'aucun lien vers l’application');
@@ -69,7 +68,19 @@ else {
     }
     assert.ok(visible(pages.get('elevora-crm.html')).includes('Ouverture prochaine'), 'accueil du logiciel : « Ouverture prochaine »');
   }, 'ouverture prochaine annoncée');
+
+  ok(() => {
+    assert.match(visible(pages.get('elevora-crm/conditions.html')), /Ces conditions s’appliquent à l’ouverture d’Elevora CRM\./);
+  }, 'conditions : valables à l’ouverture');
 }
+
+// Décision du 28/12/2026 : la base du logiciel est à Zurich. « Paris » reste permis pour une adresse ou une heure.
+ok(() => {
+  for (const [nom, html] of pages) {
+    const vu = visible(html).match(/(hébergée?s? à|base(?: de données)?(?: est)? à|région de|[Dd]onnées à) Paris|Paris, Union européenne/);
+    assert.ok(!vu, `${nom} : « ${vu?.[0]} », la base est à Zurich`);
+  }
+}, 'lieu de la base');
 
 ok(() => {
   const accueil = pages.get('elevora-crm.html');

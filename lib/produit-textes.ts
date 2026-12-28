@@ -240,9 +240,9 @@ export const SECURITE = {
   lieux: {
     titre: 'Où sont vos données',
     // Source : DPA, annexe 1 (« Lieux ») ; ST, A1 et A2.
-    note: 'La base de données n’est pas en Suisse : elle est hébergée à Paris, dans l’Union européenne.',
+    note: 'La base de données est à Zurich, en Suisse, hors de l’Union européenne ; la Suisse bénéficie d’une décision d’adéquation de la Commission européenne.',
     elements: [
-      { quoi: 'La base de données', ou: 'Paris, Union européenne', qui: 'Supabase' },
+      { quoi: 'La base de données', ou: 'Zurich, Suisse', qui: 'Supabase' },
       { quoi: 'L’application et vos fichiers', ou: 'Suisse', qui: 'Infomaniak' },
       { quoi: 'Les sauvegardes', ou: 'Suisse', qui: 'Infomaniak' },
     ],
@@ -305,7 +305,7 @@ export const SECURITE = {
     clientsTitre: 'Pour les données de vos clients',
     clients: [
       { nom: 'Infomaniak', role: 'Hébergement de l’application, fichiers et sauvegardes', lieu: 'Suisse' },
-      { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Paris ; société établie à Singapour' },
+      { nom: 'Supabase', role: 'Base de données', lieu: 'Données à Zurich (Suisse) ; société établie à Singapour' },
       { nom: 'Anthropic', role: 'Modèle d’IA, seulement si vous activez une fonction d’IA', lieu: 'Société établie en Irlande ; données stockées aux États-Unis, traitement possible aux États-Unis, en Europe, en Asie et en Australie' },
       { nom: 'Resend', role: 'Envoi des e-mails que vous décidez d’envoyer', lieu: 'Envoi depuis l’Irlande ; opérations principales aux États-Unis' },
       { nom: 'Sentry', role: 'Détection des erreurs, données personnelles retirées avant l’envoi', lieu: 'Traitement en Allemagne ; société établie aux États-Unis' },

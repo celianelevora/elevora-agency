@@ -479,7 +479,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Où sont hébergées mes données\u00a0?',
-        a: `La base de données est hébergée à Paris, dans l'Union européenne. Vos fichiers et les copies de sauvegarde sont hébergés en Suisse. Pour fonctionner, ${NOM_PRODUIT} utilise aussi des prestataires pour le paiement, l'envoi d'e-mails et l'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.`,
+        a: `La base de données est hébergée à Zurich, en Suisse. Vos fichiers et les copies de sauvegarde sont aussi hébergés en Suisse. Pour fonctionner, ${NOM_PRODUIT} utilise aussi des prestataires pour le paiement, l'envoi d'e-mails et l'IA, dont certains sont hors de Suisse : la page Sécurité en donne la liste.`,
       },
       {
         q: 'Mes données sont-elles séparées de celles des autres clients ?',
