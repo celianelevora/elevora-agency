@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three';
 import { REPOS, SCENES } from './partitions';
+import { ajustement, tenirSous } from './tenir';
 
 /** Ce que les plans d'un écran bougent sous la souris, en pixels par unité de profondeur : presque rien (retour du 23/12/2026). */
 const PROFONDEUR = { x: 0.034, y: 0.02 };
@@ -17,6 +18,9 @@ const MOITIE = { paysage: { x: 0.77, y: 0.325, l: 0.41, h: 0.355 }, portrait: { 
 
 /** Depuis combien de temps (ms) un écran doit être immobile pour être redessiné à sa taille exacte. */
 const POSE = 140;
+/** Tablette tenue debout : pendant le vol, le centre d'un écran reste dans le cadre (part de la largeur, de chaque côté). */
+const TABLETTE = 600,
+  BORD = 0.2;
 
 const doux = (a, b, v) => {
   const x = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -27,7 +31,17 @@ export function creerPlacement({ ecrans, cam, calme }) {
   const pt = new THREE.Vector3(),
     L = ecrans.L;
   let grain = 1; // points réels par pixel de page
+  let tenues = []; // par écran : l'ajustement à chacun de ses arrêts (portrait, tenir.js)
   return {
+    /**
+     * Portrait : chaque écran se tient au-dessus de son texte (après `mesurer`, et quand la mise en page change).
+     * @param {{ p: number, cy: number, s: number, texte: number }[][]} repos par écran, ses arrêts ; vide en paysage
+     * @param {number} tete le bas de l'en-tête
+     */
+    tenir(repos, tete) {
+      tenues = repos.map((arrets, i) => arrets.map((a) => ({ p: a.p, ...tenirSous({ ...a, haut: L[i].haut, bas: L[i].bas, tete }) })));
+      for (const o of L) o.vu = '';
+    },
     /** Les tailles ont changé : on les relit une fois, jamais pendant le mouvement. */
     mesurer() {
       grain = window.devicePixelRatio || 1;
@@ -37,6 +51,16 @@ export function creerPlacement({ ecrans, cam, calme }) {
         o.h = parseFloat(st.height) || o.el.offsetHeight;
         o.q = +st.zoom || 1;
         o.vu = '';
+        // ce que l'écran montre au-dessus et au-dessous de son centre, cartes qui débordent comprises
+        let haut = o.h / 2,
+          bas = o.h / 2;
+        for (const c of o.el.querySelectorAll(':scope > :not(.nuage)')) {
+          if (!c.offsetHeight) continue;
+          haut = Math.max(haut, o.h / 2 - c.offsetTop);
+          bas = Math.max(bas, c.offsetTop + c.offsetHeight - o.h / 2);
+        }
+        o.haut = haut * o.q;
+        o.bas = bas * o.q;
       }
     },
     /**
@@ -76,6 +100,14 @@ export function creerPlacement({ ecrans, cam, calme }) {
               s *= 1 + (e2 - 1) * moitie;
             }
             if (Math.abs(s - 1) < 0.003) s = 1;
+            const penche = Math.log(s); // le volume suit la distance, pas la place prise à l'écran
+            // portrait : jamais sur le texte (tenir.js) ; sur tablette, l'écran qui arrive ou s'en va se voit encore
+            if (portrait && !coupe) {
+              const a = ajustement(tenues[i], p);
+              s *= a.k;
+              y += a.dy;
+              if (w >= TABLETTE && moitie === 0) x = Math.min(w * (1 - BORD), Math.max(w * BORD, x));
+            }
             const suite = Math.abs(x - (o.x ?? 1e9)) + Math.abs(y - (o.y ?? 1e9)) + Math.abs(s - (o.s ?? 9)) * 400 > 0.02;
             o.x = x;
             o.y = y;
@@ -95,7 +127,7 @@ export function creerPlacement({ ecrans, cam, calme }) {
               x += Math.round(gx * grain) / grain - gx;
               y += Math.round(gy * grain) / grain - gy;
             }
-            const e = i === 3 || calme ? 0 : Math.max(-1, Math.min(1, Math.log(s) * 1.5)) * (i % 2 ? 1 : -1) * 13 * (p < 0.02 ? 0 : 1);
+            const e = i === 3 || calme ? 0 : Math.max(-1, Math.min(1, penche * 1.5)) * (i % 2 ? 1 : -1) * 13 * (p < 0.02 ? 0 : 1);
             const tr = `translate3d(${(x / o.q - o.l / 2).toFixed(4)}px,${(y / o.q - o.h / 2).toFixed(4)}px,0) scale(${s.toFixed(4)})${Math.abs(e) > 0.08 ? ` perspective(1800px) rotateY(${e.toFixed(2)}deg)` : ''}`;
             if (tr !== o.vu) {
               o.el.style.transform = tr;
