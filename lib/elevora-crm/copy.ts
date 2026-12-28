@@ -123,7 +123,7 @@ export const OFFERS = {
   sliderHelp:
     'Une offre vous donne au moins son volume de départ : choisir une offre avec un volume plus bas revient à prendre ce volume.',
   // À RELIRE (D1) : le plan donne « Plus avantageux au-dessus de X documents », qui semble inversé pour l'offre du dessous.
-  thresholdAbove: 'Disponible à partir de {x} documents',
+  thresholdAbove: selonOuverture('Disponible à partir de {x} documents', 'Proposé à partir de {x} documents'),
   thresholdBelow: 'Plus avantageux jusqu\'à {x} documents',
   // À RELIRE (D4)
   quoteCard: {

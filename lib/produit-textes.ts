@@ -268,7 +268,7 @@ export const SECURITE = {
       // Source : DPA, annexe 2, point 1.
       { nom: 'Comptes séparés', texte: 'Chaque compte est isolé par des règles d’accès ligne par ligne dans la base de données, et le compte est vérifié à chaque requête. Des tests d’attaque entre deux comptes sont rejoués à chaque étape du développement.' },
       // Source : DPA, annexe 2, points 2 et 3.
-      { nom: 'Connexion', texte: 'Les échanges sont protégés par TLS. La double authentification est disponible, le compte se verrouille après des échecs répétés et une vérification anti-robot protège l’inscription et la connexion.' },
+      { nom: 'Connexion', texte: `Les échanges sont protégés par TLS. La double authentification est ${selonOuverture('disponible', 'proposée')}, le compte se verrouille après des échecs répétés et une vérification anti-robot protège l’inscription et la connexion.` },
       // Source : DPA, annexe 2, point 2 ; PC, 4.
       { nom: 'Mots de passe', texte: 'Ils ne sont jamais enregistrés en clair : seule leur empreinte est conservée.' },
       // Source : DPA, annexe 2, point 4.
@@ -394,9 +394,9 @@ export const SCENE_LOGICIEL = {
       'offert, sans carte bancaire.',
     ],
     [
-      'Le CRM des artisans et des petites entreprises,',
-      'bientôt, dès {prix} HT par mois. Premier mois',
-      'offert à l’ouverture, sans carte bancaire.',
+      'Le CRM des artisans et des petites entreprises.',
+      'Ouverture prochaine, dès {prix} HT par mois.',
+      'Premier mois offert à l’ouverture, sans carte bancaire.',
     ],
   ),
   modules: 'Voir les modules',

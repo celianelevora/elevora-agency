@@ -15,7 +15,8 @@ function rendre(morceaux: Morceau[]): ReactNode {
     switch (m.t) {
       case 'gras': return <strong key={i}>{rendre(m.morceaux)}</strong>;
       case 'italique': return <em key={i}>{rendre(m.morceaux)}</em>;
-      case 'code': return <code key={i}>{m.texte}</code>;
+      // Une adresse longue se coupe après un « / », pas au milieu d'un mot.
+      case 'code': return <code key={i}>{m.texte.split(/(?<=\/)(?!\/)/).map((p, j) => <Fragment key={j}>{j > 0 && <wbr />}{p}</Fragment>)}</code>;
       case 'adresse': return <a key={i} href={m.texte} rel="noopener noreferrer">{m.texte}</a>;
       default: return <Fragment key={i}>{m.texte}</Fragment>;
     }

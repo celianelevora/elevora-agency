@@ -58,7 +58,7 @@ else {
     for (const [nom, html] of pages) {
       assert.ok(!html.includes('schema.org/InStock'), `${nom} : offre annoncée en stock`);
       const texte = visible(html);
-      const vu = texte.match(/Essayer (gratuitement|l.Essentiel|Croissance|Pilotage)|Disponible aujourd|disponibles (aujourd|maintenant|dès maintenant)|[Ll]e premier mois( [^.]{0,40})? est offert|Votre premier mois est offert/);
+      const vu = texte.match(/Essayer (gratuitement|l.Essentiel|Croissance|Pilotage)|Disponible (à partir|aujourd)|authentification est disponible|disponibles (aujourd|maintenant|dès maintenant)|[Ll]e premier mois( [^.]{0,40})? est offert|Votre premier mois est offert/);
       assert.ok(!vu, `${nom} : « ${vu?.[0]} » alors que le logiciel n’est pas ouvert`);
     }
   }, 'rien n’est annoncé comme disponible');

@@ -91,3 +91,11 @@
 
 /* Sur la scène, l’en-tête reste sans ombre (son fond est transparent). */
 .acc-tete.sur-scene .pdt-hdr { box-shadow: none; }
+/* Logiciel pas encore ouvert (28/12/2026) : « Être prévenu de l’ouverture » est plus long que le bouton d’essai. */
+@media (min-width: 768px) and (max-width: 899px) {
+  /* Sur deux lignes : la place du commutateur ne bouge pas (sur l'accueil, la perle est posée par-dessus). */
+  .pdt-hdr.pdt-hdr--ferme .pdt-hdr__essai { max-width: 176px; padding-inline: 14px; line-height: 1.25; text-align: center; white-space: normal; }
+}
+@media (min-width: 1200px) and (max-width: 1279px) {
+  .pdt-hdr--ferme .pdt-hdr__barre { gap: 10px; }
+}

@@ -17,7 +17,7 @@ import CommutateurUnivers from '@/components/CommutateurUnivers';
 import { NOM_PRODUIT, PAGES_PRODUIT, SIGNATURE_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
-import { lienEssai } from '@/lib/elevora-crm/ouverture';
+import { lienEssai, selonOuverture } from '@/lib/elevora-crm/ouverture';
 import { ENTETE_PRODUIT } from '@/lib/produit-textes';
 import { retenirTab } from '@/lib/retenir-tab';
 import './entete-produit.css';
@@ -73,7 +73,7 @@ export default function ProduitHeader() {
   const essai = lienEssai(signupFallback(CRM_API_BASE));
 
   return (
-    <header ref={entete} className="pdt-hdr">
+    <header ref={entete} className={selonOuverture('pdt-hdr', 'pdt-hdr pdt-hdr--ferme')}>
       <div className="pdt-hdr__barre">
         <Link href={PAGES_PRODUIT.accueil} className="pdt-marque" onClick={fermer} aria-label={`${NOM_PRODUIT}, ${SIGNATURE_PRODUIT} : présentation`}>
           <span className="pdt-marque__nom">{NOM_PRODUIT}</span>
