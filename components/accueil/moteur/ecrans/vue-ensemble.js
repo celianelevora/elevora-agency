@@ -1,6 +1,7 @@
 /** Écran 1 : la vue d'ensemble. Une facture en retard est payée, les chiffres suivent. */
 import gsap from 'gsap';
 import { $$, av, barre, clamp, el, eur, ic, tete } from './dessin';
+import { ecrireTexte } from './gestes';
 export function creerVueEnsemble({ calme, vit, compter }) {
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
     F = [8420, 9150, 11300, 10640, 12880, 13450, 9720, 6310, 14200, 15860, 16940, 13130],
@@ -31,7 +32,7 @@ export function creerVueEnsemble({ calme, vit, compter }) {
     compter(K('i'), f - e);
     compter(K('r'), 2920 - (o.paye ? 1620 : 0));
     const pc = (e / f) * 100;
-    x.querySelector('.pc').textContent = Math.round(pc) + ' %';
+    ecrireTexte(x.querySelector('.pc'), Math.round(pc) + ' %');
     gsap.to(x.querySelector('.anneau .arc'), {
       attr: { 'stroke-dasharray': `${pc.toFixed(1)} 100` },
       duration: vit(d),

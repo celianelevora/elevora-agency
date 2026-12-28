@@ -35,6 +35,27 @@
   mask-image: linear-gradient(90deg, #000 calc(var(--front) - 18%), transparent calc(var(--front) + 4%));
 }
 
+/* Les valeurs du mouvement s'arrêtent ici, comme dans scene.css : au-delà, rien ne s'en sert, et chaque image recalculait
+   quatre cents éléments (menus, tiroirs, sommaire). */
+.acc-tete :is(.bar, .pdt-hdr__barre) > * > *,
+.acc-tete :is(.hdr-mobile-drawer, .pdt-tiroir, .roman-rail),
+.acc-tete .acc-perle .univers__lien > *,
+.acc-tete .acc-perle svg {
+  --b: 0;
+  --bp: 0;
+  --front: 0;
+  --na: 0;
+  --ns: 0;
+  --np: 0;
+  --recul-n: 0;
+  --recul-j: 0;
+  --perle: 0;
+  --pg: 0;
+  --pd: 0;
+  --pres: 0;
+  --j: 0;
+}
+
 /* ---------- posés sur la scène : ni fond, ni verre ---------- */
 .acc-tete.sur-scene .hdr,
 .acc-tete.sur-scene .pdt-hdr { line-height: normal; }

@@ -11,6 +11,18 @@ export function effacer(cibles, clearProps) {
   if (clearProps === 'all') for (const e of cibles) if (!e._gsap) e.removeAttribute('style');
 }
 
+/**
+ * Change le texte d'un élément sans remplacer son nœud. Un nœud remplacé oblige le navigateur à réévaluer les règles
+ * `:has()` posées sur <html> et <body>, donc à recalculer toute la page : 11 à 14 ms par image pendant que les chiffres
+ * défilaient, au moment même où l'accueil change de côté (mesuré le 28/12/2026).
+ */
+export function ecrireTexte(e, t) {
+  const n = e.firstChild;
+  if (n && n === e.lastChild && n.nodeType === 3) {
+    if (n.data !== t) n.data = t;
+  } else e.textContent = t;
+}
+
 /** @param {{hote:HTMLElement, calme:boolean, tactile:boolean, occupe:(v:boolean)=>void}} o */
 export function creerGestes({ hote, calme, tactile, occupe }) {
   const dire = el('<p class="cache" role="status" aria-live="polite"></p>');
@@ -25,7 +37,7 @@ export function creerGestes({ hote, calme, tactile, occupe }) {
     e.dataset.v = v;
     gsap.killTweensOf(e);
     if (calme || o.v === v) {
-      e.textContent = eur(v, d);
+      ecrireTexte(e, eur(v, d));
       return;
     }
     gsap.to(o, {
@@ -33,7 +45,7 @@ export function creerGestes({ hote, calme, tactile, occupe }) {
       duration: t,
       ease: 'power2.out',
       onUpdate: () => {
-        e.textContent = eur(o.v, d);
+        ecrireTexte(e, eur(o.v, d));
       },
     });
   };

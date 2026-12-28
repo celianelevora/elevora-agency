@@ -446,8 +446,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     }
     if (der && durees.push(t - der) === 60) juger();
     der = t;
+    lire(t / 1000); // lit la page avant que la bascule n'y écrive : un seul calcul de style par image
     bascule.image(); // le trait et les textes, dans la même image que la 3D
-    lire(t / 1000);
     dessiner();
   };
   const relancer = () => {

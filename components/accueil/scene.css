@@ -430,6 +430,9 @@
 .acc.compris .bord i {
   opacity: calc(0.4 + var(--pres) * 0.6);
 }
+.acc:is(.passe, .ouvre) .bord {
+  transition: none; /* il suit déjà la bascule à chaque image */
+}
 .acc.descend .bord {
   opacity: 0;
   pointer-events: none;
