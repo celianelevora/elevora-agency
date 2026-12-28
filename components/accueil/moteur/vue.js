@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { creerDecors } from './decors';
-import { creerCadrage, creerPartitions, ARRETS, OU, REPOS } from './partitions';
+import { creerCadrage, creerPartitions, ARRETS, OU, PORTRAIT, REPOS } from './partitions';
 import { creerEcrans } from './ecrans/index';
 import { reveillerCarte } from './reveil';
 import { creerFragments } from './ecrans/fragments';
@@ -133,6 +133,26 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     present = 0;
   const etape = (nom) => scene.querySelector(`[data-etape="${nom}"]`);
   const course = () => Math.max(1, hauteur - cadre.h);
+  const { ouverture, arrets: enHauteur } = PORTRAIT;
+  let lameVue = false;
+  /** En hauteur : où commence le texte posé sous chaque écran, à ses arrêts ; l'écran s'y tient (tenir.js). */
+  function sousLeTexte() {
+    const { h, portrait } = cadre;
+    lameVue = S.lame;
+    if (!portrait) return placement.tenir([], 0);
+    const haut = (quoi) => {
+      let e = scene.querySelector(quoi),
+        y = 0;
+      if (!e?.offsetHeight) return h;
+      for (; e && e !== scene; e = e.offsetParent) y += e.offsetTop;
+      return y;
+    };
+    const repos = enHauteur.map((y, i) => [{ p: ARRETS.saas[i + 1], cy: y * h, s: 1, texte: haut(`[data-etape="s${i + 1}"] .etape__titre`) }]);
+    repos[0].unshift({ p: 0, cy: ouverture.y * h, s: ouverture.echelle, texte: haut('.monde.saas .grand-titre') });
+    // le bas de ce qui se lit dans l'en-tête, et non de sa barre, qui garde une marge
+    const entete = piste.ownerDocument.querySelector('.acc-tete .pdt-hdr__barre');
+    placement.tenir(repos, Math.max(0, ...[...(entete?.children ?? [])].map((e) => e.getBoundingClientRect().bottom)));
+  }
 
   /** Tout ce qui dépend du nombre de points dessinés, et rien d'autre : changer de finesse en route ne touche pas au voyage. */
   function finesse() {
@@ -182,8 +202,9 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       geste();
       yield;
     }
-    points = [devant(...(portrait ? [0.5, 0.33] : [0.695, haut]), REPOS / (portrait ? 0.8 : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
+    points = [devant(...(portrait ? [0.5, ouverture.y] : [0.695, haut]), REPOS / (portrait ? ouverture.echelle : 1)), ...OU.map((o) => new THREE.Vector3(...o))];
     placement.mesurer();
+    sousLeTexte();
     yield;
     part?.detruire();
     part = creerPartitions({ cadre, piv, points, etape });
@@ -355,6 +376,8 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
     le.u.claire.value = ag ? 0 : 1;
     if (ag) le.u.teinte.value.set(0.9176, 0.9137, 0.9333);
     else le.u.teinte.value.set(0.965, 0.972, 0.988);
+    // l'écran scindé a sa propre mise en page : le texte est relu quand elle change
+    if (S.lame !== lameVue) sousLeTexte();
     placement.placer({
       jour: j,
       agence: ag,

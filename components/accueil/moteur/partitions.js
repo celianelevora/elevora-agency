@@ -17,6 +17,12 @@ export const OU = [
 /** Distance à laquelle un écran est net, à sa taille réelle. */
 export const REPOS = 0.5;
 
+/**
+ * En hauteur : où se pose le centre de chaque écran du logiciel (part de la hauteur) à son arrêt ; `ouverture` est le
+ * repos de la première vue, avant tout défilement.
+ */
+export const PORTRAIT = { ouverture: { y: 0.33, echelle: 0.8 }, arrets: [0.385, 0.4, 0.4, 0.385, 0.345] };
+
 export const ARRETS = { agence: [0, 0.31, 0.575, 0.84, 1], saas: [0, 19 / 114, 43 / 114, 61.5 / 114, 82 / 114, 101 / 114, 1] };
 
 /** Quand chaque écran est vivant, sur la partition du logiciel. */
@@ -143,7 +149,7 @@ export function creerPartitions({ cadre, piv, points, etape }) {
     return { x: c.x, y: c.y, z: c.z, lac, tan: 0 };
   };
   const C = portrait
-    ? [cad(0, 0.5, 0.385, 5), cad(1, 0.5, 0.4, 4), cad(2, 0.5, 0.4, -4), cad(3, 0.5, 0.385, 3), cad(4, 0.5, 0.345, -2)]
+    ? [5, 4, -4, 3, -2].map((lac, i) => cad(i, 0.5, PORTRAIT.arrets[i], lac))
     : [cad(0, 0.335, 0.53, 7), cad(1, 0.675, 0.53, -5), cad(2, 0.335, 0.53, 5), cad(3, 0.672, 0.53, -5), cad(4, 0.675, 0.53, -3)];
   const U = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
   part(U, 'saas');

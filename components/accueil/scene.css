@@ -460,6 +460,38 @@
   }
 }
 
+/* Téléphone à écran court (retour du 28/12/2026) : le texte du logiciel se resserre avant que la maquette ne
+   rapetisse (moteur/tenir.js). Les valeurs suivent la hauteur réelle : à partir d'environ 830 px de haut, rien ne change.
+   L'écran scindé garde sa propre mise en page. */
+@media (max-width: 760px) and (max-aspect-ratio: 4/5) {
+  .acc:not(.lame) .saas.monde {
+    gap: clamp(8px, 1.9svh, 16px);
+    padding-bottom: clamp(58px, 9svh, 74px);
+  }
+  .acc:not(.lame) .saas .grand-titre {
+    font-size: clamp(28px, min(9.6vw, 5.2svh), 56px);
+  }
+  .acc:not(.lame) .saas .ctas {
+    margin-top: max(8px, min(clamp(22px, 3.4vh, 40px), 16svh - 90px));
+  }
+  .acc.anime .etape.jour .etape__titre {
+    font-size: clamp(27px, 5svh, 34px);
+  }
+  .acc.anime .etape.jour .action {
+    margin-top: max(10px, min(clamp(22px, 3.4vh, 38px), 16svh - 90px));
+  }
+  /* l'image d'attente suit la même règle que l'écran vivant, le haut du titre étant estimé par les valeurs ci-dessus */
+  .acc:not(.lame) .repli-crm img {
+    --haut-titre: calc(
+      100cqh - clamp(58px, 9svh, 74px) - max(60px, 400px - 100cqw) - clamp(8px, 1.9svh, 16px) - 52px - max(8px, min(clamp(22px, 3.4vh, 40px), 16svh - 90px)) - 3.06 *
+        clamp(28px, min(9.6vw, 5.2svh), 56px)
+    );
+    --u: min(93cqw / 3.62, 50cqh / 4.3, (var(--haut-titre) - 80px) / 4.05);
+    top: min(33cqh, var(--haut-titre) - 8px - 2.16 * var(--u));
+    width: calc(3.696 * var(--u));
+  }
+}
+
 .acc .cache {
   position: absolute;
   width: 1px;
