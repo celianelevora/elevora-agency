@@ -17,7 +17,9 @@ import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
 import type { CatalogModule } from '@/lib/elevora-crm/types';
 import { TARIFS_PAGE } from '@/lib/produit-demo';
+import { VIDEOS_MODULES } from '@/lib/videos-modules';
 import Chiffres from './Chiffres';
+import EcrmFenetreVideo from './EcrmFenetreVideo';
 import EcrmTrialLink from './EcrmTrialLink';
 import EcrmBarre from './EcrmBarre';
 import type { QuoteState } from './EcrmQuestionnaire';
@@ -27,6 +29,8 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle' });
   const [search, setSearch] = useState('');
   const [attempt, setAttempt] = useState(0);
+  // La vidéo ouverte et le bouton qui l'a ouverte. Elle est à part du choix : ni coche ni prix ne changent.
+  const [video, setVideo] = useState<{ src: string; titre: string; retour: HTMLElement } | null>(null);
   const key = useMemo(() => [...picked].sort().join(','), [picked]);
   const names = useMemo(() => new Map(modules.map((m) => [m.code, m.name])), [modules]);
 
@@ -85,6 +89,17 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
                   <b>{price}</b>
                 </label>
                 <p id={`${id}-d`}>{m.description}</p>
+                {VIDEOS_MODULES[m.code] && (
+                  <button
+                    type="button"
+                    className="tf-mod__video"
+                    aria-haspopup="dialog"
+                    aria-label={`${COMPOSER.videoButton} : ${m.name}`}
+                    onClick={(e) => setVideo({ src: VIDEOS_MODULES[m.code], titre: m.name, retour: e.currentTarget })}
+                  >
+                    {COMPOSER.videoButton}
+                  </button>
+                )}
               </div>
             );
           })}
@@ -162,6 +177,7 @@ export default function EcrmComposer({ modules }: { modules: CatalogModule[] }) 
           unite={picked.length === 1 ? TARIFS_PAGE.unModule : fill(TARIFS_PAGE.modules, { n: picked.length })}
         />
       )}
+      {video && <EcrmFenetreVideo {...video} onFermee={() => setVideo(null)} />}
     </div>
   );
 }
