@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, Phone, Clock, MapPin, Server, Instagram, Linkedin } from 'lucide-react';
-import { DOCUMENTS_SERVICE } from '@/lib/documents-service';
+import { DOCUMENTS_SERVICE, PAGES_LEGALES_SITE } from '@/lib/documents-service';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { PIED_PAGE } from '@/lib/produit-textes';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { CRM_OUVERT, lienEssai } from '@/lib/elevora-crm/ouverture';
 import { SITE } from '@/lib/seo';
 
 const crmLink = { text: 'CRM/ERP sur mesure', href: '/services/crm-outil-de-gestion' };
@@ -112,7 +113,7 @@ export default function Footer() {
                 {produitLinks.map(({ text, href }) => (
                   <li key={text}><Link href={href} prefetch={false}>{text}</Link></li>
                 ))}
-                <li><a href={signupFallback(CRM_API_BASE)}>{PIED_PAGE.essai}</a></li>
+                <li><a href={lienEssai(signupFallback(CRM_API_BASE))}>{PIED_PAGE.essai}</a></li>
               </ul>
             </div>
 
@@ -180,8 +181,9 @@ export default function Footer() {
           <nav aria-label={PIED_PAGE.documentsService}>
             <p className="site-footer-docs-title">{PIED_PAGE.documentsService}</p>
             <ul>
-              {DOCUMENTS_SERVICE.map(([chemin, titre, court]) => (
-                <li key={chemin}><a href={`${CRM_API_BASE}/legal/${chemin}`} title={titre}>{court}</a></li>
+              {/* Conditions et confidentialité : la copie publiée par le site. Les autres sont sur l'application, absentes tant qu'elle est fermée. */}
+              {DOCUMENTS_SERVICE.map(([chemin, titre, court]) => (CRM_OUVERT || PAGES_LEGALES_SITE[chemin]) && (
+                <li key={chemin}><a href={PAGES_LEGALES_SITE[chemin] ?? `${CRM_API_BASE}/legal/${chemin}`} title={titre}>{court}</a></li>
               ))}
             </ul>
           </nav>

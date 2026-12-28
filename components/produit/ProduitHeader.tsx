@@ -17,6 +17,7 @@ import CommutateurUnivers from '@/components/CommutateurUnivers';
 import { NOM_PRODUIT, PAGES_PRODUIT, SIGNATURE_PRODUIT } from '@/lib/produit';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { lienEssai } from '@/lib/elevora-crm/ouverture';
 import { ENTETE_PRODUIT } from '@/lib/produit-textes';
 import { retenirTab } from '@/lib/retenir-tab';
 import './entete-produit.css';
@@ -69,7 +70,7 @@ export default function ProduitHeader() {
     if (pathname === href) return 'page';
     return (href === PAGES_PRODUIT.metiers || href === PAGES_PRODUIT.tarifs) && pathname.startsWith(`${href}/`) ? 'true' : undefined;
   };
-  const essai = signupFallback(CRM_API_BASE);
+  const essai = lienEssai(signupFallback(CRM_API_BASE));
 
   return (
     <header ref={entete} className="pdt-hdr">

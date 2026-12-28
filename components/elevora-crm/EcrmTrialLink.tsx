@@ -11,6 +11,7 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import { CRM_API_BASE, requestQuote } from '@/lib/elevora-crm/api';
 import { lostSelection, signupWithReceipt } from '@/lib/elevora-crm/links';
 import { OFFERS, fill } from '@/lib/elevora-crm/copy';
+import { CRM_OUVERT, OUVERTURE } from '@/lib/elevora-crm/ouverture';
 import type { Quote, QuoteParams } from '@/lib/elevora-crm/types';
 
 interface Props {
@@ -62,15 +63,28 @@ export default function EcrmTrialLink({ params, fallbackHref, className, childre
     setTimeout(() => setBusy(false), 4000);
   }
 
+  const fleche = (
+    <svg className="ecrm-btn__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+  // Logiciel fermé : ni devis ni inscription, le bouton mène à la page de contact.
+  if (!CRM_OUVERT) {
+    return (
+      <a href={OUVERTURE.contact} className={className}>
+        <span className="ecrm-btn__label">{OUVERTURE.bouton}</span>
+        {fleche}
+      </a>
+    );
+  }
+
   return (
     <>
       <a href={fallbackHref} className={className} onClick={onClick} aria-busy={busy || undefined} data-busy={busy || undefined}>
         <span className="ecrm-btn__label">{children}</span>
         {busy && <span className="ecrm-sr" role="status">{OFFERS.opening}</span>}
-        <svg className="ecrm-btn__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
+        {fleche}
       </a>
       {lost?.selection === selection && (
         <div className="ecrm-lost" role="alert">

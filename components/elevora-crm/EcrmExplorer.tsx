@@ -31,6 +31,7 @@ import EcrmCards from './EcrmCards';
 import EcrmEnterprise from './EcrmEnterprise';
 import EcrmQuestionnaire, { type QuoteState } from './EcrmQuestionnaire';
 import EcrmQuestionnaireLong from './EcrmQuestionnaireLong';
+import { CRM_OUVERT, OUVERTURE } from '@/lib/elevora-crm/ouverture';
 import EcrmSlider from './EcrmSlider';
 import EcrmTable from './EcrmTable';
 
@@ -88,6 +89,7 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
   const [quote, setQuote] = useState<QuoteState>({ status: 'idle' });
 
   useEffect(() => {
+    if (!CRM_OUVERT) return; // logiciel fermé : la grille du site, sans demande au serveur
     const ctrl = new AbortController();
     if (attempt > 0) setLoad({ status: 'loading' });
     loadCatalog(ctrl.signal)
@@ -134,7 +136,7 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
 
   // Devis du serveur pour la recommandation du questionnaire (temporisé : curseur et réponses).
   useEffect(() => {
-    if (!catalog || !answered || !recommended) {
+    if (!CRM_OUVERT || !catalog || !answered || !recommended) {
       setQuote({ status: 'idle' });
       return;
     }
@@ -221,7 +223,7 @@ export default function EcrmExplorer({ initialCatalog = null, vue = 'independant
               <p>{OFFERS.aLaCarte}</p>
               <p>
                 {OFFERS.moreBefore}
-                <a href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.moreLink}</a>
+                <a href={CRM_OUVERT ? quoteRequestUrl(CRM_API_BASE) : OUVERTURE.contact}>{OFFERS.moreLink}</a>
               </p>
             </div>
           )}

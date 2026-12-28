@@ -13,6 +13,7 @@
  */
 import { DEMO_CATALOG, DemoChooseOffer, demoQuote } from './demo-data';
 import { catalogApiUrl, normalizeApiBase, quoteApiUrl } from './links';
+import { CRM_OUVERT } from './ouverture';
 import { parseCatalog, parseQuote } from './parse';
 import type { Catalog, Quote, QuoteParams } from './types';
 import { horsVenteSurLeSite, MODULES as MODULES_SITE, TEXTES_SITE } from '../modules-site';
@@ -128,6 +129,7 @@ export async function loadCatalog(signal?: AbortSignal): Promise<Catalog> {
     await wait(250, signal);
     return pourLeSite(DEMO_CATALOG);
   }
+  if (!CRM_OUVERT) return CATALOGUE_REPLI; // logiciel fermé : aucune demande au serveur
   const catalog = parseCatalog(await getJson(catalogApiUrl(CRM_API_BASE), signal));
   if (!catalog) throw new CrmApiError('unavailable');
   return pourLeSite(catalog);
@@ -144,6 +146,7 @@ export async function requestQuote(params: QuoteParams, signal?: AbortSignal): P
       throw e;
     }
   }
+  if (!CRM_OUVERT) throw new CrmApiError('unavailable');
   const quote = parseQuote(await getJson(quoteApiUrl(CRM_API_BASE, params), signal));
   if (!quote) throw new CrmApiError('unavailable');
   return quote;
@@ -155,6 +158,8 @@ export async function requestQuote(params: QuoteParams, signal?: AbortSignal): P
  */
 export async function serverCatalog(): Promise<Catalog | null> {
   if (CRM_API_DEMO) return pourLeSite(DEMO_CATALOG);
+  // Logiciel fermé : aucune demande au serveur (ni attente à la construction), comme s'il ne répondait pas.
+  if (!CRM_OUVERT) return null;
   try {
     const res = await fetch(catalogApiUrl(CRM_API_BASE), {
       headers: { Accept: 'application/json' },

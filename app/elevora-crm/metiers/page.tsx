@@ -13,6 +13,7 @@ import { SITE, breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { lienEssai, texteEssai } from '@/lib/elevora-crm/ouverture';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
 import { MODULES } from '@/lib/modules-site';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
@@ -72,7 +73,7 @@ export default async function MetiersPage() {
               </h1>
               <p className="cl-chapo" data-revele="monte">{METIERS_PAGE.intro}</p>
               <div className="me-actions" data-revele="monte">
-                <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+                <a href={lienEssai(signupFallback(CRM_API_BASE))} className="cl-btn">{texteEssai(HERO.button)}</a>
               </div>
               <p className="cl-petit" data-revele="monte">{HERO.belowButton}</p>
             </Revele>

@@ -5,6 +5,7 @@ import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { GRILLE_V3 } from '@/lib/elevora-crm/grille-v3';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { lienEssai } from '@/lib/elevora-crm/ouverture';
 import { DUREE_ESSAI_JOURS } from '@/lib/produit';
 import { SCENE_LOGICIEL } from '@/lib/produit-textes';
 
@@ -34,7 +35,7 @@ export default function AccueilsLayout({ children }: { children: React.ReactNode
     <CoquilleAccueil
       police={poppins.variable}
       accroche={SCENE_LOGICIEL.accroche.map((l) => l.replace('{prix}', PRIX_ENTREE).replace('{jours}', String(DUREE_ESSAI_JOURS)))}
-      essai={signupFallback(CRM_API_BASE)}
+      essai={lienEssai(signupFallback(CRM_API_BASE))}
       pied={<Footer />}
     >
       {children}

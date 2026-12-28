@@ -10,11 +10,12 @@ import Masquage from '@/components/produit/securite/Masquage';
 import Preuves from '@/components/produit/securite/Preuves';
 import Questions from '@/components/produit/securite/Questions';
 import Decor from '@/components/produit/decors/Decor';
-import { DOCUMENTS_SERVICE } from '@/lib/documents-service';
+import { DOCUMENTS_SERVICE, PAGES_LEGALES_SITE } from '@/lib/documents-service';
 import { breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { CRM_OUVERT, lienEssai, texteEssai } from '@/lib/elevora-crm/ouverture';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
 import { PAGE_SECURITE as T } from '@/lib/produit-securite';
 import { metaProduit } from '@/lib/produit-seo';
@@ -88,7 +89,7 @@ export default function SecuritePage() {
               </h1>
               <p className="cl-chapo" data-revele="monte">{SECURITE.intro}</p>
               <div className="se-actions" data-revele="monte">
-                <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+                <a href={lienEssai(signupFallback(CRM_API_BASE))} className="cl-btn">{texteEssai(HERO.button)}</a>
               </div>
               <p className="cl-petit" data-revele="monte">{HERO.belowButton}</p>
             </Revele>
@@ -211,7 +212,7 @@ export default function SecuritePage() {
                 <p>{sousTraitants.facultatifs}</p>
                 <p>{sousTraitants.transferts}</p>
               </div>
-              <a href={`${CRM_API_BASE}/legal/subprocessors`} className="cl-lien">{sousTraitants.liste}</a>
+              {CRM_OUVERT && <a href={`${CRM_API_BASE}/legal/subprocessors`} className="cl-lien">{sousTraitants.liste}</a>}
             </div>
           </Revele>
         </section>
@@ -228,8 +229,8 @@ export default function SecuritePage() {
             <div className="se-docs" data-revele="monte">
               <h3>{droits.documentsTitre}</h3>
               <ul>
-                {DOCUMENTS_SERVICE.map(([chemin, libelle]) => (
-                  <li key={chemin}><a href={`${CRM_API_BASE}/legal/${chemin}`}>{libelle}</a></li>
+                {DOCUMENTS_SERVICE.map(([chemin, libelle]) => (CRM_OUVERT || PAGES_LEGALES_SITE[chemin]) && (
+                  <li key={chemin}><a href={PAGES_LEGALES_SITE[chemin] ?? `${CRM_API_BASE}/legal/${chemin}`}>{libelle}</a></li>
                 ))}
               </ul>
             </div>

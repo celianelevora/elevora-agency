@@ -17,6 +17,7 @@ import { breadcrumbSchema } from '@/lib/seo';
 import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { HERO } from '@/lib/elevora-crm/copy';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { lienEssai, selonOuverture, texteEssai } from '@/lib/elevora-crm/ouverture';
 import { METIERS, estDisponible, modulesDuMetier } from '@/lib/metiers-produit';
 import { MODULES } from '@/lib/modules-site';
 import { DE_NOM_PRODUIT, NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return metaProduit(
     `${PAGES_PRODUIT.metiers}/${metier}`,
     `${textes.titreSeo} | ${NOM_PRODUIT}`,
-    `${textes.accroche} Les modules ${DE_NOM_PRODUIT} pour ce métier, avec leur disponibilité.`,
+    `${textes.accroche} Les modules ${DE_NOM_PRODUIT} pour ce métier${selonOuverture(', avec leur disponibilité', ' : ouverture prochaine')}.`,
   );
 }
 
@@ -91,7 +92,7 @@ export default async function MetierPage({ params }: Props) {
                   </h1>
                   <p className="cl-chapo" data-revele="monte">{textes.texte}</p>
                   <div className="me-actions" data-revele="monte">
-                    <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+                    <a href={lienEssai(signupFallback(CRM_API_BASE))} className="cl-btn">{texteEssai(HERO.button)}</a>
                     <Link href={PAGES_PRODUIT.tarifs} className="cl-btn cl-btn--verre">{METIERS_PAGE.tarifs}</Link>
                     <Link href={PAGES_PRODUIT.tarifsEquipes} className="cl-lien">{METIERS_PAGE.tarifsEquipes}</Link>
                   </div>

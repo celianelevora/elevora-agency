@@ -4,6 +4,7 @@
  * formatEuros à l'affichage : aucun prix du logiciel ici, seulement les montants inventés des écrans.
  * Fonctions montrées : uniquement celles du comparatif et de la FAQ (lib/elevora-crm/copy.ts).
  */
+import { selonOuverture } from './elevora-crm/ouverture';
 
 export const DEMO = {
   /** Les trois fins de la phrase de présentation : chacune ouvre son écran. */
@@ -230,7 +231,7 @@ export const ECRANS = {
 export const ESSAI = {
   titreDebut: 'Votre essai, ',
   titreFin: 'jour par jour',
-  texte: 'Un exemple de premier mois. Vous avancez à votre rythme, et tout ce que vous créez reste à vous.',
+  texte: selonOuverture('Un exemple de premier mois. Vous avancez à votre rythme, et tout ce que vous créez reste à vous.', 'À l’ouverture, voici un exemple de premier mois. Vous avancerez à votre rythme, et tout ce que vous créerez restera à vous.'),
   jour: 'Jour {n}',
   etapesLabel: 'Étapes de l’essai',
   acquis: 'Ce que vous avez déjà',
@@ -295,7 +296,7 @@ export const BESOINS = {
   titreFin: 'simplifier ?',
   texte: 'Le logiciel se compose de modules : chacun règle un problème précis. Choisissez le vôtre pour voir ce qu’il change.',
   groupe: 'Votre besoin',
-  aujourdhui: 'Disponible aujourd’hui',
+  aujourdhui: selonOuverture('Disponible aujourd’hui', 'À l’ouverture'),
   bientot: 'En préparation',
   voir: 'En détail : {famille}',
   metiers: 'Bâtiment, immobilier, traiteur : il existe aussi des modules propres à chaque métier.',
@@ -306,7 +307,7 @@ export const BESOINS = {
     { famille: 'P', besoin: 'Voir mes chiffres', icone: 'courbe', promesse: 'Vous savez où vous en êtes', texte: 'Facturé, encaissé, en retard, attendu : la réponse est à l’écran, sans tableur.' },
     { famille: 'IA', besoin: 'Gagner du temps avec l’IA', icone: 'etincelle', promesse: 'L’IA prépare, vous validez', texte: 'Décrivez un besoin ou parlez au micro : le texte est prêt à relire. Rien ne part sans vous.' },
     { famille: 'I', besoin: 'Reprendre mes données', icone: 'entree', promesse: 'Vous ne repartez pas de zéro', texte: 'Importez vos fiches clients depuis Excel ou un autre outil, avec un fichier CSV.' },
-    { famille: 'O', besoin: 'Organiser mes journées', icone: 'agenda', promesse: 'Chacun sait où il doit être', texte: 'Interventions, tournées, documents : ces modules arrivent. La sécurité renforcée est déjà là.' },
+    { famille: 'O', besoin: 'Organiser mes journées', icone: 'agenda', promesse: 'Chacun sait où il doit être', texte: 'Interventions, tournées, documents : ces modules arrivent. ' + selonOuverture('La sécurité renforcée est déjà là.', 'La sécurité renforcée sera là dès l’ouverture.') },
     { famille: 'RH', besoin: 'Gérer mon équipe', icone: 'equipe', promesse: 'L’équipe, sans classeur', texte: 'Cette famille est en préparation. Voici ce qu’elle contiendra.' },
   ],
 } as const;

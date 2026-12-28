@@ -17,6 +17,7 @@ import type { Catalog, CatalogStep } from '@/lib/elevora-crm/types';
 import Chiffres from './Chiffres';
 import EcrmPrice from './EcrmPrice';
 import EcrmTrialLink from './EcrmTrialLink';
+import { CRM_OUVERT, OUVERTURE } from '@/lib/elevora-crm/ouverture';
 
 /** « (3 au plus » et « cela » » ne se coupent pas en fin de ligne. */
 const insecable = (t: string) => t.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace('fais cela', 'fais\u00a0cela');
@@ -98,7 +99,7 @@ export default function EcrmCards({ catalog, step, volume, period, recommended, 
       {step.quote_card && (
         <p className="tf-devis" role="status">
           <span><b>{OFFERS.quoteCard.title}.</b> {fill(OFFERS.quoteCard.text, { max: catalog.slider.max })}</span>
-          <a className="cl-btn cl-btn--verre cl-btn--petit" href={quoteRequestUrl(CRM_API_BASE)}>{OFFERS.quoteCard.button}</a>
+          <a className="cl-btn cl-btn--verre cl-btn--petit" href={CRM_OUVERT ? quoteRequestUrl(CRM_API_BASE) : OUVERTURE.contact}>{OFFERS.quoteCard.button}</a>
         </p>
       )}
       <p className="tf-souscartes">

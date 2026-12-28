@@ -19,6 +19,7 @@
 import type { IndividualOfferCode } from './types';
 import { CODE_UN_MOIS_DE_PLUS, DUREE_ESSAI_JOURS, JOURS_EFFACEMENT_APRES_ESSAI, NOM_PRODUIT, PAGES_PRODUIT, PREMIER_MOIS_OFFERT } from '../produit';
 import { formatEuros } from './format';
+import { selonOuverture } from './ouverture';
 import { GRILLE_V3, minimumALaCarteHtCents } from './grille-v3';
 
 /** Fonctions « [si en service] » du livret : retirées tant qu'elles ne sont pas en service (D9). */
@@ -37,11 +38,13 @@ export function fill(text: string, values: Record<string, string | number>): str
 
 export const SEO = {
   // À RELIRE (D3) : le titre du livret dit « dès 15 € HT par mois », prix d'avant le tarif par volume.
-  titleWithPrice: `${NOM_PRODUIT} : devis, factures, relances dès {entryHt} HT/mois`,
+  titleWithPrice: selonOuverture(`${NOM_PRODUIT} : devis, factures, relances dès {entryHt} HT/mois`, `${NOM_PRODUIT}, ouverture prochaine : devis et factures`),
   // À RELIRE : titre de repli quand le prix n'a pas pu être lu au moment de la construction.
-  titleFallback: `${NOM_PRODUIT} : devis, factures et suivi des clients`,
-  description:
+  titleFallback: selonOuverture(`${NOM_PRODUIT} : devis, factures et suivi des clients`, `${NOM_PRODUIT}, ouverture prochaine : devis et factures`),
+  description: selonOuverture(
     'Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Premier mois offert, sans carte bancaire.',
+    'Devis, factures conformes, relances de paiement et suivi de vos clients dans un seul CRM. Ouverture prochaine, premier mois offert à l’ouverture.',
+  ),
 };
 
 export const HERO = {
@@ -52,16 +55,16 @@ export const HERO = {
   titleEnd: 'vos clients, vos devis et vos factures',
   secondary: 'Voir les offres', // À RELIRE : bouton secondaire vers les offres (absent du livret)
   subtitle:
-    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Votre premier mois est offert\u00a0: ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+    `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. ${selonOuverture('Votre premier mois est offert', 'À l’ouverture, le premier mois sera offert')}\u00a0: ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   button: 'Essayer gratuitement',
-  belowButton: 'Sans carte bancaire à l’inscription.',
+  belowButton: selonOuverture('Sans carte bancaire à l’inscription.', 'Ouverture prochaine.'),
 };
 
 export const TRUST = {
   title: `Qui est derrière ${NOM_PRODUIT}`,
   text: `Elevora est une agence numérique française basée dans la région de Nantes et Saint-Nazaire. Nous concevons des sites, des CRM et des outils de gestion sur mesure pour des artisans, des indépendants et des entreprises. ${NOM_PRODUIT} est le même savoir-faire, proposé en abonnement.`,
   guarantees: [
-    PREMIER_MOIS_OFFERT,
+    selonOuverture(PREMIER_MOIS_OFFERT, `À l’ouverture : premier mois offert (${DUREE_ESSAI_JOURS} jours), sans carte bancaire`),
     // À RELIRE (D8) : le livret dit « Prix affichés hors taxes, sans frais de mise en service ».
     'Prix affichés hors taxes, avec le montant TTC à côté, sans frais de mise en service',
     'Vos données restent les vôtres et sont exportables à tout moment',
@@ -102,7 +105,7 @@ export const OFFERS = {
   eyebrow: 'Les offres', // À RELIRE : petit intitulé de section
   title: 'Choisissez votre offre',
   // À RELIRE (D8) : le livret dit « Prix en euros, hors taxes. … ».
-  subtitle: 'Prix en euros hors taxes, avec le montant TTC en dessous. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.',
+  subtitle: `${selonOuverture('Prix en euros', 'Prix à l’ouverture, en euros')} hors taxes, avec le montant TTC en dessous. Paiement mensuel sans engagement, ou annuel avec 1 mois offert.`,
   tabsLabel: 'Type d\'offre', // À RELIRE : nom accessible du choix d'onglet
   tabIndependent: 'Indépendant',
   tabEnterprise: 'Entreprise',
@@ -131,9 +134,9 @@ export const OFFERS = {
   belowCards: 'Devis et factures faits à la main : illimités dans les trois offres. Pas de frais de mise en service.',
   promotionsLabel: 'Promotions',
   promotions:
-    'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours. Parrainez un confrère et gagnez des mois offerts, au prix hors taxes de votre offre : conditions dans le règlement du parrainage. ' + CODE_UN_MOIS_DE_PLUS,
+    selonOuverture('', 'Prévu à l’ouverture. ') + 'Chaque année, à la date anniversaire de votre abonnement, 25 % de remise sur le mois suivant en paiement mensuel, sauf si une autre remise est déjà en cours. Parrainez un confrère et gagnez des mois offerts, au prix hors taxes de votre offre : conditions dans le règlement du parrainage. ' + CODE_UN_MOIS_DE_PLUS,
   // 24/12/2026 : vérifié dans le logiciel (inscription, « Composer mon CRM »).
-  aLaCarte: `Vous préférez choisir module par module ? Vous pouvez composer votre CRM au moment de créer votre compte. Le socle ne se prend pas seul : il faut au moins un module payant, à partir de ${formatEuros(minimumALaCarteHtCents())} HT par mois.`,
+  aLaCarte: `Vous préférez choisir module par module ? ${selonOuverture('Vous pouvez composer votre CRM au moment de créer votre compte', 'À l’ouverture, vous pourrez composer votre CRM en créant votre compte')}. Le socle ne se prend pas seul : il faut au moins un module payant, à partir de ${formatEuros(minimumALaCarteHtCents())} HT par mois.`,
   moreBefore: 'Besoin de quelque chose en plus ? ',
   moreLink: 'Demandez un devis personnalisé',
   loading: 'Chargement des tarifs…', // À RELIRE
@@ -361,7 +364,7 @@ export const QUIZ = {
       : 'Nous vous conseillons Pilotage. Il ajoute la pré-comptabilité et le pilotage de votre activité.',
   } as Record<string, string>,
   // Livret v2 tel quel : l'inscription reprend désormais l'offre du devis signé (reçu `#devis=`), la phrase est donc juste.
-  below: 'Votre essai s\'ouvrira sur cette offre. Vous pourrez en changer à tout moment pendant l\'essai.',
+  below: selonOuverture('Votre essai s\'ouvrira sur cette offre. Vous pourrez en changer à tout moment pendant l\'essai.', 'Ce conseil vaudra à l’ouverture. Vous pourrez changer d’offre pendant l’essai.'),
   button: 'Essayer gratuitement',
   // À RELIRE : libellés du récapitulatif du devis du serveur (absents du livret).
   summaryTitle: 'Votre sélection',
@@ -443,7 +446,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'Comment fonctionne l\'essai ?',
-        a: `Vous créez votre compte avec votre SIRET, sans carte bancaire. Votre premier mois est offert : ${DUREE_ESSAI_JOURS} jours pour utiliser ${NOM_PRODUIT}. Vous pouvez changer d’offre ou de modules gratuitement pendant ce mois. ${CODE_UN_MOIS_DE_PLUS}`,
+        a: `${selonOuverture('Vous créez votre compte avec votre SIRET, sans carte bancaire. Votre premier mois est offert', 'À l’ouverture, vous créerez votre compte avec votre SIRET, sans carte bancaire. Votre premier mois sera offert')} : ${DUREE_ESSAI_JOURS} jours pour utiliser ${NOM_PRODUIT}. ${selonOuverture('Vous pouvez', 'Vous pourrez')} changer d’offre ou de modules gratuitement pendant ce mois. ${CODE_UN_MOIS_DE_PLUS}`,
       },
       {
         q: 'Que se passe-t-il à la fin de l\'essai si je ne choisis pas d\'offre ?',
@@ -558,9 +561,9 @@ export const FAQ: FaqGroup[] = [
 ];
 
 export const FINAL = {
-  title: `Prêt à essayer ${NOM_PRODUIT} ?`,
+  title: selonOuverture(`Prêt à essayer ${NOM_PRODUIT} ?`, `${NOM_PRODUIT}, ouverture prochaine`),
   button: 'Essayer gratuitement',
-  belowButton: 'Sans carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.',
+  belowButton: selonOuverture('Sans carte bancaire à l’inscription. Vous pouvez confirmer votre offre pendant l’essai.', 'Écrivez-nous depuis la page de contact pour être prévenu de l’ouverture.'),
 };
 
 /** Livret 2.1 : carte sur la page Tarifs. */
@@ -568,15 +571,15 @@ export const TARIF_CARD = {
   title: `${NOM_PRODUIT}`,
   // À RELIRE (fiche 11, D1) : le livret dit « Le CRM en abonnement, dès 15 € HT par mois. »
   hookBefore: 'Le CRM en abonnement, dès ',
-  hookAfter: ' par mois.',
-  hookFallback: 'Le CRM en abonnement.', // À RELIRE : repli si le prix n'a pas pu être lu
-  text: 'Devis, factures conformes et relances de paiement. Premier mois offert, sans carte bancaire.',
+  hookAfter: selonOuverture(' par mois.', ' par mois, à l’ouverture.'),
+  hookFallback: selonOuverture('Le CRM en abonnement.', 'Le CRM en abonnement, ouverture prochaine.'), // À RELIRE : repli si le prix n'a pas pu être lu
+  text: selonOuverture('Devis, factures conformes et relances de paiement. Premier mois offert, sans carte bancaire.', 'Devis, factures conformes et relances de paiement. Ouverture prochaine\u00a0: le premier mois sera offert, sans carte bancaire.'),
   button: `Découvrir ${NOM_PRODUIT}`,
 };
 
 /** Livret 2.2 : menu et encart sur la page du CRM/ERP sur mesure. */
 export const CROSS_LINK = {
-  text: `Besoin plus simple et immédiat ? Découvrez ${NOM_PRODUIT}`,
+  text: selonOuverture(`Besoin plus simple et immédiat ? Découvrez ${NOM_PRODUIT}`, `Besoin plus simple ? Découvrez ${NOM_PRODUIT}, ouverture prochaine`),
   link: `Découvrir ${NOM_PRODUIT}`,
   menu: `${NOM_PRODUIT}`,
 };

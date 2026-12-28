@@ -1,4 +1,5 @@
 import { DUREE_ESSAI_JOURS, NOM_PRODUIT, QUE_NOM_PRODUIT } from '@/lib/produit';
+import { selonOuverture } from '@/lib/elevora-crm/ouverture';
 
 /** Un nombre ne se sépare jamais de son unité en fin de ligne. */
 const lier = (t: string) => t.replace(/(\d) (?=\d{3}\b|%|€|jours\b|semaines\b)/g, '$1\u00a0').replace(/€ HT/g, '€\u00a0HT');
@@ -18,11 +19,11 @@ export const QUESTIONS = [
   {
     question: 'Combien coûte un CRM/ERP sur mesure ?',
     answer:
-      `À partir de 5 000 € HT, après un audit de votre besoin. Le sur-mesure n’est pas toujours nécessaire : si ${NOM_PRODUIT}, notre logiciel en abonnement, vous suffit, on vous le dit avant tout devis.`,
+      `À partir de 5 000 € HT, après un audit de votre besoin. Le sur-mesure n’est pas toujours nécessaire : si ${NOM_PRODUIT}, notre logiciel en abonnement${selonOuverture(', vous suffit', ' (ouverture prochaine), couvre votre besoin')}, on vous le dit avant tout devis.`,
   },
   {
     question: `Qu’est-ce ${QUE_NOM_PRODUIT} ?`,
-    answer: `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. Le premier mois est offert : ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
+    answer: `${NOM_PRODUIT} réunit le suivi de vos clients, vos devis, vos factures et vos relances de paiement. ${selonOuverture('Le premier mois est offert', 'Ouverture prochaine : le premier mois sera offert')} : ${DUREE_ESSAI_JOURS} jours, sans carte bancaire.`,
   },
   {
     question: 'Combien coûte un site avec Elevora ?',

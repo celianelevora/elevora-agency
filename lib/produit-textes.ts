@@ -6,6 +6,7 @@
  * Les nombres de modules sont COMPTÉS dans l'instantané du catalogue (lib/modules-produit.ts).
  */
 import { NOM_PRODUIT, DE_NOM_PRODUIT } from './produit';
+import { OUVERTURE, selonOuverture } from './elevora-crm/ouverture';
 
 /** Remplit `{clé}` dans un texte. */
 export function remplir(texte: string, valeurs: Record<string, string | number>): string {
@@ -14,7 +15,7 @@ export function remplir(texte: string, valeurs: Record<string, string | number>)
 
 export const ENTETE_PRODUIT = {
   liens: { presentation: 'Présentation', modules: 'Modules', metiers: 'Métiers', tarifs: 'Tarifs', securite: 'Sécurité', questions: 'Questions' },
-  essai: 'Essayer gratuitement', // consigne du 15/12, § 3.3 : appel à l'action du produit
+  essai: selonOuverture('Essayer gratuitement', OUVERTURE.bouton), // consigne du 15/12, § 3.3 : appel à l'action du produit
 };
 
 export const ACCUEIL = {
@@ -24,12 +25,15 @@ export const ACCUEIL = {
   modulesBouton: 'Voir tous les modules',
   metiersLien: 'Voir les modules par métier',
   prixAvant: 'Dès ', // suivi du prix d'entrée lu sur le serveur (texte du livret 2.1 : « dès … par mois »)
-  prixApres: ' par mois.',
+  prixApres: selonOuverture(' par mois.', ' par mois à l’ouverture.'),
 };
 
 export const TARIFS = {
   seoTitre: `Tarifs ${NOM_PRODUIT} pour les indépendants`,
-  seoDescription: `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes, et le premier mois offert, sans carte bancaire.`,
+  seoDescription: selonOuverture(
+    `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes, et le premier mois offert, sans carte bancaire.`,
+    `Les trois offres ${DE_NOM_PRODUIT} pour les indépendants, prix hors taxes à l’ouverture, avec un premier mois offert sans carte bancaire.`,
+  ),
   intitule: 'Tarifs',
   titreDebut: 'Tarifs pour les ',
   titreFin: 'indépendants',
@@ -41,7 +45,10 @@ export const TARIFS = {
 /** La page sœur des tarifs : l'offre Entreprise et ses métiers (retour du 24/12/2026). */
 export const TARIFS_EQUIPES = {
   seoTitre: `Tarifs ${NOM_PRODUIT} pour les équipes et les métiers`,
-  seoDescription: `L’offre Entreprise ${DE_NOM_PRODUIT} : un abonnement par licence, prix hors taxes, les métiers couverts et le premier mois offert.`,
+  seoDescription: selonOuverture(
+    `L’offre Entreprise ${DE_NOM_PRODUIT} : un abonnement par licence, prix hors taxes, les métiers couverts et le premier mois offert.`,
+    `L’offre Entreprise ${DE_NOM_PRODUIT} à l’ouverture : abonnement par licence, prix hors taxes, métiers couverts et premier mois offert.`,
+  ),
   intitule: 'Équipes',
   titreDebut: 'Tarifs pour les ',
   titreFin: 'équipes',
@@ -59,18 +66,24 @@ export const TARIFS_PROFILS = {
 
 export const MODULES_PAGE = {
   seoTitre: `Modules ${NOM_PRODUIT} : ventes, comptabilité, IA et métiers`,
-  seoDescription: '{total} modules en {familles} familles, présentés un par un : ce que fait chaque module, ceux qui sont disponibles aujourd’hui et ceux qui arrivent.',
+  seoDescription: selonOuverture(
+    '{total} modules en {familles} familles, présentés un par un : ce que fait chaque module, ceux qui sont disponibles aujourd’hui et ceux qui arrivent.',
+    '{total} modules en {familles} familles, présentés un par un : ce que fait chaque module, ceux prévus à l’ouverture et ceux qui viendront.',
+  ),
   intitule: 'Modules',
   titreDebut: 'Les modules, ',
   titreFin: 'famille par famille',
-  intro: '{total} modules en {familles} familles. {enVente} sont disponibles aujourd’hui ; les autres sont en préparation et marqués « Bientôt disponible ».',
+  intro: selonOuverture(
+    '{total} modules en {familles} familles. {enVente} sont disponibles aujourd’hui ; les autres sont en préparation et marqués « Bientôt disponible ».',
+    '{total} modules en {familles} familles. {enVente} seront proposés à l’ouverture ; les autres sont en préparation et marqués « Bientôt disponible ».',
+  ),
   prixAvant: 'Les prix sont sur la ',
   prixLien: 'page Tarifs',
   prixApres: '.',
   sommaire: 'Familles de modules',
   compte: '{n} modules',
   compteUn: '1 module',
-  disponible: 'Disponible',
+  disponible: selonOuverture('Disponible', 'À l’ouverture'),
   bientot: 'Bientôt disponible',
   detail: 'Détail et vidéo',
   requiert: 'À prendre avec : ',
@@ -88,7 +101,7 @@ export const SEUIL = {
   produit: {
     intitule: 'En abonnement',
     titre: NOM_PRODUIT,
-    phrase: 'Vous voulez gérer votre activité dès aujourd’hui.',
+    phrase: selonOuverture('Vous voulez gérer votre activité dès aujourd’hui.', 'Vous voulez un logiciel prêt à l’emploi pour votre activité.'),
     // bouton : texte du livret 2.2 (« Découvrir {NOM_PRODUIT} »), repris de copy.ts
   },
   dernier: 'Votre dernier choix',
@@ -102,7 +115,7 @@ export const PIED_PAGE = {
   tarifs: 'Tarifs du logiciel',
   securite: 'Sécurité et données',
   questions: 'Questions fréquentes',
-  essai: 'Essayer gratuitement',
+  essai: selonOuverture('Essayer gratuitement', OUVERTURE.bouton),
   documentsAgence: 'L’agence et ce site',
   documentsService: `Le logiciel ${NOM_PRODUIT}`,
 };
@@ -111,7 +124,7 @@ export const PIED_PAGE = {
 export const SCENE_FINALE = {
   titreDebut: 'Prenez de la ',
   titreFin: 'hauteur',
-  phrase: `Vos clients, vos devis et vos factures au même endroit. Le premier mois ${DE_NOM_PRODUIT} est offert, sans carte bancaire.`,
+  phrase: `Vos clients, vos devis et vos factures au même endroit. ${selonOuverture(`Le premier mois ${DE_NOM_PRODUIT} est offert`, `Ouverture prochaine : le premier mois ${DE_NOM_PRODUIT} sera offert`)}, sans carte bancaire.`,
 };
 
 /* ---------------------------------------------------------------------------------------------
@@ -121,22 +134,25 @@ export const SCENE_FINALE = {
    --------------------------------------------------------------------------------------------- */
 export const METIERS_PAGE = {
   seoTitre: `${NOM_PRODUIT} par métier : bâtiment, immobilier, traiteur`,
-  seoDescription: `Les modules ${DE_NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce, avec leur disponibilité.`,
+  seoDescription: selonOuverture(
+    `Les modules ${DE_NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce, avec leur disponibilité.`,
+    `Les modules ${DE_NOM_PRODUIT} métier par métier : bâtiment, entretien, immobilier, camping, traiteur, dossiers et commerce. Ouverture prochaine.`,
+  ),
   intitule: 'Métiers',
   titreDebut: 'Votre métier, ',
   titreFin: 'module par module',
-  intro: 'Choisissez votre métier pour voir les modules qui le concernent, et lesquels sont disponibles aujourd’hui.',
+  intro: selonOuverture('Choisissez votre métier pour voir les modules qui le concernent, et lesquels sont disponibles aujourd’hui.', 'Choisissez votre métier pour voir les modules qui le concernent, et lesquels seront proposés à l’ouverture.'),
   listeTitre: 'Choisissez votre métier',
   voir: 'Voir les modules',
   autres: 'Les autres métiers',
   retour: 'Tous les métiers',
   aucunDisponible: 'Les modules propres à ce métier sont en préparation : ils ne sont pas encore en vente.',
-  essaiPortee: 'L’essai porte sur les offres et les modules disponibles aujourd’hui.',
+  essaiPortee: selonOuverture('L’essai porte sur les offres et les modules disponibles aujourd’hui.', 'À l’ouverture, l’essai portera sur les offres et les modules proposés à ce moment-là.'),
   propresTitre: 'Les modules du métier',
   prerequisTitre: 'À prendre avec',
   prerequisTexte: 'Des modules du métier s’appuient sur ces modules généraux.',
-  compteDisponibles: '{n} modules disponibles',
-  compteDisponible: '1 module disponible',
+  compteDisponibles: selonOuverture('{n} modules disponibles', '{n} modules à l’ouverture'),
+  compteDisponible: selonOuverture('1 module disponible', '1 module à l’ouverture'),
   compteBientot: 'Bientôt disponible',
   tousModules: 'Voir tous les modules',
   tarifs: 'Voir les tarifs',
@@ -352,7 +368,10 @@ export const UNIVERS_SAAS = {
   titreDebut: 'Devis, factures, planning\u00A0: tout au même ',
   titreFin: 'endroit',
   /** {prix} : montant mensuel HT de l'offre la moins chère ; {jours} : durée du premier mois offert. */
-  accroche: 'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Premier mois offert ({jours} jours), sans carte bancaire.',
+  accroche: selonOuverture(
+    'Le CRM des artisans et des petites entreprises, dès {prix} HT par mois. Premier mois offert ({jours} jours), sans carte bancaire.',
+    'Ouverture prochaine. Le CRM des artisans et des petites entreprises, dès {prix} HT par mois, premier mois offert ({jours} jours), sans carte bancaire.',
+  ),
   modules: ['Clients', 'Devis', 'Factures', 'Relances', 'Pipeline', 'Planning'],
   lien: 'Voir les modules',
   prixDes: 'Dès',
@@ -368,11 +387,18 @@ export const UNIVERS_SAAS = {
    --------------------------------------------------------------------------------------------- */
 export const SCENE_LOGICIEL = {
   /** Trois lignes ; {prix} et {jours} comme dans UNIVERS_SAAS.accroche (même phrase, coupée comme sur le modèle). */
-  accroche: [
-    'Le CRM des artisans et des petites entreprises,',
-    'dès {prix} HT par mois. Premier mois',
-    'offert, sans carte bancaire.',
-  ],
+  accroche: selonOuverture(
+    [
+      'Le CRM des artisans et des petites entreprises,',
+      'dès {prix} HT par mois. Premier mois',
+      'offert, sans carte bancaire.',
+    ],
+    [
+      'Le CRM des artisans et des petites entreprises,',
+      'bientôt, dès {prix} HT par mois. Premier mois',
+      'offert à l’ouverture, sans carte bancaire.',
+    ],
+  ),
   modules: 'Voir les modules',
   etapes: [
     { debut: 'La vue ', fin: 'd’ensemble', texte: 'Ce qui a été facturé, encaissé, et ce qui reste à faire.' },
@@ -385,6 +411,6 @@ export const SCENE_LOGICIEL = {
       texte: 'Ajoutez seulement ce dont votre activité a besoin, module par module.',
     },
   ],
-  essai: 'Essayer gratuitement',
-  sousEssai: 'Sans carte bancaire à l’inscription.',
+  essai: selonOuverture('Essayer gratuitement', OUVERTURE.bouton),
+  sousEssai: selonOuverture('Sans carte bancaire à l’inscription.', OUVERTURE.mention),
 };

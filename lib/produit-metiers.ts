@@ -6,6 +6,8 @@
  * - deja : ce que font les modules généraux pour ce métier. La page n'affiche que ceux qui sont disponibles ; les phrases
  *   reprennent les fonctions du catalogue, sans rien y ajouter.
  */
+import { selonOuverture } from './elevora-crm/ouverture';
+
 export interface Repere { codes: string[]; titre: string; texte: string }
 export interface EcranDuMetier {
   societe: string; personne: string; initiales: string; client: string; objet: string;
@@ -18,14 +20,14 @@ export const PAGE_METIERS = {
   papiersLabel: 'Les métiers, chacun avec son papier',
   memeDebut: 'Le même logiciel, ',
   memeFin: 'avec vos mots',
-  memeTexte: 'Clients, agenda, devis et factures servent à tous les métiers, dès aujourd’hui. Choisissez le vôtre : l’écran change de vocabulaire, pas de principe.',
+  memeTexte: selonOuverture('Clients, agenda, devis et factures servent à tous les métiers, dès aujourd’hui. Choisissez le vôtre : l’écran change de vocabulaire, pas de principe.', 'Clients, agenda, devis et factures serviront à tous les métiers, dès l’ouverture. Choisissez le vôtre : l’écran change de vocabulaire, pas de principe.'),
   memeChoix: 'Votre métier',
   exemple: 'Exemples : entreprises, clients et montants inventés.',
   papierExemple: 'Document d’exemple, noms et montants inventés.',
   repereSurPapier: 'Repère {n} sur le papier',
   aujourdhuiDebut: 'Dès ',
-  aujourdhuiFin: 'aujourd’hui',
-  aujourdhuiTexte: 'Ces modules servent à tous les métiers. Ils sont disponibles maintenant.',
+  aujourdhuiFin: selonOuverture('aujourd’hui', 'l’ouverture'),
+  aujourdhuiTexte: selonOuverture('Ces modules servent à tous les métiers. Ils sont disponibles maintenant.', 'Ces modules servent à tous les métiers. Ils seront disponibles à l’ouverture.'),
   devis: 'Nouveau devis',
   pour: 'Pour',
   totalHt: 'Total HT',

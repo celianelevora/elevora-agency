@@ -2,6 +2,12 @@
  * Documents publiés par l'application (routes `/legal/<chemin>` du SaaS), dans l'ordre d'affichage.
  * [chemin, titre complet (page Sécurité), libellé court (pied de page)].
  */
+export const PAGES_LEGALES_SITE: Partial<Record<string, string>> = {
+  cgu: '/elevora-crm/conditions',
+  privacy: '/elevora-crm/confidentialite',
+};
+
+/** Documents de l'application, dans l'ordre d'affichage. */
 export const DOCUMENTS_SERVICE = [
   ['cgv', 'Conditions générales de vente', 'Conditions de vente'],
   ['cgu', 'Conditions générales d’utilisation', 'Conditions d’utilisation'],

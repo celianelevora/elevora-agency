@@ -5,10 +5,11 @@ import EcrmTrust from '@/components/elevora-crm/EcrmTrust';
 import EcrmFaq from '@/components/elevora-crm/EcrmFaq';
 import EcrmFinal from '@/components/elevora-crm/EcrmFinal';
 import { breadcrumbSchema, faqSchema } from '@/lib/seo';
-import { CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
+import { CATALOGUE_REPLI, CRM_API_BASE, serverCatalog } from '@/lib/elevora-crm/api';
 import { ENTERPRISE, FAQ, HERO, SEO, TRUST, fill } from '@/lib/elevora-crm/copy';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { signupFallback } from '@/lib/elevora-crm/links';
+import { CRM_OUVERT, lienEssai, texteEssai } from '@/lib/elevora-crm/ouverture';
 import { entryPrice } from '@/lib/elevora-crm/state';
 import type { Catalog } from '@/lib/elevora-crm/types';
 import { NOM_PRODUIT, PAGES_PRODUIT } from '@/lib/produit';
@@ -48,7 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function ElevoraCrmPage() {
   const catalog = await serverCatalog();
-  const entry = catalog ? entryPrice(catalog) : null;
+  // Logiciel fermé : le prix affiché vient de la grille écrite dans le site (aucune demande au serveur).
+  const affiche = catalog ?? (CRM_OUVERT ? null : CATALOGUE_REPLI);
+  const entry = affiche ? entryPrice(affiche) : null;
   return (
     <>
       {/* Sans JavaScript, l'en-tête reste posé sur la page : il lui faut son fond pour rester lisible. */}
@@ -77,7 +80,7 @@ export default async function ElevoraCrmPage() {
                 <div className="pr-suite">
                   <p className="pr-suite__texte">{HERO.subtitle}</p>
                   <div className="pr-suite__actions">
-                    <a href={signupFallback(CRM_API_BASE)} className="cl-btn">{HERO.button}</a>
+                    <a href={lienEssai(signupFallback(CRM_API_BASE))} className="cl-btn">{texteEssai(HERO.button)}</a>
                     <Link href={PAGES_PRODUIT.tarifs} className="cl-btn cl-btn--verre">{HERO.secondary}</Link>
                   </div>
                   <p className="cl-petit pr-suite__sous">

@@ -5,6 +5,8 @@
 import Link from 'next/link';
 import { TRUST } from '@/lib/elevora-crm/copy';
 import { CRM_API_BASE } from '@/lib/elevora-crm/api';
+import { CRM_OUVERT } from '@/lib/elevora-crm/ouverture';
+import { PAGES_LEGALES_SITE } from '@/lib/documents-service';
 import { NOM_PRODUIT } from '@/lib/produit';
 
 export default function EcrmTrust({ captures = true }: { captures?: boolean } = {}) {
@@ -34,10 +36,10 @@ export default function EcrmTrust({ captures = true }: { captures?: boolean } = 
             {TRUST.contactAfter}
           </p>
           <ul>
-            {TRUST.links.map((l) => (
+            {TRUST.links.filter((l) => CRM_OUVERT || !('legal' in l && l.legal) || PAGES_LEGALES_SITE[l.legal]).map((l) => (
               <li key={l.label}>
                 {'legal' in l && l.legal ? (
-                  <a href={`${CRM_API_BASE}/legal/${l.legal}`}>{l.label}</a>
+                  <a href={PAGES_LEGALES_SITE[l.legal] ?? `${CRM_API_BASE}/legal/${l.legal}`}>{l.label}</a>
                 ) : l.href ? (
                   <Link href={l.href}>{l.label}</Link>
                 ) : (

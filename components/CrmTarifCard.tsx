@@ -4,7 +4,8 @@
  * par heure) ; sans réponse du SaaS, l'accroche s'affiche sans prix.
  */
 import Link from 'next/link';
-import { serverCatalog } from '@/lib/elevora-crm/api';
+import { CATALOGUE_REPLI, serverCatalog } from '@/lib/elevora-crm/api';
+import { CRM_OUVERT } from '@/lib/elevora-crm/ouverture';
 import { TARIF_CARD } from '@/lib/elevora-crm/copy';
 import { formatEuros } from '@/lib/elevora-crm/format';
 import { entryPrice } from '@/lib/elevora-crm/state';
@@ -56,7 +57,8 @@ const CSS = `
 `;
 
 export default async function CrmTarifCard() {
-  const catalog = await serverCatalog();
+  // Logiciel fermé : aucune demande au serveur, le prix vient de la grille écrite dans le site.
+  const catalog = (await serverCatalog()) ?? (CRM_OUVERT ? null : CATALOGUE_REPLI);
   const entry = catalog ? entryPrice(catalog) : null;
   return (
     <section className="crm-tcard" aria-labelledby="crm-tcard-title">

@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import { SITE } from './seo';
 import { NOM_PRODUIT, SIGNATURE_PRODUIT } from './produit';
 import { enterpriseOffer, individualOffers } from './elevora-crm/state';
+import { CRM_OUVERT } from './elevora-crm/ouverture';
 import type { Catalog } from './elevora-crm/types';
 
 /** Texte venu de l'API, inséré dans un bloc <script> JSON-LD : on retire tout caractère de balise. */
@@ -36,7 +37,7 @@ export function softwareSchema(
         price: price(o.cents),
         priceCurrency: 'EUR',
         url: urlAbs,
-        ...(serveurRepond ? { availability: 'https://schema.org/InStock' } : {}),
+        ...(serveurRepond && CRM_OUVERT ? { availability: 'https://schema.org/InStock' } : {}),
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           price: price(o.cents),

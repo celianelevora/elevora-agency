@@ -4,6 +4,8 @@
  * autrement. Rien d'inventé : ni client, ni chiffre, ni avis.
  */
 
+import { selonOuverture } from '@/lib/elevora-crm/ouverture';
+
 const DISCUTER = { href: '/contact', texte: 'Discuter de mon outil' } as const;
 const METHODE = { href: '/methode', texte: 'Voir la méthode' } as const;
 
@@ -91,7 +93,7 @@ export const PRIX = {
   titre: ['Un outil à vous,', 'un budget cadré.'],
   /** « À partir de » : plus de fourchette (Célian, 26/12/2026). Même montant que la page Tarifs et que l'accueil. */
   ht: 5000,
-  precision: 'Si Elevora CRM, notre logiciel en abonnement, répond déjà à vos besoins, on vous le dit avant tout devis.',
+  precision: selonOuverture('Si Elevora CRM, notre logiciel en abonnement, répond déjà à vos besoins, on vous le dit avant tout devis.', 'Si Elevora CRM, notre logiciel en abonnement (ouverture prochaine), couvre vos besoins, on vous le dit avant tout devis.'),
   notes: {
     titre: 'Comment on le fixe',
     points: [
@@ -116,7 +118,7 @@ export const QUESTIONS = {
   titre: 'Les questions qu’on nous pose le plus.',
   questions: [
     { question: 'Comment se passe le paiement\u00a0?', answer: 'On cadre le projet ensemble, puis on établit un devis ferme. Par défaut, 30\u00a0% à la signature du devis et le solde à la livraison\u00a0; le devis peut prévoir un autre échéancier.' },
-    { question: 'Sur mesure ou abonnement\u00a0?', answer: 'Le sur-mesure quand votre façon de travailler ne rentre pas dans un outil standard\u00a0: seulement les pages utiles, après un audit. L’abonnement quand vous voulez commencer tout de suite avec des fonctions prêtes à l’emploi.' },
+    { question: 'Sur mesure ou abonnement\u00a0?', answer: 'Le sur-mesure quand votre façon de travailler ne rentre pas dans un outil standard\u00a0: seulement les pages utiles, après un audit. ' + selonOuverture('L’abonnement quand vous voulez commencer tout de suite avec des fonctions prêtes à l’emploi.', 'L’abonnement, à son ouverture, pour des fonctions prêtes à l’emploi.') },
     { question: 'Et mes données existantes\u00a0?', answer: 'On les migre depuis vos tableurs ou votre ancien outil. Rien ne se perd\u00a0: vous démarrez avec votre historique déjà en place.' },
     { question: 'Si j’ai besoin d’une évolution plus tard\u00a0?', answer: 'On l’ajoute quand vous voulez, à votre rythme. Après paiement intégral du prix, vous gardez le droit de modifier l’outil et de le faire maintenir par le prestataire de votre choix.' },
   ],

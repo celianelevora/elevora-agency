@@ -4,6 +4,7 @@
  * Ce que dit un moment vient des puces du module (lib/modules-produit.ts), rien de plus. Entreprise, clients et
  * montants inventés, les mêmes que dans la scène d'ouverture ; montants en centimes, écrits par formatEuros.
  */
+import { selonOuverture } from './elevora-crm/ouverture';
 
 export const PAGE_MODULES = {
   titreDebut: 'Les modules, ',
@@ -15,9 +16,9 @@ export const PAGE_MODULES = {
   fictif: 'Écrans de démonstration, entreprise et clients inventés.',
   jourDebut: 'De 8 h à 18 h, ',
   jourFin: 'ce qu’ils changent',
-  jourTexte: 'La journée d’un atelier de menuiserie, avec des modules que vous pouvez utiliser dès maintenant.',
+  jourTexte: selonOuverture('La journée d’un atelier de menuiserie, avec des modules que vous pouvez utiliser dès maintenant.', 'La journée d’un atelier de menuiserie, avec des modules proposés à l’ouverture.'),
   aussi: 'Et sans que vous y pensiez',
-  aussiTexte: 'Disponibles aussi, ces modules travaillent en arrière-plan ou quand vous le demandez.',
+  aussiTexte: selonOuverture('Disponibles aussi, ces modules travaillent en arrière-plan ou quand vous le demandez.', 'Aussi à l’ouverture : ces modules travaillent en arrière-plan ou quand vous le demandez.'),
   aussiMetiers: 'Les modules de votre métier sont sur sa page.',
   aussiMetiersLien: 'Voir les métiers',
   catalogueDebut: 'Trouvez ',
@@ -25,7 +26,7 @@ export const PAGE_MODULES = {
   catalogueTexte: 'Tapez un mot de votre métier, ou choisissez une famille.',
   champ: 'Chercher un module',
   exemple: 'facture, planning, chantier…',
-  dispo: 'Seulement ce qui est disponible',
+  dispo: selonOuverture('Seulement ce qui est disponible', 'Seulement ce qui sera à l’ouverture'),
   general: 'Pour toutes les entreprises',
   metier: 'Pour un métier précis',
   familleLabel: 'Famille',
