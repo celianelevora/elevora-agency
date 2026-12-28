@@ -46,3 +46,15 @@ export function ajustement(arrets, p) {
   }
   return { k: a.k, dy: a.dy };
 }
+
+/** Tablette : de chaque côté, part de la largeur que le centre d'un écran en vol ne franchit pas. */
+const BORD = 0.2;
+
+/**
+ * Tablette tenue debout : entre deux arrêts, l'écran qui arrive ou s'en va reste dans le cadre, pas plus grand qu'à son
+ * arrêt et sans monter sur l'en-tête. À son arrêt, rien ne change.
+ */
+export function garderDansLeCadre({ x, y, s, haut, w, tete }) {
+  const k = Math.min(1, s);
+  return { x: Math.min(w * (1 - BORD), Math.max(w * BORD, x)), y: Math.max(y, tete + haut * k), s: k };
+}

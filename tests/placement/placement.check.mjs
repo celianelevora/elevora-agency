@@ -2,7 +2,7 @@
 // tient entre l'en-tête et le texte posé sous lui, et rien ne change tant qu'il tient.
 // Lancement : node tests/placement/placement.check.mjs  (Node 24 ; affiche « OK » en fin de course).
 import assert from 'node:assert/strict';
-import { ajustement, tenirSous } from '../../components/accueil/moteur/tenir.js';
+import { ajustement, garderDansLeCadre, tenirSous } from '../../components/accueil/moteur/tenir.js';
 
 let n = 0;
 const ok = (fn, label) => {
@@ -68,6 +68,16 @@ ok(() => {
   assert.deepEqual(ajustement(undefined, 0.3), { k: 1, dy: 0 });
   assert.deepEqual(ajustement([], 0.3), { k: 1, dy: 0 });
 }, 'entre deux arrêts, l’ajustement glisse sans saut');
+
+ok(() => {
+  const o = { x: 384, y: 400, s: 1, haut: 200, w: 768, tete: 70 };
+  assert.deepEqual(garderDansLeCadre(o), { x: 384, y: 400, s: 1 }, 'à son arrêt, rien ne change');
+  const parti = garderDansLeCadre({ ...o, x: -500, y: -80, s: 3 });
+  assert.equal(parti.s, 1, 'pas plus grand qu’à son arrêt');
+  assert.ok(parti.x >= 0.2 * o.w, 'dans le cadre');
+  assert.ok(parti.y - o.haut * parti.s >= o.tete, 'sous l’en-tête');
+  assert.equal(garderDansLeCadre({ ...o, x: 2000, s: 0.4 }).s, 0.4, 'un écran qui arrive garde sa petite taille');
+}, 'tablette : un écran en vol reste dans le cadre, sous l’en-tête');
 
 console.log(`${n} groupes de contrôles`);
 console.log('OK');

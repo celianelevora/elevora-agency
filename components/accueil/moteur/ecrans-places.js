@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import { REPOS, SCENES } from './partitions';
-import { ajustement, tenirSous } from './tenir';
+import { ajustement, garderDansLeCadre, tenirSous } from './tenir';
 
 /** Ce que les plans d'un écran bougent sous la souris, en pixels par unité de profondeur : presque rien (retour du 23/12/2026). */
 const PROFONDEUR = { x: 0.034, y: 0.02 };
@@ -18,9 +18,8 @@ const MOITIE = { paysage: { x: 0.77, y: 0.325, l: 0.41, h: 0.355 }, portrait: { 
 
 /** Depuis combien de temps (ms) un écran doit être immobile pour être redessiné à sa taille exacte. */
 const POSE = 140;
-/** Tablette tenue debout : pendant le vol, le centre d'un écran reste dans le cadre (part de la largeur, de chaque côté). */
-const TABLETTE = 600,
-  BORD = 0.2;
+/** À partir de cette largeur, en hauteur, c'est une tablette : ses écrans en vol restent dans le cadre. */
+const TABLETTE = 600;
 
 const doux = (a, b, v) => {
   const x = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -31,7 +30,8 @@ export function creerPlacement({ ecrans, cam, calme }) {
   const pt = new THREE.Vector3(),
     L = ecrans.L;
   let grain = 1; // points réels par pixel de page
-  let tenues = []; // par écran : l'ajustement à chacun de ses arrêts (portrait, tenir.js)
+  let tenues = [], // par écran : l'ajustement à chacun de ses arrêts (portrait, tenir.js)
+    sousEntete = 0; // le bas de l'en-tête
   return {
     /**
      * Portrait : chaque écran se tient au-dessus de son texte (après `mesurer`, et quand la mise en page change).
@@ -39,6 +39,7 @@ export function creerPlacement({ ecrans, cam, calme }) {
      * @param {number} tete le bas de l'en-tête
      */
     tenir(repos, tete) {
+      sousEntete = tete;
       tenues = repos.map((arrets, i) => arrets.map((a) => ({ p: a.p, ...tenirSous({ ...a, haut: L[i].haut, bas: L[i].bas, tete }) })));
       for (const o of L) o.vu = '';
     },
@@ -106,7 +107,7 @@ export function creerPlacement({ ecrans, cam, calme }) {
               const a = ajustement(tenues[i], p);
               s *= a.k;
               y += a.dy;
-              if (w >= TABLETTE && moitie === 0) x = Math.min(w * (1 - BORD), Math.max(w * BORD, x));
+              if (w >= TABLETTE && moitie === 0) ({ x, y, s } = garderDansLeCadre({ x, y, s, haut: o.haut, w, tete: sousEntete }));
             }
             const suite = Math.abs(x - (o.x ?? 1e9)) + Math.abs(y - (o.y ?? 1e9)) + Math.abs(s - (o.s ?? 9)) * 400 > 0.02;
             o.x = x;
