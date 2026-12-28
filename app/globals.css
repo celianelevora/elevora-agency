@@ -270,6 +270,8 @@ section {
   0%, 100% { filter: blur(8px) hue-rotate(0deg); }
   50% { filter: blur(12px) hue-rotate(15deg); }
 }
+/* mouvement réduit : le halo de la barre reste fixe (c'était la seule boucle qui tournait encore) */
+@media (prefers-reduced-motion: reduce) { .bar-wrap::before { animation: none; } }
 
 .bar {
   position: relative;
@@ -698,8 +700,7 @@ section {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  /* léger liseré à gauche pour matérialiser le groupe de services */
-  border-left: 2px solid rgba(27, 79, 138, 0.18);
+  /* le retrait seul marque le groupe de services : aucun trait sur le côté (règle du site) */
   margin-left: 8px;
   padding-left: 4px;
 }
@@ -2783,9 +2784,9 @@ body:has(.home-with-cinematic-footer) {
   display: flex;
   gap: 14px;
   padding: 18px 22px;
-  border-left: 3px solid var(--legal-red);
+  border: 1px solid rgba(27, 79, 138, 0.2);
   background: var(--legal-red-soft);
-  border-radius: 0 8px 8px 0;
+  border-radius: 10px;
   margin: 24px 0;
   font-size: 14px;
   line-height: 1.6;
@@ -3097,6 +3098,7 @@ body:has(.home-with-cinematic-footer) {
 .phone-chev.open { transform: rotate(180deg); }
 .phone-num-input {
   flex: 1;
+  min-width: 0; /* sans cela le champ garde sa largeur naturelle et sort du cadre sur téléphone */
   border: none;
   background: transparent;
   padding: 11px 14px;
@@ -5654,7 +5656,7 @@ html[data-ouverture="vue"] .elv-preloader{ display:none; }
 
 /* encart info : un soupçon de couleur */
 .legal-info{
-  border-left:3px solid #2B6CC4;
+  border-color:rgba(43,108,196,.3);
   background:linear-gradient(180deg, rgba(43,108,196,.045), #fff);
 }
 

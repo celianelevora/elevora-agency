@@ -14,7 +14,7 @@ export default function Questions() {
       <div className="ga-questions__tete">
         <h2 id="ga-questions-titre">Ce que l’on nous demande.</h2>
         <p className="ga-questions__suite">
-          Une question précise sur votre projet ?{' '}
+          Une question précise sur votre projet&nbsp;?{' '}
           <Link href="/contact" className="ga-lien">
             Écrivez-nous
           </Link>
