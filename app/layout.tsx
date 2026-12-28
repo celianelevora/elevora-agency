@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Noto_Serif_Display, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import Preloader from "@/components/Preloader";
 import StructuredData from "@/components/StructuredData";
 import PassageCommun from "@/components/mouvement/PassageCommun";
@@ -10,22 +10,26 @@ import { organizationSchema, websiteSchema, localBusinessSchema } from "@/lib/se
 // POLICES — charte Elevora 2026 (« Trois polices, trois rôles »).
 // • TITRES éditoriaux & logotype : Noto Serif Display Light (300).
 // • CORPS / interface : Montserrat.
-// Les deux sont chargées via next/font/google : self-hostées AU BUILD, donc
-// AUCUN appel runtime à Google (conforme à la règle « pas de Google Fonts »).
+// Les fichiers sont dans app/polices (licence SIL OFL, fichiers variables « latin » d'origine) : aucun appel à Google, ni
+// en ligne ni à la construction. Avec next/font/google, une construction webpack pouvait perdre la police des titres
+// quand Google répondait différemment à ses deux passes (constaté le 28/12/2026).
 // La variable des titres garde le nom --font-playfair pour rester compatible
 // avec tous les usages déjà en place dans le projet (globals.css, composants).
-const playfair = Noto_Serif_Display({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+const playfair = localFont({
+  src: [
+    { path: "./polices/noto-serif-display-latin-normal.woff2", weight: "300 600", style: "normal" },
+    { path: "./polices/noto-serif-display-latin-italic.woff2", weight: "300 600", style: "italic" },
+  ],
+  adjustFontFallback: "Times New Roman",
   variable: "--font-playfair",
   display: "swap",
 });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
+const montserrat = localFont({
+  src: [
+    { path: "./polices/montserrat-latin-normal.woff2", weight: "300 700", style: "normal" },
+    { path: "./polices/montserrat-latin-italic.woff2", weight: "300 700", style: "italic" },
+  ],
   variable: "--font-montserrat",
   display: "swap",
 });

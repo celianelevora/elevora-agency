@@ -1,0 +1,2 @@
+Noto Serif Display et Montserrat : licence SIL Open Font License 1.1 (https://openfontlicense.org).
+Fichiers variables, jeu latin, tels que servis par Google Fonts. Noto est une marque de Google LLC.
