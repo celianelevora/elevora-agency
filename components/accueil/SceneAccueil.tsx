@@ -102,8 +102,8 @@ export default function SceneAccueil({
       </button>
 
       <div className="hote" ref={reperes.ecrans} />
-      {agence && <OuvertureAgence titre={monde === 'agence' ? 'h1' : 'p'} />}
-      {logiciel && <OuvertureLogiciel titre={monde === 'saas' ? 'h1' : 'p'} accroche={accroche} />}
+      {agence && <OuvertureAgence titre={monde === 'agence' ? 'h1' : 'p'} scinde={scinde} />}
+      {logiciel && <OuvertureLogiciel titre={monde === 'saas' ? 'h1' : 'p'} accroche={accroche} scinde={scinde} />}
       <div className="etapes">
         {agence && <EtapesAgence />}
         {logiciel && <EtapesLogiciel essai={essai} />}

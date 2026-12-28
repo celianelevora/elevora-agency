@@ -251,6 +251,31 @@
   font-style: italic;
   color: #1b4f8a;
 }
+/* À l'arrivée, chaque moitié dit ce qu'elle est (« site web ou CRM sur mesure », « logiciel par abonnement ») ; le titre
+   de la marque prend sa place au survol, puis une fois l'univers ouvert (demande de Célian, 28/12/2026). */
+.acc .grand-titre {
+  position: relative;
+}
+.acc .titre-marque,
+.acc .titre-clair {
+  display: block;
+  transition:
+    opacity 0.28s,
+    visibility 0.28s;
+}
+.acc .titre-clair {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+.acc:not(.scinde) .titre-clair,
+.acc[data-survole='agence'] .agence .titre-clair,
+.acc[data-survole='saas'] .saas .titre-clair,
+.acc.scinde:not([data-survole='agence']) .agence .titre-marque,
+.acc.scinde:not([data-survole='saas']) .saas .titre-marque {
+  opacity: 0;
+  visibility: hidden;
+}
 .acc .ctas {
   display: flex;
   flex-wrap: wrap;
@@ -989,6 +1014,12 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
     width: min(33vw, 620px);
   }
 }
+/* sa phrase tient sur trois lignes : elle touchait le titre (28/12/2026) */
+@media (min-width: 1241px) and (min-height: 521px) and (min-aspect-ratio: 4/5) {
+  .acc.lame .saas .monde__interieur {
+    --entree: 176px;
+  }
+}
 .acc.lame .entree p {
   margin: 0;
   font-size: clamp(15px, 1.08vw, 18px);
@@ -1277,6 +1308,13 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
     background:
       linear-gradient(180deg, rgba(6, 7, 16, 0.62), rgba(6, 7, 16, 0) 13%),
       linear-gradient(0deg, rgba(6, 7, 16, 0.94) 18%, rgba(6, 7, 16, 0.55) 44%, rgba(6, 7, 16, 0) 66%);
+  }
+}
+
+/* téléphone : la phrase du logiciel, sur quatre lignes, touchait son titre (28/12/2026) */
+@media (min-width: 341px) and (max-width: 760px) and (max-aspect-ratio: 4/5) {
+  .acc.lame .saas .monde__interieur {
+    --entree: 164px;
   }
 }
 

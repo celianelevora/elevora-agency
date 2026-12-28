@@ -168,6 +168,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     origine = dou;
     etats.data('choix', m);
     etats.data('vise', '');
+    etats.data('survole', '');
     etats.classe('scinde', false);
     etats.classe('ouvre', true);
     inertes();
@@ -280,6 +281,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       }, delai);
   };
   const lacher = () => {
+    etats.data('survole', '');
     viser(null);
     if (coupe) pencher(0);
   };
@@ -310,6 +312,8 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
           bord = u <= BORDS.gauche ? 'agence' : u >= BORDS.droite && u < 1 ? 'saas' : null;
         pencher(v);
         etats.data('vise', v > 0.3 ? 'saas' : v < -0.3 ? 'agence' : '');
+        // le titre de la marque apparaît dès que la souris est d'un côté (scene.css, « titre-clair »)
+        if (pret && Math.abs(u - 0.5) > 0.02) etats.data('survole', u > 0.5 ? 'saas' : 'agence');
         viser(
           pret && bord && !e.buttons && (!bouton || bouton.dataset.ouvre === bord) && scene.contains(e.target) ? bord : null,
           Math.max(MAINTIEN, visible + SCISSION.vu - performance.now()),

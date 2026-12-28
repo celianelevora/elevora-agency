@@ -2,17 +2,28 @@ import Link from 'next/link';
 import Fleche from './Fleche';
 
 /** Côté agence : le titre de l'ouverture, ses deux boutons et la petite phrase. `titre` : h1 si c'est l'univers de la page. */
-export function OuvertureAgence({ titre: Titre }: { titre: 'h1' | 'p' }) {
+export function OuvertureAgence({ titre: Titre, scinde }: { titre: 'h1' | 'p'; scinde: boolean }) {
   return (
     <section className="monde agence" data-etape="agence" data-de="agence" aria-label="Elevora, l’agence">
       <div className="monde__texte">
         <div className="monde__interieur">
         <div className="monde__titre">
         <Titre className="grand-titre">
-          Le digital qui donne
-          <br />
-          de la <em>puissance</em>
-          <br />à votre marque.
+          {scinde && (
+            <span className="titre-clair">
+              Votre site web
+              <br />
+              ou votre CRM,
+              <br />
+              créé <em>sur mesure</em>.
+            </span>
+          )}
+          <span className="titre-marque">
+            Le digital qui donne
+            <br />
+            de la <em>puissance</em>
+            <br />à votre marque.
+          </span>
         </Titre>
         </div>
         <div className="monde__bas">

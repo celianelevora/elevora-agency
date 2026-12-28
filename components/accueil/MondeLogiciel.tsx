@@ -8,8 +8,9 @@ import Fleche from './Fleche';
 const APERCU =
   'Aperçu animé du logiciel, avec des chiffres fictifs : une facture en retard de 1 620 € est payée, l’encaissé de l’année passe à 130 000 €.';
 
-/** Côté logiciel : le titre de l'ouverture et l'accroche (prix et durée d'essai viennent du serveur). */
-export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p'; accroche: string[] }) {
+/** Côté logiciel : à l'arrivée (`scinde`), un titre qui dit ce que c'est ; au survol et une fois ouvert, celui de la marque.
+ * Le titre de l'ouverture et l'accroche (prix et durée d'essai viennent du serveur). */
+export function OuvertureLogiciel({ titre: Titre, accroche, scinde }: { titre: 'h1' | 'p'; accroche: string[]; scinde: boolean }) {
   return (
     <section className="monde saas" data-etape="saas" data-de="saas" aria-label={`${NOM_PRODUIT}, le logiciel`}>
       <p className="cache">{APERCU}</p>
@@ -18,11 +19,22 @@ export function OuvertureLogiciel({ titre: Titre, accroche }: { titre: 'h1' | 'p
         <div className="monde__titre">
         <Titre className="grand-titre">
           <span className="cache">{NOM_PRODUIT} : </span>
-          Devis, factures,
-          <br />
-          planning&nbsp;: tout
-          <br />
-          au même <em>endroit</em>.
+          {scinde && (
+            <span className="titre-clair">
+              Un logiciel
+              <br />
+              de gestion,
+              <br />
+              par <em>abonnement</em>.
+            </span>
+          )}
+          <span className="titre-marque">
+            Devis, factures,
+            <br />
+            planning&nbsp;: tout
+            <br />
+            au même <em>endroit</em>.
+          </span>
         </Titre>
         </div>
         <div className="monde__bas">
