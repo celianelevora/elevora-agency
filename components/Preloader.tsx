@@ -11,7 +11,8 @@ import { usePathname } from "next/navigation";
    une plume ; « Agency » apparaît ensuite. Fond nuit + halos de charte.
 
    Depuis le 22/12/2026 (accord de Célian) : première visite seulement,
-   environ 1 s. Tout est en CSS (app/globals.css), départ compris : un
+   environ 1 s ; depuis le 28/12/2026 (demande de Célian), de nouveau
+   3 s, au rythme d'origine. Tout est en CSS (app/globals.css), départ compris : un
    script lent ne retient plus la page, déjà affichée dessous. Ce
    composant retient que l'écran a été vu et prévient les entrées de scène.
    Aucune dépendance. Respecte prefers-reduced-motion.
@@ -20,7 +21,9 @@ import { usePathname } from "next/navigation";
 /** Clé du stockage local (page Cookies, point 2.1), relue avant l'affichage par le script de app/layout.tsx. */
 const OUVERTURE = "elevora-ouverture";
 /** Début et durée du départ, en ms : mêmes valeurs que `elvSort` dans app/globals.css. */
-const SORTIE = { debut: 900, duree: 320 } as const;
+const SORTIE = { debut: 3000, duree: 720 } as const;
+/** Mouvement réduit : le nom est posé d'emblée, l'écran part plus tôt. */
+const SORTIE_REDUITE = { debut: 1100, duree: 150 } as const;
 
 export default function Preloader() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -46,11 +49,12 @@ export default function Preloader() {
     };
     try { localStorage.setItem(OUVERTURE, "1"); } catch { /* stockage refusé : l'écran reviendra */ }
 
+    const { debut: tDebut, duree } = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? SORTIE_REDUITE : SORTIE;
     // Temps déjà écoulé dans l'animation CSS, commencée avant ce script ; écran déjà vu : rien à attendre.
     const sortie = root.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "elvSort");
     const ecoule = html.dataset.ouverture === "vue" ? Infinity : Number(sortie?.currentTime ?? 0);
-    const debut = window.setTimeout(prevenir, Math.max(0, SORTIE.debut - ecoule));
-    const fin = window.setTimeout(() => setDone(true), Math.max(0, SORTIE.debut + SORTIE.duree - ecoule));
+    const debut = window.setTimeout(prevenir, Math.max(0, tDebut - ecoule));
+    const fin = window.setTimeout(() => setDone(true), Math.max(0, tDebut + duree - ecoule));
 
     return () => {
       window.clearTimeout(debut);

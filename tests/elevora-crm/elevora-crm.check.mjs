@@ -657,9 +657,9 @@ ok(() => {
   assert.ok(readFileSync(join(ROOT, 'components/mouvement/passage-registre.ts'), 'utf8').includes("CLE_UNIVERS = 'elevora-univers'"));
   assert.ok(readFileSync(join(ROOT, 'components/seuil/SeuilMouvement.tsx'), 'utf8').includes("const VU = 'elevora-seuil-vu'"));
   assert.ok(readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('const OUVERTURE = "elevora-ouverture"'));
-  // Écran d'ouverture (22/12/2026, accord de Célian) : première visite seulement ; il part en CSS, aux mêmes durées que le script.
+  // Écran d'ouverture (22/12/2026, accord de Célian ; durée d’origine remise le 28/12/2026 à sa demande) : première visite seulement ; il part en CSS, aux mêmes durées que le script.
   const styles = readFileSync(join(ROOT, 'app/globals.css'), 'utf8');
-  assert.ok(styles.includes('animation:elvSort .32s cubic-bezier(.4,0,.2,1) .9s forwards') && readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('debut: 900, duree: 320'), 'écran d’ouverture : durées du style et du script identiques');
+  assert.ok(styles.includes('animation:elvSort .72s cubic-bezier(.16,1,.3,1) 3s forwards') && readFileSync(join(ROOT, 'components/Preloader.tsx'), 'utf8').includes('debut: 3000, duree: 720'), 'écran d’ouverture : durées du style et du script identiques');
   assert.ok(styles.includes('html[data-ouverture="vue"] .elv-preloader{ display:none; }'), 'écran d’ouverture absent dès la deuxième visite');
   // Bandeau retiré : plus de composant, plus de rendu, plus aucune écriture de l'ancienne clé ; la page Cookies le dit en une phrase.
   assert.ok(!files.some((f) => /CookieBanner/.test(f)), 'plus de composant CookieBanner');

@@ -5209,7 +5209,7 @@ body:has(.methode-banner) .site-footer {
   overflow:hidden;
   opacity:1;
   /* Départ en CSS (Preloader.tsx reprend ces deux durées) : il ne dépend pas de l'arrivée du script. */
-  animation:elvSort .32s cubic-bezier(.4,0,.2,1) .9s forwards;
+  animation:elvSort .72s cubic-bezier(.16,1,.3,1) 3s forwards;
   /* propre calque GPU (composite au-dessus des <video> du hero). NB : le vrai
      décalage « boîte 1240px » venait de la règle .cine-hero appliquée à <html>
      -> corrigé via html.cine-hero { max-width:none; will-change:auto } ailleurs. */
@@ -5248,7 +5248,7 @@ html[data-ouverture="vue"] .elv-preloader{ display:none; }
   filter:drop-shadow(0 8px 36px rgba(43,108,196,.28));
 }
 .elv-name{
-  animation:elvReveal .6s cubic-bezier(.7,0,.2,1) .05s forwards;
+  animation:elvReveal 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
 }
 /* trait d'encre sous le mot + plume lumineuse au bout */
 .elv-ink{
@@ -5265,10 +5265,10 @@ html[data-ouverture="vue"] .elv-preloader{ display:none; }
   opacity:0;
 }
 .elv-ink{
-  animation:elvInk .6s cubic-bezier(.7,0,.2,1) .05s forwards;
+  animation:elvInk 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
 }
 .elv-ink::after{
-  animation:elvNib .6s cubic-bezier(.7,0,.2,1) .05s forwards;
+  animation:elvNib 1.7s cubic-bezier(.7,0,.2,1) .25s forwards;
 }
 
 /* --- « Agency » : apparaît une fois le mot tracé --- */
@@ -5280,7 +5280,7 @@ html[data-ouverture="vue"] .elv-preloader{ display:none; }
   opacity:0; transform:translateY(12px);
 }
 .elv-sub{
-  animation:elvSub .4s cubic-bezier(.16,1,.3,1) .4s forwards;
+  animation:elvSub 1s cubic-bezier(.16,1,.3,1) 1.45s forwards;
 }
 
 @keyframes elvReveal{
@@ -5304,7 +5304,7 @@ html[data-ouverture="vue"] .elv-preloader{ display:none; }
 
 /* fallback mouvement réduit : tout s'affiche d'emblée, sans tracé */
 @media (prefers-reduced-motion: reduce){
-  .elv-preloader{ animation-duration:.15s; }
+  .elv-preloader{ animation-duration:.15s; animation-delay:1.1s; }
   .elv-name{ clip-path:none; animation:none; }
   .elv-ink{ transform:scaleX(1); animation:none; }
   .elv-ink::after{ opacity:0; animation:none; }
