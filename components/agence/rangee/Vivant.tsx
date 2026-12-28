@@ -75,8 +75,10 @@ function Calque({ scene, coupe }: { scene: Scene; coupe?: readonly number[] }) {
       retirer = b.retirer; sortir = () => { if (!vus.has(boites[0])) b.recommencer(); };
       return () => { const e = { t: 0 }; let avant = 0; jeux.push([boites[0], gsap.to(e, { t: 3600, duration: 3600, ease: 'none', repeat: -1, delay: 0.5, onUpdate: () => { b.avancer(Math.max(0, e.t - avant)); avant = e.t; } })]); };
     };
+    // écran étroit : le cadrage laisse parfois l'objet hors de l'image ; rien à voir bouger, donc rien à charger (la camionnette, elle, traverse tout le décor)
+    const cadree = () => { caler(); return scene === 'application-quartier' || boites.some((b) => { const r = b.getBoundingClientRect(); return r.right > 0 && r.left < document.documentElement.clientWidth; }); };
     const preparer = contextSafe(async () => {
-      if (demande || !proche || enPause() || !image.getBoundingClientRect().width) return; demande = true;
+      if (demande || !proche || enPause() || !image.getBoundingClientRect().width || !cadree()) return; demande = true;
       try {
         await image.decode().catch(() => {}); caler();
         const lancer = await (scene === 'application-quartier' ? rouler : scene === 'landing-entonnoir' ? tomber : jouer)(large * Math.min(2, window.devicePixelRatio));

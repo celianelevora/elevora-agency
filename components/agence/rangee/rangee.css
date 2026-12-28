@@ -44,6 +44,7 @@
 .ra-pause { position: fixed; z-index: 30; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.42); border-radius: 50%; background: rgba(20, 22, 52, 0.62); color: #fff; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s 200ms, background-color 150ms ease; }
 .ra-pause::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; } /* 48 px à toucher */
 .ra-pause svg { fill: currentColor; }
+@media (max-width: 1179px) { .ra-pause { left: auto; right: max(14px, env(safe-area-inset-right)); } } /* marges étroites : à droite, il ne couvre pas le début des lignes */
 .ra-pause--vue { opacity: 0.78; visibility: visible; transition: opacity 200ms ease, visibility 0s, background-color 150ms ease; }
 .ra-pause:hover, .ra-pause:focus-visible { opacity: 1; background: rgba(20, 22, 52, 0.9); }
 .ra-pause:focus-visible { visibility: visible; outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(20, 22, 52, 0.9); }

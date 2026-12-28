@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * LE BOUTON PAUSE des décors qui bougent, un seul par page (27/12/2026) : discret, en bas à gauche, montré seulement quand quelque chose bouge à
+ * LE BOUTON PAUSE des décors qui bougent, un seul par page (27/12/2026) : discret, en bas à gauche (à droite sur écran étroit), montré seulement quand quelque chose bouge à
  * l'écran. Souris, toucher et clavier ; le choix vaut pour toute la visite (etat-pause.ts). « Réduire les animations » : rien ne bouge, donc pas de bouton.
  */
 import { useSyncExternalStore } from 'react';
