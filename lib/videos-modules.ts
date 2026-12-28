@@ -53,7 +53,7 @@ export const VIDEOS_MODULES: Record<string, string> = {
   "IA10": "/videos/modules/ia10.mp4",
   "I1": "/videos/modules/i1.mp4",
   "I2": "",
-  "I3": "",
+  "I3": "/videos/modules/i3.mp4",
   "I4": "/videos/modules/i4.mp4",
   "BA1": "/videos/modules/ba1.mp4",
   "BA2": "/videos/modules/ba2.mp4",
