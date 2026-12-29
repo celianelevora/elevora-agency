@@ -976,6 +976,18 @@ html:has(.acc-piste:not(.anime, .sans3d) + .acc-suite :target) {
   --perle: 0;
   --pg: 0;
   --pd: 0;
+  --pres: 0;
+  --v: 1;
+}
+
+/* Même idée un cran plus haut (29/12/2026) : --b, --front et --v ne sont lus que par le bloc lui-même, pas par ce
+   qu'il contient. Une règle qui les lirait à l'intérieur doit sortir ce bloc de la liste (tests/fluidite). */
+.acc .monde > *,
+.acc .bord > *,
+.acc .repli-crm > * {
+  --b: 0;
+  --front: 155%;
+  --v: 1;
 }
 
 /* les textes de chaque moitié */

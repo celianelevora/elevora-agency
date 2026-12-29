@@ -55,6 +55,12 @@
   --pres: 0;
   --j: 0;
 }
+/* --b, --front et --j (tiré de --b) ne sont lus que par les deux en-têtes eux-mêmes, pas par leur contenu (29/12/2026, tests/fluidite) */
+.acc-tete :is(.hdr, .pdt-hdr) > * {
+  --b: 0;
+  --front: 155%;
+  --j: 0;
+}
 
 /* ---------- posés sur la scène : ni fond, ni verre ---------- */
 .acc-tete.sur-scene .hdr,
