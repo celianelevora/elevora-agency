@@ -67,7 +67,16 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
 
   const p = () => moteur?.p() ?? 0;
   const enHaut = () => window.scrollY < window.innerHeight * 0.06 && p() < 0.02;
-  const portrait = () => scene.clientWidth / window.innerHeight < 0.8;
+  // La largeur de la scène est gardée tant que la fenêtre ne change pas : la relire au milieu des écritures d'une image
+  // obligeait le navigateur à recalculer la page sur-le-champ (mesuré le 29/12/2026).
+  let largeurScene = 0;
+  const oublierLargeur = () => {
+    largeurScene = 0;
+  };
+  window.addEventListener('resize', oublierLargeur, ecoute); // inscrit avant les autres lecteurs de la largeur
+  const guetteur = new ResizeObserver(oublierLargeur);
+  guetteur.observe(scene);
+  const portrait = () => (largeurScene ||= scene.clientWidth) / window.innerHeight < 0.8;
   const enCours = () => !!ouverture?.isActive();
   const inertes = () => {
     for (const racine of [tete, scene])
@@ -508,6 +517,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     },
     detruire() {
       arret.abort();
+      guetteur.disconnect();
       gsap.ticker.remove(suivre);
       window.clearTimeout(attente);
       window.clearTimeout(signal);
