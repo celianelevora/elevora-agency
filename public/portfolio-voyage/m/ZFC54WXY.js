@@ -1,0 +1,1 @@
+import"/portfolio-voyage/m/JKRET74R.js";var t=new Uint8Array(0);try{let a=await fetch("/portfolio-voyage/d/statue-corps-c01abf83.bin");a.ok&&(t=new Uint8Array(await a.arrayBuffer()))}catch(a){console.warn(a)}var r=t;export{r as default};

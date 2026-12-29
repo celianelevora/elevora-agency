@@ -1,0 +1,1 @@
+import"/portfolio-voyage/m/JKRET74R.js";var r=new Uint8Array(0);try{let a=await fetch("/portfolio-voyage/d/main-bas-68e7bf5f.bin");a.ok&&(r=new Uint8Array(await a.arrayBuffer()))}catch(a){console.warn(a)}var t=r;export{t as default};

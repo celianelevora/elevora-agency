@@ -1,0 +1,1 @@
+import"/portfolio-voyage/m/JKRET74R.js";var a=new Uint8Array(0);try{let r=await fetch("/portfolio-voyage/d/figure-relief-270c1a5d.bin");r.ok&&(a=new Uint8Array(await r.arrayBuffer()))}catch(r){console.warn(r)}var e=a;export{e as default};
