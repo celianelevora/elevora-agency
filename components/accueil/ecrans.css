@@ -2507,7 +2507,8 @@
 .acc.sans3d .etape.jour {
   padding-bottom: 0;
 }
-.acc.sans3d[data-choix='agence'] .ecrans.fixe {
+.acc.sans3d[data-choix='agence'] .ecrans.fixe,
+.acc.sans3d .ecrans.fixe[data-differe] {
   display: none;
 }
 .acc.sans3d .bord {

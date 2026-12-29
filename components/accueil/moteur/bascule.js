@@ -164,9 +164,35 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
     signal = window.setTimeout(() => etats.classe('signale', false), 1500);
   };
 
+  /* Sans la 3D, les écrans du logiciel sont posés à plat sous la scène. Les afficher au moment du choix obligeait le
+     navigateur à les mettre en page pendant le mouvement (plusieurs centaines d'éléments, mesuré le 29/12/2026) : ils
+     attendent la fin, puis reviennent un à un quand le navigateur souffle. Un visiteur qui descend les reçoit aussitôt. */
+  const plusTard = window.requestIdleCallback ?? ((f) => window.setTimeout(f, 60));
+  const poses = () => [...scene.querySelectorAll('.ecrans.fixe[data-differe]')];
+  const differer = () => {
+    if (!etats.a('sans3d') || window.scrollY > window.innerHeight * 0.5) return;
+    for (const e of scene.querySelectorAll('.ecrans.fixe')) e.dataset.differe = '';
+  };
+  const rendre = () => {
+    const [e, ...reste] = poses();
+    if (!e) return;
+    delete e.dataset.differe;
+    if (reste.length) plusTard(rendre, { timeout: 500 });
+  };
+  /** Après le mouvement : la page a d'abord changé d'adresse et posé sa suite. */
+  const rendreBientot = () => window.setTimeout(() => plusTard(rendre, { timeout: 500 }), 700);
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY > window.innerHeight * 0.5) for (const e of poses()) delete e.dataset.differe;
+    },
+    { ...ecoute, passive: true },
+  );
+
   /** L'écran scindé s'ouvre : la lame balaie l'autre moitié et les textes prennent leur place. `vite` : sans la lame. */
   function ouvrir(m, dou = 'geste', vite = false) {
     if (!coupe) return;
+    if (m === 'saas' && !calme && !vite) differer(); // avant toute écriture : la lecture du défilement mettrait la page en page
     coupe = false;
     gsap.killTweensOf(S);
     etats.classe('signale', false);
@@ -190,6 +216,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       surOuverture();
       surChoix(m); // la page se met à jour une fois l'image posée : aucun à-coup pendant l'ouverture
       surFin(monde, origine);
+      rendreBientot();
     };
     if (calme || vite) {
       // sans déplacement : la scène s'efface un instant et revient ouverte
@@ -213,6 +240,7 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
   function choisir(m, dou = 'geste', surPlace = false) {
     if (coupe) return ouvrir(m, dou);
     if (m === monde || enCours()) return;
+    if (m === 'saas' && !calme && !surPlace) differer();
     monde = m;
     origine = dou;
     etats.data('choix', m);
@@ -233,7 +261,10 @@ export function creerBascule({ tete, scene, etats, depart, scinde, calme, surCho
       ease: calme ? 'none' : 'power2.inOut',
       overwrite: 'auto',
       onUpdate: avancer,
-      onComplete: () => surFin(monde, origine),
+      onComplete: () => {
+        surFin(monde, origine);
+        rendreBientot();
+      },
     });
   }
 
