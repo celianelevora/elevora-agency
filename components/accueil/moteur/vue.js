@@ -402,21 +402,27 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
   // (24/12/2026, retour de Célian « tout est flou » : l'ancienne règle divisait la finesse par deux dès que le PC était
   // occupé quelques secondes, et ne la rendait jamais.) Un à-coup ne compte pas : on juge sur l'image du milieu, pas sur
   // la moyenne. Plancher net ; on ne descend plus bas que sur une machine vraiment trop lente. Dès que c'est fluide, on remonte.
+  // (29/12/2026) La première mesure a lieu avant que la scène ne s'ouvre (plus bas). En route, une série se juge au bout de
+  // 60 images comme avant, ou d'une seconde et demie quand elles viennent au compte-gouttes : à 4 images par seconde,
+  // l'ancienne règle attendait trois quarts de minute avant le premier palier.
   const NET = pleine * 0.85,
-    BAS = Math.min(pleine, 0.7);
+    BAS = Math.min(pleine, 0.7),
+    LENT = 30, // un dessin qui prend plus de 30 ms (deux images à 60 par seconde) avant d'ouvrir : la machine peine
+    INJOUABLE = 100; // encore plus de 100 ms au plus bas palier : l'accueil sans 3D
   let der = 0,
     durees = [],
     lentes = 0,
     fluides = 0,
     patience = 2, // séries fluides à attendre avant de remonter ; double quand une remontée n'a pas tenu
     remonte = 0,
+    debut = 0, // début de la série en cours
     aLEcran = true;
   const juger = () => {
     const milieu = durees.sort((a, b) => a - b)[durees.length >> 1];
     durees = [];
     if (milieu > 22) {
       fluides = 0;
-      lentes++;
+      lentes += milieu > 50 ? 2 : 1; // très lent : deux séries suffisent
       const but = ratio > NET + 0.001 ? NET : milieu > 33 && lentes >= 5 ? Math.max(BAS, ratio * 0.85) : ratio;
       if (lentes >= 3 && but < ratio - 0.001) {
         if (remonte && performance.now() - remonte < 15000) patience = Math.min(32, patience * 2);
@@ -444,7 +450,11 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       der = 0;
       return;
     }
-    if (der && durees.push(t - der) === 60) juger();
+    if (der) {
+      if (!durees.length) debut = der;
+      durees.push(t - der);
+      if (durees.length === 60 || (durees.length >= 8 && t - debut > 1500)) juger();
+    }
     der = t;
     lire(t / 1000); // lit la page avant que la bascule n'y écrive : un seul calcul de style par image
     bascule.image(); // le trait et les textes, dans la même image que la 3D
@@ -594,6 +604,46 @@ export async function demarrer({ piste, scene, hoteToile, hoteEcrans, etats, bas
       o.vu = '';
     });
     ecrans.hote.style.visibility = vis;
+  }
+
+  // La machine peine-t-elle ? Le prix d'un dessin, carte graphique comprise : relire un point oblige à attendre qu'elle
+  // ait fini (l'intervalle entre deux images, lui, ne dit rien tant que la scène est cachée). Sur une machine fluide,
+  // rien ne suit. Sinon la finesse baisse par paliers, la scène encore cachée ; si cela ne fait rien gagner, c'est le
+  // processeur et non le dessin : autant rester net. En dernier recours, l'accueil sans 3D, celui des appareils sans
+  // carte graphique. Mouvement réduit : la scène ne bouge pas, on n'y touche pas.
+  const gl = r.getContext(),
+    point = new Uint8Array(4);
+  const prix = async () => {
+    const l = [];
+    for (let i = 0; i < 3; i++) {
+      await image();
+      const a = performance.now();
+      r.render(sc, cam);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, point);
+      l.push(performance.now() - a);
+    }
+    return l.sort((a, b) => a - b)[1];
+  };
+  if (!calme && !document.hidden) {
+    dessiner(); // la pose d'ouverture, celle qu'on va voir
+    const depart = await prix();
+    let m = depart;
+    for (const palier of [NET, Math.max(BAS, pleine * 0.7), BAS]) {
+      if (m <= LENT || abandon()) break;
+      if (palier >= ratio - 0.001 || (m > INJOUABLE * 1.5 && palier > BAS)) continue; // très lent : droit au plus bas
+      ratio = palier;
+      finesse();
+      m = await prix();
+    }
+    if (abandon()) return null;
+    if (m > INJOUABLE && !document.hidden) {
+      finir();
+      throw new Error('machine trop lente pour la 3D');
+    }
+    if (ratio < pleine && m > depart * 0.85) {
+      ratio = pleine;
+      finesse();
+    } else if (ratio < pleine) patience = 4; // pas d'aller-retour visible juste après l'ouverture
   }
 
   // ---------- la scène s'ouvre : la piste prend sa hauteur, la suite de la page garde sa place sous les yeux ----------
