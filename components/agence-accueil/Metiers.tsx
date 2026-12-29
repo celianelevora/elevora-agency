@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import reglages from './images.json';
 import { borne, devancer, useApproche } from './outils';
 import { BANC, CIEL, TEMPLE } from './temple-images';
@@ -174,7 +174,13 @@ const TEINTES = { page: [0.8, 0.78, 0.8], bas: [0.05, 0.075, 0.17] };
  */
 export default function Metiers() {
   const piste = useRef<HTMLDivElement>(null);
-  useApproche(piste, (el) => void devancer(el.querySelectorAll('img')), '200% 0px');
+  // les grandes images du temple (1,6 Mo sur un grand écran) ne partent qu'à deux écrans de lui
+  const [proche, setProche] = useState(false);
+  useApproche(piste, () => setProche(true), '200% 0px', true);
+  useEffect(() => {
+    if (proche) void devancer(piste.current!.querySelectorAll('img'));
+  }, [proche]);
+  const quandProche = <T,>(valeur: T) => (proche ? valeur : undefined);
 
   useEffect(() => {
     const el = piste.current;
@@ -480,12 +486,12 @@ export default function Metiers() {
           <div className="ga-temple__fond" aria-hidden="true">
             <div className="ga-temple__cadre">
               <picture className="ga-temple__ciel">
-                <source media="(max-aspect-ratio: 1/1)" srcSet={CIEL.nuitDebout} />
-                <img src={CIEL.nuit} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                <source media="(max-aspect-ratio: 1/1)" srcSet={quandProche(CIEL.nuitDebout)} />
+                <img src={quandProche(CIEL.nuit)} alt="" loading="lazy" decoding="async" fetchPriority="low" />
               </picture>
               <picture className="ga-temple__ciel ga-temple__ciel--aube">
-                <source media="(max-aspect-ratio: 1/1)" srcSet={CIEL.aubeDebout} />
-                <img src={CIEL.aube} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                <source media="(max-aspect-ratio: 1/1)" srcSet={quandProche(CIEL.aubeDebout)} />
+                <img src={quandProche(CIEL.aube)} alt="" loading="lazy" decoding="async" fetchPriority="low" />
               </picture>
               <canvas className="ga-temple__mer" />
               <span className="ga-temple__aurore" />
@@ -493,14 +499,14 @@ export default function Metiers() {
               <span className="ga-temple__brume" />
               <div className="ga-temple__monde">
                 {/* eslint-disable @next/next/no-img-element */}
-                <img className="ga-temple__pierre" src={TEMPLE.nuit.src} srcSet={TEMPLE.nuit.srcSet} sizes="(min-aspect-ratio: 5/4) 160vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
-                {TEMPLE.aube.map((a, i) => (
-                  <img key={a.src} className="ga-temple__aube" data-colonne={i} style={{ left: a.gauche, width: a.largeur }} src={a.src} srcSet={a.srcSet} sizes="(min-aspect-ratio: 5/4) 56vw, 34vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__pierre" src={quandProche(TEMPLE.nuit.src)} srcSet={quandProche(TEMPLE.nuit.srcSet)} sizes="(min-aspect-ratio: 5/4) 160vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                {TEMPLE.aube.map((t, i) => (
+                  <img key={t.src} className="ga-temple__aube" data-colonne={i} style={{ left: t.gauche, width: t.largeur }} src={quandProche(t.src)} srcSet={quandProche(t.srcSet)} sizes="(min-aspect-ratio: 5/4) 56vw, 34vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
                 ))}
-                <img className="ga-temple__gros ga-temple__gros--pres" src={TEMPLE.pres} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
-                <img className="ga-temple__gros ga-temple__gros--mur" src={TEMPLE.mur} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
-                <img className="ga-temple__banc ga-temple__banc--nuit" src={BANC.nuit.src} srcSet={BANC.nuit.srcSet} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
-                <img className="ga-temple__banc ga-temple__banc--aube" src={BANC.aube.src} srcSet={BANC.aube.srcSet} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__gros ga-temple__gros--pres" src={quandProche(TEMPLE.pres)} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__gros ga-temple__gros--mur" src={quandProche(TEMPLE.mur)} alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__banc ga-temple__banc--nuit" src={quandProche(BANC.nuit.src)} srcSet={quandProche(BANC.nuit.srcSet)} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
+                <img className="ga-temple__banc ga-temple__banc--aube" src={quandProche(BANC.aube.src)} srcSet={quandProche(BANC.aube.srcSet)} sizes="(min-aspect-ratio: 5/4) 320vw, 100vh" alt="" loading="lazy" decoding="async" fetchPriority="low" draggable={false} />
                 {/* eslint-enable @next/next/no-img-element */}
               </div>
               <span className="ga-temple__aurore ga-temple__aurore--devant" />

@@ -30,16 +30,26 @@ export async function devancer(images: Iterable<HTMLImageElement>) {
   }
 }
 
-export function useApproche(ref: RefObject<HTMLElement | null>, poser: (el: HTMLElement) => Promise<(() => void) | void> | (() => void) | void, marge = '90% 0px') {
+/** La scène de l'accueil, au-dessus, n'a pas encore pris sa hauteur : la page est courte et tout paraît proche. */
+const sceneEnAttente = () => window.scrollY === 0 && !!document.querySelector('.acc-piste:not(.pret, .sans3d)');
+
+/** `apresScene` : ne juger la distance qu'une fois la scène de l'accueil à sa hauteur, pour les images lourdes. */
+export function useApproche(ref: RefObject<HTMLElement | null>, poser: (el: HTMLElement) => Promise<(() => void) | void> | (() => void) | void, marge = '90% 0px', apresScene = false) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     let fini = false;
     let nettoyer: (() => void) | void;
+    let attente = 0;
     const vigie = new IntersectionObserver(
       async (entrees) => {
         if (!entrees.some((e) => e.isIntersecting)) return;
         vigie.disconnect();
+        if (apresScene && sceneEnAttente()) {
+          // on repose la question un peu plus tard, sur la page à sa vraie hauteur
+          attente = window.setTimeout(() => vigie.observe(el), 400);
+          return;
+        }
         try {
           const n = await poser(el);
           if (fini) n?.();
@@ -53,6 +63,7 @@ export function useApproche(ref: RefObject<HTMLElement | null>, poser: (el: HTML
     vigie.observe(el);
     return () => {
       fini = true;
+      window.clearTimeout(attente);
       vigie.disconnect();
       nettoyer?.();
     };
